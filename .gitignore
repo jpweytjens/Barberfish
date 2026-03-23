@@ -48,3 +48,6 @@ screencaps/
 *.keystore
 *.jks
 
+
+# Superpowers
+docs/superpowers/
