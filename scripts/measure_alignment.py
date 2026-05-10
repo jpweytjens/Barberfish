@@ -37,7 +37,7 @@ cell) to make grid detection trivial. If borders aren't visible in the
 screenshot, the script falls back to uniform subdivision of the detected
 content area according to the rows×cols implied by the page filename.
 
-Why pixel analysis over ADB: see ``docs/baseline-alignment.md``. Briefly: no ADB tool exposes the rendered baseline
+Why pixel analysis over ADB: see ``docs/architecture.md`` § "Value baseline alignment". Briefly: no ADB tool exposes the rendered baseline
 directly, ``uiautomator dump`` is dead on Karoo, and computing the baseline
 from view bounds + font metrics requires hand-measured constants per
 Karoo OS version. Screenshots are ground truth and version-agnostic.
