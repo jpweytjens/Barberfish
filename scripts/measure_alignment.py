@@ -39,8 +39,8 @@ content area according to the rows×cols implied by the page filename.
 
 Why pixel analysis over ADB: see ``docs/architecture.md`` § "Value baseline alignment". Briefly: no ADB tool exposes the rendered baseline
 directly, ``uiautomator dump`` is dead on Karoo, and computing the baseline
-from view bounds + font metrics requires hand-measured constants per
-Karoo OS version. Screenshots are ground truth and version-agnostic.
+from view bounds + font metrics requires per-layout font-size constants that
+vary by Karoo OS version. Screenshots are ground truth and version-agnostic.
 """
 
 from __future__ import annotations
@@ -121,10 +121,10 @@ PAGE_RE = re.compile(r"^(\d+)x(\d+)([nb]?)$")
 
 
 # --- Karoo native size lookups ---------------------------------------------
-# Native `(colSpan, rowSpan)` → label pixel size
-# table. Used to compute the
-# expected single-line header band height per cell, which lets us classify a
-# detected band as 1-line or 2-line without guessing.
+# Measured `(colSpan, rowSpan)` → label pixel size table, from on-device
+# screencaps across all tested layouts. Used to compute the expected single-line header band
+# height per cell, which lets us classify a detected band as 1-line or 2-line
+# without guessing.
 
 
 def native_label_size_px(col_span: int, row_span: int) -> int:
