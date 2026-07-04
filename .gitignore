@@ -65,3 +65,6 @@ docs/superpowers/
 scripts/output/
 # Brainstorming visual-companion mockups (local only)
 .superpowers/
+
+# Serena MCP server state (local only)
+.serena/
