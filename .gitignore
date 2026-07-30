@@ -57,6 +57,9 @@ screencaps/
 # Superpowers
 docs/superpowers/
 
+# Local pre-commit checks
+/.githooks/pre-commit
+
 # Local development roadmap (not for publishing)
 /ROADMAP.md
 
