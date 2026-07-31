@@ -12,8 +12,8 @@ Parses `GradeBands.kt` for every unique colour reference inside a
 Stale variants that no longer correspond to a current palette colour are
 removed.
 
-Sized so our overlay chevrons just
-cover the native ones.
+Every drawable shares one silhouette and differs only in fill colour, so the
+overlay reads along the route as a grade ramp rather than as a change of shape.
 
 The fallback drawable `ic_climber_chevron.xml` (neutral grey) is hand-
 maintained and is left untouched.
@@ -47,7 +47,10 @@ FALLBACK_NAME = "ic_climber_chevron.xml"  # hand-maintained, never overwritten
 # Drawable template
 # ---------------------------------------------------------------------------
 
-# Chevron silhouette: a wide, shallow arrowhead in a 25 x 17 viewport.
+# Chevron silhouette: a wide, shallow arrowhead in a 25 x 17 viewport, drawn 1:1
+# at 25 x 17 dp. Shape and size are tuned so an overlay chevron reads as one of
+# the route's own direction markers at typical map zooms, not as a second symbol
+# layered on top.
 _PATH_DATA = "M12.5,2.65L22.1,8.32V13.92L12.5,8.25L2.9,13.92V8.32Z"
 
 _TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
