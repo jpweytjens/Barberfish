@@ -141,7 +141,7 @@ def native_label_size_px(col_span: int, row_span: int) -> int:
 
 
 def native_value_size_sp(col_span: int, row_span: int) -> float:
-    """Native rideapp value font size in sp.
+    """Native value font size in sp.
 
     Used as the "is the box big enough to fit native font?" reference. For
     1-col layouts the rideapp uses a range; we pick the upper bound as the
