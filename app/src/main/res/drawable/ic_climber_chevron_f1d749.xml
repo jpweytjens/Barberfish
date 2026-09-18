@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The grade map's direction chevron in a palette's yellow climb band colour, so the glyph
+     reads as the palette's own. Same shape and size as ic_climber_chevron.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="16dp"
+    android:viewportWidth="25"
+    android:viewportHeight="17">
+    <path
+        android:pathData="M12.5,2.65L22.1,8.32V13.92L12.5,8.25L2.9,13.92V8.32Z"
+        android:strokeColor="#000000"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.8"/>
+    <path
+        android:fillColor="#F1D749"
+        android:pathData="M12.5,2.65L22.1,8.32V13.92L12.5,8.25L2.9,13.92V8.32Z"
+        android:strokeColor="#F1D749"
+        android:strokeLineJoin="round"
+        android:strokeWidth="0.8"/>
+</vector>
