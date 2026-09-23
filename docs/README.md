@@ -13,4 +13,3 @@
 ## For developers
 
 - [Architecture](architecture.md): component hierarchy, rendering design, and conventions
-- [Karoo 2 compatibility](karoo2-compatibility.md): platform differences that shape the rendering code
