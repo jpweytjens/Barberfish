@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The grade map's direction chevron in the Barberfish yellow climb band colour with a black
+     outline, shared by the Barberfish, Karoo and HSLuv palettes. The other per-palette yellow
+     variants share this shape and size. Sized to overhang the 18 dp band by a few dp each side;
+     viewport 25x17 fixes the shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="16dp"
+    android:viewportWidth="25"
+    android:viewportHeight="17">
+    <path
+        android:pathData="M12.5,2.65L22.1,8.32V13.92L12.5,8.25L2.9,13.92V8.32Z"
+        android:strokeColor="#000000"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.8"/>
+    <path
+        android:fillColor="#F0D800"
+        android:pathData="M12.5,2.65L22.1,8.32V13.92L12.5,8.25L2.9,13.92V8.32Z"
+        android:strokeColor="#F0D800"
+        android:strokeLineJoin="round"
+        android:strokeWidth="0.8"/>
+</vector>
