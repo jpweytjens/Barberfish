@@ -635,8 +635,7 @@ private fun HUDPreviewCell(
     columns: Int = 3,
     reserveSparklineSpace: Boolean = true,
 ) {
-    val baseConfig =
-        if (columns == 4) ViewSizeConfig.PREVIEW_HUD_FOUR else ViewSizeConfig.PREVIEW_HUD_THREE
+    val baseConfig = if (columns == 4) ViewSizeConfig.HUD_FOUR else ViewSizeConfig.HUD_THREE
     BoxWithConstraints(
         modifier =
             modifier
@@ -1088,6 +1087,7 @@ internal fun SparklineCard(
         title = "PROFILE",
         selected = selected,
         onSelect = onSelect,
+        testTag = "bf:field:elevation-sparkline",
         headerExtra = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HelperText("Elevation profile shown ahead when a route is loaded.")

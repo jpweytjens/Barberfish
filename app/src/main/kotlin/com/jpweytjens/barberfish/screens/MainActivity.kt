@@ -152,6 +152,7 @@ import com.jpweytjens.barberfish.extension.EffortFieldConfig
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.GradeMapConfig
+import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.HRFieldConfig
 import com.jpweytjens.barberfish.extension.HRFieldKind
@@ -339,7 +340,7 @@ class MainActivity : ComponentActivity() {
 
         var fieldsExpanded by remember { mutableStateOf(false) }
         var hudExpanded by remember { mutableStateOf(false) }
-        var climbingExpanded by remember { mutableStateOf(false) }
+        var mapExpanded by remember { mutableStateOf(false) }
         var etaExpanded by remember { mutableStateOf(false) }
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
@@ -1235,6 +1236,20 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                         }
+                        SparklineCard(
+                            config = fieldSparklineConfig,
+                            zoneConfig = zoneConfig,
+                            profile = userProfile,
+                            selected = selectedDataField == "PROFILE",
+                            onSelect = {
+                                selectedDataField =
+                                    if (selectedDataField == "PROFILE") null else "PROFILE"
+                            },
+                            onUpdate = { updated ->
+                                fieldSparklineConfig = updated
+                                lifecycleScope.launch { saveFieldSparklineConfig(updated) }
+                            },
+                        )
 
                         ControlLabel("NAVIGATION", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
@@ -1278,22 +1293,10 @@ class MainActivity : ComponentActivity() {
                     } // end Fields
 
                     CollapsibleSection(
-                        section = ConfigSection.CLIMBING,
-                        expanded = climbingExpanded,
-                        onToggle = { climbingExpanded = !climbingExpanded },
+                        section = ConfigSection.MAP,
+                        expanded = mapExpanded,
+                        onToggle = { mapExpanded = !mapExpanded },
                     ) {
-                        var sparklineExpanded by remember { mutableStateOf(false) }
-                        SparklineCard(
-                            config = fieldSparklineConfig,
-                            zoneConfig = zoneConfig,
-                            profile = userProfile,
-                            selected = sparklineExpanded,
-                            onSelect = { sparklineExpanded = !sparklineExpanded },
-                            onUpdate = { updated ->
-                                fieldSparklineConfig = updated
-                                lifecycleScope.launch { saveFieldSparklineConfig(updated) }
-                            },
-                        )
                         var gradeMapExpanded by remember { mutableStateOf(false) }
                         GradeMapCard(
                             config = gradeMapConfig,
@@ -1306,7 +1309,7 @@ class MainActivity : ComponentActivity() {
                                 lifecycleScope.launch { saveGradeMapConfig(updated) }
                             },
                         )
-                    } // end Climbing
+                    } // end Map
 
                     CollapsibleSection(
                         section = ConfigSection.ETA,
@@ -1423,7 +1426,7 @@ internal fun GradeMapCard(
                 options = GRADE_MAP_TUNING_OPTIONS,
                 selected = config.syncWithSparkline,
                 onSelect = { onUpdate(config.copy(syncWithSparkline = it)) },
-                help = "Tune the map with the elevation profile, or set it on its own.",
+                help = "Tune the map with the Profile field in Data fields, or set it on its own.",
             )
 
             if (config.syncWithSparkline) {
@@ -1474,12 +1477,25 @@ internal fun GradeMapCard(
             }
 
             ChoiceRow(
-                label = "CHEVRON SPACING",
-                options = ChevronEmphasis.entries.map { it to it.label },
-                selected = ChevronEmphasis.nearest(config.chevronBlend),
-                onSelect = { onUpdate(config.copy(chevronBlend = it.alpha)) },
-                help = "Bunch chevrons on the steepest ramps, or where the gradient shifts.",
+                label = "WIDTH",
+                options = GradeMapWidth.entries.map { it to it.label },
+                selected = config.width,
+                onSelect = { onUpdate(config.copy(width = it)) },
+                help =
+                    "Narrow leaves the Karoo's arrows in view. Medium covers most of them " +
+                        "with its own chevrons. Wide covers them all.",
             )
+
+            // The narrow band draws no chevrons, so their spacing has nothing to act on.
+            if (config.width.drawsChevrons) {
+                ChoiceRow(
+                    label = "CHEVRON SPACING",
+                    options = ChevronEmphasis.entries.map { it to it.label },
+                    selected = ChevronEmphasis.nearest(config.chevronBlend),
+                    onSelect = { onUpdate(config.copy(chevronBlend = it.alpha)) },
+                    help = "Bunch chevrons on the steepest ramps, or where the gradient shifts.",
+                )
+            }
         }
     }
 }
@@ -1673,12 +1689,7 @@ internal enum class ConfigSection(
         "Per-field settings for the standalone fields",
         R.drawable.ic_section_fields,
     ),
-    CLIMBING(
-        "Climbing",
-        "climbing",
-        "The elevation profile and the grade map overlay",
-        R.drawable.ic_grade,
-    ),
+    MAP("Map", "map", "Overlays drawn on the Karoo map", R.drawable.ic_section_map),
     ETA("ETA", "eta", "Time of arrival estimation", R.drawable.ic_finish_flag),
     TIME("Time", "time", "Format for time and duration fields", R.drawable.ic_stopwatch),
     DATA_FIELD_DESIGN(

@@ -17,7 +17,7 @@ On the Molenberg below, the band is orange under the rider, yellow just past the
 
 <img src="screenshots/hud_sparkline.jpg" alt="Map page on the Molenberg, the band orange under the rider, yellow past the next crossing and green beyond" width="320">
 
-Turn it on in the Grade Map card under Climbing in the Barberfish app; it draws whenever you follow a route.
+Turn it on in the Grade Map card under Map in the Barberfish app; it draws whenever you follow a route.
 
 The grade map is in beta. Reports of how it draws on your routes are welcome in [GitHub issues](https://github.com/jpweytjens/barberfish/issues).
 
@@ -33,7 +33,7 @@ Karoo's Climber marks a detected climb in blue whichever way you ride it. The gr
 
 ## How it is drawn
 
-An extension can only draw on top of the Karoo's route line, never in its place, so the band is wider than the line to cover it. When you leave the route, the Karoo's path back gets a band too, in the map's rerouting red, and it clears once you rejoin. The map adds the band piece by piece, so when a route starts, and after a zoom on a long one, the Karoo's line can show through for a second or two.
+An extension can only draw on top of the Karoo's route line, never in its place, so the band has to cover it. The Width setting chooses whether the band only matches the line or also covers the Karoo's arrows. When you leave the route, the Karoo's path back gets a band too, in the map's rerouting red, and it clears once you rejoin. The map adds the band piece by piece, so when a route starts, and after a zoom on a long one, the Karoo's line can show through for a second or two.
 
 ## Settings
 
@@ -43,4 +43,5 @@ An extension can only draw on top of the Karoo's route line, never in its place,
 | Tuning | Sync / Independent | Take Emphasis and Simplification from the Profile field, or set them here. |
 | Emphasis | Handles on the palette bar | Grade at which color starts; gentler road draws in the neutral ([Emphasis](algorithms.md#emphasis)). |
 | Simplification | Off / Mild / Medium / Max | Floor on the smallest bump the band keeps ([Simplification](algorithms.md#simplification)). |
+| Width | Narrow / Medium / Wide | Narrow is as thin as the Karoo's route line and draws no chevrons: just ahead of you, the Karoo's arrows stick out on both sides. Medium draws its own chevrons and covers most of the Karoo's arrows. Wide covers them fully, at the cost of a wider band. |
 | Chevron spacing | Gradient / Balanced / Changes | Bunch chevrons on the steepest road, where the gradient shifts, or in between. |
