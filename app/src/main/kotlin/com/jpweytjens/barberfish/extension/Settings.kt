@@ -245,7 +245,7 @@ private fun List<Double>.stopAt(skipCount: Int): Double? =
 
 // The lookaheads a rider can choose, in km: the config picker lists them and a tap on the profile
 // cycles through them in this order.
-val LOOKAHEAD_KM_OPTIONS = listOf(5, 10, 20)
+val LOOKAHEAD_KM_OPTIONS = listOf(2, 5, 10, 20)
 
 @Serializable
 data class SparklineConfig(
