@@ -73,9 +73,6 @@ class SparklineTapReceiver : BroadcastReceiver() {
     }
 }
 
-private fun nextLookahead(current: Int): Int =
-    when (current) {
-        5 -> 10
-        10 -> 20
-        else -> 5
-    }
+// A stored value that is not an option has index -1, so it restarts the cycle at the first one.
+internal fun nextLookahead(current: Int): Int =
+    LOOKAHEAD_KM_OPTIONS[(LOOKAHEAD_KM_OPTIONS.indexOf(current) + 1) % LOOKAHEAD_KM_OPTIONS.size]
