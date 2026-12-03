@@ -27,6 +27,7 @@ import java.lang.reflect.Modifier
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // --- Generators -----------------------------------------------------------------
@@ -128,7 +129,8 @@ private val offsetInBucket: Arb<Double> = Arb.numericDouble(0.0, REJOIN_BUCKET_M
 
 // --- The classification ---------------------------------------------------------
 
-private typealias Check = suspend () -> Unit
+/** A property about one field, given that field's name as "Class.field". */
+private typealias Check = suspend (String) -> Unit
 
 /**
  * What a rebuild does with one field: [changes] proves two values of it give different signatures,
@@ -146,18 +148,18 @@ private class Rule(
 private fun <T> signatureChanges(
     values: Arb<T>,
     set: (GradeMapConfigInputs, FollowedRoute, T) -> GradeMapConfigInputs,
-): Check = {
+): Check = { field ->
     checkAll(inputs, route, twoDifferent(values)) { base, route, (a, b) ->
-        assertNotEquals(set(base, route, a).signature(), set(base, route, b).signature())
+        assertSignatureChanges(field, set(base, route, a), set(base, route, b))
     }
 }
 
 private fun <T> signatureIgnores(
     values: Arb<T>,
     set: (GradeMapConfigInputs, FollowedRoute, T) -> GradeMapConfigInputs,
-): Check = {
+): Check = { field ->
     checkAll(inputs, route, twoDifferent(values)) { base, route, (a, b) ->
-        assertEquals(set(base, route, a).signature(), set(base, route, b).signature())
+        assertSignatureIgnores(field, set(base, route, a), set(base, route, b))
     }
 }
 
@@ -249,7 +251,7 @@ private val classification: Map<Class<*>, Map<String, Rule>> =
                     ),
                 "rejoinDistanceM" to
                     Rule(
-                        changes = {
+                        changes = { field ->
                             checkAll(
                                 inputs,
                                 route,
@@ -261,16 +263,17 @@ private val classification: Map<Class<*>, Map<String, Rule>> =
                                     route.copy(rejoinDistanceM = rejoinDistanceM(bucketA, offsetA))
                                 val b =
                                     route.copy(rejoinDistanceM = rejoinDistanceM(bucketB, offsetB))
-                                assertNotEquals(
-                                    base.copy(route = a).signature(),
-                                    base.copy(route = b).signature(),
+                                assertSignatureChanges(
+                                    field,
+                                    base.copy(route = a),
+                                    base.copy(route = b),
                                 )
                             }
                         },
                         ignores =
                             signatureIgnores(
-                                offsetInBucket,
-                                onRoute { copy(rejoinDistanceM = rejoinDistanceM(3, it)) },
+                                offsetInBucket.map { rejoinDistanceM(3, it) },
+                                onRoute { copy(rejoinDistanceM = it) },
                             ),
                         exemption =
                             "bucketed to 50 m, so the filler follows the rider along the " +
@@ -278,11 +281,12 @@ private val classification: Map<Class<*>, Map<String, Rule>> =
                     ),
                 "destination" to
                     Rule(
-                        changes = {
+                        changes = { field ->
                             checkAll(inputs, route, poi) { base, route, pin ->
-                                assertNotEquals(
-                                    base.copy(route = route.copy(destination = null)).signature(),
-                                    base.copy(route = route.copy(destination = pin)).signature(),
+                                assertSignatureChanges(
+                                    field,
+                                    base.copy(route = route.copy(destination = null)),
+                                    base.copy(route = route.copy(destination = pin)),
                                 )
                             }
                         },
@@ -322,9 +326,55 @@ private val classification: Map<Class<*>, Map<String, Rule>> =
             ),
     )
 
+/** Every classified field of [inputs] that holds a value, keyed "Class.field". */
+private fun fieldValues(inputs: GradeMapConfigInputs): Map<String, Any?> =
+    listOfNotNull(inputs, inputs.tuning, inputs.route)
+        .flatMap { owner ->
+            classification
+                .getValue(owner.javaClass)
+                .filterValues { !it.nested }
+                .keys
+                .map { field ->
+                    val declared = owner.javaClass.getDeclaredField(field)
+                    declared.isAccessible = true
+                    "${owner.javaClass.simpleName}.$field" to declared.get(owner)
+                }
+        }
+        .toMap()
+
+// A check proves something about its field only if that field is the one thing that differs.
+private fun assertOnlyFieldDiffers(
+    field: String,
+    a: GradeMapConfigInputs,
+    b: GradeMapConfigInputs,
+) {
+    val valuesA = fieldValues(a)
+    val valuesB = fieldValues(b)
+    val differing = (valuesA.keys + valuesB.keys).filter { valuesA[it] != valuesB[it] }.toSet()
+    assertEquals("fields that differ between the two inputs", setOf(field), differing)
+}
+
+private fun assertSignatureChanges(
+    field: String,
+    a: GradeMapConfigInputs,
+    b: GradeMapConfigInputs,
+) {
+    assertOnlyFieldDiffers(field, a, b)
+    assertNotEquals(a.signature(), b.signature())
+}
+
+private fun assertSignatureIgnores(
+    field: String,
+    a: GradeMapConfigInputs,
+    b: GradeMapConfigInputs,
+) {
+    assertOnlyFieldDiffers(field, a, b)
+    assertEquals(a.signature(), b.signature())
+}
+
 private suspend fun runNamed(owner: Class<*>, field: String, check: Check) {
     try {
-        check()
+        check("${owner.simpleName}.$field")
     } catch (e: AssertionError) {
         throw AssertionError("${owner.simpleName}.$field: ${e.message}", e)
     }
@@ -354,6 +404,12 @@ class GradeMapSignaturePropertyTest {
                     rule.nested,
                     rule.changes == null && rule.ignores == null,
                 )
+                if (rule.nested) {
+                    assertTrue(
+                        "$name is nested, so its class is classified",
+                        owner.getDeclaredField(field).type in classification.keys,
+                    )
+                }
                 assertEquals(
                     "$name states an exemption exactly when it ignores a change",
                     rule.ignores != null,
