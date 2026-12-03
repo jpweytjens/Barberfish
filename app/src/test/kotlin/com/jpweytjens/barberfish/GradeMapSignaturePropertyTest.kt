@@ -434,4 +434,32 @@ class GradeMapSignaturePropertyTest {
                 rules.forEach { (field, rule) -> rule.ignores?.let { runNamed(owner, field, it) } }
             }
         }
+
+    // "".hashCode() is 0, the value the polyline hash takes when there is no route.
+    @Test
+    fun `no route and an empty route have different signatures`() {
+        val base =
+            GradeMapConfigInputs(
+                enabled = true,
+                chevronBlend = 0.5,
+                width = GradeMapWidth.MEDIUM,
+                palette = GradePalette.KAROO,
+                tuning = EffectiveGradeMapTuning(1, ElevationSimplification.HEAVY, null, null),
+                route = null,
+            )
+        val emptyRoute =
+            FollowedRoute(
+                polyline = "",
+                elevationPolyline = null,
+                reversed = false,
+                distanceM = 0.0,
+                climbs = emptyList(),
+                pois = emptyList(),
+                rejoinPolyline = null,
+                rejoinDistanceM = null,
+                name = null,
+                destination = null,
+            )
+        assertNotEquals(base.signature(), base.copy(route = emptyRoute).signature())
+    }
 }
