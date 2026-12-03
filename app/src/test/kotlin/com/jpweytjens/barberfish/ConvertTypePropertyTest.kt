@@ -4,6 +4,7 @@ import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.UserProfile.PreferredUnit.UnitType
 import io.kotest.property.Arb
+import io.kotest.property.arbitrary.double
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.map
@@ -93,6 +94,29 @@ class ConvertTypePropertyTest {
                 val low = minOf(a, b)
                 val high = maxOf(a, b)
                 assertTrue(type.apply(low, p) <= type.apply(high, p))
+            }
+        }
+
+    // Drawn on the imperial branch only: it is the one that does arithmetic, and a NaN that
+    // also had to meet an imperial profile and a converted type was too rare to be found.
+    @Test
+    fun `display conversion never throws`() =
+        runBlocking<Unit> {
+            val imperial = profile(UnitType.IMPERIAL)
+            checkAll(displayConverted, Arb.double()) { type, value ->
+                type.toDisplay(value, imperial)
+                type.fromDisplay(value, imperial)
+            }
+        }
+
+    @Test
+    fun `a value that is not a number passes through unchanged`() =
+        runBlocking<Unit> {
+            val imperial = profile(UnitType.IMPERIAL)
+            val notFinite = Arb.of(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+            checkAll(displayConverted, notFinite) { type, value ->
+                assertEquals(value, type.toDisplay(value, imperial), 0.0)
+                assertEquals(value, type.fromDisplay(value, imperial), 0.0)
             }
         }
 }

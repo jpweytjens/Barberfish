@@ -10,6 +10,10 @@ private const val METERS_PER_KM = 1000.0
 private const val METERS_TO_FEET = 3.28084
 private const val KMH_TO_MPH = 0.621371
 
+// NaN and the infinities pass through: roundToLong rejects NaN, and neither has a rounded form.
+private fun roundToHundredths(value: Double): Double =
+    if (value.isFinite()) (value * 100.0).roundToLong() / 100.0 else value
+
 // The SDK provides UpdateNumericConfig(formatDataTypeId) to auto-format standard
 // numeric fields, but custom Glance views render themselves, so we convert manually.
 // SDK has no .speed sub-property on PreferredUnit; .distance drives the system choice.
@@ -56,7 +60,7 @@ enum class ConvertType {
             DISTANCE ->
                 when (profile.preferredUnit.distance) {
                     UserProfile.PreferredUnit.UnitType.IMPERIAL ->
-                        (metricValue * KMH_TO_MPH * 100.0).roundToLong() / 100.0
+                        roundToHundredths(metricValue * KMH_TO_MPH)
                     else -> metricValue
                 }
             else -> metricValue
@@ -69,7 +73,7 @@ enum class ConvertType {
             DISTANCE ->
                 when (profile.preferredUnit.distance) {
                     UserProfile.PreferredUnit.UnitType.IMPERIAL ->
-                        (displayValue / KMH_TO_MPH * 100.0).roundToLong() / 100.0
+                        roundToHundredths(displayValue / KMH_TO_MPH)
                     else -> displayValue
                 }
             else -> displayValue
