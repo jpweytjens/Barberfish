@@ -12,6 +12,7 @@ import io.kotest.property.arbitrary.list
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.arbitrary.pair
+import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -77,4 +78,26 @@ class GpsPolylinePropertyTest {
                 assertEquals(0.0, latLngDistanceM(a, a), 0.0)
             }
         }
+
+    @Test
+    fun `a truncated encoding decodes to the points that are complete`() =
+        runBlocking<Unit> {
+            checkAll(gridPolyline(1..20)) { points ->
+                val encoded = encodeGpsPolyline(points)
+                for (length in 0..encoded.length) {
+                    val decoded = decodeGpsPolyline(encoded.take(length))
+                    assertEquals(points.take(decoded.size), decoded)
+                }
+            }
+        }
+
+    @Test
+    fun `decode never throws on an arbitrary string`() =
+        runBlocking<Unit> { checkAll(Arb.string()) { decodeGpsPolyline(it) } }
+
+    // The shrunk counterexample: a latitude with no longitude after it.
+    @Test
+    fun `a lone latitude decodes to no points`() {
+        assertEquals(emptyList<LatLng>(), decodeGpsPolyline("I"))
+    }
 }
