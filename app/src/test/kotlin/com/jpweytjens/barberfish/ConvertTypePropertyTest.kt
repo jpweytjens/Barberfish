@@ -11,6 +11,7 @@ import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.arbitrary.of
 import io.kotest.property.checkAll
+import kotlin.math.roundToLong
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,8 +34,14 @@ private fun profile(distance: UnitType, elevation: UnitType = distance) =
         powerZones = emptyList(),
     )
 
-// Values as a config screen shows them: two decimals, 0.00 to 1000.00.
+// Two decimals, 0.00 to 1000.00: the grid a stored value and a displayed distance are on.
 private val twoDecimal: Arb<Double> = Arb.long(0L..100_000L).map { it / 100.0 }
+
+// One decimal, 0.0 to 300.0: the grid a displayed speed is on.
+private val oneDecimal: Arb<Double> = Arb.long(0L..3000L).map { it / 10.0 }
+
+private fun onDisplayGrid(type: ConvertType): Arb<Double> =
+    if (type == ConvertType.SPEED) oneDecimal else twoDecimal
 
 private val unitSystem: Arb<UnitType> = Arb.enum<UnitType>()
 
@@ -49,20 +56,47 @@ class ConvertTypePropertyTest {
     @Test
     fun `display to metric and back returns the display value`() =
         runBlocking<Unit> {
-            val imperial = profile(UnitType.IMPERIAL)
-            checkAll(displayConverted, twoDecimal) { type, display ->
-                val metric = type.fromDisplay(display, imperial)
-                assertEquals(display, type.toDisplay(metric, imperial), 0.0)
+            checkAll(displayConverted, unitSystem) { type, units ->
+                val p = profile(units)
+                checkAll(onDisplayGrid(type)) { display ->
+                    val metric = type.fromDisplay(display, p)
+                    assertEquals(display, type.toDisplay(metric, p), 0.0)
+                }
             }
         }
 
     @Test
-    fun `metric display conversion is the identity`() =
+    fun `metric display conversion is the identity on the display grid`() =
         runBlocking<Unit> {
             val metric = profile(UnitType.METRIC)
-            checkAll(Arb.enum<ConvertType>(), twoDecimal) { type, value ->
-                assertEquals(value, type.toDisplay(value, metric), 0.0)
-                assertEquals(value, type.fromDisplay(value, metric), 0.0)
+            ConvertType.entries.forEach { type ->
+                checkAll(onDisplayGrid(type)) { value ->
+                    assertEquals(value, type.toDisplay(value, metric), 0.0)
+                    assertEquals(value, type.fromDisplay(value, metric), 0.0)
+                }
+            }
+        }
+
+    @Test
+    fun `a speed in display units has one decimal`() =
+        runBlocking<Unit> {
+            checkAll(unitSystem, Arb.numericDouble(0.0, 500.0)) { units, storedKph ->
+                val shown = ConvertType.SPEED.toDisplay(storedKph, profile(units))
+                assertEquals(shown, (shown * 10.0).roundToLong() / 10.0, 0.0)
+            }
+        }
+
+    @Test
+    fun `a typed speed counts to one decimal`() =
+        runBlocking<Unit> {
+            checkAll(unitSystem, twoDecimal) { units, typed ->
+                val p = profile(units)
+                val toOneDecimal = (typed * 10.0).roundToLong() / 10.0
+                assertEquals(
+                    ConvertType.SPEED.fromDisplay(toOneDecimal, p),
+                    ConvertType.SPEED.fromDisplay(typed, p),
+                    0.0,
+                )
             }
         }
 

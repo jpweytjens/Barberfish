@@ -14,6 +14,9 @@ private const val KMH_TO_MPH = 0.621371
 private fun roundToHundredths(value: Double): Double =
     if (value.isFinite()) (value * 100.0).roundToLong() / 100.0 else value
 
+private fun roundToTenths(value: Double): Double =
+    if (value.isFinite()) (value * 10.0).roundToLong() / 10.0 else value
+
 // The SDK provides UpdateNumericConfig(formatDataTypeId) to auto-format standard
 // numeric fields, but custom Glance views render themselves, so we convert manually.
 // SDK has no .speed sub-property on PreferredUnit; .distance drives the system choice.
@@ -53,10 +56,20 @@ enum class ConvertType {
                 }
         }
 
-    /** Convert a stored metric display value to the user's display units (km/h → mph, km → mi). */
+    /**
+     * Convert a stored metric display value to the user's display units (km/h → mph, km → mi). A
+     * speed comes back at one decimal on either unit system, the precision the speed fields show,
+     * so a speed threshold is the same number wherever it is read.
+     */
     fun toDisplay(metricValue: Double, profile: UserProfile): Double =
         when (this) {
-            SPEED,
+            SPEED ->
+                roundToTenths(
+                    when (profile.preferredUnit.distance) {
+                        UserProfile.PreferredUnit.UnitType.IMPERIAL -> metricValue * KMH_TO_MPH
+                        else -> metricValue
+                    }
+                )
             DISTANCE ->
                 when (profile.preferredUnit.distance) {
                     UserProfile.PreferredUnit.UnitType.IMPERIAL ->
@@ -66,10 +79,20 @@ enum class ConvertType {
             else -> metricValue
         }
 
-    /** Convert a user-entered display value back to metric (mph → km/h, mi → km). */
+    /**
+     * Convert a user-entered display value back to metric (mph → km/h, mi → km). A speed counts to
+     * one decimal: further typed digits are rounded away before converting.
+     */
     fun fromDisplay(displayValue: Double, profile: UserProfile): Double =
         when (this) {
-            SPEED,
+            SPEED -> {
+                val entered = roundToTenths(displayValue)
+                when (profile.preferredUnit.distance) {
+                    UserProfile.PreferredUnit.UnitType.IMPERIAL ->
+                        roundToHundredths(entered / KMH_TO_MPH)
+                    else -> entered
+                }
+            }
             DISTANCE ->
                 when (profile.preferredUnit.distance) {
                     UserProfile.PreferredUnit.UnitType.IMPERIAL ->
