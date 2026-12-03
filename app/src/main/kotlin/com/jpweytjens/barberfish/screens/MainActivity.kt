@@ -2217,9 +2217,13 @@ private class InputUnit(
     val keyboardType: KeyboardType,
 )
 
+/** A stored speed as a speed input shows it: display units, one decimal like the speed fields. */
+internal fun formatSpeedInput(valueKph: Double, profile: UserProfile): String =
+    "%.1f".format(Locale.ROOT, ConvertType.SPEED.toDisplay(valueKph, profile))
+
 private fun speedInputUnit(profile: UserProfile) =
     InputUnit(
-        format = { ConvertType.SPEED.toDisplay(it, profile).toString() },
+        format = { formatSpeedInput(it, profile) },
         parse = { ConvertType.SPEED.fromDisplay(it, profile) },
         keyboardType = KeyboardType.Decimal,
     )
