@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
+import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
@@ -15,6 +16,7 @@ import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
+import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
@@ -68,8 +70,10 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HUDField(private val karooSystem: KarooSystemService) :
-    HUDDataType("barberfish", "three-column") {
+class HUDField(
+    private val karooSystem: KarooSystemService,
+    private val moving: Flow<MovingTimeAndDistance?>,
+) : HUDDataType("barberfish", "three-column") {
 
     @OptIn(FlowPreview::class)
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
@@ -242,9 +246,12 @@ class HUDField(private val karooSystem: KarooSystemService) :
     ): Flow<FieldState> =
         when (slot.field) {
             HUDSlotField.Speed ->
-                karooSystem.streamDataFlow(slot.speedSmoothing.typeId).map {
-                    SpeedField.toFieldState(it, profile, slot.speedSmoothing)
-                }
+                SpeedField.streamFlow(
+                    karooSystem,
+                    SpeedFieldConfig(slot.speedSmoothing, slot.speedThreshold, slot.colorMode),
+                    profile,
+                    moving,
+                )
             HUDSlotField.HR ->
                 karooSystem.streamDataFlow(DataType.Type.HEART_RATE).map {
                     HRField.toFieldState(it, profile, zones, slot.colorMode)
@@ -401,14 +408,15 @@ class HUDField(private val karooSystem: KarooSystemService) :
             is HUDSlotField.AvgSpeed ->
                 AvgSpeedField.streamFlow(
                     karooSystem,
-                    slot.avgSpeedConfig,
+                    AvgSpeedFieldConfig(slot.avgSpeedThreshold, slot.colorMode),
                     profile,
                     slot.field.includePaused,
+                    moving,
                 )
             is HUDSlotField.Time ->
                 if (slot.field.kind == TimeKind.LAST_LAP) {
                     combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind),
+                        TimeField.secondsFlow(karooSystem, slot.field.kind, moving),
                         karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER).map {
                             lapNumberFrom(it)
                         },
@@ -421,7 +429,7 @@ class HUDField(private val karooSystem: KarooSystemService) :
                     }
                 } else {
                     combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind),
+                        TimeField.secondsFlow(karooSystem, slot.field.kind, moving),
                         context.streamTimeConfig(),
                         TimeField.liveIconFlow(karooSystem, slot.field.kind),
                     ) { seconds, cfg, liveIcon ->
@@ -433,7 +441,13 @@ class HUDField(private val karooSystem: KarooSystemService) :
                         etaCfg to timeCfg
                     }
                     .flatMapLatest { (etaCfg, timeCfg) ->
-                        ETAField.streamFlow(karooSystem, slot.field.kind, etaCfg, timeCfg.format)
+                        ETAField.streamFlow(
+                            karooSystem,
+                            slot.field.kind,
+                            etaCfg,
+                            timeCfg.format,
+                            moving,
+                        )
                     }
         }.catch { e ->
             // Isolate a slot failure: degrade it to Not available rather than let the
@@ -460,14 +474,21 @@ class HUDField(private val karooSystem: KarooSystemService) :
                     HUDSlotField.HR ->
                         HRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
                     HUDSlotField.Speed ->
-                        SpeedField.previewStates(SpeedFieldConfig(slotCfg.speedSmoothing), profile)
+                        SpeedField.previewStates(
+                            SpeedFieldConfig(
+                                slotCfg.speedSmoothing,
+                                slotCfg.speedThreshold,
+                                slotCfg.colorMode,
+                            ),
+                            profile,
+                        )
                     HUDSlotField.Cadence ->
                         CadenceField.previewStates(
                             CadenceFieldConfig(slotCfg.cadenceSmoothing, slotCfg.cadenceThreshold)
                         )
                     is HUDSlotField.AvgSpeed ->
                         AvgSpeedField.previewStates(
-                            slotCfg.avgSpeedConfig,
+                            AvgSpeedFieldConfig(slotCfg.avgSpeedThreshold, slotCfg.colorMode),
                             profile,
                             field.includePaused,
                         )
