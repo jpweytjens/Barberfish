@@ -64,7 +64,7 @@ sealed interface FieldColor {
 
     data object Default : FieldColor
 
-    // zone: 1-based zone number, total: number of zones (7 for power, 5 for HR).
+    // zone: 1-based zone number, total: number of zones in the rider's profile.
     // The palette variant (readable for TEXT mode, brand for BACKGROUND mode) is
     // decided at render time in toColorConfig, not stored here.
     data class Zone(
