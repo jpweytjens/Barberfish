@@ -80,7 +80,8 @@ internal fun buildGradedRejoinSpecs(
             ids = GradeMapIds.REJOIN,
             elevation = road.heights,
         )
-    val casing = road.line.pointsBetween(casingCapTrimM, road.lengthM - casingCapTrimM)
+    val (casingStartM, casingEndM) = drawnExtent(0.0, road.lengthM, true, true, casingCapTrimM)
+    val casing = road.line.pointsBetween(casingStartM, casingEndM)
     return RejoinSpecs(
         fills = specs.polylines,
         casing =
