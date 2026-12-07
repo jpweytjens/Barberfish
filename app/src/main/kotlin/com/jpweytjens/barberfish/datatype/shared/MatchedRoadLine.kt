@@ -149,7 +149,7 @@ private constructor(
     /** How many chords follow the road. */
     val followingChords: Int = roads.count { it != null }
 
-    private val totalM = if (cumDist.isEmpty()) 0.0 else cumDist.last()
+    private val totalM = cumDist.lastOrNull() ?: 0.0
 
     // A following chord's path, joints included; null for a straight chord.
     private val paths: Array<ChordPath?> =
