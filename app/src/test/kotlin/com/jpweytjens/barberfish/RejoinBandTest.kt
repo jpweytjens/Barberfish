@@ -112,7 +112,6 @@ class RejoinBandTest {
             buildGradedRejoinSpecs(
                 road = gradedRoad(),
                 palette = GradePalette.KAROO,
-                readable = false,
                 tuning =
                     EffectiveGradeMapTuning(
                         skipBands = 0,

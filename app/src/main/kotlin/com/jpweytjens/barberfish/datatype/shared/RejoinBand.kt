@@ -41,7 +41,6 @@ internal data class RejoinSpecs(
 internal fun buildGradedRejoinSpecs(
     road: RejoinRoad,
     palette: GradePalette,
-    readable: Boolean,
     tuning: EffectiveGradeMapTuning,
     includeChevrons: Boolean = true,
     chevronBlend: Double,
@@ -61,7 +60,7 @@ internal fun buildGradedRejoinSpecs(
             routePolyline = road.rejoinPolyline,
             routeElevationPolyline = null,
             palette = palette,
-            readable = readable,
+            readable = false,
             tuning = tuning,
             includeChevrons = includeChevrons,
             chevronBlend = chevronBlend,
