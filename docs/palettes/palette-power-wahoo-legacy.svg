@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="78" viewBox="0 0 392 78">
+<rect x="0" y="0" width="56" height="26" fill="#FFFFFF" />
+<text x="28.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#ABABB2" text-anchor="middle">Z1</text>
+<rect x="56" y="0" width="56" height="26" fill="#FFFFFF" />
+<text x="84.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#213665" text-anchor="middle">Z2</text>
+<rect x="112" y="0" width="56" height="26" fill="#FFFFFF" />
+<text x="140.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#4394C9" text-anchor="middle">Z3</text>
+<rect x="168" y="0" width="56" height="26" fill="#FFFFFF" />
+<text x="196.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#62BF52" text-anchor="middle">Z4</text>
+<rect x="224" y="0" width="56" height="26" fill="#FFFFFF" />
+<text x="252.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#B9AE37" text-anchor="middle">Z5</text>
+<rect x="280" y="0" width="56" height="26" fill="#FFFFFF" />
+<text x="308.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#E96D2D" text-anchor="middle">Z6</text>
+<rect x="336" y="0" width="56" height="26" fill="#FFFFFF" />
+<text x="364.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#E43226" text-anchor="middle">Z7</text>
+<rect x="0" y="26" width="56" height="26" fill="#000000" />
+<text x="28.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#E6E6E8" text-anchor="middle">Z1</text>
+<rect x="56" y="26" width="56" height="26" fill="#000000" />
+<text x="84.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#7692E1" text-anchor="middle">Z2</text>
+<rect x="112" y="26" width="56" height="26" fill="#000000" />
+<text x="140.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#479CD3" text-anchor="middle">Z3</text>
+<rect x="168" y="26" width="56" height="26" fill="#000000" />
+<text x="196.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#6ED65D" text-anchor="middle">Z4</text>
+<rect x="224" y="26" width="56" height="26" fill="#000000" />
+<text x="252.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F9EB4D" text-anchor="middle">Z5</text>
+<rect x="280" y="26" width="56" height="26" fill="#000000" />
+<text x="308.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#EC6F2E" text-anchor="middle">Z6</text>
+<rect x="336" y="26" width="56" height="26" fill="#000000" />
+<text x="364.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F6635D" text-anchor="middle">Z7</text>
+<rect x="0" y="52" width="56" height="26" fill="#E6E6E8" />
+<text x="28.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">Z1</text>
+<rect x="56" y="52" width="56" height="26" fill="#213665" />
+<text x="84.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z2</text>
+<rect x="112" y="52" width="56" height="26" fill="#4394C9" />
+<text x="140.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z3</text>
+<rect x="168" y="52" width="56" height="26" fill="#6ED65D" />
+<text x="196.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">Z4</text>
+<rect x="224" y="52" width="56" height="26" fill="#F9EB4D" />
+<text x="252.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">Z5</text>
+<rect x="280" y="52" width="56" height="26" fill="#E96D2D" />
+<text x="308.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z6</text>
+<rect x="336" y="52" width="56" height="26" fill="#E43226" />
+<text x="364.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z7</text>
+</svg>
