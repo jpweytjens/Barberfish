@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
+import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.MAX_ZONES
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.apcaContrast
@@ -369,7 +370,7 @@ class ZoneColoringTest {
             for (readable in listOf(true, false)) {
                 assertPickReadable(
                     "$name readable=$readable",
-                    zoneColor(zone, count, palette, isHr, readable),
+                    zoneColor(FieldColor.Zone(zone, count, palette, isHr), readable),
                 )
             }
         }
@@ -485,7 +486,7 @@ class ZoneColoringTest {
     }
 
     private fun fills(palette: ZonePalette, isHr: Boolean, count: Int) =
-        (1..count).map { zoneColor(it, count, palette, isHr, readable = false) }
+        (1..count).map { zoneColor(FieldColor.Zone(it, count, palette, isHr), readable = false) }
 
     private val blue = Color(0xFF2386D9)
     private val mint = Color(0xFF60EEB2)
@@ -678,22 +679,26 @@ class ZoneColoringTest {
     fun `zones and counts out of range take the nearest color instead of white`() {
         for (palette in ZonePalette.entries) {
             for (isHr in listOf(true, false)) {
-                val top = zoneColor(MAX_ZONES, MAX_ZONES, palette, isHr)
+                val top = zoneColor(FieldColor.Zone(MAX_ZONES, MAX_ZONES, palette, isHr))
                 assertEquals(
                     "$palette zone past count",
                     top,
-                    zoneColor(12, MAX_ZONES, palette, isHr),
+                    zoneColor(FieldColor.Zone(12, MAX_ZONES, palette, isHr)),
                 )
-                assertEquals("$palette count past nine", top, zoneColor(12, 12, palette, isHr))
+                assertEquals(
+                    "$palette count past nine",
+                    top,
+                    zoneColor(FieldColor.Zone(12, 12, palette, isHr)),
+                )
                 assertEquals(
                     "$palette zone below one",
-                    zoneColor(1, DEFAULT_HR_ZONES, palette, isHr),
-                    zoneColor(0, DEFAULT_HR_ZONES, palette, isHr),
+                    zoneColor(FieldColor.Zone(1, DEFAULT_HR_ZONES, palette, isHr)),
+                    zoneColor(FieldColor.Zone(0, DEFAULT_HR_ZONES, palette, isHr)),
                 )
                 assertEquals(
                     "$palette count below one",
-                    zoneColor(1, 1, palette, isHr),
-                    zoneColor(1, 0, palette, isHr),
+                    zoneColor(FieldColor.Zone(1, 1, palette, isHr)),
+                    zoneColor(FieldColor.Zone(1, 0, palette, isHr)),
                 )
             }
         }
@@ -706,13 +711,13 @@ class ZoneColoringTest {
             val threshold = if (palette == ZonePalette.HSLUV) 43.0 else 45.0
             assertReadable(
                 name,
-                zoneColor(zone, count, palette, isHr, isNightMode = true),
+                zoneColor(FieldColor.Zone(zone, count, palette, isHr), isNightMode = true),
                 threshold,
             )
             if (palette != ZonePalette.HSLUV) {
                 assertReadableOnWhite(
                     name,
-                    zoneColor(zone, count, palette, isHr, isNightMode = false),
+                    zoneColor(FieldColor.Zone(zone, count, palette, isHr), isNightMode = false),
                 )
             }
         }

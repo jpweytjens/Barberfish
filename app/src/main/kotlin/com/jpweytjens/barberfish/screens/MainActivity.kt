@@ -119,6 +119,7 @@ import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
+import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.datatype.shared.Grey200
@@ -2105,10 +2106,16 @@ private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean) {
     val isNightMode = isSystemInDarkTheme()
     val textColors =
         (1..zoneCount).map { z ->
-            zoneColor(z, zoneCount, palette, isHr, readable = true, isNightMode = isNightMode)
+            zoneColor(
+                FieldColor.Zone(z, zoneCount, palette, isHr),
+                readable = true,
+                isNightMode = isNightMode,
+            )
         }
     val fillColors =
-        (1..zoneCount).map { z -> zoneColor(z, zoneCount, palette, isHr, readable = false) }
+        (1..zoneCount).map { z ->
+            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), readable = false)
+        }
     DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
 }
 

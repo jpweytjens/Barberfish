@@ -567,19 +567,17 @@ internal fun zoneSelection(palette: ZonePalette, isHr: Boolean): List<List<Int>>
         ZonePalette.HSLUV -> hsluvZoneSelection
     }
 
-// The color of [zone] in a profile with [count] zones. A profile with more zones than the
-// Karoo allows takes the last row, and a zone past the row's end takes its top color.
+// The color of a zone in a profile with [FieldColor.Zone.total] zones. A profile with more
+// zones than the Karoo allows takes the last row, and a zone past the row's end takes its top
+// color.
 fun zoneColor(
-    zone: Int,
-    count: Int,
-    palette: ZonePalette,
-    isHr: Boolean,
+    zone: FieldColor.Zone,
     readable: Boolean = true,
     isNightMode: Boolean = true,
 ): Color {
-    val row = zoneSelection(palette, isHr)[count.coerceIn(1, MAX_ZONES) - 1]
-    return zonePaletteColors(palette, readable, isNightMode)[
-        row[(zone - 1).coerceIn(0, row.lastIndex)]]
+    val row = zoneSelection(zone.palette, zone.isHr)[zone.total.coerceIn(1, MAX_ZONES) - 1]
+    return zonePaletteColors(zone.palette, readable, isNightMode)[
+        row[(zone.zone - 1).coerceIn(0, row.lastIndex)]]
 }
 
 // Zone boundary math using the SDK-provided zone lists (respects the user's
