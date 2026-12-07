@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
-import com.jpweytjens.barberfish.datatype.shared.ChordRoad
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
 import com.jpweytjens.barberfish.datatype.shared.alignChords
@@ -37,9 +36,8 @@ class MatchedRoadLineTest {
 
     private fun bendLine() = unmatched(line4).with(0, align(line4, bend))
 
-    private fun road(vararg xy: Pair<Double, Double>): ChordRoad {
-        val points = xy.map { point(it.first, it.second) }
-        return ChordRoad(points, cumulativeDistancesM(points))
+    private fun road(vararg xy: Pair<Double, Double>): List<LatLng> = xy.map {
+        point(it.first, it.second)
     }
 
     // Chord 1 alone follows a road 3 m to the north; its neighbours are straight.
@@ -207,8 +205,8 @@ class MatchedRoadLineTest {
         assertEquals(p.size - 1, chords.size)
         chords.forEachIndexed { j, chord ->
             assertNotNull("chord $j should follow the road", chord)
-            assertEquals(cum[j + 1] - cum[j], chord!!.cumDist.last(), 0.01)
-            assertNear(p[j], chord.points.first())
+            assertEquals(cum[j + 1] - cum[j], cumulativeDistancesM(chord!!).last(), 0.01)
+            assertNear(p[j], chord.first())
         }
     }
 
@@ -222,11 +220,11 @@ class MatchedRoadLineTest {
         val chords = align(p, out + back)
         assertEquals(List(8) { true }, chords.map { it != null })
         for (j in 0..2) {
-            chords[j]!!.points.forEach { assertEquals(2.0, it.lat * RouteFixtures.M_PER_DEG, 0.01) }
-            assertEquals(50.0, chords[j]!!.cumDist.last(), 0.01)
+            chords[j]!!.forEach { assertEquals(2.0, it.lat * RouteFixtures.M_PER_DEG, 0.01) }
+            assertEquals(50.0, cumulativeDistancesM(chords[j]!!).last(), 0.01)
         }
         for (j in 5..7) {
-            chords[j]!!.points.forEach {
+            chords[j]!!.forEach {
                 assertEquals(-1.0, it.lat * RouteFixtures.M_PER_DEG, 0.01)
             }
         }

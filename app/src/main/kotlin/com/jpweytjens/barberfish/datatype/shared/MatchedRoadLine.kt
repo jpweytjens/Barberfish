@@ -16,8 +16,8 @@ internal const val MAX_ROAD_STRETCH = 2.0
 // its own test without costing the next chord its start.
 private const val SEARCH_STRETCH = 4.0
 
-/** One chord's stretch of road, from the projection of its first end to that of its second. */
-internal class ChordRoad(val points: List<LatLng>, val cumDist: DoubleArray)
+/** A following chord's path, joints included, with the distance along it of each point. */
+private class ChordPath(val points: List<LatLng>, val cumDist: DoubleArray)
 
 private class RoadProjection(val arcM: Double, val offsetM: Double)
 
@@ -73,7 +73,8 @@ private class Road(val points: List<LatLng>) {
 
 /**
  * Lays the chords between the points of [pointRange] onto [road], the matched road for those
- * points. One entry per chord, null where the chord does not follow the road: an end further than
+ * points. One entry per chord, its stretch of road from the projection of its first end to that of
+ * its second, null where the chord does not follow the road: an end further than
  * [MAX_ROAD_OFFSET_M] from it, or a stretch of road longer than [MAX_ROAD_STRETCH] chords.
  * [cumDist] is `cumulativeDistancesM(points)`.
  */
@@ -82,7 +83,7 @@ internal fun alignChords(
     cumDist: DoubleArray,
     pointRange: IntRange,
     road: List<LatLng>,
-): List<ChordRoad?> {
+): List<List<LatLng>?> {
     val chordCount = maxOf(pointRange.last - pointRange.first, 0)
     if (chordCount == 0 || road.size < 2) return List(chordCount) { null }
     val onRoad = Road(road)
@@ -104,8 +105,7 @@ internal fun alignChords(
         val stretchM = arcs[j + 1] - arcs[j]
         // A NaN end fails both comparisons.
         if (chordM > 0.0 && stretchM > 0.0 && stretchM <= MAX_ROAD_STRETCH * chordM) {
-            val stretch = extractSubPolyline(onRoad.points, onRoad.cum, arcs[j], arcs[j + 1])
-            ChordRoad(stretch, cumulativeDistancesM(stretch))
+            extractSubPolyline(onRoad.points, onRoad.cum, arcs[j], arcs[j + 1])
         } else {
             null
         }
@@ -127,7 +127,7 @@ internal class MatchedRoadLine
 private constructor(
     val points: List<LatLng>,
     private val cumDist: DoubleArray,
-    private val roads: Array<ChordRoad?>,
+    private val roads: Array<List<LatLng>?>,
 ) {
     constructor(
         points: List<LatLng>,
@@ -140,12 +140,12 @@ private constructor(
     private val totalM = if (cumDist.isEmpty()) 0.0 else cumDist.last()
 
     // A following chord's path, joints included; null for a straight chord.
-    private val paths: Array<ChordRoad?> =
+    private val paths: Array<ChordPath?> =
         Array(roads.size) { j ->
             roads[j]?.let { road ->
                 val path = mutableListOf(joint(j))
-                for (p in road.points + joint(j + 1)) if (p != path.last()) path += p
-                ChordRoad(path, cumulativeDistancesM(path))
+                for (p in road + joint(j + 1)) if (p != path.last()) path += p
+                ChordPath(path, cumulativeDistancesM(path))
             }
         }
 
@@ -153,7 +153,7 @@ private constructor(
      * The same line with the chords from [firstChord] on taking [chordRoads]. A null entry leaves
      * its chord as it is. The result does not depend on the order of calls on different chords.
      */
-    fun with(firstChord: Int, chordRoads: List<ChordRoad?>): MatchedRoadLine {
+    fun with(firstChord: Int, chordRoads: List<List<LatLng>?>): MatchedRoadLine {
         val next = roads.copyOf()
         chordRoads.forEachIndexed { n, road ->
             if (road != null && firstChord + n in next.indices) next[firstChord + n] = road
@@ -165,10 +165,10 @@ private constructor(
         val before = roads.getOrNull(i - 1)
         val after = roads.getOrNull(i)
         return when {
-            i == 0 -> after?.points?.first() ?: points[i]
-            i == points.lastIndex -> before?.points?.last() ?: points[i]
+            i == 0 -> after?.first() ?: points[i]
+            i == points.lastIndex -> before?.last() ?: points[i]
             before == null || after == null -> points[i]
-            else -> before.points.last()
+            else -> before.last()
         }
     }
 
