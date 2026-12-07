@@ -1,8 +1,5 @@
 package com.jpweytjens.barberfish.datatype.shared
 
-import kotlin.math.PI
-import kotlin.math.cos
-
 /** A chord follows the road only when both its ends lie within this distance of the road. */
 internal const val MAX_ROAD_OFFSET_M = 5.0
 
@@ -33,14 +30,7 @@ private class Road(val points: List<LatLng>) {
     ): RoadProjection {
         val a = points[k]
         val b = points[k + 1]
-        // Local metric: longitude scaled by the cosine of the mean latitude, as
-        // projectPoiAlongRoute.
-        val kx = cos((a.lat + b.lat) * 0.5 * (PI / 180.0))
-        val dx = (b.lng - a.lng) * kx
-        val dy = b.lat - a.lat
-        val segSq = dx * dx + dy * dy
-        val along = (point.lng - a.lng) * kx * dx + (point.lat - a.lat) * dy
-        val t = if (segSq == 0.0) 0.0 else (along / segSq).coerceIn(0.0, 1.0)
+        val t = nearestFractionOnSegment(point, a, b)
         val segM = cum[k + 1] - cum[k]
         val arc =
             (cum[k] + t * segM).coerceIn(arcs.start, arcs.endInclusive).coerceIn(cum[k], cum[k + 1])
