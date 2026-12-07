@@ -236,7 +236,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun rejoinWanted(): Flow<RejoinTarget?> =
         applicationContext.streamKarooFilesConfig().flatMapLatest { files ->
-            if (!applicationContext.mayReadKarooFiles(files)) {
+            if (!applicationContext.mayReadKarooFiles(files.enabled)) {
                 flowOf(null)
             } else {
                 karooSystem.streamNavigationState().map { nav ->
@@ -267,7 +267,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         ) { config, files, nav ->
             nav.state
                 .followedRoute()
-                ?.takeIf { config.enabled && applicationContext.mayReadKarooFiles(files) }
+                ?.takeIf { config.enabled && applicationContext.mayReadKarooFiles(files.enabled) }
                 ?.let { RouteLine(it.polyline, it.reversed) }
         }
 
@@ -558,11 +558,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                             // Without storage access every piece would come back empty and the
                             // route would end as "no offline map"; not starting leaves it to
                             // the first redraw after access is granted.
-                            if (
-                                applicationContext.mayReadKarooFiles(
-                                    KarooFilesConfig(enabled = inputs.followRoad)
-                                )
-                            ) {
+                            if (applicationContext.mayReadKarooFiles(inputs.followRoad)) {
                                 roadFollower.follow(
                                     route.polyline,
                                     route.reversed,

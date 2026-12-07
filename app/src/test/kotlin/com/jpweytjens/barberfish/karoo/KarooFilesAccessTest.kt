@@ -29,24 +29,24 @@ class KarooFilesAccessTest {
     @Test
     fun with_the_switch_on_a_supported_device_and_both_permissions_it_may() {
         grantStorage()
-        assertTrue(app.mayReadKarooFiles(on, supported = true))
+        assertTrue(app.mayReadKarooFiles(on.enabled, supported = true))
     }
 
     @Test
     fun with_the_switch_off_it_may_not() {
         grantStorage()
-        assertFalse(app.mayReadKarooFiles(off, supported = true))
+        assertFalse(app.mayReadKarooFiles(off.enabled, supported = true))
     }
 
     @Test
     fun on_an_unsupported_device_it_may_not() {
         grantStorage()
-        assertFalse(app.mayReadKarooFiles(on, supported = false))
+        assertFalse(app.mayReadKarooFiles(on.enabled, supported = false))
     }
 
     @Test
     fun without_storage_access_it_may_not() {
-        assertFalse(app.mayReadKarooFiles(on, supported = true))
+        assertFalse(app.mayReadKarooFiles(on.enabled, supported = true))
     }
 
     @Test
@@ -54,7 +54,7 @@ class KarooFilesAccessTest {
         ROAD_DATA_PERMISSIONS.forEach { permission ->
             shadowOf(app).denyPermissions(*ROAD_DATA_PERMISSIONS)
             shadowOf(app).grantPermissions(permission)
-            assertFalse(permission, app.mayReadKarooFiles(on, supported = true))
+            assertFalse(permission, app.mayReadKarooFiles(on.enabled, supported = true))
         }
     }
 
@@ -66,7 +66,7 @@ class KarooFilesAccessTest {
 
     // The help under every road-follow status, against the access answer for the same inputs.
     private fun assertHelpAgreesWithAccess(config: KarooFilesConfig, supported: Boolean) {
-        val may = app.mayReadKarooFiles(config, supported)
+        val may = app.mayReadKarooFiles(config.enabled, supported)
         val case = "on=${config.enabled} supported=$supported granted=${app.hasRoadDataAccess()}"
         RoadFollowStatus.entries.forEach { status ->
             val help = karooFilesHelp(config.enabled, supported, app.hasRoadDataAccess(), status)
