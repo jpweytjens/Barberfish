@@ -55,7 +55,7 @@ private class Road(val points: List<LatLng>) {
      * the road, and must not win a tie.
      */
     fun projectForward(point: LatLng, arcs: ClosedFloatingPointRange<Double>): RoadProjection? {
-        var k = cum.indexOfLast { it <= arcs.start }.coerceIn(0, points.lastIndex - 1)
+        var k = lastIndexAtOrBefore(arcs.start).coerceIn(0, points.lastIndex - 1)
         var best: RoadProjection? = null
         while (k < points.lastIndex && cum[k] <= arcs.endInclusive) {
             val here = nearestOnSegment(point, k, arcs)
@@ -68,6 +68,18 @@ private class Road(val points: List<LatLng>) {
             k++
         }
         return best
+    }
+
+    // The last index i with cum[i] <= arcM; -1 when there is none. A binary search: this runs for
+    // every route point of a piece.
+    private fun lastIndexAtOrBefore(arcM: Double): Int {
+        var lo = 0
+        var hi = cum.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (cum[mid] <= arcM) lo = mid + 1 else hi = mid
+        }
+        return lo - 1
     }
 }
 
