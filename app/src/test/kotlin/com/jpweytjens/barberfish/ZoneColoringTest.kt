@@ -575,13 +575,36 @@ class ZoneColoringTest {
         )
     }
 
-    // Wahoo picks five of its seven colors for five HR zones; a profile with more HR zones gets
-    // the power colors.
+    // A rider who adds a zone keeps every color they had. HSLuv is the exception by design: its
+    // hues shift with the count.
     @Test
-    fun `Wahoo HR zones past five follow the power zones`() {
+    fun `no palette drops a color when a zone is added from five up`() {
+        for (palette in ZonePalette.entries - ZonePalette.HSLUV) {
+            for (isHr in listOf(true, false)) {
+                for (count in DEFAULT_HR_ZONES until MAX_ZONES) {
+                    val missing =
+                        fills(palette, isHr, count) - fills(palette, isHr, count + 1).toSet()
+                    assertEquals(
+                        "$palette isHr=$isHr $count to ${count + 1}",
+                        emptyList<Color>(),
+                        missing,
+                    )
+                }
+            }
+        }
+    }
+
+    // Wahoo Legacy picks five of its seven colors for five HR zones, adds the yellow at six, and
+    // from seven matches the power zones.
+    @Test
+    fun `Wahoo Legacy HR zones add yellow at six and match power from seven`() {
         val p = fills(ZonePalette.WAHOO_LEGACY, false, 7)
         assertEquals(listOf(p[0], p[1], p[3], p[5], p[6]), fills(ZonePalette.WAHOO_LEGACY, true, 5))
-        for (count in 6..MAX_ZONES) {
+        assertEquals(
+            listOf(p[0], p[1], p[3], p[4], p[5], p[6]),
+            fills(ZonePalette.WAHOO_LEGACY, true, 6),
+        )
+        for (count in 7..MAX_ZONES) {
             assertEquals(
                 "$count zones",
                 fills(ZonePalette.WAHOO_LEGACY, false, count),

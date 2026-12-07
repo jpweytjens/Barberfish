@@ -198,7 +198,8 @@ internal val wahooLegacyPowerSelection =
         listOf(0, 1, 2, 3, 4, 5, 6, 6, 6),
     )
 
-// Up to five HR zones take the five-zone subset; from six they follow the power zones.
+// Up to five HR zones take the five-zone subset. Six zones add the yellow and seven the blue,
+// so no color is dropped as zones are added.
 internal val wahooLegacyHrSelection =
     listOf(
         listOf(0),
@@ -206,7 +207,7 @@ internal val wahooLegacyHrSelection =
         listOf(0, 1, 3),
         listOf(0, 1, 3, 5),
         listOf(0, 1, 3, 5, 6),
-        listOf(0, 1, 2, 3, 4, 5),
+        listOf(0, 1, 3, 4, 5, 6),
         listOf(0, 1, 2, 3, 4, 5, 6),
         listOf(0, 1, 2, 3, 4, 5, 6, 6),
         listOf(0, 1, 2, 3, 4, 5, 6, 6, 6),
