@@ -172,20 +172,9 @@ private constructor(
         }
     }
 
-    // The first index i >= 1 with cumDist[i] >= distanceM; cumDist.size when there is none.
-    private fun firstIndexAtOrAfter(distanceM: Double): Int {
-        var lo = 1
-        var hi = cumDist.size
-        while (lo < hi) {
-            val mid = (lo + hi) ushr 1
-            if (cumDist[mid] < distanceM) lo = mid + 1 else hi = mid
-        }
-        return lo
-    }
-
     // Position at [savedM], a distance along the saved line within its bounds.
     private fun positionAtSaved(savedM: Double): LatLng {
-        val i = firstIndexAtOrAfter(savedM).coerceAtMost(points.lastIndex)
+        val i = firstIndexAtOrAfter(cumDist, savedM).coerceAtMost(points.lastIndex)
         val path = paths[i - 1]
         return when {
             savedM <= 0.0 -> joint(0)
@@ -235,7 +224,7 @@ private constructor(
         val s = if (reversed) totalM - rideEnd else rideStart
         val e = if (reversed) totalM - rideStart else rideEnd
         val out = mutableListOf(positionAtSaved(s))
-        var i = firstIndexAtOrAfter(s)
+        var i = firstIndexAtOrAfter(cumDist, s)
         while (i < cumDist.size) {
             out += roadPointsInside(i - 1, s, e)
             if (cumDist[i] >= e) break

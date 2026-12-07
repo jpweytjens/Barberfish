@@ -155,7 +155,7 @@ internal fun extractSubPolyline(
  * binary search, since cumDist is non-decreasing: route-length work per call would make every
  * per-piece and per-chevron lookup O(N).
  */
-private fun firstIndexAtOrAfter(cumDist: DoubleArray, distanceM: Double): Int {
+internal fun firstIndexAtOrAfter(cumDist: DoubleArray, distanceM: Double): Int {
     var lo = 1
     var hi = cumDist.size
     while (lo < hi) {
