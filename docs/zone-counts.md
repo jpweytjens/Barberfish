@@ -2,7 +2,7 @@
 
 Every palette colors every zone, however many zones the profile has. A Karoo profile holds one to nine power zones and as many HR zones, set under [Training Metrics](https://support.hammerhead.io/hc/en-us/articles/25214766329499-Karoo-OS-Training-Metrics). A palette with enough colors adds one for each zone added. A palette that runs out repeats its top color.
 
-Each chart shows one palette from five to nine zones. A column is one color, so a color keeps its column as zones are added and the zone numbers shift around it. Columns without a color code on top repeat the top color.
+Each chart shows one palette from five to nine zones. A column is one color, so a color keeps its column as zones are added and the zone numbers shift around it. Columns without a color code on top repeat the top color. With fewer than five zones a palette uses some of its five-zone colors.
 
 ## Karoo
 
@@ -49,7 +49,3 @@ Intervals.icu colors up to seven zones, the same for power and HR.
 ![](palettes/palette-zones-hsluv.svg)
 
 HSLuv has no fixed list of colors. It spreads as many hues as there are zones evenly between the same two ends, so every zone has its own color at every count and the colors in between shift with the count.
-
-## Fewer than five zones
-
-A palette uses some of its five-zone colors, and HSLuv again spreads its hues over the zones there are. Intervals.icu leaves out its teal below five zones, as its site does.
