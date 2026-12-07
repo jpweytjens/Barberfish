@@ -13,7 +13,7 @@ enum class ZonePalette(val label: String) {
     @JsonNames("SURGEONFISH") BARBERFISH("Barberfish"),
     WAHOO_GEN3("Wahoo"),
     // The only Wahoo palette before the Wahoo app's colors were added, stored as WAHOO.
-    @SerialName("WAHOO") WAHOO_LEGACY("Wahoo Legacy"),
+    @SerialName("WAHOO") WAHOO_LEGACY("Wahoo (legacy)"),
     INTERVALS("Intervals.icu"),
     ZWIFT("Zwift"),
     HSLUV("HSLuv"),

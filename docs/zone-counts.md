@@ -22,7 +22,7 @@ Barberfish makes the Karoo's choices up to seven zones, with its own colors. Eig
 
 The Wahoo app adds its orange at six zones and its teal at seven. Past seven the red repeats.
 
-## Wahoo Legacy
+## Wahoo (legacy)
 
 | Power | HR |
 | ----- | -- |

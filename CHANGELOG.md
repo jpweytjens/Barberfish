@@ -18,7 +18,7 @@ Fields:
 
 Zone colors:
 - Up to nine power or HR zones, the most a Karoo profile holds, are colored. Karoo, Barberfish and HSLuv have a color of their own for each zone, and HSLuv's five HR zones shift a little as a result
-- New Wahoo palette with the colors of the Wahoo app. The earlier one is now Wahoo Legacy, and stays selected if you had chosen it
+- New Wahoo palette with the colors of the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you had chosen it
 
 Grade map and Overview:
 - Both now follow a route to a dropped pin or POI, as the HUD profile already did
@@ -264,5 +264,5 @@ Glance removed; pure RemoteViews with IBM Plex Sans Condensed headers, native fo
 ## 1.0
 Initial release with 15 data fields for power, heart rate, speed, time, navigation, and daylight — all with zone coloring and native Karoo styling.
 - HR zones above the fifth and power zones above the seventh showed white. Thanks to bartTC
-- The Karoo, Intervals.icu, Zwift and Wahoo Legacy palettes now show the colors of their own apps
+- The Karoo, Intervals.icu, Zwift and Wahoo (legacy) palettes now show the colors of their own apps
 - The Karoo grade palette has its two greens in the Karoo's order, the lighter one on the gentlest climbs
