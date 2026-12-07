@@ -575,20 +575,40 @@ class ZoneColoringTest {
         )
     }
 
-    // Wahoo and HSLuv pick five of their seven colors for five HR zones; a profile with more HR
-    // zones gets the power colors.
+    // Wahoo picks five of its seven colors for five HR zones; a profile with more HR zones gets
+    // the power colors.
     @Test
-    fun `HR zones past five follow the power zones`() {
-        for (palette in listOf(ZonePalette.WAHOO, ZonePalette.HSLUV)) {
-            val p = fills(palette, false, 7)
-            assertEquals("$palette", listOf(p[0], p[1], p[3], p[5], p[6]), fills(palette, true, 5))
-            for (count in 6..MAX_ZONES) {
-                assertEquals(
-                    "$palette $count",
-                    fills(palette, false, count),
-                    fills(palette, true, count),
-                )
-            }
+    fun `Wahoo HR zones past five follow the power zones`() {
+        val p = fills(ZonePalette.WAHOO, false, 7)
+        assertEquals(listOf(p[0], p[1], p[3], p[5], p[6]), fills(ZonePalette.WAHOO, true, 5))
+        for (count in 6..MAX_ZONES) {
+            assertEquals(
+                "$count zones",
+                fills(ZonePalette.WAHOO, false, count),
+                fills(ZonePalette.WAHOO, true, count),
+            )
+        }
+    }
+
+    // HSLuv spreads n hues evenly over one arc, so its colors shift with the zone count and
+    // every zone has its own color at every count. Both ends of the arc stay fixed.
+    @Test
+    fun `HSLuv spreads its hues evenly for each zone count`() {
+        fun hex(vararg rgb: Long) = rgb.map { Color(0xFF000000 or it) }
+        assertEquals(
+            hex(0x9395A1, 0x00A5B8, 0x00AA86, 0x71A500, 0xBB9000, 0xFF5F68, 0xFF41DF),
+            fills(ZonePalette.HSLUV, false, 7),
+        )
+        assertEquals(
+            hex(0x9395A1, 0x00A8A0, 0x71A500, 0xE17C00, 0xFF41DF),
+            fills(ZonePalette.HSLUV, true, 5),
+        )
+        for (count in 2..MAX_ZONES) {
+            val colors = fills(ZonePalette.HSLUV, false, count)
+            assertEquals("$count zones", colors, fills(ZonePalette.HSLUV, true, count))
+            assertEquals("$count zones", count, colors.distinct().size)
+            assertEquals("$count zones", Color(0xFF9395A1), colors.first())
+            assertEquals("$count zones", Color(0xFFFF41DF), colors.last())
         }
     }
 
