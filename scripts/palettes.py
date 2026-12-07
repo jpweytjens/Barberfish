@@ -51,7 +51,7 @@ BLACK = "#000000"
 MIN_LC = 45.0
 
 POWER_ZONE_LABELS = [f"Z{i}" for i in range(1, 8)]
-HR_ZONE_LABELS = [f"Z{i}" for i in range(1, 8)]
+HR_ZONE_LABELS = [f"Z{i}" for i in range(1, 6)]
 
 # Legacy alias — pre-existing scripts referenced KAROO_DARK as the contrast
 # background. Kept for compatibility.

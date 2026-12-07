@@ -22,15 +22,17 @@ Each palette below is shown in three rows: Text mode on the light theme, Text mo
 | Karoo         | ![](palettes/palette-power-karoo.svg)     | ![](palettes/palette-hr-karoo.svg)     |
 | Barberfish    | ![](palettes/palette-power-barberfish.svg) | ![](palettes/palette-hr-barberfish.svg) |
 | Wahoo         | ![](palettes/palette-power-wahoo.svg)     | ![](palettes/palette-hr-wahoo.svg)     |
+| Wahoo Legacy  | ![](palettes/palette-power-wahoo-legacy.svg) | ![](palettes/palette-hr-wahoo-legacy.svg) |
 | Zwift         | ![](palettes/palette-power-zwift.svg)     | ![](palettes/palette-hr-zwift.svg)     |
 | Intervals.icu | ![](palettes/palette-power-intervals.svg) | ![](palettes/palette-hr-intervals.svg) |
 | HSLuv         | ![](palettes/palette-power-hsluv.svg)     | ![](palettes/palette-hr-hsluv.svg)     |
 
-HR palettes have seven colors. With five HR zones you see the first five; Zones 6
-and 7, for seven-zone models such as Joe Friel's (Intervals.icu's default), continue
-toward purple, the way the power palettes end. Intervals.icu uses its own Zone 6 and 7
-colors, as it does for HR. A profile with more zones than colors shows the extra zones
-in the last color.
+The table shows seven power zones and five HR zones, the Karoo's defaults. A profile
+with another number of zones still gets a color for every zone, and
+[Zone counts](zone-counts.md) charts each palette from five to nine.
+
+Wahoo is the palette of the Wahoo app and the ELEMNT computers set up with it. Wahoo
+Legacy is the palette of the older ELEMNT app.
 
 The Barberfish zone palette is its grade gradient sliced the way Karoo's is:
 the flat band is Zone 1 and the six climb bands are Zones 2 to 7, with HR taking
@@ -72,7 +74,7 @@ colors the flat band only where it spans zero.
 
 A grade palette is read at a glance, at speed, and what matters is that neighbouring bands look different: 8 and 11 per cent told apart by color before the number is read. Palettes made for a phone or a website often stack their steepest bands as ever darker reds, and two darks side by side read as one. Perceptual color spaces measure color by how it looks rather than how a screen mixes it, so equal steps in grade can get equally visible steps in color. Three of the palettes above use that idea.
 
-HSLuv, built in the [HSLuv](https://www.hsluv.org/) space and the strictest of the four, steps its brightness evenly from a cool grey through green to reddish pink over seven climb bands spaced like Garmin's categories, with no descent side. Made to read on either theme, it is the one palette that renders the same in Text and Fill, day and night.
+HSLuv, built in the [HSLuv](https://www.hsluv.org/) space and the strictest of the four, steps its brightness evenly from a cool grey through green to reddish pink over seven climb bands spaced like Garmin's categories, with no descent side. Made to read on either theme, it is the one palette that renders the same in Text and Fill, day and night. As a zone palette it spreads its hues evenly over the zones a profile has, so its five HR zones and seven power zones share only their two ends.
 
 Turbo is [Google's rainbow colormap](https://research.google/blog/turbo-an-improved-rainbow-colormap-for-visualization/), tuned so no two steps blur: ten bands from deep blue at -9 per cent through green on the flat to red at 15 and beyond, close to Garmin's climb progression with a descent side added.
 
@@ -80,7 +82,7 @@ Barberfish, the house palette, runs the hazard scale riders already read, green,
 
 ## Text mode: auto contrast-tuning
 
-Some brand colors were never meant to be read as text: Wahoo's navy Z2 is
+Some brand colors were never meant to be read as text: Wahoo Legacy's navy Z2 is
 nearly invisible on the dark ride screen, and colors made for dark
 backgrounds (yellows, light greens, pale grays) wash out in light mode.
 Barberfish shifts each affected color's lightness just far enough to pass as
@@ -114,3 +116,15 @@ the value instead, contrast-tuned per theme like the palettes above.
 | --------------------- | -------------------------------------------- |
 | Target (30 km/h)      | ![](palettes/threshold-legend-target.svg)    |
 | Range (20 to 30 km/h) | ![](palettes/threshold-legend-range.svg)     |
+
+## Where the colors come from
+
+| Palette       | Source                                                                 |
+| ------------- | ---------------------------------------------------------------------- |
+| Karoo         | The zone editor on a Karoo 3, December 2026                            |
+| Wahoo         | [Wahoo's guide to zones in the Wahoo app](https://support.wahoofitness.com/hc/en-us/articles/14466728076178-HR-Power-and-Pace-zones-Wahoo-app) |
+| Wahoo Legacy  | The ELEMNT app's zones, as shown in a [TrainerRoad forum post](https://www.trainerroad.com/forum/t/wahoo-elemnt-bolt-v2-color/59095/168) |
+| Zwift         | The zone colors on [zwift.com](https://www.zwift.com/)                 |
+| Intervals.icu | The zone colors on [intervals.icu](https://intervals.icu/)             |
+
+Barberfish and HSLuv are built rather than borrowed, as described under [Perceptually uniform palettes](#perceptually-uniform-palettes).
