@@ -71,7 +71,7 @@ internal class RoadFollower(
     fun follow(routePolyline: String, reversed: Boolean, riderM: Double) {
         val route = RouteLine(routePolyline, reversed)
         synchronized(lock) {
-            if (current != null && followed == route) return
+            if (followed == route) return
             val token = Any()
             reset(token, route)
             job = scope.launch {
