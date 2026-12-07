@@ -30,7 +30,14 @@ android {
         // Karoos run, and not for the emulator types it also ships. Lint asks for x86_64 for
         // ChromeOS, where a Karoo extension never runs.
         //noinspection ChromeOsAbiSupport
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        val roadMatchingAbis = listOf("arm64-v8a", "armeabi-v7a")
+        ndk { abiFilters += roadMatchingAbis }
+        // The app reads the same list to tell whether a device can load the engine.
+        buildConfigField(
+            "String[]",
+            "ROAD_MATCHING_ABIS",
+            roadMatchingAbis.joinToString(prefix = "{", postfix = "}") { "\"$it\"" },
+        )
         // Update channel: the Karoo polls this manifest for new versions.
         // Beta builds override it via MANIFEST_URL to point at the betafish repo.
         manifestPlaceholders["manifestUrl"] = System.getenv("MANIFEST_URL")
