@@ -2,8 +2,8 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.MAX_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.zoneFieldColor
 import com.jpweytjens.barberfish.datatype.shared.zoneFieldLiveFlow
@@ -44,7 +44,8 @@ class HRZoneField(private val karooSystem: KarooSystemService) :
             val raw =
                 (state as StreamState.Streaming).dataPoint.values[DataType.Field.HR_ZONE]
                     ?: return FieldState.notAvailable(LABEL, iconRes)
-            val zoneInt = raw.toInt().coerceIn(1, zoneLimit(profile.heartRateZones, MAX_HR_ZONES))
+            val zoneInt =
+                raw.toInt().coerceIn(1, zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES))
             val value =
                 when (displayMode) {
                     ZoneDisplayMode.INTEGER -> zoneInt.toString()
@@ -67,7 +68,7 @@ class HRZoneField(private val karooSystem: KarooSystemService) :
         ): List<FieldState> =
             PreviewRide.hrZone.map { raw ->
                 val zoneInt =
-                    raw.toInt().coerceIn(1, zoneLimit(profile.heartRateZones, MAX_HR_ZONES))
+                    raw.toInt().coerceIn(1, zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES))
                 val value =
                     when (cfg.zoneDisplayMode) {
                         ZoneDisplayMode.INTEGER -> zoneInt.toString()

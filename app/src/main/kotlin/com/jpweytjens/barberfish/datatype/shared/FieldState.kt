@@ -110,7 +110,8 @@ fun zoneFieldColor(
     else
         FieldColor.Zone(
             zone,
-            (if (isHr) profile.heartRateZones else profile.powerZones).size.coerceAtLeast(1),
+            if (isHr) zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES)
+            else zoneLimit(profile.powerZones, DEFAULT_POWER_ZONES),
             if (isHr) zones.hrPalette else zones.powerPalette,
             isHr = isHr,
         )
