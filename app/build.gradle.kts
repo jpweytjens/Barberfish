@@ -29,8 +29,8 @@ android {
         // The road matching engine is native code. Package it for the two processor types the
         // Karoos run, and not for the emulator types it also ships. Lint asks for x86_64 for
         // ChromeOS, where a Karoo extension never runs.
-        //noinspection ChromeOsAbiSupport
         val roadMatchingAbis = listOf("arm64-v8a", "armeabi-v7a")
+        //noinspection ChromeOsAbiSupport
         ndk { abiFilters += roadMatchingAbis }
         // The app reads the same list to tell whether a device can load the engine.
         buildConfigField(
