@@ -14,6 +14,13 @@ Easier to read:
 Fields:
 - Profile and Overview say No route when no route is loaded, where they used to stay blank
 
+Zone colors:
+- Power and HR zones get a color for any number of zones, up to the Karoo's nine. Zones above the fifth for HR, or the seventh for power, used to show white. Thanks to bartTC
+- The Karoo palette now uses the Karoo's own colors, for zones and for grade, and adds colors the way the Karoo does as a profile gains zones
+- New Wahoo palette with the colors of the Wahoo app. The palette that had the name is now Wahoo Legacy, and it stays selected if you had chosen it
+- Barberfish and HSLuv have a color of their own for every zone up to nine. HSLuv's five HR zones shift a little as a result
+- Intervals.icu, Zwift and Wahoo Legacy match their apps more closely. Where a palette has fewer colors than you have zones, its top color repeats
+
 Grade map and Overview:
 - Both now follow a route to a dropped pin or POI, as the HUD profile already did
 - The grade map has a Width setting. Narrow is as thin as the Karoo's route line and leaves the arrows to the Karoo, Medium is the width it had, and Wide also covers the larger arrows the Karoo draws just ahead of you. Thanks to alessandrovalenti for the request.
