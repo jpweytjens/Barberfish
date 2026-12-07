@@ -2219,9 +2219,13 @@ private class InputUnit(
     val keyboardType: KeyboardType,
 )
 
+/** A stored speed as a speed input shows it: display units, one decimal like the speed fields. */
+internal fun formatSpeedInput(valueKph: Double, profile: UserProfile): String =
+    "%.1f".format(Locale.ROOT, ConvertType.SPEED.toDisplay(valueKph, profile))
+
 private fun speedInputUnit(profile: UserProfile) =
     InputUnit(
-        format = { ConvertType.SPEED.toDisplay(it, profile).toString() },
+        format = { formatSpeedInput(it, profile) },
         parse = { ConvertType.SPEED.fromDisplay(it, profile) },
         keyboardType = KeyboardType.Decimal,
     )
@@ -2233,6 +2237,13 @@ private val RPM_INPUT_UNIT =
         keyboardType = KeyboardType.Number,
     )
 
+/**
+ * The text a number field stores when it loses focus, or null when the rider left [shown] as it
+ * was. The shown text is rounded for display, so parsing it back would move the stored value: 25
+ * km/h shows as 15.53 mph, which reads back as 24.99 km/h.
+ */
+internal fun textToCommit(shown: String, text: String): String? = text.takeIf { it != shown }
+
 /** A value where 0 means unset and shows as an empty field. */
 @Composable
 private fun NumberInput(
@@ -2241,11 +2252,14 @@ private fun NumberInput(
     placeholder: String,
     onValueChange: (Double) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(if (value == 0.0) "" else unit.format(value)) }
+    val shown = if (value == 0.0) "" else unit.format(value)
+    var text by remember(value) { mutableStateOf(shown) }
     CommitOnFocusLossTextField(
         text = text,
         onTextChange = { text = it },
-        onCommit = { onValueChange(unit.parse(text.toDoubleOrNull() ?: 0.0)) },
+        onCommit = {
+            textToCommit(shown, text)?.let { onValueChange(unit.parse(it.toDoubleOrNull() ?: 0.0)) }
+        },
         placeholder = placeholder,
         keyboardType = unit.keyboardType,
     )
@@ -2259,11 +2273,14 @@ private fun NullableNumberInput(
     placeholder: String,
     onValueChange: (Double?) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(value?.let(unit.format).orEmpty()) }
+    val shown = value?.let(unit.format).orEmpty()
+    var text by remember(value) { mutableStateOf(shown) }
     CommitOnFocusLossTextField(
         text = text,
         onTextChange = { text = it },
-        onCommit = { onValueChange(text.toDoubleOrNull()?.let(unit.parse)) },
+        onCommit = {
+            textToCommit(shown, text)?.let { onValueChange(it.toDoubleOrNull()?.let(unit.parse)) }
+        },
         placeholder = placeholder,
         keyboardType = unit.keyboardType,
     )
