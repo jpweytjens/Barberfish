@@ -252,48 +252,53 @@ internal val zwiftHrSelection =
         listOf(1, 2, 3, 4, 5, 5, 5, 5, 5),
     )
 
-// HSLuv power zones: L=62, S=100, hue starts at 260° with steps of -50° (Z1: S=10)
-internal val hsluvPowerColors =
+// HSLuv zone colors: L=62, S=100, ordered by hue from 260° down through 320°, a 300° arc. The
+// first is the muted Zone 1 (S=10). A profile with n zones gets n hues spread evenly over the
+// arc, so the colors shift with the zone count: seven zones step by 50°, nine by 37.5°. This
+// list holds every hue some count from one to nine uses.
+internal val hsluvZoneColors =
     listOf(
-        Color(0xFF9395A1), // Z1 Recovery       (h=260° s=10  l=62)
-        Color(0xFF00A5B8), // Z2 Endurance      (h=210° s=100 l=62)
-        Color(0xFF00AA86), // Z3 Tempo          (h=160° s=100 l=62)
-        Color(0xFF71A500), // Z4 Threshold      (h=110° s=100 l=62)
-        Color(0xFFBB9000), // Z5 VO₂max         (h= 60° s=100 l=62)
-        Color(0xFFFF5F68), // Z6 Anaerobic      (h= 10° s=100 l=62)
-        Color(0xFFFF41DF), // Z7 Neuromuscular  (h=320° s=100 l=62)
+        Color(0xFF9395A1), // h=260° s=10
+        Color(0xFF00A3C6), // h=222.5°
+        Color(0xFF00A4C0), // h=217.1°
+        Color(0xFF00A5B8), // h=210°
+        Color(0xFF00A6AE), // h=200°
+        Color(0xFF00A8A0), // h=185°
+        Color(0xFF00A996), // h=174.3°
+        Color(0xFF00AA86), // h=160°
+        Color(0xFF00AB72), // h=147.5°
+        Color(0xFF00AC5F), // h=140°
+        Color(0xFF00AE39), // h=131.4°
+        Color(0xFF71A500), // h=110°
+        Color(0xFF979C00), // h=88.6°
+        Color(0xFFA39900), // h=80°
+        Color(0xFFAC9500), // h=72.5°
+        Color(0xFFBB9000), // h=60°
+        Color(0xFFCE8700), // h=45.7°
+        Color(0xFFE17C00), // h=35°
+        Color(0xFFFF632F), // h=20°
+        Color(0xFFFF5F68), // h=10°
+        Color(0xFFFF5C7F), // h=2.9°
+        Color(0xFFFF598E), // h=357.5°
+        Color(0xFFFF41DF), // h=320°
     )
 
-// HSLuv HR zones: Z1, Z2, Z4, Z6, Z7 from the power palette (Wahoo-style selection)
-internal val hsluvHrColors = listOf(0, 1, 3, 5, 6).map { hsluvPowerColors[it] }
-
-// Power zones take the colors in order.
-internal val hsluvPowerSelection =
+internal val hsluvZoneSelection =
     listOf(
         listOf(0),
-        listOf(0, 1),
-        listOf(0, 1, 2),
-        listOf(0, 1, 2, 3),
-        listOf(0, 1, 2, 3, 4),
-        listOf(0, 1, 2, 3, 4, 5),
-        listOf(0, 1, 2, 3, 4, 5, 6),
-        listOf(0, 1, 2, 3, 4, 5, 6, 6),
-        listOf(0, 1, 2, 3, 4, 5, 6, 6, 6),
+        listOf(0, 22),
+        listOf(0, 11, 22),
+        listOf(0, 7, 15, 22),
+        listOf(0, 5, 11, 17, 22),
+        listOf(0, 4, 9, 13, 18, 22),
+        listOf(0, 3, 7, 11, 15, 19, 22),
+        listOf(0, 2, 6, 10, 12, 16, 20, 22),
+        listOf(0, 1, 5, 8, 11, 14, 17, 21, 22),
     )
 
-// Up to five HR zones take the five-zone subset; from six they follow the power zones.
-internal val hsluvHrSelection =
-    listOf(
-        listOf(0),
-        listOf(0, 1),
-        listOf(0, 1, 3),
-        listOf(0, 1, 3, 5),
-        listOf(0, 1, 3, 5, 6),
-        listOf(0, 1, 2, 3, 4, 5),
-        listOf(0, 1, 2, 3, 4, 5, 6),
-        listOf(0, 1, 2, 3, 4, 5, 6, 6),
-        listOf(0, 1, 2, 3, 4, 5, 6, 6, 6),
-    )
+// The seven- and five-zone rows by name, for the grade bands and the palette previews.
+internal val hsluvPowerColors = listOf(0, 3, 7, 11, 15, 19, 22).map { hsluvZoneColors[it] }
+internal val hsluvHrColors = listOf(0, 5, 11, 17, 22).map { hsluvZoneColors[it] }
 
 // Readable palettes: HSLuv-corrected to |Lc| ≥ 45 against the datafield
 // background. Dark variants target #000000 (night mode); Light variants
@@ -480,7 +485,7 @@ private fun zonePaletteColors(
                     zwiftPowerColorsReadableDark,
                     zwiftPowerColorsReadableLight,
                 )
-            ZonePalette.HSLUV -> Triple(hsluvPowerColors, hsluvPowerColors, hsluvPowerColors)
+            ZonePalette.HSLUV -> Triple(hsluvZoneColors, hsluvZoneColors, hsluvZoneColors)
         }
     return when {
         !readable -> fill
@@ -496,7 +501,7 @@ internal fun zoneSelection(palette: ZonePalette, isHr: Boolean): List<List<Int>>
         ZonePalette.WAHOO -> if (isHr) wahooHrSelection else wahooPowerSelection
         ZonePalette.INTERVALS -> intervalsZoneSelection
         ZonePalette.ZWIFT -> if (isHr) zwiftHrSelection else zwiftPowerSelection
-        ZonePalette.HSLUV -> if (isHr) hsluvHrSelection else hsluvPowerSelection
+        ZonePalette.HSLUV -> hsluvZoneSelection
     }
 
 // The color of [zone] in a profile with [count] zones. A profile with more zones than the
