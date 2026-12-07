@@ -22,7 +22,7 @@ Each palette below is shown in three rows: Text mode on the light theme, Text mo
 | Karoo         | ![](palettes/palette-power-karoo.svg)     | ![](palettes/palette-hr-karoo.svg)     |
 | Barberfish    | ![](palettes/palette-power-barberfish.svg) | ![](palettes/palette-hr-barberfish.svg) |
 | Wahoo         | ![](palettes/palette-power-wahoo.svg)     | ![](palettes/palette-hr-wahoo.svg)     |
-| Wahoo Legacy  | ![](palettes/palette-power-wahoo-legacy.svg) | ![](palettes/palette-hr-wahoo-legacy.svg) |
+| Wahoo (legacy)  | ![](palettes/palette-power-wahoo-legacy.svg) | ![](palettes/palette-hr-wahoo-legacy.svg) |
 | Zwift         | ![](palettes/palette-power-zwift.svg)     | ![](palettes/palette-hr-zwift.svg)     |
 | Intervals.icu | ![](palettes/palette-power-intervals.svg) | ![](palettes/palette-hr-intervals.svg) |
 | HSLuv         | ![](palettes/palette-power-hsluv.svg)     | ![](palettes/palette-hr-hsluv.svg)     |
@@ -31,7 +31,7 @@ The table shows seven power zones and five HR zones, the Karoo's defaults. A pro
 with another number of zones still gets a color for every zone, and
 [Zone counts](zone-counts.md) charts each palette from five to nine.
 
-Wahoo is the palette of the Wahoo app. Wahoo Legacy is the palette of the older
+Wahoo is the palette of the Wahoo app. Wahoo (legacy) is the palette of the older
 ELEMNT app.
 
 The Barberfish zone palette is its grade gradient sliced the way Karoo's is:
@@ -82,7 +82,7 @@ Barberfish, the house palette, runs the hazard scale riders already read, green,
 
 ## Text mode: auto contrast-tuning
 
-Some brand colors were never meant to be read as text: Wahoo Legacy's navy Z2 is
+Some brand colors were never meant to be read as text: the navy Z2 of Wahoo (legacy) is
 nearly invisible on the dark ride screen, and colors made for dark
 backgrounds (yellows, light greens, pale grays) wash out in light mode.
 Barberfish shifts each affected color's lightness just far enough to pass as
@@ -123,7 +123,7 @@ the value instead, contrast-tuned per theme like the palettes above.
 | ------------- | ---------------------------------------------------------------------- |
 | Karoo         | The zone editor on a Karoo 3, December 2026                            |
 | Wahoo         | [Wahoo's guide to zones in the Wahoo app](https://support.wahoofitness.com/hc/en-us/articles/14466728076178-HR-Power-and-Pace-zones-Wahoo-app) |
-| Wahoo Legacy  | The ELEMNT app's zones, as shown in a [TrainerRoad forum post](https://www.trainerroad.com/forum/t/wahoo-elemnt-bolt-v2-color/59095/168) |
+| Wahoo (legacy)  | The ELEMNT app's zones, as shown in a [TrainerRoad forum post](https://www.trainerroad.com/forum/t/wahoo-elemnt-bolt-v2-color/59095/168) |
 | Zwift         | The zone colors on [zwift.com](https://www.zwift.com/)                 |
 | Intervals.icu | The zone colors on [intervals.icu](https://intervals.icu/)             |
 

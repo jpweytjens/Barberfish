@@ -2088,7 +2088,7 @@ private fun zonePaletteLabel(palette: ZonePalette) =
         ZonePalette.KAROO -> "Karoo"
         ZonePalette.BARBERFISH -> "Barberfish"
         ZonePalette.WAHOO_GEN3 -> "Wahoo"
-        ZonePalette.WAHOO_LEGACY -> "Wahoo Legacy"
+        ZonePalette.WAHOO_LEGACY -> "Wahoo (legacy)"
         ZonePalette.INTERVALS -> "Intervals.icu"
         ZonePalette.ZWIFT -> "Zwift"
         ZonePalette.HSLUV -> "HSLuv"
