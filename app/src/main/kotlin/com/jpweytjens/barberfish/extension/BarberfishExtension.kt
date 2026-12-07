@@ -882,6 +882,8 @@ internal data class GradeMapConfigInputs(
             skipBands = tuning.skipBands,
             climbEdge = tuning.climbEdge,
             descentEdge = tuning.descentEdge,
+            // The hashes below read 0 for a missing route, and so does an empty polyline.
+            hasRoute = route != null,
             routeElevationHash = route?.elevationPolyline?.hashCode() ?: 0,
             routePolylineHash = route?.polyline?.hashCode() ?: 0,
             // Climbs stay out of the signature: buildGradeMapSpecs colours from the
@@ -907,6 +909,7 @@ internal data class GradeMapConfigSignature(
     val skipBands: Int,
     val climbEdge: Double?,
     val descentEdge: Double?,
+    val hasRoute: Boolean,
     val routeElevationHash: Int,
     val routePolylineHash: Int,
     val reversed: Boolean,
