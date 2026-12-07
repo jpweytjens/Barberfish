@@ -1219,6 +1219,10 @@ class MainActivity : ComponentActivity() {
                         onToggle = { mapExpanded = !mapExpanded },
                     ) {
                         var gradeMapExpanded by remember { mutableStateOf(false) }
+                        val saveGradeMap: suspend (GradeMapConfig) -> Unit = { updated ->
+                            gradeMapConfig = updated
+                            saveGradeMapConfig(updated)
+                        }
                         GradeMapCard(
                             config = gradeMapConfig,
                             sparklineConfig = fieldSparklineConfig,
@@ -1226,13 +1230,9 @@ class MainActivity : ComponentActivity() {
                             selected = gradeMapExpanded,
                             onSelect = { gradeMapExpanded = !gradeMapExpanded },
                             onUpdate = { updated ->
-                                gradeMapConfig = updated
-                                lifecycleScope.launch { saveGradeMapConfig(updated) }
+                                lifecycleScope.launch { saveGradeMap(updated) }
                             },
-                            save = { updated ->
-                                gradeMapConfig = updated
-                                saveGradeMapConfig(updated)
-                            },
+                            save = saveGradeMap,
                         )
                     } // end Map
 
