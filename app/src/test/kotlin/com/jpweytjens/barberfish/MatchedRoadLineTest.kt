@@ -10,6 +10,7 @@ import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -274,5 +275,7 @@ class MatchedRoadLineTest {
         assertEquals(line4, before.pointsBetween(0.0, 300.0))
         // A null entry leaves a chord that already follows the road as it is.
         assertEquals(3, after.with(1, listOf(null)).followingChords)
+        // Nothing replaced gives the line itself, so its collectors see no new snapshot.
+        assertSame(after, after.with(1, listOf(null)))
     }
 }

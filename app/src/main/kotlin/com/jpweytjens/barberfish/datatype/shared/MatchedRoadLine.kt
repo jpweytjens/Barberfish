@@ -151,9 +151,11 @@ private constructor(
 
     /**
      * The same line with the chords from [firstChord] on taking [chordRoads]. A null entry leaves
-     * its chord as it is. The result does not depend on the order of calls on different chords.
+     * its chord as it is, and all null gives this line itself. The result does not depend on the
+     * order of calls on different chords.
      */
     fun with(firstChord: Int, chordRoads: List<List<LatLng>?>): MatchedRoadLine {
+        if (chordRoads.all { it == null }) return this
         val next = roads.copyOf()
         chordRoads.forEachIndexed { n, road ->
             if (road != null && firstChord + n in next.indices) next[firstChord + n] = road
