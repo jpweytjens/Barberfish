@@ -59,13 +59,13 @@ internal const val MAX_HR_ZONES = 7
 // Karoo power zones (7 zones, low to high)
 internal val karooPowerColors =
     listOf(
-        Color(0xFF1A8C3A), // Zone 1 – Active Recovery   (dark green)
-        Color(0xFF40D078), // Zone 2 – Endurance         (mint green)
-        Color(0xFFF0D800), // Zone 3 – Tempo             (yellow)
-        Color(0xFFF08868), // Zone 4 – Lactate Threshold (salmon)
-        Color(0xFFF06020), // Zone 5 – VO2 Max           (orange)
-        Color(0xFFD01020), // Zone 6 – Anaerobic         (red)
-        Color(0xFF9020A0), // Zone 7 – Neuromuscular     (purple)
+        Color(0xFF00B988), // Zone 1 – Active Recovery   (green)
+        Color(0xFF60EEB2), // Zone 2 – Endurance         (mint green)
+        Color(0xFFFFF500), // Zone 3 – Tempo             (yellow)
+        Color(0xFFFB8C65), // Zone 4 – Lactate Threshold (salmon)
+        Color(0xFFFE581F), // Zone 5 – VO2 Max           (orange)
+        Color(0xFFD60404), // Zone 6 – Anaerobic         (red)
+        Color(0xFFB700A2), // Zone 7 – Neuromuscular     (purple)
     )
 
 // Karoo HR zones — the [0,1,2,3,5] subset of power the readable variants also use, then power's
@@ -165,13 +165,13 @@ internal val hsluvHrColors =
 // corrected the same way (adjust_for_readability in scripts/palettes.py).
 internal val karooPowerColorsReadableDark =
     listOf(
-        Color(0xFF22AA48), // Zone 1 – Active Recovery   (dark green)
-        Color(0xFF40D078), // Zone 2 – Endurance         (mint green)
-        Color(0xFFF0D800), // Zone 3 – Tempo             (yellow)
-        Color(0xFFF08868), // Zone 4 – Lactate Threshold (salmon)
-        Color(0xFFF86421), // Zone 5 – VO2 Max           (orange)
-        Color(0xFFFC5C61), // Zone 6 – Anaerobic         (red)
-        Color(0xFFDE5AF3), // Zone 7 – Neuromuscular     (purple)
+        Color(0xFF00B988), // Zone 1 – Active Recovery   (green)
+        Color(0xFF60EEB2), // Zone 2 – Endurance         (mint green)
+        Color(0xFFFFF500), // Zone 3 – Tempo             (yellow)
+        Color(0xFFFB8C65), // Zone 4 – Lactate Threshold (salmon)
+        Color(0xFFFE5D2C), // Zone 5 – VO2 Max           (orange), was #FE581F
+        Color(0xFFFE5A5A), // Zone 6 – Anaerobic         (red), was #D60404
+        Color(0xFFFF26E3), // Zone 7 – Neuromuscular     (purple), was #B700A2
     )
 internal val karooHrColorsReadableDark =
     listOf(0, 1, 2, 3, 5, 6).map { karooPowerColorsReadableDark[it] } + Color(0xFF9586F4)
@@ -229,13 +229,13 @@ internal val zwiftHrColorsReadableDark = zwiftPowerColorsReadableDark.take(6) + 
 
 internal val karooPowerColorsReadableLight =
     listOf(
-        Color(0xFF1A8C3A), // Zone 1 – Active Recovery   (dark green)
-        Color(0xFF3BC16F), // Zone 2 – Endurance         (mint green)
-        Color(0xFFC0AC00), // Zone 3 – Tempo             (yellow)
-        Color(0xFFF08868), // Zone 4 – Lactate Threshold (salmon)
-        Color(0xFFF06020), // Zone 5 – VO2 Max           (orange)
-        Color(0xFFD01020), // Zone 6 – Anaerobic         (red)
-        Color(0xFF9020A0), // Zone 7 – Neuromuscular     (purple)
+        Color(0xFF00B988), // Zone 1 – Active Recovery   (green)
+        Color(0xFF4BBE8E), // Zone 2 – Endurance         (mint green), was #60EEB2
+        Color(0xFFB7AF00), // Zone 3 – Tempo             (yellow), was #FFF500
+        Color(0xFFFB8C65), // Zone 4 – Lactate Threshold (salmon)
+        Color(0xFFFE581F), // Zone 5 – VO2 Max           (orange)
+        Color(0xFFD60404), // Zone 6 – Anaerobic         (red)
+        Color(0xFFB700A2), // Zone 7 – Neuromuscular     (purple)
     )
 internal val karooHrColorsReadableLight =
     listOf(0, 1, 2, 3, 5, 6).map { karooPowerColorsReadableLight[it] } + Color(0xFF481FC2)

@@ -101,7 +101,7 @@ class GradeBandsTest {
                 neutral = NEUTRAL,
                 readable = false,
             )
-        assertEquals(Color(0xFFF08868), c)
+        assertEquals(Color(0xFFFB8C65), c)
     }
 
     // The edge itself is coloured, on both sides. The map rounds a cell's mean grade to 0.01 per
@@ -118,7 +118,7 @@ class GradeBandsTest {
                 neutral = NEUTRAL,
                 readable = false,
             )
-        assertEquals(Color(0xFFF08868), c)
+        assertEquals(Color(0xFFFB8C65), c)
     }
 
     @Test
