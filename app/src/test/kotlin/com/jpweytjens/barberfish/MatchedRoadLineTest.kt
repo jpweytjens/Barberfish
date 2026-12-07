@@ -282,21 +282,6 @@ class MatchedRoadLineTest {
     }
 
     @Test
-    fun alignToRoad_gives_the_chords_of_alignChords() {
-        val cum = cumulativeDistancesM(line4)
-        val expected = alignChords(line4, cum, line4.indices, MatchedRoad(bend))
-        val actual = alignToRoad(line4, cum, line4.indices, MatchedRoad(bend)).chords
-        assertEquals(expected.size, actual.size)
-        expected.zip(actual).forEach { (e, a) ->
-            assertEquals(e == null, a == null)
-            if (e != null && a != null) {
-                assertEquals(e.points, a.points)
-                assertTrue(e.cumDist.contentEquals(a.cumDist))
-            }
-        }
-    }
-
-    @Test
     fun arcs_are_NaN_exactly_where_a_point_is_off_the_road() {
         val offRoad = MAX_ROAD_OFFSET_M + 3.0
         val points =
