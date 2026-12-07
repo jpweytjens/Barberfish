@@ -95,13 +95,13 @@ internal val barberfishHrColors =
 // Wahoo power zones (7 zones, low to high)
 internal val wahooPowerColors =
     listOf(
-        Color(0xFFC0C0C0), // Zone 1 – Recovery Miles    (grey)
-        Color(0xFF253070), // Zone 2 – Foundation Miles  (navy)
-        Color(0xFF4E90CC), // Zone 3 – Endurance Miles   (blue)
-        Color(0xFF48B830), // Zone 4 – Tempo             (green)
-        Color(0xFFF0D818), // Zone 5 – Steady State      (yellow)
-        Color(0xFFE06818), // Zone 6 – Climbing Repeats  (orange)
-        Color(0xFFE03020), // Zone 7 – Power Intervals   (red)
+        Color(0xFFE6E6E8), // Zone 1 – Recovery Miles    (grey)
+        Color(0xFF213665), // Zone 2 – Foundation Miles  (navy)
+        Color(0xFF4394C9), // Zone 3 – Endurance Miles   (blue)
+        Color(0xFF6ED65D), // Zone 4 – Tempo             (green)
+        Color(0xFFF9EB4D), // Zone 5 – Steady State      (yellow)
+        Color(0xFFE96D2D), // Zone 6 – Climbing Repeats  (orange)
+        Color(0xFFE43226), // Zone 7 – Power Intervals   (red)
     )
 
 // Wahoo HR zones — the [0,1,3,5,6] subset of power the readable variants also use. Power ends at
@@ -191,13 +191,13 @@ internal val barberfishHrColorsReadableDark =
 
 internal val wahooPowerColorsReadableDark =
     listOf(
-        Color(0xFFC0C0C0), // Zone 1 – Recovery Miles    (grey)
-        Color(0xFF868FDC), // Zone 2 – Foundation Miles  (navy)
-        Color(0xFF549AD9), // Zone 3 – Endurance Miles   (blue)
-        Color(0xFF48B830), // Zone 4 – Tempo             (green)
-        Color(0xFFF0D818), // Zone 5 – Steady State      (yellow)
-        Color(0xFFED6F1A), // Zone 6 – Climbing Repeats  (orange)
-        Color(0xFFF86159), // Zone 7 – Power Intervals   (red)
+        Color(0xFFE6E6E8), // Zone 1 – Recovery Miles    (grey)
+        Color(0xFF7692E1), // Zone 2 – Foundation Miles  (navy), was #213665
+        Color(0xFF479CD3), // Zone 3 – Endurance Miles   (blue), was #4394C9
+        Color(0xFF6ED65D), // Zone 4 – Tempo             (green)
+        Color(0xFFF9EB4D), // Zone 5 – Steady State      (yellow)
+        Color(0xFFEC6F2E), // Zone 6 – Climbing Repeats  (orange), was #E96D2D
+        Color(0xFFF6635D), // Zone 7 – Power Intervals   (red), was #E43226
     )
 internal val wahooHrColorsReadableDark =
     listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableDark[it] } +
@@ -255,13 +255,13 @@ internal val barberfishHrColorsReadableLight =
 
 internal val wahooPowerColorsReadableLight =
     listOf(
-        Color(0xFFABABAB), // Zone 1 – Recovery Miles    (grey)
-        Color(0xFF253070), // Zone 2 – Foundation Miles  (navy)
-        Color(0xFF4E90CC), // Zone 3 – Endurance Miles   (blue)
-        Color(0xFF48B830), // Zone 4 – Tempo             (green)
-        Color(0xFFC0AC11), // Zone 5 – Steady State      (yellow)
-        Color(0xFFE06818), // Zone 6 – Climbing Repeats  (orange)
-        Color(0xFFE03020), // Zone 7 – Power Intervals   (red)
+        Color(0xFFABABB2), // Zone 1 – Recovery Miles    (grey), was #E6E6E8
+        Color(0xFF213665), // Zone 2 – Foundation Miles  (navy)
+        Color(0xFF4394C9), // Zone 3 – Endurance Miles   (blue)
+        Color(0xFF62BF52), // Zone 4 – Tempo             (green), was #6ED65D
+        Color(0xFFB9AE37), // Zone 5 – Steady State      (yellow), was #F9EB4D
+        Color(0xFFE96D2D), // Zone 6 – Climbing Repeats  (orange)
+        Color(0xFFE43226), // Zone 7 – Power Intervals   (red)
     )
 internal val wahooHrColorsReadableLight =
     listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableLight[it] } +
