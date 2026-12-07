@@ -85,8 +85,8 @@ class ZoneFieldStateTest {
     }
 
     @Test
-    fun `HR Zone without profile zones allows the whole palette`() {
-        assertEquals("7", hrState(7.0, profile(hrZones = 0, powerZones = 0)).primary)
+    fun `HR Zone without profile zones falls back to five zones`() {
+        assertEquals("5", hrState(7.0, profile(hrZones = 0, powerZones = 0)).primary)
     }
 
     @Test

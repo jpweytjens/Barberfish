@@ -117,13 +117,13 @@ import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.BackButtonTint
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.datatype.shared.Grey200
 import com.jpweytjens.barberfish.datatype.shared.Grey400
 import com.jpweytjens.barberfish.datatype.shared.Grey500
-import com.jpweytjens.barberfish.datatype.shared.MAX_HR_ZONES
-import com.jpweytjens.barberfish.datatype.shared.MAX_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.OceanBlue
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
 import com.jpweytjens.barberfish.datatype.shared.RDYLGN_GREEN
@@ -132,13 +132,12 @@ import com.jpweytjens.barberfish.datatype.shared.TextDark
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
-import com.jpweytjens.barberfish.datatype.shared.hrZoneColor
 import com.jpweytjens.barberfish.datatype.shared.mapNeutral
 import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
-import com.jpweytjens.barberfish.datatype.shared.powerZoneColor
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.withDesign
+import com.jpweytjens.barberfish.datatype.shared.zoneColor
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedConfig
@@ -2098,19 +2097,15 @@ private fun zonePaletteLabel(palette: ZonePalette) =
 // color as cell fill with auto-picked text on top via bestTextOnBackground.
 @Composable
 private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean) {
-    val zoneCount = if (isHr) MAX_HR_ZONES else MAX_POWER_ZONES
+    val zoneCount = if (isHr) DEFAULT_HR_ZONES else DEFAULT_POWER_ZONES
     val labels = (1..zoneCount).map { "Z$it" }
     val isNightMode = isSystemInDarkTheme()
     val textColors =
         (1..zoneCount).map { z ->
-            if (isHr) hrZoneColor(z, palette, readable = true, isNightMode = isNightMode)
-            else powerZoneColor(z, palette, readable = true, isNightMode = isNightMode)
+            zoneColor(z, zoneCount, palette, isHr, readable = true, isNightMode = isNightMode)
         }
     val fillColors =
-        (1..zoneCount).map { z ->
-            if (isHr) hrZoneColor(z, palette, readable = false)
-            else powerZoneColor(z, palette, readable = false)
-        }
+        (1..zoneCount).map { z -> zoneColor(z, zoneCount, palette, isHr, readable = false) }
     DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
 }
 
