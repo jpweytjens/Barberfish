@@ -128,13 +128,13 @@ internal val intervalsHrColors = intervalsPowerColors.take(7)
 // Zwift power zones (6 zones; zone 7 reuses zone 6 color)
 internal val zwiftPowerColors =
     listOf(
-        Color(0xFF7B7E80), // Zone 1 – Active Recovery   (grey)
-        Color(0xFF368AF4), // Zone 2 – Endurance         (blue)
-        Color(0xFF59B962), // Zone 3 – Tempo             (green)
-        Color(0xFFF0C649), // Zone 4 – Lactate Threshold (yellow)
-        Color(0xFFF06B45), // Zone 5 – VO2 Max           (orange)
-        Color(0xFFF8431F), // Zone 6 – Anaerobic         (red)
-        Color(0xFFF8431F), // Zone 7 – Neuromuscular     (red, same as zone 6)
+        Color(0xFF7F7F7F), // Zone 1 – Active Recovery   (grey)
+        Color(0xFF2C88FF), // Zone 2 – Endurance         (blue)
+        Color(0xFF56C151), // Zone 3 – Tempo             (green)
+        Color(0xFFFFCE20), // Zone 4 – Lactate Threshold (yellow)
+        Color(0xFFFF652D), // Zone 5 – VO2 Max           (orange)
+        Color(0xFFFF2F00), // Zone 6 – Anaerobic         (red)
+        Color(0xFFFF2F00), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
 
 // Zwift HR zones — the first 6 of the Zwift palette (its Zone 7 repeats Zone 6), then purple
@@ -217,13 +217,13 @@ internal val intervalsHrColorsReadableDark = intervalsPowerColorsReadableDark.ta
 
 internal val zwiftPowerColorsReadableDark =
     listOf(
-        Color(0xFF929698), // Zone 1 – Active Recovery   (grey)
-        Color(0xFF5594F5), // Zone 2 – Endurance         (blue)
-        Color(0xFF59B962), // Zone 3 – Tempo             (green)
-        Color(0xFFF0C649), // Zone 4 – Lactate Threshold (yellow)
-        Color(0xFFF06B45), // Zone 5 – VO2 Max           (orange)
-        Color(0xFFFA604D), // Zone 6 – Anaerobic         (red)
-        Color(0xFFFA604D), // Zone 7 – Neuromuscular     (red, same as zone 6)
+        Color(0xFF959595), // Zone 1 – Active Recovery   (grey), was #7F7F7F
+        Color(0xFF5193FF), // Zone 2 – Endurance         (blue), was #2C88FF
+        Color(0xFF56C151), // Zone 3 – Tempo             (green)
+        Color(0xFFFFCE20), // Zone 4 – Lactate Threshold (yellow)
+        Color(0xFFFF652D), // Zone 5 – VO2 Max           (orange)
+        Color(0xFFFF5A4D), // Zone 6 – Anaerobic         (red), was #FF2F00
+        Color(0xFFFF5A4D), // Zone 7 – Neuromuscular     (red, same as zone 6), was #FF2F00
     )
 internal val zwiftHrColorsReadableDark = zwiftPowerColorsReadableDark.take(6) + Color(0xFFC76DF4)
 
@@ -281,13 +281,13 @@ internal val intervalsHrColorsReadableLight = intervalsPowerColorsReadableLight.
 
 internal val zwiftPowerColorsReadableLight =
     listOf(
-        Color(0xFF7B7E80), // Zone 1 – Active Recovery   (grey)
-        Color(0xFF368AF4), // Zone 2 – Endurance         (blue)
-        Color(0xFF59B962), // Zone 3 – Tempo             (green)
-        Color(0xFFCBA73C), // Zone 4 – Lactate Threshold (yellow)
-        Color(0xFFF06B45), // Zone 5 – VO2 Max           (orange)
-        Color(0xFFF8431F), // Zone 6 – Anaerobic         (red)
-        Color(0xFFF8431F), // Zone 7 – Neuromuscular     (red, same as zone 6)
+        Color(0xFF7F7F7F), // Zone 1 – Active Recovery   (grey)
+        Color(0xFF2C88FF), // Zone 2 – Endurance         (blue)
+        Color(0xFF56C051), // Zone 3 – Tempo             (green), was #56C151
+        Color(0xFFD0A600), // Zone 4 – Lactate Threshold (yellow), was #FFCE20
+        Color(0xFFFF652D), // Zone 5 – VO2 Max           (orange)
+        Color(0xFFFF2F00), // Zone 6 – Anaerobic         (red)
+        Color(0xFFFF2F00), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
 internal val zwiftHrColorsReadableLight = zwiftPowerColorsReadableLight.take(6) + Color(0xFF9B26C7)
 
