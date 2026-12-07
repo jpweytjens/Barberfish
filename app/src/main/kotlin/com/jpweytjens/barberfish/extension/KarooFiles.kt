@@ -8,6 +8,6 @@ import android.content.Context
  * question: nothing starts reading the Karoo's files except through it.
  */
 internal fun Context.mayReadKarooFiles(
-    config: KarooFilesConfig,
+    enabled: Boolean,
     supported: Boolean = roadMatchingSupported(),
-): Boolean = config.enabled && supported && hasRoadDataAccess()
+): Boolean = enabled && supported && hasRoadDataAccess()
