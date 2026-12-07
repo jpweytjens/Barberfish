@@ -51,7 +51,7 @@ BLACK = "#000000"
 MIN_LC = 45.0
 
 POWER_ZONE_LABELS = [f"Z{i}" for i in range(1, 8)]
-HR_ZONE_LABELS = [f"Z{i}" for i in range(1, 6)]
+HR_ZONE_LABELS = [f"Z{i}" for i in range(1, 8)]
 
 # Legacy alias — pre-existing scripts referenced KAROO_DARK as the contrast
 # background. Kept for compatibility.
@@ -257,11 +257,39 @@ def adjust_for_readability(
 
 # `val NAME = REST` — REST may be empty (body on next line), `listOf(...` (body
 # opener on same line), or a derived expression (`PARENT.take(N)` /
-# `listOf(i, j, ...).map { PARENT[it] }`).
+# `listOf(i, j, ...).map { PARENT[it] }`), optionally followed by appended
+# colors (`+ Color(0xFF...)` / `+ listOf(Color(0xFF...), ...)`).
 _VAL_DECL_RE = re.compile(r"^(?:internal|private)\s+val\s+(\w+)\s*=\s*(.*)$")
 _COLOR_RE = re.compile(r"Color\(0xFF([0-9A-Fa-f]{6})\)")
-_TAKE_RE = re.compile(r"^(\w+)\.take\((\d+)\)\s*$")
-_INDEX_MAP_RE = re.compile(r"^listOf\(\s*([\d,\s]+)\)\.map\s*\{\s*(\w+)\[it\]\s*\}\s*$")
+_TAKE_RE = re.compile(r"^(\w+)\.take\((\d+)\)(.*)$")
+_INDEX_MAP_RE = re.compile(
+    r"^listOf\(\s*([\d,\s]+)\)\.map\s*\{\s*(\w+)\[it\]\s*\}(.*)$"
+)
+
+
+def _appended_colors(tail: str) -> list[str]:
+    """Colors appended to a derived palette, e.g. ``+ Color(0xFF...)``."""
+    return [f"#{c.upper()}" for c in _COLOR_RE.findall(tail)]
+
+
+def _join_continuations(lines: list[str]) -> list[str]:
+    """Join expressions that ktfmt wraps after a trailing ``+`` into one line."""
+    out: list[str] = []
+    buf: str | None = None
+    for line in lines:
+        if buf is not None:
+            buf += " " + line.strip()
+            if not buf.rstrip().endswith("+") and buf.count("(") <= buf.count(")"):
+                out.append(buf)
+                buf = None
+            continue
+        if line.rstrip().endswith("+"):
+            buf = line.rstrip()
+            continue
+        out.append(line)
+    if buf is not None:
+        out.append(buf)
+    return out
 
 
 def parse_palettes(path: Path = ZONE_COLORING_KT) -> dict[str, list[str]]:
@@ -282,7 +310,7 @@ def parse_palettes(path: Path = ZONE_COLORING_KT) -> dict[str, list[str]]:
     palettes: dict[str, list[str]] = {}
     current_name: str | None = None
 
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in _join_continuations(path.read_text(encoding="utf-8").splitlines()):
         if current_name is None:
             decl = _VAL_DECL_RE.match(line)
             if not decl:
@@ -300,7 +328,9 @@ def parse_palettes(path: Path = ZONE_COLORING_KT) -> dict[str, list[str]]:
             if take_match:
                 parent, n = take_match.group(1), int(take_match.group(2))
                 if parent in palettes:
-                    palettes[name] = palettes[parent][:n]
+                    palettes[name] = palettes[parent][:n] + _appended_colors(
+                        take_match.group(3)
+                    )
                 continue
 
             idx_match = _INDEX_MAP_RE.match(rest)
@@ -308,7 +338,9 @@ def parse_palettes(path: Path = ZONE_COLORING_KT) -> dict[str, list[str]]:
                 indices = [int(x) for x in idx_match.group(1).split(",") if x.strip()]
                 parent = idx_match.group(2)
                 if parent in palettes:
-                    palettes[name] = [palettes[parent][i] for i in indices]
+                    palettes[name] = [
+                        palettes[parent][i] for i in indices
+                    ] + _appended_colors(idx_match.group(3))
                 continue
 
             if "listOf(" in rest:
@@ -331,7 +363,9 @@ def parse_palettes(path: Path = ZONE_COLORING_KT) -> dict[str, list[str]]:
             if take_match:
                 parent, n = take_match.group(1), int(take_match.group(2))
                 if parent in palettes:
-                    palettes[current_name] = palettes[parent][:n]
+                    palettes[current_name] = palettes[parent][:n] + _appended_colors(
+                        take_match.group(3)
+                    )
                 else:
                     del palettes[current_name]
                 current_name = None
@@ -342,7 +376,9 @@ def parse_palettes(path: Path = ZONE_COLORING_KT) -> dict[str, list[str]]:
                 indices = [int(x) for x in idx_match.group(1).split(",") if x.strip()]
                 parent = idx_match.group(2)
                 if parent in palettes:
-                    palettes[current_name] = [palettes[parent][i] for i in indices]
+                    palettes[current_name] = [
+                        palettes[parent][i] for i in indices
+                    ] + _appended_colors(idx_match.group(3))
                 else:
                     del palettes[current_name]
                 current_name = None

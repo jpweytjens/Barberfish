@@ -26,6 +26,12 @@ Each palette below is shown in three rows: Text mode on the light theme, Text mo
 | Intervals.icu | ![](palettes/palette-power-intervals.svg) | ![](palettes/palette-hr-intervals.svg) |
 | HSLuv         | ![](palettes/palette-power-hsluv.svg)     | ![](palettes/palette-hr-hsluv.svg)     |
 
+HR palettes have seven colors. With five HR zones you see the first five; Zones 6
+and 7, for seven-zone models such as Joe Friel's (Intervals.icu's default), continue
+toward purple, the way the power palettes end. Intervals.icu uses its own Zone 6 and 7
+colors, as it does for HR. A profile with more zones than colors shows the extra zones
+in the last color.
+
 The Barberfish zone palette is its grade gradient sliced the way Karoo's is:
 the flat band is Zone 1 and the six climb bands are Zones 2 to 7, with HR taking
 the same five-zone subset. The grade palettes below describe how that gradient is

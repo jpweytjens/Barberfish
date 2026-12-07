@@ -52,7 +52,9 @@ internal fun bestTextOnBackground(
 }
 
 internal const val MAX_POWER_ZONES = 7
-internal const val MAX_HR_ZONES = 5
+// HR palettes hold seven colors: the five-zone set, then two for the top of seven-zone models
+// (Friel's 5a/5b/5c, Intervals.icu's default). Riders with five zones see the first five only.
+internal const val MAX_HR_ZONES = 7
 
 // Karoo power zones (7 zones, low to high)
 internal val karooPowerColors =
@@ -66,8 +68,10 @@ internal val karooPowerColors =
         Color(0xFF9020A0), // Zone 7 – Neuromuscular     (purple)
     )
 
-// Karoo HR zones (5 zones) — the [0,1,2,3,5] subset of power the readable variants also use
-internal val karooHrColors = listOf(0, 1, 2, 3, 5).map { karooPowerColors[it] }
+// Karoo HR zones — the [0,1,2,3,5] subset of power the readable variants also use, then power's
+// purple (Zone 6) and a deeper violet (Zone 7) for seven-zone models
+internal val karooHrColors =
+    listOf(0, 1, 2, 3, 5, 6).map { karooPowerColors[it] } + Color(0xFF481FC2)
 
 // Barberfish power zones (7 zones) — the Barberfish grade gradient sliced into zones: its flat
 // band is Zone 1, its six climb bands are Zones 2–7. An even-progression sibling of the Karoo
@@ -83,8 +87,10 @@ internal val barberfishPowerColors =
         Color(0xFF7404A8), // Zone 7 – Neuromuscular     (purple)
     )
 
-// Barberfish HR zones (5 zones) — same subset as Karoo (drops Zone 5 and Zone 7)
-internal val barberfishHrColors = listOf(0, 1, 2, 3, 5).map { barberfishPowerColors[it] }
+// Barberfish HR zones — same subset as Karoo (drops Zone 5), then power's purple (Zone 6) and a
+// deeper violet (Zone 7) for seven-zone models
+internal val barberfishHrColors =
+    listOf(0, 1, 2, 3, 5, 6).map { barberfishPowerColors[it] } + Color(0xFF3413C2)
 
 // Wahoo power zones (7 zones, low to high)
 internal val wahooPowerColors =
@@ -98,8 +104,11 @@ internal val wahooPowerColors =
         Color(0xFFE03020), // Zone 7 – Power Intervals   (red)
     )
 
-// Wahoo HR zones (5 zones) — the [0,1,3,5,6] subset of power the readable variants also use
-internal val wahooHrColors = listOf(0, 1, 3, 5, 6).map { wahooPowerColors[it] }
+// Wahoo HR zones — the [0,1,3,5,6] subset of power the readable variants also use. Power ends at
+// red, so Zones 6 and 7 of seven-zone models continue into purple.
+internal val wahooHrColors =
+    listOf(0, 1, 3, 5, 6).map { wahooPowerColors[it] } +
+        listOf(Color(0xFFA62CA2), Color(0xFF761DA8))
 
 // Intervals.icu power zones (7 zones)
 internal val intervalsPowerColors =
@@ -113,8 +122,8 @@ internal val intervalsPowerColors =
         Color(0xFF797388), // Zone 7 – Neuromuscular     (grey-purple)
     )
 
-// Intervals.icu HR zones (5 zones — first 5 of power palette)
-internal val intervalsHrColors = intervalsPowerColors.take(5)
+// Intervals.icu HR zones — the power palette, as Intervals.icu colors its own HR zones
+internal val intervalsHrColors = intervalsPowerColors.take(7)
 
 // Zwift power zones (6 zones; zone 7 reuses zone 6 color)
 internal val zwiftPowerColors =
@@ -128,8 +137,8 @@ internal val zwiftPowerColors =
         Color(0xFFF8431F), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
 
-// Zwift HR zones (5 zones — first 5 of Zwift palette)
-internal val zwiftHrColors = zwiftPowerColors.take(5)
+// Zwift HR zones — the first 6 of the Zwift palette (its Zone 7 repeats Zone 6), then purple
+internal val zwiftHrColors = zwiftPowerColors.take(6) + Color(0xFF9B26C7)
 
 // HSLuv power zones: L=62, S=100, hue starts at 260° with steps of -50° (Z1: S=10)
 internal val hsluvPowerColors =
@@ -143,13 +152,17 @@ internal val hsluvPowerColors =
         Color(0xFFFF41DF), // Z7 Neuromuscular  (h=320° s=100 l=62)
     )
 
-// HSLuv HR zones: Z1, Z2, Z4, Z6, Z7 from the power palette (Wahoo-style selection)
-internal val hsluvHrColors = listOf(0, 1, 3, 5, 6).map { hsluvPowerColors[it] }
+// HSLuv HR zones: Z1, Z2, Z4, Z6, Z7 from the power palette (Wahoo-style selection), then
+// h=290° and h=272° (s=100 l=62) for Zones 6 and 7 of seven-zone models
+internal val hsluvHrColors =
+    listOf(0, 1, 3, 5, 6).map { hsluvPowerColors[it] } +
+        listOf(Color(0xFFCE69FF), Color(0xFF9D82FF))
 
 // Readable palettes: HSLuv-corrected to |Lc| ≥ 45 against the datafield
 // background. Dark variants target #000000 (night mode); Light variants
 // target #FFFFFF (day mode). Pre-computed via scripts/apca_hsluv.py.
-// HR palettes are index subsets of their power palette.
+// HR palettes are index subsets of their power palette, plus the HR-only Zone 6/7 colors
+// corrected the same way (adjust_for_readability in scripts/palettes.py).
 internal val karooPowerColorsReadableDark =
     listOf(
         Color(0xFF22AA48), // Zone 1 – Active Recovery   (dark green)
@@ -161,7 +174,7 @@ internal val karooPowerColorsReadableDark =
         Color(0xFFDE5AF3), // Zone 7 – Neuromuscular     (purple)
     )
 internal val karooHrColorsReadableDark =
-    listOf(0, 1, 2, 3, 5).map { karooPowerColorsReadableDark[it] }
+    listOf(0, 1, 2, 3, 5, 6).map { karooPowerColorsReadableDark[it] } + Color(0xFF9586F4)
 
 internal val barberfishPowerColorsReadableDark =
     listOf(
@@ -174,7 +187,7 @@ internal val barberfishPowerColorsReadableDark =
         Color(0xFFC06FFE), // Zone 7 – Neuromuscular     (purple), was #7404A8
     )
 internal val barberfishHrColorsReadableDark =
-    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableDark[it] }
+    listOf(0, 1, 2, 3, 5, 6).map { barberfishPowerColorsReadableDark[it] } + Color(0xFF9086F9)
 
 internal val wahooPowerColorsReadableDark =
     listOf(
@@ -187,7 +200,8 @@ internal val wahooPowerColorsReadableDark =
         Color(0xFFF86159), // Zone 7 – Power Intervals   (red)
     )
 internal val wahooHrColorsReadableDark =
-    listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableDark[it] }
+    listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableDark[it] } +
+        listOf(Color(0xFFEE4AE9), Color(0xFFBC74F4))
 
 internal val intervalsPowerColorsReadableDark =
     listOf(
@@ -199,7 +213,7 @@ internal val intervalsPowerColorsReadableDark =
         Color(0xFFA086E2), // Zone 6 – Anaerobic         (purple)
         Color(0xFF9793A3), // Zone 7 – Neuromuscular     (grey-purple)
     )
-internal val intervalsHrColorsReadableDark = intervalsPowerColorsReadableDark.take(5)
+internal val intervalsHrColorsReadableDark = intervalsPowerColorsReadableDark.take(7)
 
 internal val zwiftPowerColorsReadableDark =
     listOf(
@@ -211,7 +225,7 @@ internal val zwiftPowerColorsReadableDark =
         Color(0xFFFA604D), // Zone 6 – Anaerobic         (red)
         Color(0xFFFA604D), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
-internal val zwiftHrColorsReadableDark = zwiftPowerColorsReadableDark.take(5)
+internal val zwiftHrColorsReadableDark = zwiftPowerColorsReadableDark.take(6) + Color(0xFFC76DF4)
 
 internal val karooPowerColorsReadableLight =
     listOf(
@@ -224,7 +238,7 @@ internal val karooPowerColorsReadableLight =
         Color(0xFF9020A0), // Zone 7 – Neuromuscular     (purple)
     )
 internal val karooHrColorsReadableLight =
-    listOf(0, 1, 2, 3, 5).map { karooPowerColorsReadableLight[it] }
+    listOf(0, 1, 2, 3, 5, 6).map { karooPowerColorsReadableLight[it] } + Color(0xFF481FC2)
 
 internal val barberfishPowerColorsReadableLight =
     listOf(
@@ -237,7 +251,7 @@ internal val barberfishPowerColorsReadableLight =
         Color(0xFF7404A8), // Zone 7 – Neuromuscular     (purple)
     )
 internal val barberfishHrColorsReadableLight =
-    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableLight[it] }
+    listOf(0, 1, 2, 3, 5, 6).map { barberfishPowerColorsReadableLight[it] } + Color(0xFF3413C2)
 
 internal val wahooPowerColorsReadableLight =
     listOf(
@@ -250,7 +264,8 @@ internal val wahooPowerColorsReadableLight =
         Color(0xFFE03020), // Zone 7 – Power Intervals   (red)
     )
 internal val wahooHrColorsReadableLight =
-    listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableLight[it] }
+    listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableLight[it] } +
+        listOf(Color(0xFFA62CA2), Color(0xFF761DA8))
 
 internal val intervalsPowerColorsReadableLight =
     listOf(
@@ -262,7 +277,7 @@ internal val intervalsPowerColorsReadableLight =
         Color(0xFF8963D8), // Zone 6 – Anaerobic         (purple)
         Color(0xFF797388), // Zone 7 – Neuromuscular     (grey-purple)
     )
-internal val intervalsHrColorsReadableLight = intervalsPowerColorsReadableLight.take(5)
+internal val intervalsHrColorsReadableLight = intervalsPowerColorsReadableLight.take(7)
 
 internal val zwiftPowerColorsReadableLight =
     listOf(
@@ -274,7 +289,7 @@ internal val zwiftPowerColorsReadableLight =
         Color(0xFFF8431F), // Zone 6 – Anaerobic         (red)
         Color(0xFFF8431F), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
-internal val zwiftHrColorsReadableLight = zwiftPowerColorsReadableLight.take(5)
+internal val zwiftHrColorsReadableLight = zwiftPowerColorsReadableLight.take(6) + Color(0xFF9B26C7)
 
 // When readable = true, isNightMode picks between the dark-bg-corrected
 // (#000000) and light-bg-corrected (#FFFFFF) variant of the palette.
@@ -321,7 +336,8 @@ fun powerZoneColor(
                 }
             ZonePalette.HSLUV -> hsluvPowerColors
         }
-    return colors.getOrElse(zone - 1) { Color.White }
+    // A profile can have more zones than the palette has colors; those share the last color.
+    return colors[(zone - 1).coerceIn(0, colors.lastIndex)]
 }
 
 fun hrZoneColor(
@@ -364,7 +380,8 @@ fun hrZoneColor(
                 }
             ZonePalette.HSLUV -> hsluvHrColors
         }
-    return colors.getOrElse(zone - 1) { Color.White }
+    // A profile can have more zones than the palette has colors; those share the last color.
+    return colors[(zone - 1).coerceIn(0, colors.lastIndex)]
 }
 
 // Zone boundary math using the SDK-provided zone lists (respects the user's
@@ -374,6 +391,11 @@ fun powerZone(watts: Double, zones: List<UserProfile.Zone>): Int {
     if (zones.isEmpty()) return 1
     return zones.indexOfFirst { watts <= it.max }.let { if (it < 0) zones.size else it + 1 }
 }
+
+// Upper bound for a zone number shown by the zone fields: the profile's own zone count, or the
+// palette size when the profile has no zones. Profiles can define any number of zones.
+internal fun zoneLimit(zones: List<UserProfile.Zone>, paletteSize: Int): Int =
+    zones.size.takeIf { it > 0 } ?: paletteSize
 
 fun hrZone(bpm: Double, zones: List<UserProfile.Zone>): Int {
     if (zones.isEmpty()) return 1
