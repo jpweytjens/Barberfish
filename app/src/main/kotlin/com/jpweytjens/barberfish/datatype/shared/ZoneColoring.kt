@@ -59,8 +59,8 @@ internal const val MAX_HR_ZONES = 7
 // Karoo power zones (7 zones, low to high)
 internal val karooPowerColors =
     listOf(
-        Color(0xFF00B988), // Zone 1 – Active Recovery   (green)
-        Color(0xFF60EEB2), // Zone 2 – Endurance         (mint green)
+        Color(0xFF60EEB2), // Zone 1 – Active Recovery   (mint green)
+        Color(0xFF00B988), // Zone 2 – Endurance         (green)
         Color(0xFFFFF500), // Zone 3 – Tempo             (yellow)
         Color(0xFFFB8C65), // Zone 4 – Lactate Threshold (salmon)
         Color(0xFFFE581F), // Zone 5 – VO2 Max           (orange)
@@ -165,8 +165,8 @@ internal val hsluvHrColors =
 // corrected the same way (adjust_for_readability in scripts/palettes.py).
 internal val karooPowerColorsReadableDark =
     listOf(
-        Color(0xFF00B988), // Zone 1 – Active Recovery   (green)
-        Color(0xFF60EEB2), // Zone 2 – Endurance         (mint green)
+        Color(0xFF60EEB2), // Zone 1 – Active Recovery   (mint green)
+        Color(0xFF00B988), // Zone 2 – Endurance         (green)
         Color(0xFFFFF500), // Zone 3 – Tempo             (yellow)
         Color(0xFFFB8C65), // Zone 4 – Lactate Threshold (salmon)
         Color(0xFFFE5D2C), // Zone 5 – VO2 Max           (orange), was #FE581F
@@ -229,8 +229,8 @@ internal val zwiftHrColorsReadableDark = zwiftPowerColorsReadableDark.take(6) + 
 
 internal val karooPowerColorsReadableLight =
     listOf(
-        Color(0xFF00B988), // Zone 1 – Active Recovery   (green)
-        Color(0xFF4BBE8E), // Zone 2 – Endurance         (mint green), was #60EEB2
+        Color(0xFF4BBE8E), // Zone 1 – Active Recovery   (mint green), was #60EEB2
+        Color(0xFF00B988), // Zone 2 – Endurance         (green)
         Color(0xFFB7AF00), // Zone 3 – Tempo             (yellow), was #FFF500
         Color(0xFFFB8C65), // Zone 4 – Lactate Threshold (salmon)
         Color(0xFFFE581F), // Zone 5 – VO2 Max           (orange)
