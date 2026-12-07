@@ -43,8 +43,8 @@ private val KAROO_GRADE_BANDS =
         11.0 to karooPowerColors[4], // 11–13.9%  — orange
         8.0 to karooPowerColors[3], //  8–10.9%  — salmon
         5.0 to karooPowerColors[2], //  5–7.9%   — yellow
-        2.0 to karooPowerColors[1], //  2–4.9%   — mint green
-        0.0 to karooPowerColors[0], //  <2%      — dark green
+        2.0 to karooPowerColors[1], //  2–4.9%   — green
+        0.0 to karooPowerColors[0], //  <2%      — mint green
     )
 
 // Zwift grade bands — official Zwift climb colors, designed for dark backgrounds
@@ -89,8 +89,8 @@ private val KAROO_GRADE_BANDS_READABLE_DARK =
         11.0 to karooPowerColorsReadableDark[4], // 11–13.9%  — orange
         8.0 to karooPowerColorsReadableDark[3], //  8–10.9%  — salmon
         5.0 to karooPowerColorsReadableDark[2], //  5–7.9%   — yellow
-        2.0 to karooPowerColorsReadableDark[1], //  2–4.9%   — mint green
-        0.0 to karooPowerColorsReadableDark[0], //  <2%      — dark green
+        2.0 to karooPowerColorsReadableDark[1], //  2–4.9%   — green
+        0.0 to karooPowerColorsReadableDark[0], //  <2%      — mint green
     )
 
 // Turbo grade bands — like Barberfish, colors negative grades as well. Fill
