@@ -186,9 +186,7 @@ internal fun FieldColor.toBackgroundColor(): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.Muted -> MutedFillGrey
         is FieldColor.DangerZone -> dangerZoneColor(outsideFactor, borderProximity, hasSafeZone)
-        is FieldColor.Zone ->
-            if (isHr) hrZoneColor(zone, palette, readable = false)
-            else powerZoneColor(zone, palette, readable = false)
+        is FieldColor.Zone -> zoneColor(this, readable = false)
         is FieldColor.Grade -> gradeColor(percent, palette, readable = false)
     }
 
@@ -204,9 +202,7 @@ internal fun FieldColor.toColor(isNightMode: Boolean = true): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.DangerZone ->
             dangerZoneTextColor(outsideFactor, borderProximity, hasSafeZone, isNightMode)
-        is FieldColor.Zone ->
-            if (isHr) hrZoneColor(zone, palette, readable = true, isNightMode = isNightMode)
-            else powerZoneColor(zone, palette, readable = true, isNightMode = isNightMode)
+        is FieldColor.Zone -> zoneColor(this, readable = true, isNightMode = isNightMode)
         is FieldColor.Grade ->
             gradeColor(percent, palette, readable = true, isNightMode = isNightMode)
     }

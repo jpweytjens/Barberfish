@@ -80,8 +80,11 @@ class SettingsStoreTest {
     @Test
     fun a_zone_palette_write_reaches_the_zone_stream() {
         val app = karoo.app
-        runBlocking { app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO)) }
-        assertEquals(ZonePalette.WAHOO, runBlocking { app.streamZoneConfig().first() }.hrPalette)
+        runBlocking { app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO_LEGACY)) }
+        assertEquals(
+            ZonePalette.WAHOO_LEGACY,
+            runBlocking { app.streamZoneConfig().first() }.hrPalette,
+        )
     }
 
     @Test
@@ -127,7 +130,7 @@ class SettingsStoreTest {
             // Let a leaked write reach the collector before the control write can merge with it.
             delay(500)
             val afterMovingSave = emissions.get()
-            app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO))
+            app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO_LEGACY))
             // The control write proves the collector is live; a bounded wait fails instead of
             // hangs.
             withTimeout(5_000) { while (emissions.get() == afterMovingSave) yield() }

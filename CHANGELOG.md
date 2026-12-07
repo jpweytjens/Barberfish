@@ -16,6 +16,10 @@ Easier to read:
 Fields:
 - Profile and Overview say No route when no route is loaded, where they used to stay blank
 
+Zone colors:
+- Up to nine power or HR zones, the most a Karoo profile holds, are colored. Karoo, Barberfish and HSLuv have a color of their own for each zone, and HSLuv's five HR zones shift a little as a result
+- New Wahoo palette with the colors of the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you had chosen it
+
 Grade map and Overview:
 - Both now follow a route to a dropped pin or POI, as the HUD profile already did
 - The grade map has a Width setting. Narrow is as thin as the Karoo's route line and leaves the arrows to the Karoo, Medium is the width it had, and Wide also covers the larger arrows the Karoo draws just ahead of you. Thanks to alessandrovalenti for the request.
@@ -259,3 +263,6 @@ Glance removed; pure RemoteViews with IBM Plex Sans Condensed headers, native fo
 
 ## 1.0
 Initial release with 15 data fields for power, heart rate, speed, time, navigation, and daylight — all with zone coloring and native Karoo styling.
+- HR zones above the fifth and power zones above the seventh showed white. Thanks to bartTC
+- The Karoo, Intervals.icu, Zwift and Wahoo (legacy) palettes now show the colors of their own apps
+- The Karoo grade palette has its two greens in the Karoo's order, the lighter one on the gentlest climbs
