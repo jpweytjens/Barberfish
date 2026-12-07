@@ -199,7 +199,6 @@ private constructor(
      * distance runs from the saved line's end.
      */
     fun positionAt(distanceM: Double, reversed: Boolean = false): LatLng {
-        if (points.size < 2) return points.firstOrNull() ?: LatLng(0.0, 0.0)
         val d = distanceM.coerceIn(0.0, totalM)
         return positionAtSaved(if (reversed) totalM - d else d)
     }
