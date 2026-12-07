@@ -121,7 +121,8 @@ tasks.matching { it.name == "packageRelease" }.configureEach {
         val bytes = file.length()
         if (bytes > maxReleaseApkBytes) {
             throw GradleException(
-                "app-release.apk is ${bytes / (1024 * 1024)} MB, over the 20 MB limit. The " +
+                "app-release.apk is ${bytes / (1024 * 1024)} MB, over the " +
+                    "${maxReleaseApkBytes / (1024 * 1024)} MB limit. The " +
                     "native libraries were not stripped: the NDK (android.ndkVersion in " +
                     "app/build.gradle.kts) is probably not installed on this machine."
             )
