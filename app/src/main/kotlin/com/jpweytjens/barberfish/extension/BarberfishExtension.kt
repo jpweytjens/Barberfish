@@ -200,7 +200,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
             }
             if (rejoinJob?.isActive != true) {
                 rejoinJob = roadScope.launch {
-                    rejoinWanted().distinctUntilChanged().collect { rejoinFollower.follow(it) }
+                    rejoinWanted().collect { rejoinFollower.follow(it) }
                 }
             }
         }
