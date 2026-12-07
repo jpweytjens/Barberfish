@@ -681,7 +681,6 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                             buildGradedRejoinSpecs(
                                                 road = road,
                                                 palette = inputs.palette,
-                                                readable = false,
                                                 tuning = inputs.tuning,
                                                 includeChevrons = inputs.width.drawsChevrons,
                                                 chevronBlend = inputs.chevronBlend,
