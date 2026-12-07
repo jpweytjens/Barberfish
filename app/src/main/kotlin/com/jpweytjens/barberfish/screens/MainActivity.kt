@@ -2085,7 +2085,8 @@ private fun zonePaletteLabel(palette: ZonePalette) =
     when (palette) {
         ZonePalette.KAROO -> "Karoo"
         ZonePalette.BARBERFISH -> "Barberfish"
-        ZonePalette.WAHOO -> "Wahoo"
+        ZonePalette.WAHOO_GEN3 -> "Wahoo"
+        ZonePalette.WAHOO_LEGACY -> "Wahoo Legacy"
         ZonePalette.INTERVALS -> "Intervals.icu"
         ZonePalette.ZWIFT -> "Zwift"
         ZonePalette.HSLUV -> "HSLuv"

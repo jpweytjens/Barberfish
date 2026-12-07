@@ -136,8 +136,41 @@ internal val barberfishZoneSelection =
         listOf(0, 1, 2, 3, 4, 5, 6, 7, 8),
     )
 
-// Wahoo power zones (7 zones, low to high)
-internal val wahooPowerColors =
+// Wahoo zone colors, low to high: the colors of the Wahoo app and the ELEMNT computers set up
+// with it.
+internal val wahooZoneColors =
+    listOf(
+        Color(0xFFB3B3B3), // grey
+        Color(0xFF307080), // teal
+        Color(0xFF5FDFFF), // cyan
+        Color(0xFF4ECD00), // green
+        Color(0xFFFFC500), // yellow
+        Color(0xFFFB8B04), // orange
+        Color(0xFFDD0000), // red
+    )
+
+// The app shows five HR zones as grey, cyan, green, yellow and red, adds the orange for six
+// power zones and the teal for seven. Power and HR zones share the table here.
+internal val wahooZoneSelection =
+    listOf(
+        listOf(0),
+        listOf(0, 2),
+        listOf(0, 2, 3),
+        listOf(0, 2, 3, 4),
+        listOf(0, 2, 3, 4, 6),
+        listOf(0, 2, 3, 4, 5, 6),
+        listOf(0, 1, 2, 3, 4, 5, 6),
+        listOf(0, 1, 2, 3, 4, 5, 6, 6),
+        listOf(0, 1, 2, 3, 4, 5, 6, 6, 6),
+    )
+
+// The seven- and five-zone rows by name, for the palette previews.
+internal val wahooPowerColors = wahooZoneColors.take(7)
+internal val wahooHrColors = listOf(0, 2, 3, 4, 6).map { wahooZoneColors[it] }
+
+// Wahoo Legacy power zones (7 zones, low to high): the colors of the older ELEMNT companion
+// app
+internal val wahooLegacyPowerColors =
     listOf(
         Color(0xFFE6E6E8), // Zone 1 – Recovery Miles    (grey)
         Color(0xFF213665), // Zone 2 – Foundation Miles  (navy)
@@ -148,11 +181,11 @@ internal val wahooPowerColors =
         Color(0xFFE43226), // Zone 7 – Power Intervals   (red)
     )
 
-// Wahoo HR zones (5 zones) — the [0,1,3,5,6] subset of power
-internal val wahooHrColors = listOf(0, 1, 3, 5, 6).map { wahooPowerColors[it] }
+// Wahoo Legacy HR zones (5 zones) — the [0,1,3,5,6] subset of power
+internal val wahooLegacyHrColors = listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColors[it] }
 
 // Power zones take the colors in order, as the app does for six and seven zones.
-internal val wahooPowerSelection =
+internal val wahooLegacyPowerSelection =
     listOf(
         listOf(0),
         listOf(0, 1),
@@ -166,7 +199,7 @@ internal val wahooPowerSelection =
     )
 
 // Up to five HR zones take the five-zone subset; from six they follow the power zones.
-internal val wahooHrSelection =
+internal val wahooLegacyHrSelection =
     listOf(
         listOf(0),
         listOf(0, 1),
@@ -338,7 +371,20 @@ internal val barberfishPowerColorsReadableDark =
 internal val barberfishHrColorsReadableDark =
     listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableDark[it] }
 
-internal val wahooPowerColorsReadableDark =
+internal val wahooZoneColorsReadableDark =
+    listOf(
+        Color(0xFFB3B3B3), // grey
+        Color(0xFF47A0B6), // teal, was #307080
+        Color(0xFF5FDFFF), // cyan
+        Color(0xFF4ECD00), // green
+        Color(0xFFFFC500), // yellow
+        Color(0xFFFB8B04), // orange
+        Color(0xFFFF5959), // red, was #DD0000
+    )
+internal val wahooPowerColorsReadableDark = wahooZoneColorsReadableDark.take(7)
+internal val wahooHrColorsReadableDark =
+    listOf(0, 2, 3, 4, 6).map { wahooZoneColorsReadableDark[it] }
+internal val wahooLegacyPowerColorsReadableDark =
     listOf(
         Color(0xFFE6E6E8), // Zone 1 – Recovery Miles    (grey)
         Color(0xFF7692E1), // Zone 2 – Foundation Miles  (navy), was #213665
@@ -348,8 +394,8 @@ internal val wahooPowerColorsReadableDark =
         Color(0xFFEC6F2E), // Zone 6 – Climbing Repeats  (orange), was #E96D2D
         Color(0xFFF6635D), // Zone 7 – Power Intervals   (red), was #E43226
     )
-internal val wahooHrColorsReadableDark =
-    listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableDark[it] }
+internal val wahooLegacyHrColorsReadableDark =
+    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsReadableDark[it] }
 
 internal val intervalsPowerColorsReadableDark =
     listOf(
@@ -410,7 +456,20 @@ internal val barberfishPowerColorsReadableLight =
 internal val barberfishHrColorsReadableLight =
     listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableLight[it] }
 
-internal val wahooPowerColorsReadableLight =
+internal val wahooZoneColorsReadableLight =
+    listOf(
+        Color(0xFFABABAB), // grey, was #B3B3B3
+        Color(0xFF307080), // teal
+        Color(0xFF00BADA), // cyan, was #5FDFFF
+        Color(0xFF4AC200), // green, was #4ECD00
+        Color(0xFFD5A400), // yellow, was #FFC500
+        Color(0xFFFB8B04), // orange
+        Color(0xFFDD0000), // red
+    )
+internal val wahooPowerColorsReadableLight = wahooZoneColorsReadableLight.take(7)
+internal val wahooHrColorsReadableLight =
+    listOf(0, 2, 3, 4, 6).map { wahooZoneColorsReadableLight[it] }
+internal val wahooLegacyPowerColorsReadableLight =
     listOf(
         Color(0xFFABABB2), // Zone 1 – Recovery Miles    (grey), was #E6E6E8
         Color(0xFF213665), // Zone 2 – Foundation Miles  (navy)
@@ -420,8 +479,8 @@ internal val wahooPowerColorsReadableLight =
         Color(0xFFE96D2D), // Zone 6 – Climbing Repeats  (orange)
         Color(0xFFE43226), // Zone 7 – Power Intervals   (red)
     )
-internal val wahooHrColorsReadableLight =
-    listOf(0, 1, 3, 5, 6).map { wahooPowerColorsReadableLight[it] }
+internal val wahooLegacyHrColorsReadableLight =
+    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsReadableLight[it] }
 
 internal val intervalsPowerColorsReadableLight =
     listOf(
@@ -467,11 +526,13 @@ private fun zonePaletteColors(
                     barberfishZoneColorsReadableDark,
                     barberfishZoneColorsReadableLight,
                 )
-            ZonePalette.WAHOO ->
+            ZonePalette.WAHOO_GEN3 ->
+                Triple(wahooZoneColors, wahooZoneColorsReadableDark, wahooZoneColorsReadableLight)
+            ZonePalette.WAHOO_LEGACY ->
                 Triple(
-                    wahooPowerColors,
-                    wahooPowerColorsReadableDark,
-                    wahooPowerColorsReadableLight,
+                    wahooLegacyPowerColors,
+                    wahooLegacyPowerColorsReadableDark,
+                    wahooLegacyPowerColorsReadableLight,
                 )
             ZonePalette.INTERVALS ->
                 Triple(
@@ -498,7 +559,8 @@ internal fun zoneSelection(palette: ZonePalette, isHr: Boolean): List<List<Int>>
     when (palette) {
         ZonePalette.KAROO -> karooZoneSelection
         ZonePalette.BARBERFISH -> barberfishZoneSelection
-        ZonePalette.WAHOO -> if (isHr) wahooHrSelection else wahooPowerSelection
+        ZonePalette.WAHOO_GEN3 -> wahooZoneSelection
+        ZonePalette.WAHOO_LEGACY -> if (isHr) wahooLegacyHrSelection else wahooLegacyPowerSelection
         ZonePalette.INTERVALS -> intervalsZoneSelection
         ZonePalette.ZWIFT -> if (isHr) zwiftHrSelection else zwiftPowerSelection
         ZonePalette.HSLUV -> hsluvZoneSelection
