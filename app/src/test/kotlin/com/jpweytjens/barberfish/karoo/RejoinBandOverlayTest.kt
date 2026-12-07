@@ -31,8 +31,10 @@ import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.ActiveRideProfile
 import io.hammerhead.karooext.models.HidePolyline
+import io.hammerhead.karooext.models.HideSymbols
 import io.hammerhead.karooext.models.MapEffect
 import io.hammerhead.karooext.models.ShowPolyline
+import io.hammerhead.karooext.models.ShowSymbols
 import io.hammerhead.karooext.models.Symbol
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
@@ -298,6 +300,42 @@ class RejoinBandOverlayTest {
         karoo.awaitTrue {
             map.rejoinPieces().isNotEmpty() && "barberfish-rejoin" !in map.visiblePolylines()
         }
+    }
+
+    // The route's own layers named by [effects], shown or hidden.
+    private fun routeIdsIn(effects: List<MapEffect>): List<String> {
+        val route = Regex("barberfish-(seg-\\d+(-casing)?|chev-\\d+|casing)")
+        return effects
+            .flatMap {
+                when (it) {
+                    is ShowPolyline -> listOf(it.id)
+                    is HidePolyline -> listOf(it.id)
+                    is ShowSymbols -> it.symbols.map { symbol -> symbol.id }
+                    is HideSymbols -> it.symbolIds
+                }
+            }
+            .filter(route::matches)
+    }
+
+    @Test
+    fun the_rejoin_band_coming_changing_and_going_sends_nothing_for_the_route() {
+        karoo.system.setNavigation(climbRoute().navigating())
+        val map = host.startMap()
+        map.awaitDrawn(karoo)
+        val drawn = map.items.size
+
+        // Off the route: the solid band, then graded, then another line, then back on.
+        karoo.system.setNavigation(offRoute(longLine))
+        map.awaitSolid()
+        rejoinRoad.value = matched(longLine, steps(2_000.0))
+        map.awaitGraded()
+        karoo.system.setNavigation(offRoute(shortLine))
+        map.awaitSolid()
+        karoo.system.setNavigation(climbRoute().navigating())
+        karoo.awaitTrue { map.rejoinLayers().isEmpty() }
+        map.awaitQuiet(quietMs = 1_500, timeoutMs = 15_000)
+
+        assertEquals(emptyList<String>(), routeIdsIn(map.items.drop(drawn)))
     }
 
     // --- the Karoo files switch, end to end ---
