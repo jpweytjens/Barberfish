@@ -184,17 +184,17 @@ class SpeedThresholdTest {
                     )
             )
         val smoothing = SpeedSmoothingStream.S0
+        // A threshold is its one-decimal display value: 30 km/h is 18.6 mph, and the rider is on
+        // target at 18.6 mph, a little under 30 km/h.
+        val threshDisplay = ConvertType.SPEED.toDisplay(30.0, imperial)
+        assertEquals(18.6, threshDisplay, 0.0)
+        val mphPerMs = ConvertType.SPEED.apply(1.0, imperial)
         val state =
             StreamState.Streaming(
-                DataPoint(smoothing.typeId, mapOf(smoothing.fieldId to 30.0 / 3.6))
+                DataPoint(smoothing.typeId, mapOf(smoothing.fieldId to threshDisplay / mphPerMs))
             )
         val field =
-            SpeedField.toFieldState(
-                state,
-                imperial,
-                smoothing,
-                threshDisplay = ConvertType.SPEED.toDisplay(30.0, imperial),
-            )
+            SpeedField.toFieldState(state, imperial, smoothing, threshDisplay = threshDisplay)
         assertEquals(0f, (field.color as FieldColor.Threshold).factor, 0.001f)
     }
 

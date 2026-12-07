@@ -38,10 +38,10 @@ internal fun decodeElevationPolyline(encoded: String): List<Pair<Float, Float>> 
     return result
 }
 
-private data class VarintResult(val value: Int, val nextIndex: Int)
+internal data class VarintResult(val value: Int, val nextIndex: Int)
 
 /** Reads one zig-zag varint starting at [start]. Returns null if the input is truncated. */
-private fun readVarint(encoded: String, start: Int): VarintResult? {
+internal fun readVarint(encoded: String, start: Int): VarintResult? {
     var index = start
     var shift = 0
     var value = 0
