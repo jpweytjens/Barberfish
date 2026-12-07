@@ -282,6 +282,42 @@ internal fun sparklineBitmapFlow(
                     else -> emptyList()
                 }
             val (climbEdge, descentEdge) = sparkCfg.gradeEdges(zoneConfig.gradePalette)
+            // The route's view and the rejoin line's share every drawing option. They differ in
+            // the profile drawn, where the rider is on it, its height range, its climbs and POIs,
+            // and its window.
+            fun draw(
+                points: List<Pair<Float, Float>>,
+                atM: Float,
+                range: Float,
+                climbs: List<Pair<Float, Float>>,
+                pois: List<Float>,
+                window: Pair<Float, Float>?,
+            ): ElevationSparklineResult =
+                renderElevationSparkline(
+                    elevationPoints = points,
+                    positionM = atM,
+                    widthPx = widthPx,
+                    heightPx = heightPx,
+                    density = context.resources.displayMetrics.density,
+                    palette = zoneConfig.gradePalette,
+                    // Sparkline always renders as a fill; use brand colors.
+                    readable = false,
+                    lookaheadM = sparkCfg.lookaheadKm * 1000f,
+                    climbEdge = climbEdge,
+                    descentEdge = descentEdge,
+                    displayedRange = range,
+                    distanceDeltaM = distanceDeltaM,
+                    dotColor = dotColor,
+                    isNightMode = isNightMode,
+                    minElevRangeM = sparkCfg.yZoom.minRangeM,
+                    logWarpK = sparkCfg.warp.k,
+                    positionFraction = sparkCfg.warp.positionFraction,
+                    climbRanges = climbs,
+                    showClimbs = sparkCfg.showClimbs,
+                    poiDistances = pois,
+                    showPois = sparkCfg.showPois,
+                    windowOverride = window,
+                )
             // Off the route, the rejoin line's terrain once its heights are in. No climbs and no
             // POIs: theirs are distances along the route. It keeps its own profile and height
             // range, so it reads and writes none of the route's cached state above, and the route
@@ -313,29 +349,13 @@ internal fun sparklineBitmapFlow(
                                 lookaheadM,
                                 widthPx,
                             )
-                        renderElevationSparkline(
-                            elevationPoints = cachedRejoinPoints,
-                            positionM = view.positionM,
-                            widthPx = widthPx,
-                            heightPx = heightPx,
-                            density = context.resources.displayMetrics.density,
-                            palette = zoneConfig.gradePalette,
-                            readable = false,
-                            lookaheadM = lookaheadM,
-                            climbEdge = climbEdge,
-                            descentEdge = descentEdge,
-                            displayedRange = rejoinRange,
-                            distanceDeltaM = distanceDeltaM,
-                            dotColor = dotColor,
-                            isNightMode = isNightMode,
-                            minElevRangeM = sparkCfg.yZoom.minRangeM,
-                            logWarpK = sparkCfg.warp.k,
-                            positionFraction = sparkCfg.warp.positionFraction,
-                            climbRanges = emptyList(),
-                            showClimbs = sparkCfg.showClimbs,
-                            poiDistances = emptyList(),
-                            showPois = sparkCfg.showPois,
-                            windowOverride = view.windowOverride,
+                        draw(
+                            points = cachedRejoinPoints,
+                            atM = view.positionM,
+                            range = rejoinRange,
+                            climbs = emptyList(),
+                            pois = emptyList(),
+                            window = view.windowOverride,
                         )
                     }
                 } catch (e: RuntimeException) {
@@ -353,30 +373,13 @@ internal fun sparklineBitmapFlow(
             }
             val (bitmap, updatedRange) =
                 if (showArea && reveal.counterText == null) {
-                    renderElevationSparkline(
-                        elevationPoints = elevPoints,
-                        positionM = sparklinePositionM,
-                        widthPx = widthPx,
-                        heightPx = heightPx,
-                        density = context.resources.displayMetrics.density,
-                        palette = zoneConfig.gradePalette,
-                        // Sparkline always renders as a fill; use brand colors.
-                        readable = false,
-                        lookaheadM = sparkCfg.lookaheadKm * 1000f,
-                        climbEdge = climbEdge,
-                        descentEdge = descentEdge,
-                        displayedRange = ratchetRange,
-                        distanceDeltaM = distanceDeltaM,
-                        dotColor = dotColor,
-                        isNightMode = isNightMode,
-                        minElevRangeM = sparkCfg.yZoom.minRangeM,
-                        logWarpK = sparkCfg.warp.k,
-                        positionFraction = sparkCfg.warp.positionFraction,
-                        climbRanges = climbRanges,
-                        showClimbs = sparkCfg.showClimbs,
-                        poiDistances = poiDistances,
-                        showPois = sparkCfg.showPois,
-                        windowOverride = windowOverride,
+                    draw(
+                        points = elevPoints,
+                        atM = sparklinePositionM,
+                        range = ratchetRange,
+                        climbs = climbRanges,
+                        pois = poiDistances,
+                        window = windowOverride,
                     )
                 } else {
                     ElevationSparklineResult(null, ratchetRange)
