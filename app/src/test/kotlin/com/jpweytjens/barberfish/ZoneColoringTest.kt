@@ -538,6 +538,24 @@ class ZoneColoringTest {
         assertEquals(p, fills(ZonePalette.BARBERFISH, true, 7))
     }
 
+    // Zones stay a slice of the grade gradient: the azure of -2 to -6 per cent joins at eight
+    // zones and the blue of -6 to -10 at nine.
+    @Test
+    fun `Barberfish adds its grade descent blues at eight and nine zones`() {
+        val azure = gradeColor(-4.0, GradePalette.BARBERFISH, readable = false)!!
+        val blue = gradeColor(-8.0, GradePalette.BARBERFISH, readable = false)!!
+        for (isHr in listOf(true, false)) {
+            assertEquals(
+                listOf(azure) + barberfishPowerColors,
+                fills(ZonePalette.BARBERFISH, isHr, 8),
+            )
+            assertEquals(
+                listOf(blue, azure) + barberfishPowerColors,
+                fills(ZonePalette.BARBERFISH, isHr, 9),
+            )
+        }
+    }
+
     @Test
     fun `Intervals drops the teal below five zones and colors HR like power`() {
         val teal = Color(0xFF009E80)

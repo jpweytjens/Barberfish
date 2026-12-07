@@ -98,35 +98,42 @@ internal val karooZoneSelection =
 internal val karooPowerColors = listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColors[it] }
 internal val karooHrColors = listOf(1, 2, 3, 5, 7).map { karooZoneColors[it] }
 
-// Barberfish power zones (7 zones) — the Barberfish grade gradient sliced into zones: its flat
-// band is Zone 1, its six climb bands are Zones 2–7. An even-progression sibling of the Karoo
-// palette. Source of truth for the Barberfish grade climb bands (see GradeBands.kt).
-internal val barberfishPowerColors =
+// Barberfish zone colors, low to high — the Barberfish grade gradient sliced into zones: two
+// of its descent blues, its flat band and its six climb bands. An even-progression sibling of
+// the Karoo palette. Source of truth for the Barberfish grade bands (see GradeBands.kt).
+internal val barberfishZoneColors =
     listOf(
-        Color(0xFF5CC066), // Zone 1 – Active Recovery   (flat green)
-        Color(0xFFB2D40F), // Zone 2 – Endurance         (yellow-green)
-        Color(0xFFF5E313), // Zone 3 – Tempo             (yellow)
-        Color(0xFFEC990C), // Zone 4 – Lactate Threshold (orange)
-        Color(0xFFEA6607), // Zone 5 – VO2 Max           (red-orange)
-        Color(0xFFD7040A), // Zone 6 – Anaerobic         (red)
-        Color(0xFF7404A8), // Zone 7 – Neuromuscular     (purple)
+        Color(0xFF1A74B3), // blue
+        Color(0xFF3298C4), // azure
+        Color(0xFF5CC066), // flat green
+        Color(0xFFB2D40F), // yellow-green
+        Color(0xFFF5E313), // yellow
+        Color(0xFFEC990C), // orange
+        Color(0xFFEA6607), // red-orange
+        Color(0xFFD7040A), // red
+        Color(0xFF7404A8), // purple
     )
+
+// Barberfish power zones (7 zones) — the flat band is Zone 1, the climb bands are Zones 2–7
+internal val barberfishPowerColors = listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColors[it] }
 
 // Barberfish HR zones (5 zones) — the five-zone row below
 internal val barberfishHrColors = listOf(0, 1, 2, 3, 5).map { barberfishPowerColors[it] }
 
-// Barberfish follows the Karoo's pick for each zone count, with its own colors.
+// Barberfish follows the Karoo's pick up to seven zones, with its own colors. Eight zones add
+// the azure below the flat green and nine the blue below that, the order the grade gradient
+// descends in.
 internal val barberfishZoneSelection =
     listOf(
-        listOf(2),
-        listOf(0, 5),
-        listOf(0, 2, 5),
-        listOf(0, 2, 3, 5),
-        listOf(0, 1, 2, 3, 5),
-        listOf(0, 1, 2, 3, 5, 6),
-        listOf(0, 1, 2, 3, 4, 5, 6),
-        listOf(0, 1, 2, 3, 4, 5, 6, 6),
-        listOf(0, 1, 2, 3, 4, 5, 6, 6, 6),
+        listOf(4),
+        listOf(2, 7),
+        listOf(2, 4, 7),
+        listOf(2, 4, 5, 7),
+        listOf(2, 3, 4, 5, 7),
+        listOf(2, 3, 4, 5, 7, 8),
+        listOf(2, 3, 4, 5, 6, 7, 8),
+        listOf(1, 2, 3, 4, 5, 6, 7, 8),
+        listOf(0, 1, 2, 3, 4, 5, 6, 7, 8),
     )
 
 // Wahoo power zones (7 zones, low to high)
@@ -309,16 +316,20 @@ internal val karooPowerColorsReadableDark =
 internal val karooHrColorsReadableDark =
     listOf(1, 2, 3, 5, 7).map { karooZoneColorsReadableDark[it] }
 
-internal val barberfishPowerColorsReadableDark =
+internal val barberfishZoneColorsReadableDark =
     listOf(
-        Color(0xFF5CC066), // Zone 1 – Active Recovery   (flat green)
-        Color(0xFFB2D40F), // Zone 2 – Endurance         (yellow-green)
-        Color(0xFFF5E313), // Zone 3 – Tempo             (yellow)
-        Color(0xFFEC990C), // Zone 4 – Lactate Threshold (orange)
-        Color(0xFFF26A08), // Zone 5 – VO2 Max           (red-orange), was #EA6607
-        Color(0xFFFE5A5B), // Zone 6 – Anaerobic         (red), was #D7040A
-        Color(0xFFC06FFE), // Zone 7 – Neuromuscular     (purple), was #7404A8
+        Color(0xFF269AEB), // blue, was #1A74B3
+        Color(0xFF359FCC), // azure, was #3298C4
+        Color(0xFF5CC066), // flat green
+        Color(0xFFB2D40F), // yellow-green
+        Color(0xFFF5E313), // yellow
+        Color(0xFFEC990C), // orange
+        Color(0xFFF26A08), // red-orange, was #EA6607
+        Color(0xFFFE5A5B), // red, was #D7040A
+        Color(0xFFC06FFE), // purple, was #7404A8
     )
+internal val barberfishPowerColorsReadableDark =
+    listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsReadableDark[it] }
 internal val barberfishHrColorsReadableDark =
     listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableDark[it] }
 
@@ -377,16 +388,20 @@ internal val karooPowerColorsReadableLight =
 internal val karooHrColorsReadableLight =
     listOf(1, 2, 3, 5, 7).map { karooZoneColorsReadableLight[it] }
 
-internal val barberfishPowerColorsReadableLight =
+internal val barberfishZoneColorsReadableLight =
     listOf(
-        Color(0xFF5CBF66), // Zone 1 – Active Recovery   (flat green), was #5CC066
-        Color(0xFF9AB70B), // Zone 2 – Endurance         (yellow-green), was #B2D40F
-        Color(0xFFBCAD0C), // Zone 3 – Tempo             (yellow), was #F5E313
-        Color(0xFFEB990C), // Zone 4 – Lactate Threshold (orange), was #EC990C
-        Color(0xFFEA6607), // Zone 5 – VO2 Max           (red-orange)
-        Color(0xFFD7040A), // Zone 6 – Anaerobic         (red)
-        Color(0xFF7404A8), // Zone 7 – Neuromuscular     (purple)
+        Color(0xFF1A74B3), // blue
+        Color(0xFF3298C4), // azure
+        Color(0xFF5CBF66), // flat green, was #5CC066
+        Color(0xFF9AB70B), // yellow-green, was #B2D40F
+        Color(0xFFBCAD0C), // yellow, was #F5E313
+        Color(0xFFEB990C), // orange, was #EC990C
+        Color(0xFFEA6607), // red-orange
+        Color(0xFFD7040A), // red
+        Color(0xFF7404A8), // purple
     )
+internal val barberfishPowerColorsReadableLight =
+    listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsReadableLight[it] }
 internal val barberfishHrColorsReadableLight =
     listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableLight[it] }
 
@@ -443,9 +458,9 @@ private fun zonePaletteColors(
                 Triple(karooZoneColors, karooZoneColorsReadableDark, karooZoneColorsReadableLight)
             ZonePalette.BARBERFISH ->
                 Triple(
-                    barberfishPowerColors,
-                    barberfishPowerColorsReadableDark,
-                    barberfishPowerColorsReadableLight,
+                    barberfishZoneColors,
+                    barberfishZoneColorsReadableDark,
+                    barberfishZoneColorsReadableLight,
                 )
             ZonePalette.WAHOO ->
                 Triple(
