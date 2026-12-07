@@ -31,8 +31,8 @@ The table shows seven power zones and five HR zones, the Karoo's defaults. A pro
 with another number of zones still gets a color for every zone, and
 [Zone counts](zone-counts.md) charts each palette from five to nine.
 
-Wahoo is the palette of the Wahoo app and the ELEMNT computers set up with it. Wahoo
-Legacy is the palette of the older ELEMNT app.
+Wahoo is the palette of the Wahoo app. Wahoo Legacy is the palette of the older
+ELEMNT app.
 
 The Barberfish zone palette is its grade gradient sliced the way Karoo's is:
 the flat band is Zone 1 and the six climb bands are Zones 2 to 7, with HR taking
