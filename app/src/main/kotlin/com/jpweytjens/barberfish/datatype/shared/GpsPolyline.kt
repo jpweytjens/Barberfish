@@ -184,6 +184,22 @@ internal fun interpolateAt(points: List<LatLng>, cumDist: DoubleArray, distanceM
 }
 
 /**
+ * How far along the segment from [a] to [b] its point nearest to [point] lies, from 0 at [a] to 1
+ * at [b]. Evaluated in a local equirectangular metric space (longitude scaled by cos(meanLat)) so
+ * the fraction is metrically correct at any latitude. 0 for a segment of no length.
+ */
+internal fun nearestFractionOnSegment(point: LatLng, a: LatLng, b: LatLng): Double {
+    val kx = cos((a.lat + b.lat) * 0.5 * (PI / 180.0))
+    val ax = a.lng * kx
+    val ay = a.lat
+    val dx = b.lng * kx - ax
+    val dy = b.lat - ay
+    val segSq = dx * dx + dy * dy
+    return if (segSq == 0.0) 0.0
+    else (((point.lng * kx - ax) * dx + (point.lat - ay) * dy) / segSq).coerceIn(0.0, 1.0)
+}
+
+/**
  * Projects [poi] onto the polyline [points] and returns its distance along the route in metres, or
  * null when the nearest point on the route lies farther than [maxCrossTrackM] (the POI is not close
  * enough to the route to be shown). Uses nearest-point-on-segment projection, evaluated in a local
@@ -203,15 +219,7 @@ internal fun projectPoiAlongRoute(
     for (i in 0 until points.size - 1) {
         val a = points[i]
         val b = points[i + 1]
-        val kx = cos((a.lat + b.lat) * 0.5 * (PI / 180.0))
-        val ax = a.lng * kx
-        val ay = a.lat
-        val dx = b.lng * kx - ax
-        val dy = b.lat - ay
-        val segSq = dx * dx + dy * dy
-        val t =
-            if (segSq == 0.0) 0.0
-            else (((poi.lng * kx - ax) * dx + (poi.lat - ay) * dy) / segSq).coerceIn(0.0, 1.0)
+        val t = nearestFractionOnSegment(poi, a, b)
         val near = LatLng(a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t)
         val crossM = latLngDistanceM(poi, near)
         if (crossM < bestCrossM) {
