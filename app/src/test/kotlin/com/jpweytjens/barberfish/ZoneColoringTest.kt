@@ -25,10 +25,10 @@ import com.jpweytjens.barberfish.datatype.shared.karooHrColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.karooPowerColorsReadableDark
 import com.jpweytjens.barberfish.datatype.shared.karooPowerColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.powerZone
-import com.jpweytjens.barberfish.datatype.shared.wahooHrColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.wahooHrColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.wahooPowerColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.wahooPowerColorsReadableLight
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyHrColorsReadableDark
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyHrColorsReadableLight
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyPowerColorsReadableDark
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyPowerColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
 import com.jpweytjens.barberfish.datatype.shared.zoneSelection
 import com.jpweytjens.barberfish.datatype.shared.zwiftHrColorsReadableDark
@@ -133,51 +133,51 @@ class ZoneColoringTest {
 
     @Test
     fun `Wahoo Z1 readable on karoo dark`() =
-        assertReadable("Wahoo Z1", wahooPowerColorsReadableDark[0])
+        assertReadable("Wahoo Z1", wahooLegacyPowerColorsReadableDark[0])
 
     @Test
     fun `Wahoo Z2 readable on karoo dark`() =
-        assertReadable("Wahoo Z2", wahooPowerColorsReadableDark[1])
+        assertReadable("Wahoo Z2", wahooLegacyPowerColorsReadableDark[1])
 
     @Test
     fun `Wahoo Z3 readable on karoo dark`() =
-        assertReadable("Wahoo Z3", wahooPowerColorsReadableDark[2])
+        assertReadable("Wahoo Z3", wahooLegacyPowerColorsReadableDark[2])
 
     @Test
     fun `Wahoo Z4 readable on karoo dark`() =
-        assertReadable("Wahoo Z4", wahooPowerColorsReadableDark[3])
+        assertReadable("Wahoo Z4", wahooLegacyPowerColorsReadableDark[3])
 
     @Test
     fun `Wahoo Z5 readable on karoo dark`() =
-        assertReadable("Wahoo Z5", wahooPowerColorsReadableDark[4])
+        assertReadable("Wahoo Z5", wahooLegacyPowerColorsReadableDark[4])
 
     @Test
     fun `Wahoo Z6 readable on karoo dark`() =
-        assertReadable("Wahoo Z6", wahooPowerColorsReadableDark[5])
+        assertReadable("Wahoo Z6", wahooLegacyPowerColorsReadableDark[5])
 
     @Test
     fun `Wahoo Z7 readable on karoo dark`() =
-        assertReadable("Wahoo Z7", wahooPowerColorsReadableDark[6])
+        assertReadable("Wahoo Z7", wahooLegacyPowerColorsReadableDark[6])
 
     @Test
     fun `Wahoo HR Z1 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z1", wahooHrColorsReadableDark[0])
+        assertReadable("Wahoo HR Z1", wahooLegacyHrColorsReadableDark[0])
 
     @Test
     fun `Wahoo HR Z2 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z2", wahooHrColorsReadableDark[1])
+        assertReadable("Wahoo HR Z2", wahooLegacyHrColorsReadableDark[1])
 
     @Test
     fun `Wahoo HR Z3 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z3", wahooHrColorsReadableDark[2])
+        assertReadable("Wahoo HR Z3", wahooLegacyHrColorsReadableDark[2])
 
     @Test
     fun `Wahoo HR Z4 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z4", wahooHrColorsReadableDark[3])
+        assertReadable("Wahoo HR Z4", wahooLegacyHrColorsReadableDark[3])
 
     @Test
     fun `Wahoo HR Z5 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z5", wahooHrColorsReadableDark[4])
+        assertReadable("Wahoo HR Z5", wahooLegacyHrColorsReadableDark[4])
 
     @Test
     fun `Intervals Z1 readable on karoo dark`() =
@@ -293,7 +293,7 @@ class ZoneColoringTest {
             mapOf(
                 "Karoo" to karooPowerColorsReadableLight,
                 "Barberfish" to barberfishPowerColorsReadableLight,
-                "Wahoo" to wahooPowerColorsReadableLight,
+                "Wahoo" to wahooLegacyPowerColorsReadableLight,
                 "Intervals" to intervalsPowerColorsReadableLight,
                 "Zwift" to zwiftPowerColorsReadableLight,
             )
@@ -308,7 +308,7 @@ class ZoneColoringTest {
             mapOf(
                 "Karoo HR" to karooHrColorsReadableLight,
                 "Barberfish HR" to barberfishHrColorsReadableLight,
-                "Wahoo HR" to wahooHrColorsReadableLight,
+                "Wahoo HR" to wahooLegacyHrColorsReadableLight,
                 "Intervals HR" to intervalsHrColorsReadableLight,
                 "Zwift HR" to zwiftHrColorsReadableLight,
             )
@@ -579,13 +579,40 @@ class ZoneColoringTest {
     // the power colors.
     @Test
     fun `Wahoo HR zones past five follow the power zones`() {
-        val p = fills(ZonePalette.WAHOO, false, 7)
-        assertEquals(listOf(p[0], p[1], p[3], p[5], p[6]), fills(ZonePalette.WAHOO, true, 5))
+        val p = fills(ZonePalette.WAHOO_LEGACY, false, 7)
+        assertEquals(listOf(p[0], p[1], p[3], p[5], p[6]), fills(ZonePalette.WAHOO_LEGACY, true, 5))
         for (count in 6..MAX_ZONES) {
             assertEquals(
                 "$count zones",
-                fills(ZonePalette.WAHOO, false, count),
-                fills(ZonePalette.WAHOO, true, count),
+                fills(ZonePalette.WAHOO_LEGACY, false, count),
+                fills(ZonePalette.WAHOO_LEGACY, true, count),
+            )
+        }
+    }
+
+    // The Wahoo app: five HR zones are grey, cyan, green, yellow and red; six power zones add
+    // the orange and seven the teal.
+    @Test
+    fun `Wahoo adds orange at six zones and teal at seven`() {
+        val grey = Color(0xFFB3B3B3)
+        val teal = Color(0xFF307080)
+        val cyan = Color(0xFF5FDFFF)
+        val green = Color(0xFF4ECD00)
+        val yellow = Color(0xFFFFC500)
+        val orange = Color(0xFFFB8B04)
+        val red = Color(0xFFDD0000)
+        for (isHr in listOf(true, false)) {
+            assertEquals(
+                listOf(grey, cyan, green, yellow, red),
+                fills(ZonePalette.WAHOO_GEN3, isHr, 5),
+            )
+            assertEquals(
+                listOf(grey, cyan, green, yellow, orange, red),
+                fills(ZonePalette.WAHOO_GEN3, isHr, 6),
+            )
+            assertEquals(
+                listOf(grey, teal, cyan, green, yellow, orange, red, red, red),
+                fills(ZonePalette.WAHOO_GEN3, isHr, 9),
             )
         }
     }

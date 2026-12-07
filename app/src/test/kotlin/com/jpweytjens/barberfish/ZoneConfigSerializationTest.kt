@@ -21,10 +21,25 @@ class ZoneConfigSerializationTest {
         assertEquals(
             ZoneConfig(
                 hrPalette = ZonePalette.BARBERFISH,
-                powerPalette = ZonePalette.WAHOO,
+                powerPalette = ZonePalette.WAHOO_LEGACY,
                 gradePalette = GradePalette.BARBERFISH,
             ),
             json.decodeFromString<ZoneConfig>(beta),
+        )
+    }
+
+    // Riders who chose Wahoo before the Wahoo app's colors were added keep the colors they had.
+    @Test
+    fun `a stored WAHOO palette stays Wahoo Legacy`() {
+        val stored = json.encodeToString(ZoneConfig(hrPalette = ZonePalette.WAHOO_LEGACY))
+        assertEquals(true, stored.contains(""""hrPalette":"WAHOO""""))
+        assertEquals(
+            ZonePalette.WAHOO_LEGACY,
+            json.decodeFromString<ZoneConfig>("""{"hrPalette":"WAHOO"}""").hrPalette,
+        )
+        assertEquals(
+            ZonePalette.WAHOO_GEN3,
+            json.decodeFromString<ZoneConfig>("""{"hrPalette":"WAHOO_GEN3"}""").hrPalette,
         )
     }
 }

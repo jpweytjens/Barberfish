@@ -68,8 +68,11 @@ class SettingsStoreTest {
     @Test
     fun a_zone_palette_write_reaches_the_zone_stream() {
         val app = karoo.app
-        runBlocking { app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO)) }
-        assertEquals(ZonePalette.WAHOO, runBlocking { app.streamZoneConfig().first() }.hrPalette)
+        runBlocking { app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO_LEGACY)) }
+        assertEquals(
+            ZonePalette.WAHOO_LEGACY,
+            runBlocking { app.streamZoneConfig().first() }.hrPalette,
+        )
     }
 
     @Test
