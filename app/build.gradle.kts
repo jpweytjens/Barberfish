@@ -174,7 +174,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.timber)
     implementation(libs.valhalla.mobile)
-    implementation(libs.valhalla.models)
     implementation(libs.valhalla.models.config)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
