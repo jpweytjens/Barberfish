@@ -122,6 +122,8 @@ import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.datatype.shared.Grey200
 import com.jpweytjens.barberfish.datatype.shared.Grey400
 import com.jpweytjens.barberfish.datatype.shared.Grey500
+import com.jpweytjens.barberfish.datatype.shared.MAX_HR_ZONES
+import com.jpweytjens.barberfish.datatype.shared.MAX_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.OceanBlue
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
 import com.jpweytjens.barberfish.datatype.shared.RDYLGN_GREEN
@@ -2096,7 +2098,7 @@ private fun zonePaletteLabel(palette: ZonePalette) =
 // color as cell fill with auto-picked text on top via bestTextOnBackground.
 @Composable
 private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean) {
-    val zoneCount = if (isHr) 5 else 7
+    val zoneCount = if (isHr) MAX_HR_ZONES else MAX_POWER_ZONES
     val labels = (1..zoneCount).map { "Z$it" }
     val isNightMode = isSystemInDarkTheme()
     val textColors =
