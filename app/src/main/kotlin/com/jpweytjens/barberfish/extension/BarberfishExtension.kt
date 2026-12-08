@@ -325,7 +325,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     private var visibility: RideVisibility? = null
 
     override fun startMap(emitter: Emitter<MapEffect>) {
-        Timber.d("grademap: startMap invoked")
+        Timber.tag(LogComponent.GRADEMAP.key).d("startMap invoked")
         val layerPlanner = GradeMapLayerPlanner()
         val chevronController = GradeMapChevronController()
         val rejoinController = GradeMapController(casingId = GRADE_MAP_REJOIN_CASING_ID)
@@ -435,17 +435,19 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 )
                 val pieces = d.specs.polylines.filter { d.visibility.pieceDrawable(it.visitKey) }
                 val batches = layerPlanner.plan(pieces, d.width.fillDp, d.width.casingDp)
-                Timber.d(
-                    "grademap: draw ${pieces.size}/${d.specs.polylines.size} pieces in " +
-                        "${batches.size} batches, " +
-                        "hidden visits=${d.visibility.hiddenVisits.size}"
-                )
+                Timber.tag(LogComponent.GRADEMAP.key)
+                    .d(
+                        "draw ${pieces.size}/${d.specs.polylines.size} pieces in " +
+                            "${batches.size} batches, " +
+                            "hidden visits=${d.visibility.hiddenVisits.size}"
+                    )
                 val emitStartMs = System.currentTimeMillis()
                 emitLayerBatches(emitter, batches)
-                Timber.d(
-                    "grademap: sent ${batches.sumOf { it.effects.size }} effects in " +
-                        "${System.currentTimeMillis() - emitStartMs} ms"
-                )
+                Timber.tag(LogComponent.GRADEMAP.key)
+                    .d(
+                        "sent ${batches.sumOf { it.effects.size }} effects in " +
+                            "${System.currentTimeMillis() - emitStartMs} ms"
+                    )
                 chevronController.emit(
                     emitter,
                     selectChevrons(
@@ -521,13 +523,17 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     route.distanceM,
                                 )
                             if (advanced) {
-                                Timber.d("grademap: progress=${progressLatch.progressM.toInt()}m")
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d("progress=${progressLatch.progressM.toInt()}m")
                                 drawing?.let { drawRoute(it) }
                             } else {
                                 progressLatch.heldM?.let {
-                                    Timber.d(
-                                        "grademap: progress held at ${it.toInt()}m (distanceToDestination=${event.distanceToDestinationM} onRoute=${event.onRoute} routeDist=${route.distanceM.toInt()})"
-                                    )
+                                    Timber.tag(LogComponent.GRADEMAP.key)
+                                        .d(
+                                            "progress held at ${it.toInt()}m " +
+                                                "(distanceToDestination=${event.distanceToDestinationM} " +
+                                                "onRoute=${event.onRoute} routeDist=${route.distanceM.toInt()})"
+                                        )
                                 }
                             }
                         }
@@ -577,14 +583,15 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                                     route.distanceM,
                                                     it.lengthM,
                                                 )
-                                            Timber.d(
-                                                "grademap: route index ${it.visits.size} visits, " +
-                                                    "${repeated.size} repeated, " +
-                                                    "deepest=${it.visits.maxOfOrNull { v -> v.depth }} " +
-                                                    "axisRatio=${route.distanceM / it.lengthM} " +
-                                                    "scaledEnd=${scaledEndM.toInt()}m " +
-                                                    "buildMs=$buildMs repeats=$repeatSummary"
-                                            )
+                                            Timber.tag(LogComponent.GRADEMAP.key)
+                                                .d(
+                                                    "route index ${it.visits.size} visits, " +
+                                                        "${repeated.size} repeated, " +
+                                                        "deepest=${it.visits.maxOfOrNull { v -> v.depth }} " +
+                                                        "axisRatio=${route.distanceM / it.lengthM} " +
+                                                        "scaledEnd=${scaledEndM.toInt()}m " +
+                                                        "buildMs=$buildMs repeats=$repeatSummary"
+                                                )
                                         }
                                     }
                             // The map page only ever starts the road being followed. Stopping is
@@ -674,26 +681,32 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     routeIndex = index,
                                     matchedRoadLine = inputs.road,
                                 )
-                            Timber.d(
-                                "grademap: ${specs.polylines.size} polylines, ${specs.chevrons.size} chevrons (blend=${inputs.chevronBlend} window±${chevronWindow.toInt()}m collision=${chevronCollision.toInt()}m zoom=${viewport.zoomLevel} loc=${viewport.lat},${viewport.lng} bounds=$bounds palette=${inputs.palette} simpl=${inputs.tuning.simplification} climbEdge=${inputs.tuning.climbEdge} descentEdge=${inputs.tuning.descentEdge})"
-                            )
+                            Timber.tag(LogComponent.GRADEMAP.key)
+                                .d(
+                                    "${specs.polylines.size} polylines, ${specs.chevrons.size} chevrons " +
+                                        "(blend=${inputs.chevronBlend} window±${chevronWindow.toInt()}m " +
+                                        "collision=${chevronCollision.toInt()}m zoom=${viewport.zoomLevel} " +
+                                        "palette=${inputs.palette} simpl=${inputs.tuning.simplification} " +
+                                        "climbEdge=${inputs.tuning.climbEdge} descentEdge=${inputs.tuning.descentEdge})"
+                                )
                             if (BuildConfig.DEBUG) {
                                 val elev =
                                     decodeElevationPolyline(route.elevationPolyline.orEmpty())
-                                Timber.d(
-                                    "grademap: routeDist=${route.distanceM.toInt()}m rejoinDist=${route.rejoinDistanceM?.toInt()} reversed=${route.reversed} elevSpan=${elev.firstOrNull()?.first?.toInt()}..${elev.lastOrNull()?.first?.toInt()} climbs=${route.climbs.size} ranges=${climbRanges.map { "${it.first.toInt()}-${it.second.toInt()}" }}"
-                                )
-                                // Direction diagnostic. routePolyline always arrives in saved
-                                // order, so gpsFirst/gpsLast are identical forward and reversed;
-                                // segStart is what moves once the reversal is applied.
-                                val gpsPts = decodeGpsPolyline(route.polyline)
-                                val segStart =
-                                    specs.polylines.firstOrNull()?.let {
-                                        decodeGpsPolyline(it.encoded).firstOrNull()
-                                    }
-                                Timber.d(
-                                    "grademap: direction name=${route.name} reversed=${route.reversed} gpsFirst=${gpsPts.firstOrNull()} gpsLast=${gpsPts.lastOrNull()} segStart=$segStart elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"
-                                )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        "routeDist=${route.distanceM.toInt()}m " +
+                                            "rejoinDist=${route.rejoinDistanceM?.toInt()} " +
+                                            "reversed=${route.reversed} " +
+                                            "elevSpan=${elev.firstOrNull()?.first?.toInt()}.." +
+                                            "${elev.lastOrNull()?.first?.toInt()} " +
+                                            "climbs=${route.climbs.size} " +
+                                            "ranges=${climbRanges.map { "${it.first.toInt()}-${it.second.toInt()}" }}"
+                                    )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        "direction reversed=${route.reversed} " +
+                                            "elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"
+                                    )
                                 val segLen =
                                     specs.polylines
                                         .map { decodeGpsPolyline(it.encoded) }
@@ -702,9 +715,13 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                             else cumulativeDistancesM(it).last()
                                         }
                                         .sorted()
-                                Timber.d(
-                                    "grademap: segment lengths (m) min=${segLen.firstOrNull()?.toInt()} median=${segLen.getOrNull(segLen.size / 2)?.toInt()} max=${segLen.lastOrNull()?.toInt()} <collision=${segLen.count { it < chevronCollision }}"
-                                )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        "segment lengths (m) min=${segLen.firstOrNull()?.toInt()} " +
+                                            "median=${segLen.getOrNull(segLen.size / 2)?.toInt()} " +
+                                            "max=${segLen.lastOrNull()?.toInt()} " +
+                                            "<collision=${segLen.count { it < chevronCollision }}"
+                                    )
                             }
                             // The reroute band: the path back to the route while off it. Graded on
                             // the road when the rejoin line matched is this very line; old terrain
@@ -827,7 +844,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 }
         }
         emitter.setCancellable {
-            Timber.d("grademap: startMap cancelled")
+            Timber.tag(LogComponent.GRADEMAP.key).d("startMap cancelled")
             job.cancel()
             scope.cancel()
         }

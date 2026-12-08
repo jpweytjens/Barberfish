@@ -34,6 +34,7 @@ private fun logfmtValue(value: String): String {
  * One log record as a single logfmt line, without its line break: `time`, `level`, `component`,
  * `pid`, `message`, and `exception` when there is one.
  */
+@Suppress("LongParameterList")
 fun logfmtRecord(
     time: LocalDateTime,
     priority: Int,

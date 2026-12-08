@@ -21,12 +21,17 @@ import timber.log.Timber
 
 /**
  * Tags every line "Barberfish" so `adb logcat -s Barberfish` catches all of it. Release builds keep
- * warnings and errors only.
+ * warnings and errors only. A line tagged with a log component shows it in front: `[grademap] …`.
  */
 private class BarberfishTree(private val minPriority: Int) : Timber.DebugTree() {
     override fun createStackElementTag(element: StackTraceElement): String = "Barberfish"
 
     override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= minPriority
+
+    override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+        val shown = if (tag == null || tag == "Barberfish") message else "[$tag] $message"
+        super.log(priority, "Barberfish", shown, t)
+    }
 }
 
 class BarberfishApplication : Application() {
