@@ -78,6 +78,14 @@ class DeveloperLogTest {
     }
 
     @Test
+    fun starting_off_deletes_a_leftover_log() {
+        file.append("left over from before the app was stopped")
+        log.onConfig(false, s0)
+        tree.flush()
+        assertEquals(0L, file.size())
+    }
+
+    @Test
     fun nothing_written_while_off() {
         log.onConfig(false, s0)
         log.onConfig(false, s1)

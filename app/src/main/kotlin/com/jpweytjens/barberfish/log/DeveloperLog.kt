@@ -59,7 +59,8 @@ class DeveloperLog(private val tree: FileTree, private val startMessage: String)
             tree.writeHeader(LogComponent.APP, Log.INFO, startMessage)
             lastConfig = null
         }
-        if (!enabled && wasOn) tree.clear()
+        // Every time, not only when switched off: a log left by a process stopped mid-way goes too.
+        if (!enabled) tree.clear()
         if (enabled && snapshot != lastConfig) {
             tree.writeHeader(LogComponent.CONFIG, Log.INFO, configRecordMessage(snapshot))
             lastConfig = snapshot
