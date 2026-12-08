@@ -65,6 +65,9 @@ android {
         }
     }
 
+    // Brand resources (name, extension icon, config bar logo) live outside src/main.
+    sourceSets.getByName("main").res.srcDir("src/stable/res")
+
     buildFeatures {
         compose = true
         buildConfig = true
