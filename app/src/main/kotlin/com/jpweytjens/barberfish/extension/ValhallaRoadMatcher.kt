@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
+import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
 import com.jpweytjens.barberfish.datatype.shared.ROAD_HEIGHT_INTERVAL_M
@@ -35,9 +36,6 @@ internal fun roadTilesDir(): String =
 
 // The engine's answer encodes its shape at six decimals, one more than a route polyline.
 private const val ROAD_SHAPE_PRECISION = 6
-
-// The processor types the engine is packaged for (see abiFilters in the build file).
-private val ROAD_MATCHING_ABIS = setOf("arm64-v8a", "armeabi-v7a")
 
 /** The request for the road under [points]: the shape, and a height every 30 m. */
 internal fun roadMatchRequest(points: List<LatLng>): String = buildJsonObject {
@@ -85,9 +83,12 @@ internal fun roadMatchShape(response: String): List<LatLng>? = parseAnswer(respo
 internal fun roadMatchElevation(response: String): List<Double>? =
     parseAnswer(response)?.elevationValues()
 
-/** True when this device can load the engine: it runs one of the packaged ARM types. */
+/**
+ * True when this device can load the engine: it runs one of the processor types the build file
+ * packages it for.
+ */
 internal fun roadMatchingSupported(abis: Array<String> = Build.SUPPORTED_ABIS): Boolean = abis.any {
-    it in ROAD_MATCHING_ABIS
+    it in BuildConfig.ROAD_MATCHING_ABIS
 }
 
 /** The storage permissions the manifest declares; the config screen requests exactly these. */

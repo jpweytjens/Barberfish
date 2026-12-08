@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish.extension
 
+import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.MatchPiece
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
 import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
 import com.jpweytjens.barberfish.datatype.shared.alignChords
@@ -70,7 +70,7 @@ internal class RoadFollower(
     fun follow(routePolyline: String, reversed: Boolean, riderM: Double) {
         val route = RouteLine(routePolyline, reversed)
         synchronized(lock) {
-            if (current != null && followed == route) return
+            if (followed == route) return
             val token = Any()
             reset(token, route)
             job = scope.launch {
@@ -121,7 +121,7 @@ internal class RoadFollower(
         line: MatchedRoadLine,
         cumDist: DoubleArray,
         piece: MatchPiece,
-        road: MatchedRoad,
+        road: List<LatLng>,
     ): MatchedRoadLine =
         try {
             val chords = alignChords(line.points, cumDist, piece.points, road)
@@ -147,7 +147,7 @@ internal class RoadFollower(
             val road = oneMatch.withLock {
                 matcher.match(points.subList(piece.points.first, piece.points.last + 1))
             }
-            if (road != null) mine = withPiece(mine, cumDist, piece, road)
+            if (road != null) mine = withPiece(mine, cumDist, piece, road.points)
             val following = mine.followingChords > 0
             val live =
                 publish(

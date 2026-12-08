@@ -19,7 +19,7 @@ internal class LineHeights(val line: MatchedRoadLine, val heights: List<Pair<Flo
 // Whether the chords leave little enough of the line without a road, measured between [anchors].
 private fun isSupportedEnough(
     cumDist: DoubleArray,
-    chords: List<ChordRoad?>,
+    chords: List<List<LatLng>?>,
     anchors: List<Int>,
 ): Boolean {
     if (anchors.isEmpty()) return false
@@ -84,7 +84,7 @@ internal fun heightsOnLine(
 ): LineHeights? {
     val roadHeights = road.heights
     if (roadHeights.isNullOrEmpty() || points.size < 2 || cumDist.last() <= 0.0) return null
-    val alignment = alignToRoad(points, cumDist, points.indices, road)
+    val alignment = alignToRoad(points, cumDist, points.indices, road.points)
     val chords = alignment.chords
     val anchors =
         points.indices.filter { i ->
