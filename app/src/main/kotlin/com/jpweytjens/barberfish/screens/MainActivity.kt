@@ -139,6 +139,7 @@ import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
+import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
@@ -394,7 +395,7 @@ class MainActivity : ComponentActivity() {
                         expanded = palettesExpanded,
                         onToggle = { palettesExpanded = !palettesExpanded },
                     ) {
-                        PalettesSectionContent(zoneConfig) { updated ->
+                        PalettesSectionContent(zoneConfig, userProfile) { updated ->
                             zoneConfig = updated
                             lifecycleScope.launch { saveZoneConfig(updated) }
                         }
@@ -2013,7 +2014,11 @@ private fun TimeFormatPills(selected: TimeFormat, onSelected: (TimeFormat) -> Un
 }
 
 @Composable
-internal fun PalettesSectionContent(zoneConfig: ZoneConfig, onUpdate: (ZoneConfig) -> Unit) {
+internal fun PalettesSectionContent(
+    zoneConfig: ZoneConfig,
+    profile: UserProfile,
+    onUpdate: (ZoneConfig) -> Unit,
+) {
     EnumDropdown(
         title = "Power zones",
         entries = ZonePalette.entries,
@@ -2021,7 +2026,11 @@ internal fun PalettesSectionContent(zoneConfig: ZoneConfig, onUpdate: (ZoneConfi
         label = ::zonePaletteLabel,
         onSelected = { palette -> onUpdate(zoneConfig.copy(powerPalette = palette)) },
     )
-    ZonePalettePreview(palette = zoneConfig.powerPalette, isHr = false)
+    ZonePalettePreview(
+        palette = zoneConfig.powerPalette,
+        isHr = false,
+        zoneCount = zoneLimit(profile.powerZones, DEFAULT_POWER_ZONES),
+    )
 
     EnumDropdown(
         title = "HR zones",
@@ -2030,7 +2039,11 @@ internal fun PalettesSectionContent(zoneConfig: ZoneConfig, onUpdate: (ZoneConfi
         label = ::zonePaletteLabel,
         onSelected = { palette -> onUpdate(zoneConfig.copy(hrPalette = palette)) },
     )
-    ZonePalettePreview(palette = zoneConfig.hrPalette, isHr = true)
+    ZonePalettePreview(
+        palette = zoneConfig.hrPalette,
+        isHr = true,
+        zoneCount = zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES),
+    )
 
     EnumDropdown(
         title = "Grade",
@@ -2118,8 +2131,7 @@ private fun zonePaletteLabel(palette: ZonePalette) =
 // dark bg, using the contrast-tuned variant. Bottom row (Fill): palette
 // color as cell fill with auto-picked text on top via bestTextOnBackground.
 @Composable
-private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean) {
-    val zoneCount = if (isHr) DEFAULT_HR_ZONES else DEFAULT_POWER_ZONES
+private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean, zoneCount: Int) {
     val labels = (1..zoneCount).map { "Z$it" }
     val isNightMode = isSystemInDarkTheme()
     val textColors =
