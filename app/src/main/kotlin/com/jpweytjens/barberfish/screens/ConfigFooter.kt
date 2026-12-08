@@ -87,8 +87,8 @@ internal fun ConfigFooter(screenshotMode: Boolean) {
     val scope = rememberCoroutineScope()
     var onScreen by remember { mutableStateOf(false) }
     val leap = remember { Animatable(0f) }
-    val airborne = leap.isRunning
-    val sway = rememberSway(active = onScreen && !screenshotMode && !airborne)
+    // Sways on through a leap, so the fin neither snaps to centre on take-off nor jumps on landing.
+    val sway = rememberSway(active = onScreen && !screenshotMode)
 
     Column(
         modifier =
