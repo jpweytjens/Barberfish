@@ -101,16 +101,26 @@ unpin_grade() { config_set grade_pin scripts/fixtures/grade_pin_off.json; }
 # ---- ride-replay control (it.gangitano.karooridereplay) ----------------------
 RR=it.gangitano.karooridereplay/.MainActivity
 replay_open() { A shell am start -n "$RR" >/dev/null 2>&1; settle 2; wake; }
-replay_load() { # open replay, pick tranquilo, start playback
+replay_load() { # open replay, pick the starred ride, start playback
     replay_open
     dump
     if ui has text "SELECT RIDE" >/dev/null 2>&1; then
-        # Tranquilo is starred, so it sits at the top, but scroll_to only goes down and the
-        # list keeps its last scroll position. Fling back to the top first.
-        local i; for i in $(seq 1 15); do A shell input swipe $((W/2)) 200 $((W/2)) 780 150; done
-        settle 1; dump
-        scroll_to text* "tranquilo" || { echo "  ! tranquilo not in replay list" >&2; return 1; }
-        tap text* "tranquilo"; settle 2
+        # Tranquilo is starred, so it is the first row, but the list keeps its last scroll
+        # position and a row carries a date and no name. Fling up until the list stops moving,
+        # then tap the first row.
+        local i j now prev=""
+        for i in $(seq 1 20); do
+            for j in 1 2 3 4 5; do A shell input swipe $((W/2)) 200 $((W/2)) 780 150; done
+            settle 1; dump
+            now=$(cksum < "$UI")
+            [[ "$now" == "$prev" ]] && break
+            prev=$now
+        done
+        tap_xy $((W/2)) 200; settle 2
+        dump
+        if ui has text "SELECT RIDE" >/dev/null 2>&1; then
+            echo "  ! no ride opened from the replay list" >&2; return 1
+        fi
     fi
     dump
     # `if`, not `&&`: a false check as a function's last command is its exit status, and under
