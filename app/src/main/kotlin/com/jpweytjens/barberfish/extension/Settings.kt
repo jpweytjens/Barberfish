@@ -802,9 +802,6 @@ suspend fun Context.saveKarooFilesConfig(config: KarooFilesConfig) =
 
 private val developerConfigKey = stringPreferencesKey("developer_config")
 
-fun Context.streamDeveloperConfig(): Flow<DeveloperConfig> =
-    streamConfig(developerConfigKey, DeveloperConfig())
-
 suspend fun Context.saveDeveloperConfig(config: DeveloperConfig) =
     saveConfig(developerConfigKey, config)
 

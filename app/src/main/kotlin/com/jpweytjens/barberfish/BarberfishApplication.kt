@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.Process
 import android.util.Log
 import com.jpweytjens.barberfish.extension.streamConfigSnapshot
-import com.jpweytjens.barberfish.extension.streamDeveloperConfig
 import com.jpweytjens.barberfish.log.DeveloperLog
 import com.jpweytjens.barberfish.log.FileTree
 import com.jpweytjens.barberfish.log.LogFile
@@ -15,7 +14,6 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -50,11 +48,9 @@ class BarberfishApplication : Application() {
         Timber.plant(tree)
         val log = DeveloperLog(tree, startMessage())
         log.installCrashHandler()
+        // The snapshot carries the switch too: one stream, so one record per change.
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            combine(streamDeveloperConfig(), streamConfigSnapshot()) { developer, snapshot ->
-                    developer.logEnabled to snapshot
-                }
-                .collect { (enabled, snapshot) -> log.onConfig(enabled, snapshot) }
+            streamConfigSnapshot().collect { log.onConfig(it.developer.logEnabled, it) }
         }
     }
 
