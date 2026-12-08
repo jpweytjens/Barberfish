@@ -85,7 +85,7 @@ class HUDField(
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable {
             scope.cancel()
-            SparklineTapReceiver.tapSignal.value = 0L to 10
+            SparklineTapReceiver.hudTapSignal.value = 0L to 10
         }
         scope.launch {
             val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
@@ -112,7 +112,7 @@ class HUDField(
                     )
                 }
             val transitionFlow: Flow<Int?> =
-                SparklineTapReceiver.tapSignal.flatMapLatest { (ts, km) ->
+                SparklineTapReceiver.hudTapSignal.flatMapLatest { (ts, km) ->
                     if (ts == 0L) flowOf(null)
                     else
                         flow {
