@@ -56,12 +56,12 @@ class DeveloperLog(private val tree: FileTree, private val startMessage: String)
         on = enabled
         tree.enabled = enabled
         if (enabled && !wasOn) {
-            tree.write(LogComponent.APP, Log.INFO, startMessage)
+            tree.writeHeader(LogComponent.APP, Log.INFO, startMessage)
             lastConfig = null
         }
         if (!enabled && wasOn) tree.clear()
         if (enabled && snapshot != lastConfig) {
-            tree.write(LogComponent.CONFIG, Log.INFO, configRecordMessage(snapshot))
+            tree.writeHeader(LogComponent.CONFIG, Log.INFO, configRecordMessage(snapshot))
             lastConfig = snapshot
         }
     }

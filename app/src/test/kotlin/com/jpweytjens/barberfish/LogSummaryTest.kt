@@ -21,7 +21,7 @@ class LogSummaryTest {
         message: String,
         pid: Int = 7,
         t: Throwable? = null,
-    ) = logfmtRecord(at(minute), priority, component, pid, message, t)
+    ) = logfmtRecord(at(minute), priority, component, pid, message, t?.stackTraceToString())
 
     private val start = startRecordMessage("4.0", 14, false, "12", "4.220.0")
 
@@ -70,6 +70,13 @@ newline = here"""
             listOf("uncaught exception", "could not grade"),
             s.latestProblems.map { it.message },
         )
+    }
+
+    @Test
+    fun a_start_record_repeated_by_rollover_counts_once() {
+        val startLine = record(0, Log.INFO, "app", start, pid = 1)
+        val log = listOf(startLine, record(1, Log.DEBUG, "grademap", "x"), startLine)
+        assertEquals(1, summarize(log.joinToString("") { it + "\n" }.toByteArray()).starts)
     }
 
     @Test

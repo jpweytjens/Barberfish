@@ -42,7 +42,15 @@ class LogfmtTest {
 
     @Test
     fun exception_is_one_escaped_value_after_message() {
-        val line = logfmtRecord(t, Log.ERROR, "app", 1, "boom", IllegalStateException("x"))
+        val line =
+            logfmtRecord(
+                t,
+                Log.ERROR,
+                "app",
+                1,
+                "boom",
+                IllegalStateException("x").stackTraceToString(),
+            )
         assertFalse(line.contains('\n'))
         assertTrue(
             line.contains("""message=boom exception="java.lang.IllegalStateException: x\n""")
