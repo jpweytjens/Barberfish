@@ -1323,7 +1323,7 @@ class MainActivity : ComponentActivity() {
                             save = saveKarooFiles,
                         )
                     } // end Karoo files
-                    Spacer(modifier = Modifier.height(72.dp))
+                    ConfigFooter(screenshotMode)
                 }
                 if (!screenshotMode) {
                     // Hidden in screenshot mode so it never overlaps a field's config in a shot.
