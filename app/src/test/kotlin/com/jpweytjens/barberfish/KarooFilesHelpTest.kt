@@ -8,10 +8,11 @@ import org.junit.Test
 /** The help line under OFFLINE MAPS, word for word. */
 class KarooFilesHelpTest {
     private val explanation =
-        "Reads the Karoo's offline maps. The grade map follows the road through bends, and off " +
-            "the route the grade map and Profile show the climb back to it."
+        "Reads the Karoo's offline maps.\n" +
+            "With them, the grade map follows the road through bends, and a reroute gets its own " +
+            "elevation profile."
     private val willAsk =
-        "$explanation Android will ask for access to photos and media, where the maps are stored."
+        "$explanation\nAndroid will ask for access to photos and media, where the maps are stored."
     private val noMap = "No offline map for this route, so the grade map keeps to the route line."
     private val storage =
         "Storage access is off: allow it for Barberfish in the Karoo's app settings."
