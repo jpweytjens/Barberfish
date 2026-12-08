@@ -246,6 +246,8 @@ class MainActivity : ComponentActivity() {
                     android.text.Spannable.SPAN_INCLUSIVE_INCLUSIVE,
                 )
             }
+        actionBar?.setIcon(R.drawable.ic_logo_bar)
+        actionBar?.setDisplayShowHomeEnabled(true)
         setContent {
             MaterialTheme(
                 colorScheme = lightColorScheme(primary = OceanBlue, onPrimary = Color.White)
