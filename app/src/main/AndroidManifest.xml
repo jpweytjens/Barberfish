@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- The Developer section serves the debug log to a phone on the same network, only while
+         its share view is open. Barberfish makes no outgoing connections. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- The Karoo keeps its offline road data in shared storage. The grade map reads it to draw
          its band along the road, and the Profile reads it too, for the terrain of the line
          back to the route; nothing is written. Asked for only when the rider turns
