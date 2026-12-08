@@ -33,6 +33,10 @@ private class BarberfishTree(private val minPriority: Int) : Timber.DebugTree() 
 }
 
 class BarberfishApplication : Application() {
+    /** The debug log's tree: the Developer section reads the log through it. */
+    lateinit var debugLog: FileTree
+        private set
+
     override fun onCreate() {
         super.onCreate()
         Timber.plant(BarberfishTree(if (BuildConfig.DEBUG) Log.VERBOSE else Log.WARN))
@@ -45,6 +49,7 @@ class BarberfishApplication : Application() {
      */
     private fun startDeveloperLog() {
         val tree = FileTree(LogFile(File(filesDir, "log")), BuildConfig.DEBUG, Process.myPid())
+        debugLog = tree
         Timber.plant(tree)
         val log = DeveloperLog(tree, startMessage())
         log.installCrashHandler()
