@@ -65,8 +65,10 @@ android {
         }
     }
 
-    // Brand resources (name, extension icon, config bar logo) live outside src/main.
-    sourceSets.getByName("main").res.srcDir("src/stable/res")
+    // Brand resources (name, extension icon, config bar logo) live outside src/main. A beta
+    // version name brands the build Betafish; the release workflows test the same suffix.
+    val isBeta = defaultConfig.versionName.orEmpty().contains("-beta")
+    sourceSets.getByName("main").res.srcDir(if (isBeta) "src/beta/res" else "src/stable/res")
 
     buildFeatures {
         compose = true
