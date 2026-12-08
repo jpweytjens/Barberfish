@@ -38,6 +38,26 @@ jobs:
             echo "VERSION=$current_version" >> $GITHUB_OUTPUT
           fi
 
+      # The Karoo offers an update only when latestVersionCode exceeds the installed one, so a
+      # stable release numbered below the last beta would never reach a beta rider. Checked here,
+      # before either leg publishes, so a failure leaves no half-made release behind. Betafish may
+      # already hold this very version, mirrored by an earlier run whose main leg failed.
+      - name: Check versionCode against Betafish
+        if: steps.detect_version.outputs.VERSION
+        run: |
+          current_version="${{ steps.detect_version.outputs.VERSION }}"
+          current_code=$(grep 'versionCode' app/build.gradle.kts | sed -e 's/[^0-9]*//g' | head -n 1)
+          manifest=$(.github/scripts/betafish-manifest.sh)
+          latest_version=$(jq -r '.latestVersion' <<< "$manifest")
+          latest_code=$(jq -r '.latestVersionCode' <<< "$manifest")
+          echo "versionCode: $current_code (latest on Betafish: $latest_version, $latest_code)"
+          if [[ "$latest_version" == "$current_version" ]]; then
+            echo "Betafish already mirrors $current_version."
+          elif [[ "$current_code" -le "$latest_code" ]]; then
+            echo "::error::versionCode $current_code does not exceed Betafish's latest $latest_code. Number the stable release above its betas."
+            exit 1
+          fi
+
   # Each stable release ships twice: to this repo, and to Betafish, so that a rider on the beta
   # channel moves on to the next stable instead of staying on the last beta. The two builds
   # differ only in the update channel baked into the APK and named in the manifest.
@@ -61,19 +81,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      # The Karoo offers an update only when latestVersionCode exceeds the installed one, so a
-      # stable release numbered below the last beta would never reach a beta rider.
-      - name: Check versionCode against Betafish
-        if: matrix.channel == 'betafish'
-        run: |
-          current_code=$(grep 'versionCode' app/build.gradle.kts | sed -e 's/[^0-9]*//g' | head -n 1)
-          latest_code=$(curl -fsSL "$MANIFEST_URL" | jq -r '.latestVersionCode' || echo 0)
-          echo "versionCode: $current_code (latest on Betafish: $latest_code)"
-          if [[ "$current_code" -le "$latest_code" ]]; then
-            echo "::error::versionCode $current_code does not exceed Betafish's latest $latest_code. Number the stable release above its betas."
-            exit 1
-          fi
 
       - name: Extract release notes
         id: release_notes

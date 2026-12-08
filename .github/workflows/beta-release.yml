@@ -39,7 +39,7 @@ jobs:
           fi
 
           current_code=$(grep 'versionCode' app/build.gradle.kts | sed -e 's/[^0-9]*//g' | head -n 1)
-          latest_code=$(curl -fsSL https://github.com/jpweytjens/Betafish/releases/latest/download/manifest.json | jq -r '.latestVersionCode' || echo 0)
+          latest_code=$(.github/scripts/betafish-manifest.sh | jq -r '.latestVersionCode')
           echo "versionCode: $current_code (latest published: $latest_code)"
           if [[ "$current_code" -le "$latest_code" ]]; then
             echo "::error::versionCode $current_code does not exceed the latest published beta's $latest_code. Bump versionCode along with versionName."
