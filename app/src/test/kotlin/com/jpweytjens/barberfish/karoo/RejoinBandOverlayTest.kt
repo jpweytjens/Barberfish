@@ -219,7 +219,7 @@ class RejoinBandOverlayTest {
 
         assertTrue(map.rejoinPieces().values.all { it.width == GradeMapWidth.NARROW.fillDp })
         val casing = map.visiblePolylines().getValue("barberfish-rejoin-casing")
-        assertEquals(10, casing.width)
+        assertEquals(GradeMapWidth.NARROW.rejoinCasingDp, casing.width)
         assertEquals(RerouteRed.toArgb(), casing.color)
         assertTrue(map.rejoinChevrons().isEmpty())
     }

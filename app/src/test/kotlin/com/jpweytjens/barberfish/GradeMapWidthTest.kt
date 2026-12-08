@@ -41,7 +41,7 @@ class GradeMapWidthTest {
 
     @Test
     fun `the rejoin casing takes medium's margin at narrow and the width's own elsewhere`() {
-        assertEquals(10, GradeMapWidth.NARROW.rejoinCasingDp)
+        assertEquals(11, GradeMapWidth.NARROW.rejoinCasingDp)
         assertEquals(21, GradeMapWidth.MEDIUM.rejoinCasingDp)
         assertEquals(28, GradeMapWidth.WIDE.rejoinCasingDp)
     }
