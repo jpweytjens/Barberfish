@@ -4,7 +4,15 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,14 +20,20 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.datatype.shared.Grey100
+import com.jpweytjens.barberfish.datatype.shared.TextDark
 import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.LogFile
@@ -39,6 +53,8 @@ import kotlinx.coroutines.withContext
 
 private const val SIZE_REFRESH_MS = 2000L
 private const val QUIET_ZONE_MODULES = 4
+private const val ADDRESS_MAX_SP = 14
+private val QR_SIZE = 200.dp
 
 private val NEVER_CONTAINS =
     listOf(
@@ -62,7 +78,13 @@ fun wifiAddress(context: Context): String? {
             ?.hostAddress
 }
 
-@Composable private fun Bullets(items: List<String>) = items.forEach { HelperText("• $it") }
+/** A short list under the DEBUG LOG switch: a sentence-case heading, lighter than a row label. */
+@Composable
+private fun BulletList(heading: String, items: List<String>) =
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(heading, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextDark)
+        items.forEach { HelperText("• $it") }
+    }
 
 /**
  * The Developer section: the debug log switch, what the log holds, and the code to fetch it with.
@@ -94,31 +116,31 @@ internal fun DeveloperSection(
         help = "Keeps a log on the Karoo to help fix bugs.",
         trackColor = Grey100,
     )
-    LabeledHelper("CONTAINS") { Bullets(LogComponent.entries.flatMap { it.contents }) }
-    LabeledHelper("NEVER CONTAINS") { Bullets(NEVER_CONTAINS) }
+    BulletList("Contains", LogComponent.entries.flatMap { it.contents })
+    BulletList("Never contains", NEVER_CONTAINS)
     if (config.logEnabled) {
-        LabeledHelper("SHARE") {
-            if (size == 0L) HelperText("Nothing logged yet.") else ShareLog(logFile, model)
+        LabeledHelper("EXPORT") {
+            if (size == 0L) HelperText("Nothing logged yet.") else ExportLog(logFile, model)
         }
     }
 }
 
 /** Runs the log server while shown, and shows the code and address to reach it. */
 @Composable
-private fun ShareLog(logFile: LogFile, model: () -> String) {
+private fun ExportLog(logFile: LogFile, model: () -> String) {
     val context = LocalContext.current
-    val address = remember { wifiAddress(context) }
-    if (address == null) {
-        HelperText("Connect the Karoo to Wi-Fi to share the log.")
+    val host = remember { wifiAddress(context) }
+    if (host == null) {
+        HelperText("Connect the Karoo to Wi-Fi to export the log.")
         return
     }
     val token = remember { newToken() }
     var server by remember { mutableStateOf<LogServer?>(null) }
-    LaunchedEffect(address, token) {
+    LaunchedEffect(host, token) {
         val started =
             withContext(Dispatchers.IO) {
                 startLogServer(
-                    address,
+                    host,
                     token,
                     log = { logFile.joined() },
                     baseName = {
@@ -135,27 +157,43 @@ private fun ShareLog(logFile: LogFile, model: () -> String) {
         }
     }
     val running = server ?: return
-    HelperText("Scan with your phone on the Karoo's Wi-Fi:")
-    QrCodeImage("http://$address:${running.listeningPort}/$token")
-    ControlLabel("$address:${running.listeningPort}/$token")
+    val address = "$host:${running.listeningPort}/$token"
+    HelperText(
+        "Connect your phone to the Wi-Fi network this Karoo is on, then scan to download the log."
+    )
+    val qr = remember(address) { QrCode.encodeText("http://$address", QrCode.Ecc.MEDIUM) }
+    val module = QR_SIZE / qr.size
+    // The white card is the quiet zone: four modules above, and two below before the address,
+    // which phone scanners tolerate.
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = module * QUIET_ZONE_MODULES),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(module * 2),
+    ) {
+        QrCodeImage(qr)
+        BasicText(
+            address,
+            modifier = Modifier.width(QR_SIZE),
+            style =
+                TextStyle(
+                    color = TextDark,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                ),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(maxFontSize = ADDRESS_MAX_SP.sp),
+        )
+    }
 }
 
-/** [text] as a QR code: black modules on white, with the standard four-module quiet zone. */
+/** [qr] as black modules, [QR_SIZE] wide, with no margin of its own. */
 @Composable
-private fun QrCodeImage(text: String) {
-    val qr = remember(text) { QrCode.encodeText(text, QrCode.Ecc.MEDIUM) }
-    Canvas(modifier = Modifier.size(200.dp)) {
-        val modules = qr.size + 2 * QUIET_ZONE_MODULES
-        val cell = size.minDimension / modules
-        drawRect(Color.White)
+private fun QrCodeImage(qr: QrCode) {
+    Canvas(modifier = Modifier.size(QR_SIZE)) {
+        val cell = size.minDimension / qr.size
         for (y in 0 until qr.size) for (x in 0 until qr.size) {
             if (qr.getModule(x, y)) {
-                drawRect(
-                    Color.Black,
-                    topLeft =
-                        Offset((x + QUIET_ZONE_MODULES) * cell, (y + QUIET_ZONE_MODULES) * cell),
-                    size = Size(cell, cell),
-                )
+                drawRect(Color.Black, topLeft = Offset(x * cell, y * cell), size = Size(cell, cell))
             }
         }
     }
