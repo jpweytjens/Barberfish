@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.ROAD_DATA_PERMISSIONS
 import com.jpweytjens.barberfish.extension.RoadFollowStatus
@@ -124,5 +125,6 @@ internal fun KarooFilesSection(
             }
         },
         help = karooFilesHelp(config.enabled, supported, storageGranted, status),
+        trackColor = Grey100,
     )
 }
