@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish
 
 import android.util.Log
+import com.jpweytjens.barberfish.log.Versions
 import com.jpweytjens.barberfish.log.logfmtRecord
 import com.jpweytjens.barberfish.log.parseLogfmt
 import com.jpweytjens.barberfish.log.repeated
-import com.jpweytjens.barberfish.log.startRecordMessage
 import com.jpweytjens.barberfish.log.summarize
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
@@ -24,7 +24,8 @@ class LogSummaryTest {
         t: Throwable? = null,
     ) = logfmtRecord(at(minute), priority, component, pid, message, t?.stackTraceToString())
 
-    private val start = startRecordMessage("4.0", 14, false, "12", "4.220.0")
+    private val versions = Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0")
+    private val start = versions.startMessage()
 
     @Test
     fun parse_reads_back_what_format_writes() {
@@ -59,7 +60,7 @@ newline = here"""
                 )
                 .joinToString("") { it + "\n" }
         val s = summarize(log.toByteArray())
-        assertEquals("Barberfish 4.0 (14) stable, Android 12, rideapp 4.220.0", s.start)
+        assertEquals(versions, s.versions)
         assertEquals("2026-12-08T12:00:00.000", s.firstTime)
         assertEquals("2026-12-08T12:05:00.000", s.lastTime)
         assertEquals(6, s.lines)
@@ -85,7 +86,7 @@ newline = here"""
                 )
                 .joinToString("") { it + "\n" }
         val s = summarize(log.toByteArray())
-        assertEquals("Barberfish 4.0 (14) stable, Android 12, rideapp 4.220.0", s.start)
+        assertEquals(versions, s.versions)
         assertEquals("2026-12-08T12:30:00.000", s.firstTime)
         assertEquals(0, s.starts)
         assertEquals(2, s.lines)
@@ -102,10 +103,17 @@ newline = here"""
     }
 
     @Test
+    fun versions_read_back_from_the_start_message() {
+        val odd = Versions("4.1-beta2", 15, "beta", "unknown", "8.1", "a \"quoted\" = value")
+        assertEquals(odd, Versions.fromStartMessage(odd.startMessage()))
+        assertEquals(null, Versions.fromStartMessage("Karoo connected: K3"))
+    }
+
+    @Test
     fun empty_log_summarises_to_nothing() {
         val s = summarize(ByteArray(0))
         assertEquals(0, s.lines)
-        assertEquals(null, s.start)
+        assertEquals(null, s.versions)
         assertEquals(null, s.firstTime)
         assertTrue(s.latestProblems.isEmpty())
     }

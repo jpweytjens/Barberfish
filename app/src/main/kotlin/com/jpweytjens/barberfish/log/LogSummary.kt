@@ -13,7 +13,7 @@ data class LogProblem(
 
 /** What the share page shows at a glance, read from the log file each time it is asked for. */
 data class LogSummary(
-    val start: String?,
+    val versions: Versions?,
     val firstTime: String?,
     val lastTime: String?,
     val lines: Int,
@@ -25,7 +25,7 @@ data class LogSummary(
 )
 
 /**
- * Summarises a log: the latest start record without its prefix, the span of times, counts per level
+ * Summarises a log: the versions in the latest start record, the span of times, counts per level
  * and component, and the newest warnings and errors first. A line without a `time` is not a record
  * and is skipped. A [repeated] record is counted nowhere, but still names the version when the
  * start record it copies has rolled out of the log.
@@ -42,7 +42,7 @@ fun summarize(log: ByteArray): LogSummary {
     val starts = startsIn(records)
     val problems = records.filter { it["level"] == "warn" || it["level"] == "error" }
     return LogSummary(
-        start = startsIn(all).lastOrNull()?.removePrefix(START_RECORD_PREFIX),
+        versions = startsIn(all).lastOrNull()?.let(Versions::fromStartMessage),
         firstTime = records.firstOrNull()?.get("time"),
         lastTime = records.lastOrNull()?.get("time"),
         lines = records.size,

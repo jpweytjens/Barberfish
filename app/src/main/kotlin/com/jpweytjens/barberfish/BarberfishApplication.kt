@@ -9,7 +9,8 @@ import com.jpweytjens.barberfish.extension.streamConfigSnapshot
 import com.jpweytjens.barberfish.log.DeveloperLog
 import com.jpweytjens.barberfish.log.FileTree
 import com.jpweytjens.barberfish.log.LogFile
-import com.jpweytjens.barberfish.log.startRecordMessage
+import com.jpweytjens.barberfish.log.UNKNOWN_VERSION
+import com.jpweytjens.barberfish.log.Versions
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,31 +52,44 @@ class BarberfishApplication : Application() {
         val tree = FileTree(LogFile(File(filesDir, "log")), BuildConfig.DEBUG, Process.myPid())
         debugLog = tree
         Timber.plant(tree)
-        val log = DeveloperLog(tree, startMessage())
-        log.installCrashHandler()
-        // The snapshot carries the switch too: one stream, so one record per change.
+        // Off the main thread: reading the Karoo software version runs getprop.
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val log = DeveloperLog(tree, versions().startMessage())
+            log.installCrashHandler()
+            // The snapshot carries the switch too: one stream, so one record per change.
             streamConfigSnapshot().collect { log.onConfig(it.developer.logEnabled, it) }
         }
     }
 
-    private fun startMessage(): String {
+    private fun versions(): Versions {
         val rideapp =
             try {
                 packageManager.getPackageInfo(RIDEAPP_PACKAGE, 0).versionName
             } catch (_: PackageManager.NameNotFoundException) {
                 null
             }
-        return startRecordMessage(
-            versionName = BuildConfig.VERSION_NAME,
-            versionCode = BuildConfig.VERSION_CODE,
-            beta = BuildConfig.VERSION_NAME.contains("-beta"),
-            androidVersion = Build.VERSION.RELEASE,
-            rideappVersion = rideapp,
+        return Versions(
+            barberfish = BuildConfig.VERSION_NAME,
+            build = BuildConfig.VERSION_CODE,
+            channel = if (BuildConfig.VERSION_NAME.contains("-beta")) "beta" else "stable",
+            karooSoftware = systemProperty(KAROO_SOFTWARE_PROPERTY) ?: UNKNOWN_VERSION,
+            android = Build.VERSION.RELEASE,
+            rideapp = rideapp ?: UNKNOWN_VERSION,
         )
     }
 
+    /** A system property through `getprop`, the one way an app may read it; null when unset. */
+    private fun systemProperty(name: String): String? = runCatching {
+        ProcessBuilder("getprop", name).start().inputStream.bufferedReader().use {
+            it.readText().trim()
+        }
+    }
+        .getOrNull()
+        ?.ifEmpty { null }
+
     private companion object {
         const val RIDEAPP_PACKAGE = "io.hammerhead.rideapp"
+        // The Karoo software build version, as Hammerhead's change logs number it.
+        const val KAROO_SOFTWARE_PROPERTY = "ro.kos.build.version"
     }
 }
