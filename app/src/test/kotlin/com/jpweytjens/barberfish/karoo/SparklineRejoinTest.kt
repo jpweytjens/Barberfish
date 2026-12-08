@@ -320,6 +320,21 @@ class SparklineRejoinTest {
     }
 
     @Test
+    fun closing_a_hud_view_keeps_the_tap_for_the_next_page() {
+        // A page swipe closes one HUD view and opens another; the next view times the pill from
+        // this tap. (A new view takes ~2 s of wall time to draw, longer than the pill, so the
+        // pill itself cannot be awaited there.)
+        val hud = openHud()
+        karoo.awaitValue { hud.hud().hudStrip() }
+        val tap = hud.tapForPill().let { SparklineTapReceiver.hudTapSignal.value }
+
+        host.stopView(hud)
+        RobolectricPump.advanceBy(1.seconds)
+
+        assertEquals(tap, SparklineTapReceiver.hudTapSignal.value)
+    }
+
+    @Test
     fun off_the_route_a_hud_tap_shows_the_pill_in_the_rejoin_red() {
         val hud = openHud()
         publish(gradedRoad)
