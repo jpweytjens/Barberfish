@@ -35,7 +35,16 @@ class LogServerTest {
 
     @Before
     fun start() {
-        server = LogServer("127.0.0.1", 0, "abc123", { log.toByteArray() }, { base }, { "K3" })
+        server =
+            LogServer(
+                "127.0.0.1",
+                0,
+                "abc123",
+                { log.toByteArray() },
+                { base },
+                { "K3" },
+                logo = byteArrayOf(1, 2, 3),
+            )
         server.start()
     }
 
@@ -61,6 +70,13 @@ class LogServerTest {
         val page = body(c)
         assertTrue(page.contains("href=\"/abc123/log\""))
         assertTrue(page.contains("href=\"/abc123/download\""))
+    }
+
+    @Test
+    fun page_is_the_log_export_with_the_logo() {
+        val page = body(get("/abc123"))
+        assertTrue(page.contains("<title>Barberfish log export</title>"))
+        assertTrue(page.contains("src=\"data:image/png;base64,AQID\""))
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.jpweytjens.barberfish.screens
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
@@ -42,6 +44,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
+import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.datatype.shared.TextDark
 import com.jpweytjens.barberfish.extension.DeveloperConfig
@@ -51,6 +54,7 @@ import com.jpweytjens.barberfish.log.downloadBaseName
 import com.jpweytjens.barberfish.log.newToken
 import com.jpweytjens.barberfish.log.startLogServer
 import io.nayuki.qrcodegen.QrCode
+import java.io.ByteArrayOutputStream
 import java.net.Inet4Address
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +70,7 @@ import kotlinx.coroutines.withContext
 private const val SIZE_REFRESH_MS = 2000L
 private const val QUIET_ZONE_MODULES = 4
 private const val ADDRESS_MAX_SP = 14
+private const val PNG_QUALITY = 100
 private val QR_SIZE = 200.dp
 
 private val NEVER_CONTAINS =
@@ -91,6 +96,16 @@ fun wifiAddress(context: Context): String? {
     val onWifi =
         cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
     return if (onWifi) ipv4(cm.getLinkProperties(network)) else null
+}
+
+/** The app bar's logo as PNG bytes, for the export page; the beta build has its own. */
+private fun logoPng(context: Context): ByteArray? {
+    val logo =
+        BitmapFactory.decodeResource(context.resources, R.drawable.ic_logo_bar) ?: return null
+    return ByteArrayOutputStream().use {
+        logo.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
+        it.toByteArray()
+    }
 }
 
 private fun ipv4(link: LinkProperties?): String? =
@@ -151,7 +166,7 @@ internal fun DeveloperSection(
         label = "DEBUG LOG",
         value = config.logEnabled,
         onChange = { onUpdate(config.copy(logEnabled = it)) },
-        help = "Keeps a log on the Karoo to help fix bugs.",
+        help = "Keeps a log to help fix bugs.",
         trackColor = Grey100,
     )
     BulletList("Contains", CONTAINS)
@@ -193,6 +208,8 @@ private fun ServeLog(log: FileTree, host: String, model: () -> String) {
         onDispose { view.keepScreenOn = false }
     }
     val token = remember { newToken() }
+    val context = LocalContext.current
+    val logo = remember { logoPng(context) }
     var server by remember { mutableStateOf<LogServer?>(null) }
     LaunchedEffect(host, token) {
         server = null
@@ -210,6 +227,7 @@ private fun ServeLog(log: FileTree, host: String, model: () -> String) {
                             downloadBaseName(model(), BuildConfig.VERSION_NAME, LocalDate.now())
                         },
                         model = model,
+                        logo = logo,
                     )
             }
             server = started

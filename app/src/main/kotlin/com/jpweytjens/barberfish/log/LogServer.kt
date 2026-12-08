@@ -4,6 +4,7 @@ import fi.iki.elonen.NanoHTTPD
 import java.io.IOException
 import java.security.SecureRandom
 import java.time.LocalDate
+import java.util.Base64
 import java.util.Locale
 
 private const val FIRST_PORT = 8080
@@ -25,8 +26,9 @@ fun newToken(random: SecureRandom = SecureRandom()): String =
  * Serves the debug log to a phone on the same network, under `/<token>`: a page summarising the
  * log, the log to read at `/<token>/log`, and to save at `/<token>/download`. Every other request
  * is 404. [log], [baseName] and [model] are read per request, so each answer is the log as it is
- * then.
+ * then. [logo], a PNG, heads the page when given.
  */
+@Suppress("LongParameterList")
 class LogServer(
     host: String,
     port: Int,
@@ -34,6 +36,7 @@ class LogServer(
     private val log: () -> ByteArray,
     private val baseName: () -> String,
     private val model: () -> String,
+    private val logo: ByteArray? = null,
 ) : NanoHTTPD(host, port) {
     override fun serve(session: IHTTPSession): Response =
         when {
@@ -49,7 +52,7 @@ class LogServer(
         return newFixedLengthResponse(
             Response.Status.OK,
             "text/html; charset=utf-8",
-            summaryPage(summarize(bytes), bytes.size.toLong(), model(), token),
+            summaryPage(summarize(bytes), bytes.size.toLong(), model(), token, logo),
         )
     }
 
@@ -71,15 +74,17 @@ class LogServer(
 }
 
 /** Starts a [LogServer] on the first free port from 8080 to 8089, or returns null if none is. */
+@Suppress("LongParameterList")
 fun startLogServer(
     host: String,
     token: String,
     log: () -> ByteArray,
     baseName: () -> String,
     model: () -> String,
+    logo: ByteArray? = null,
 ): LogServer? =
     (FIRST_PORT..LAST_PORT).firstNotNullOfOrNull { port ->
-        val server = LogServer(host, port, token, log, baseName, model)
+        val server = LogServer(host, port, token, log, baseName, model, logo)
         try {
             server.start(NanoHTTPD.SOCKET_READ_TIMEOUT, true)
             server
@@ -104,7 +109,9 @@ private const val PAGE_STYLE =
     """
     body { margin: 0; font-family: -apple-system, Roboto, "Helvetica Neue", sans-serif;
            background: #f4f4f4; color: #111; }
-    header { background: #FBE401; padding: 16px 20px; }
+    header { background: #FBE401; padding: 16px 20px; display: flex; gap: 14px;
+             align-items: center; }
+    header img { width: 56px; height: 56px; }
     header h1 { margin: 0; font-size: 1.4em; }
     header p { margin: 4px 0 0; }
     main { padding: 12px 16px 32px; }
@@ -128,42 +135,55 @@ private const val PAGE_STYLE =
     pre { white-space: pre-wrap; font-size: 0.75em; }
     """
 
-/** The share page: what is in the log, and the two ways to take it. Log text is escaped. */
-private fun summaryPage(s: LogSummary, bytes: Long, model: String, token: String): String =
-    buildString {
-        append("<!DOCTYPE html><html><head><meta charset=\"utf-8\">")
-        append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-        append("<title>Barberfish debug log</title><style>$PAGE_STYLE</style></head><body>")
-        append("<header><h1>Barberfish debug log</h1>")
-        append("<p>${html(s.start ?: "No start recorded")} · Karoo ${html(model)}</p></header>")
-        append("<main><section class=\"actions\">")
-        append("<a class=\"primary\" href=\"/$token/download\">Download</a>")
-        append("<a class=\"secondary\" href=\"/$token/log\">View</a></section>")
-        append("<section><h2>Log</h2><dl>")
-        append("<dt>From</dt><dd>${minute(s.firstTime)}</dd>")
-        append("<dt>To</dt><dd>${minute(s.lastTime)}</dd>")
-        append("<dt>Size</dt><dd>${size(bytes)}, ${s.lines} lines</dd>")
-        append("<dt>Starts</dt><dd>${s.starts}</dd>")
-        append("<dt>Problems</dt><dd>${s.warnings} warnings, ${s.errors} errors</dd>")
-        append("</dl></section>")
-        append("<section><h2>By component</h2><dl>")
-        s.byComponent.forEach { (component, count) ->
-            append("<dt>${html(component)}</dt><dd>$count</dd>")
-        }
-        append("</dl></section>")
-        if (s.latestProblems.isNotEmpty()) {
-            append("<section><h2>Latest problems</h2>")
-            s.latestProblems.forEach { p ->
-                append("<div class=\"problem\"><div class=\"meta\">${minute(p.time)} ")
-                append("<span class=\"${html(p.level)}\">${html(p.level)}</span> ")
-                append("${html(p.component)}</div><div>${html(p.message)}</div>")
-                p.exception?.let {
-                    append("<details><summary>Stack trace</summary><pre>${html(it)}</pre>")
-                    append("</details>")
-                }
-                append("</div>")
-            }
-            append("</section>")
-        }
-        append("</main></body></html>")
+/** The export page: what is in the log, and the two ways to take it. Log text is escaped. */
+@Suppress("LongParameterList")
+private fun summaryPage(
+    s: LogSummary,
+    bytes: Long,
+    model: String,
+    token: String,
+    logo: ByteArray?,
+): String = buildString {
+    append("<!DOCTYPE html><html><head><meta charset=\"utf-8\">")
+    append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
+    append("<title>Barberfish log export</title><style>$PAGE_STYLE</style></head><body>")
+    append("<header>")
+    logo?.let {
+        append("<img alt=\"\" src=\"data:image/png;base64,")
+        append(Base64.getEncoder().encodeToString(it))
+        append("\">")
     }
+    append("<div><h1>Barberfish log export</h1>")
+    append("<p>${html(s.start ?: "No start recorded")} · Karoo ${html(model)}</p></div>")
+    append("</header>")
+    append("<main><section class=\"actions\">")
+    append("<a class=\"primary\" href=\"/$token/download\">Download</a>")
+    append("<a class=\"secondary\" href=\"/$token/log\">View</a></section>")
+    append("<section><h2>Log</h2><dl>")
+    append("<dt>From</dt><dd>${minute(s.firstTime)}</dd>")
+    append("<dt>To</dt><dd>${minute(s.lastTime)}</dd>")
+    append("<dt>Size</dt><dd>${size(bytes)}, ${s.lines} lines</dd>")
+    append("<dt>Starts</dt><dd>${s.starts}</dd>")
+    append("<dt>Problems</dt><dd>${s.warnings} warnings, ${s.errors} errors</dd>")
+    append("</dl></section>")
+    append("<section><h2>By component</h2><dl>")
+    s.byComponent.forEach { (component, count) ->
+        append("<dt>${html(component)}</dt><dd>$count</dd>")
+    }
+    append("</dl></section>")
+    if (s.latestProblems.isNotEmpty()) {
+        append("<section><h2>Latest problems</h2>")
+        s.latestProblems.forEach { p ->
+            append("<div class=\"problem\"><div class=\"meta\">${minute(p.time)} ")
+            append("<span class=\"${html(p.level)}\">${html(p.level)}</span> ")
+            append("${html(p.component)}</div><div>${html(p.message)}</div>")
+            p.exception?.let {
+                append("<details><summary>Stack trace</summary><pre>${html(it)}</pre>")
+                append("</details>")
+            }
+            append("</div>")
+        }
+        append("</section>")
+    }
+    append("</main></body></html>")
+}
