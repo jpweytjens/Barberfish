@@ -180,6 +180,7 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.karoo.ext.testing.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.kotest.property)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
