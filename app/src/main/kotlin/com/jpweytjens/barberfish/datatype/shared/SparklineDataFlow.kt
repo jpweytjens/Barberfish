@@ -323,7 +323,7 @@ internal fun sparklineBitmapFlow(
             // range, so it reads and writes none of the route's cached state above, and the route
             // returns as it was. Climbs mode keeps today's view off the route. Any failure falls
             // through to that view.
-            val rejoin =
+            val currentRejoin =
                 inputs.rejoin?.takeIf {
                     isOffRoute &&
                         sparkCfg.hudMode == SparklineMode.ON &&
@@ -332,7 +332,7 @@ internal fun sparklineBitmapFlow(
             @Suppress("TooGenericExceptionCaught")
             val rejoinResult =
                 try {
-                    rejoin?.let { road ->
+                    currentRejoin?.let { road ->
                         val rejoinKey = road.rejoinPolyline to sparkCfg.simplification
                         if (rejoinKey != cachedRejoinKey) {
                             // Each rejoin line starts its height range fresh.
@@ -410,6 +410,8 @@ internal data class SparklineInputs(
  * The sparkline's inputs on one render tick. Sampling them together, not each on its own clock,
  * makes a navigation event and a distance update draw the profile once instead of twice.
  */
+// Suppressed: each flow is an independent input, and SparklineInputs is already their bundle.
+@Suppress("LongParameterList")
 internal fun sparklineInputs(
     followed: Flow<FollowedRoute?>,
     distState: Flow<StreamState>,
