@@ -1243,24 +1243,6 @@ class MainActivity : ComponentActivity() {
                     } // end Map
 
                     CollapsibleSection(
-                        section = ConfigSection.KAROO_FILES,
-                        expanded = karooFilesExpanded,
-                        onToggle = { karooFilesExpanded = !karooFilesExpanded },
-                    ) {
-                        val saveKarooFiles: suspend (KarooFilesConfig) -> Unit = { updated ->
-                            karooFilesConfig = updated
-                            saveKarooFilesConfig(updated)
-                        }
-                        KarooFilesSection(
-                            config = karooFilesConfig,
-                            onUpdate = { updated ->
-                                lifecycleScope.launch { saveKarooFiles(updated) }
-                            },
-                            save = saveKarooFiles,
-                        )
-                    } // end Karoo files
-
-                    CollapsibleSection(
                         section = ConfigSection.ETA,
                         expanded = etaExpanded,
                         onToggle = { etaExpanded = !etaExpanded },
@@ -1305,6 +1287,23 @@ class MainActivity : ComponentActivity() {
                             lifecycleScope.launch { saveDataFieldDesignConfig(updated) }
                         }
                     } // end Data Field Design
+                    CollapsibleSection(
+                        section = ConfigSection.KAROO_FILES,
+                        expanded = karooFilesExpanded,
+                        onToggle = { karooFilesExpanded = !karooFilesExpanded },
+                    ) {
+                        val saveKarooFiles: suspend (KarooFilesConfig) -> Unit = { updated ->
+                            karooFilesConfig = updated
+                            saveKarooFilesConfig(updated)
+                        }
+                        KarooFilesSection(
+                            config = karooFilesConfig,
+                            onUpdate = { updated ->
+                                lifecycleScope.launch { saveKarooFiles(updated) }
+                            },
+                            save = saveKarooFiles,
+                        )
+                    } // end Karoo files
                     Spacer(modifier = Modifier.height(72.dp))
                 }
                 if (!screenshotMode) {
@@ -1639,12 +1638,6 @@ internal enum class ConfigSection(
         R.drawable.ic_section_fields,
     ),
     MAP("Map", "map", "Overlays drawn on the Karoo map", R.drawable.ic_section_map),
-    KAROO_FILES(
-        "Karoo files",
-        "karoo-files",
-        "Offline maps read from the Karoo",
-        R.drawable.ic_section_files,
-    ),
     ETA("ETA", "eta", "Time of arrival estimation", R.drawable.ic_finish_flag),
     TIME("Time", "time", "Format for time and duration fields", R.drawable.ic_stopwatch),
     DATA_FIELD_DESIGN(
@@ -1652,6 +1645,12 @@ internal enum class ConfigSection(
         "data-field-design",
         "Match Karoo's icon and label-size settings for Barberfish fields",
         R.drawable.ic_section_grid,
+    ),
+    KAROO_FILES(
+        "Karoo files",
+        "karoo-files",
+        "Offline maps read from the Karoo",
+        R.drawable.ic_section_files,
     ),
 }
 
