@@ -1,0 +1,70 @@
+package com.jpweytjens.barberfish.log
+
+import android.util.Log
+import java.time.LocalDateTime
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import timber.log.Timber
+
+/**
+ * Whether a line belongs in the debug log. A release build (stable or beta, what users run) keeps
+ * only lines whose tag names a [LogComponent], from debug up: being tagged means the component's
+ * lines were checked for private data. A debug build keeps every line.
+ */
+fun reachesFile(tag: String?, priority: Int, debugBuild: Boolean): Boolean =
+    if (debugBuild) priority >= Log.VERBOSE
+    else LogComponent.fromKey(tag) != null && priority >= Log.DEBUG
+
+/**
+ * The Timber tree behind the debug log. While [enabled], each line that [reachesFile] is written as
+ * one logfmt record, with coordinates removed, on a single background thread so a log call never
+ * waits on the disk.
+ */
+class FileTree(
+    private val file: LogFile,
+    private val debugBuild: Boolean,
+    private val pid: Int,
+    private val clock: () -> LocalDateTime = LocalDateTime::now,
+) : Timber.Tree() {
+    @Volatile var enabled: Boolean = false
+
+    private val writer = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "barberfish-log").apply { isDaemon = true }
+    }
+
+    override fun isLoggable(tag: String?, priority: Int): Boolean =
+        enabled && reachesFile(tag, priority, debugBuild)
+
+    override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+        val component = LogComponent.fromKey(tag)?.key ?: OTHER_COMPONENT
+        enqueue(priority, component, withoutStackTrace(message, t), t)
+    }
+
+    /** Writes a record for [component] directly, for the log's own start and config records. */
+    fun write(component: LogComponent, priority: Int, message: String, t: Throwable? = null) {
+        if (enabled) enqueue(priority, component.key, message, t)
+    }
+
+    /** Waits up to [timeoutMs] for the records already queued to reach the file. */
+    fun flush(timeoutMs: Long = 1000) {
+        runCatching { writer.submit {}.get(timeoutMs, TimeUnit.MILLISECONDS) }
+    }
+
+    fun clear() {
+        writer.execute { file.delete() }
+    }
+
+    private fun enqueue(priority: Int, component: String, message: String, t: Throwable?) {
+        val time = clock()
+        writer.execute {
+            val record = logfmtRecord(time, priority, component, pid, message, t)
+            runCatching { file.append(removeCoordinates(record)) }
+        }
+    }
+
+    // Timber has already added the stack trace to the message; the record keeps it in its own key.
+    private fun withoutStackTrace(message: String, t: Throwable?): String {
+        val trace = t?.stackTraceToString() ?: return message
+        return if (message == trace) "" else message.removeSuffix("\n$trace")
+    }
+}
