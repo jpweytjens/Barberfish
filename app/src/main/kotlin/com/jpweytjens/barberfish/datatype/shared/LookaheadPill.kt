@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.util.LruCache
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.R
+import io.hammerhead.karooext.models.UserProfile
 import kotlin.math.ceil
 
 // Sizes from the approved mockup, in dp: 11 sp text, an arrow as tall as the text, and padding
@@ -24,6 +25,11 @@ private const val PILL_GAP_DP = 2f
  * dot it stands in for, and the screen [density]. Also the cache key for [lookaheadPillBitmap].
  */
 data class LookaheadPillSpec(val text: String, val fillColor: Int, val density: Float)
+
+/** The pill's text for [km] ahead, in the rider's distance unit: "10km", "6mi". */
+internal fun lookaheadText(km: Int, profile: UserProfile): String =
+    "${ConvertType.DISTANCE.toDisplay(km.toDouble(), profile).toInt()}" +
+        ConvertType.DISTANCE.unit(profile)
 
 /** White on the rerouting red, black on the yellow and purple dots. */
 internal fun pillContentColor(fillColor: Int): Int =

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.RouteFixtures
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
@@ -34,6 +35,7 @@ import com.jpweytjens.barberfish.extension.ROAD_DATA_PERMISSIONS
 import com.jpweytjens.barberfish.extension.RejoinRoad
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
+import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.rejoinRoad
 import com.jpweytjens.barberfish.extension.updateHUDConfig
@@ -109,6 +111,7 @@ class SparklineRejoinTest {
     fun tearDown() {
         BarberfishExtension.roadMatcherFactory = realFactory
         rejoinRoad.value = null
+        SparklineTapReceiver.hudTapSignal.value = 0L to 10
     }
 
     // --- fixtures ---
@@ -206,6 +209,20 @@ class SparklineRejoinTest {
             ?.takeIf { it.visibility == View.VISIBLE }
             ?.let { (it.drawable as? BitmapDrawable)?.bitmap }
 
+    private fun View.pill(): Bitmap? =
+        findViewById<ImageView>(R.id.lookahead_pill)
+            ?.takeIf { it.visibility == View.VISIBLE }
+            ?.let { (it.drawable as? BitmapDrawable)?.bitmap }
+
+    // Inside the pill's right end cap, past the text: the fill colour.
+    private fun Bitmap.fill(): Int = getPixel(width - 4, height / 2)
+
+    private fun ViewRecorder.tapForPill(): View {
+        SparklineTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
+        RobolectricPump.advanceBy(1.seconds)
+        return karoo.awaitValue { hud().takeIf { it.pill() != null } }
+    }
+
     // --- what the renderer draws, with every setting at its default ---
 
     private val config = SparklineConfig()
@@ -289,6 +306,30 @@ class SparklineRejoinTest {
         assertFalse(strip.sameAs(frozenStrip()))
         val hudExpected = rejoinStrip(gradedRoad, lineM, hudSize())
         karoo.awaitValue { hud.hud().hudStrip()?.takeIf { it.sameAs(hudExpected) } }
+    }
+
+    @Test
+    fun a_hud_tap_shows_the_pill_in_the_route_yellow_over_the_profile() {
+        val hud = openHud()
+        karoo.awaitValue { hud.hud().hudStrip() }
+
+        val view = hud.tapForPill()
+
+        assertEquals(BarberfishYellow.toArgb(), view.pill()?.fill())
+        assertTrue("profile hidden under the pill", view.hudStrip() != null)
+    }
+
+    @Test
+    fun off_the_route_a_hud_tap_shows_the_pill_in_the_rejoin_red() {
+        val hud = openHud()
+        publish(gradedRoad)
+        offRoute(line, rejoinDistance = lineM)
+        val expected = rejoinStrip(gradedRoad, lineM, hudSize())
+        karoo.awaitValue { hud.hud().hudStrip()?.takeIf { it.sameAs(expected) } }
+
+        val view = hud.tapForPill()
+
+        assertEquals(KAROO_REJOIN_RED.toArgb(), view.pill()?.fill())
     }
 
     @Test
