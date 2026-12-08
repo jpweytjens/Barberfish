@@ -437,16 +437,19 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 val batches = layerPlanner.plan(pieces, d.width.fillDp, d.width.casingDp)
                 Timber.tag(LogComponent.GRADEMAP.key)
                     .d(
-                        "draw ${pieces.size}/${d.specs.polylines.size} pieces in " +
-                            "${batches.size} batches, " +
-                            "hidden visits=${d.visibility.hiddenVisits.size}"
+                        GRADEMAP_DRAW_LOG,
+                        pieces.size,
+                        d.specs.polylines.size,
+                        batches.size,
+                        d.visibility.hiddenVisits.size,
                     )
                 val emitStartMs = System.currentTimeMillis()
                 emitLayerBatches(emitter, batches)
                 Timber.tag(LogComponent.GRADEMAP.key)
                     .d(
-                        "sent ${batches.sumOf { it.effects.size }} effects in " +
-                            "${System.currentTimeMillis() - emitStartMs} ms"
+                        GRADEMAP_SENT_LOG,
+                        batches.sumOf { it.effects.size },
+                        System.currentTimeMillis() - emitStartMs,
                     )
                 chevronController.emit(
                     emitter,
@@ -530,9 +533,11 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                 progressLatch.heldM?.let {
                                     Timber.tag(LogComponent.GRADEMAP.key)
                                         .d(
-                                            "progress held at ${it.toInt()}m " +
-                                                "(distanceToDestination=${event.distanceToDestinationM} " +
-                                                "onRoute=${event.onRoute} routeDist=${route.distanceM.toInt()})"
+                                            GRADEMAP_PROGRESS_HELD_LOG,
+                                            it.toInt(),
+                                            event.distanceToDestinationM,
+                                            event.onRoute,
+                                            route.distanceM.toInt(),
                                         )
                                 }
                             }
@@ -585,12 +590,14 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                                 )
                                             Timber.tag(LogComponent.GRADEMAP.key)
                                                 .d(
-                                                    "route index ${it.visits.size} visits, " +
-                                                        "${repeated.size} repeated, " +
-                                                        "deepest=${it.visits.maxOfOrNull { v -> v.depth }} " +
-                                                        "axisRatio=${route.distanceM / it.lengthM} " +
-                                                        "scaledEnd=${scaledEndM.toInt()}m " +
-                                                        "buildMs=$buildMs repeats=$repeatSummary"
+                                                    GRADEMAP_ROUTE_INDEX_LOG,
+                                                    it.visits.size,
+                                                    repeated.size,
+                                                    it.visits.maxOfOrNull { v -> v.depth },
+                                                    route.distanceM / it.lengthM,
+                                                    scaledEndM.toInt(),
+                                                    buildMs,
+                                                    repeatSummary,
                                                 )
                                         }
                                     }
@@ -683,29 +690,40 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                 )
                             Timber.tag(LogComponent.GRADEMAP.key)
                                 .d(
-                                    "${specs.polylines.size} polylines, ${specs.chevrons.size} chevrons " +
-                                        "(blend=${inputs.chevronBlend} window±${chevronWindow.toInt()}m " +
-                                        "collision=${chevronCollision.toInt()}m zoom=${viewport.zoomLevel} " +
-                                        "palette=${inputs.palette} simpl=${inputs.tuning.simplification} " +
-                                        "climbEdge=${inputs.tuning.climbEdge} descentEdge=${inputs.tuning.descentEdge})"
+                                    GRADEMAP_SPECS_LOG,
+                                    specs.polylines.size,
+                                    specs.chevrons.size,
+                                    inputs.chevronBlend,
+                                    chevronWindow.toInt(),
+                                    chevronCollision.toInt(),
+                                    viewport.zoomLevel,
+                                    inputs.palette,
+                                    inputs.tuning.simplification,
+                                    inputs.tuning.climbEdge,
+                                    inputs.tuning.descentEdge,
                                 )
                             if (BuildConfig.DEBUG) {
                                 val elev =
                                     decodeElevationPolyline(route.elevationPolyline.orEmpty())
                                 Timber.tag(LogComponent.GRADEMAP.key)
                                     .d(
-                                        "routeDist=${route.distanceM.toInt()}m " +
-                                            "rejoinDist=${route.rejoinDistanceM?.toInt()} " +
-                                            "reversed=${route.reversed} " +
-                                            "elevSpan=${elev.firstOrNull()?.first?.toInt()}.." +
-                                            "${elev.lastOrNull()?.first?.toInt()} " +
-                                            "climbs=${route.climbs.size} " +
-                                            "ranges=${climbRanges.map { "${it.first.toInt()}-${it.second.toInt()}" }}"
+                                        GRADEMAP_ROUTE_LOG,
+                                        route.distanceM.toInt(),
+                                        route.rejoinDistanceM?.toInt(),
+                                        route.reversed,
+                                        elev.firstOrNull()?.first?.toInt(),
+                                        elev.lastOrNull()?.first?.toInt(),
+                                        route.climbs.size,
+                                        climbRanges.map {
+                                            "${it.first.toInt()}-${it.second.toInt()}"
+                                        },
                                     )
                                 Timber.tag(LogComponent.GRADEMAP.key)
                                     .d(
-                                        "direction reversed=${route.reversed} " +
-                                            "elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"
+                                        GRADEMAP_DIRECTION_LOG,
+                                        route.reversed,
+                                        elev.firstOrNull()?.second,
+                                        elev.lastOrNull()?.second,
                                     )
                                 val segLen =
                                     specs.polylines
@@ -717,10 +735,11 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                         .sorted()
                                 Timber.tag(LogComponent.GRADEMAP.key)
                                     .d(
-                                        "segment lengths (m) min=${segLen.firstOrNull()?.toInt()} " +
-                                            "median=${segLen.getOrNull(segLen.size / 2)?.toInt()} " +
-                                            "max=${segLen.lastOrNull()?.toInt()} " +
-                                            "<collision=${segLen.count { it < chevronCollision }}"
+                                        GRADEMAP_SEGMENTS_LOG,
+                                        segLen.firstOrNull()?.toInt(),
+                                        segLen.getOrNull(segLen.size / 2)?.toInt(),
+                                        segLen.lastOrNull()?.toInt(),
+                                        segLen.count { it < chevronCollision },
                                     )
                             }
                             // The reroute band: the path back to the route while off it. Graded on
@@ -859,6 +878,23 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
 // How long progress ticks are held after a route change, while the distance stream may
 // still deliver samples computed against the previous route.
 private const val PROGRESS_SETTLE_MS = 2_000L
+
+// Debug lines of the grade map, formatted by Timber only when a tree keeps them.
+private const val GRADEMAP_DRAW_LOG = "draw %s/%s pieces in %s batches, hidden visits=%s"
+private const val GRADEMAP_SENT_LOG = "sent %s effects in %s ms"
+private const val GRADEMAP_PROGRESS_HELD_LOG =
+    "progress held at %sm (distanceToDestination=%s onRoute=%s routeDist=%s)"
+private const val GRADEMAP_ROUTE_INDEX_LOG =
+    "route index %s visits, %s repeated, deepest=%s axisRatio=%s scaledEnd=%sm " +
+        "buildMs=%s repeats=%s"
+private const val GRADEMAP_SPECS_LOG =
+    "%s polylines, %s chevrons (blend=%s window±%sm collision=%sm zoom=%s palette=%s " +
+        "simpl=%s climbEdge=%s descentEdge=%s)"
+private const val GRADEMAP_ROUTE_LOG =
+    "routeDist=%sm rejoinDist=%s reversed=%s elevSpan=%s..%s climbs=%s ranges=%s"
+private const val GRADEMAP_DIRECTION_LOG = "direction reversed=%s elevFirst=%s elevLast=%s"
+private const val GRADEMAP_SEGMENTS_LOG =
+    "segment lengths (m) min=%s median=%s max=%s <collision=%s"
 
 // The three event kinds the map collector consumes, one of which only stores the rider's fix,
 // merged into one serially-collected flow so the single-consumer controllers never see
