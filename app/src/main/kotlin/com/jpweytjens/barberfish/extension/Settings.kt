@@ -704,6 +704,16 @@ enum class GradeMapWidth(val label: String, val fillDp: Int, val casingDp: Int) 
      */
     val rejoinCasingDp: Int
         get() = if (this == NARROW) fillDp + (MEDIUM.casingDp - MEDIUM.fillDp) else casingDp
+
+    /**
+     * The width drawn at [zoom]. Zoomed out past [WIDE_FROM_ZOOM] the map draws no wide arrows for
+     * a wider band to hide, so every width draws as narrow, chevrons included.
+     */
+    fun atZoom(zoom: Double): GradeMapWidth = if (zoom < WIDE_FROM_ZOOM) NARROW else this
+
+    companion object {
+        const val WIDE_FROM_ZOOM = 15.0
+    }
 }
 
 // --- GradeMapConfig ---
