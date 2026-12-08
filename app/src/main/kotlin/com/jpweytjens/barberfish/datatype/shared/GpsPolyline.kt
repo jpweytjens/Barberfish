@@ -31,7 +31,7 @@ internal fun groundResolution(lat: Double, zoomLevel: Double): Double {
 
 /**
  * Decodes a Google encoded polyline at the given precision (default 5 for GPS). Returns an empty
- * list on blank input.
+ * list on blank input, and the points that are complete if [encoded] ends inside one.
  */
 internal fun decodeGpsPolyline(encoded: String, precision: Int = 5): List<LatLng> {
     if (encoded.isBlank()) return emptyList()
@@ -41,23 +41,12 @@ internal fun decodeGpsPolyline(encoded: String, precision: Int = 5): List<LatLng
     var lat = 0
     var lng = 0
     while (index < encoded.length) {
-        var shift = 0
-        var b: Int
-        var r = 0
-        do {
-            b = encoded[index++].code - 63
-            r = r or ((b and 0x1f) shl shift)
-            shift += 5
-        } while (b >= 0x20)
-        lat += if (r and 1 != 0) (r shr 1).inv() else r shr 1
-        shift = 0
-        r = 0
-        do {
-            b = encoded[index++].code - 63
-            r = r or ((b and 0x1f) shl shift)
-            shift += 5
-        } while (b >= 0x20)
-        lng += if (r and 1 != 0) (r shr 1).inv() else r shr 1
+        val latDelta = readVarint(encoded, index)
+        val lngDelta = latDelta?.let { readVarint(encoded, it.nextIndex) }
+        if (latDelta == null || lngDelta == null) break
+        lat += latDelta.value
+        lng += lngDelta.value
+        index = lngDelta.nextIndex
         result.add(LatLng(lat / factor, lng / factor))
     }
     return result

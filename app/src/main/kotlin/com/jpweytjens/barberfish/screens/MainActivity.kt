@@ -160,6 +160,7 @@ import com.jpweytjens.barberfish.extension.HUDConfig
 import com.jpweytjens.barberfish.extension.HUDOverride
 import com.jpweytjens.barberfish.extension.HUDScope
 import com.jpweytjens.barberfish.extension.HUDSlots
+import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.LabelSize
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
@@ -198,6 +199,7 @@ import com.jpweytjens.barberfish.extension.saveGradeMapConfig
 import com.jpweytjens.barberfish.extension.saveHRFieldConfig
 import com.jpweytjens.barberfish.extension.saveHRMaxPercentFieldConfig
 import com.jpweytjens.barberfish.extension.saveHRZoneFieldConfig
+import com.jpweytjens.barberfish.extension.saveKarooFilesConfig
 import com.jpweytjens.barberfish.extension.saveLapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.saveMaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.saveMaxPowerFieldConfig
@@ -267,6 +269,7 @@ class MainActivity : ComponentActivity() {
         val pendingHUDWrites = remember { PendingHUDWrites() }
         var fieldSparklineConfig by remember { mutableStateOf(SparklineConfig()) }
         var gradeMapConfig by remember { mutableStateOf(GradeMapConfig()) }
+        var karooFilesConfig by remember { mutableStateOf(KarooFilesConfig()) }
         var powerFieldConfig by remember { mutableStateOf(PowerFieldConfig()) }
         var hrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
         var avgHrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
@@ -330,6 +333,7 @@ class MainActivity : ComponentActivity() {
                     }
                     fieldSparklineConfig = snapshot.fieldSparkline
                     gradeMapConfig = snapshot.gradeMap
+                    karooFilesConfig = snapshot.karooFiles
                     powerFieldConfig = snapshot.powerField
                     hrFieldConfig = snapshot.hrField
                     avgHrFieldConfig = snapshot.avgHrField
@@ -1219,10 +1223,6 @@ class MainActivity : ComponentActivity() {
                         onToggle = { mapExpanded = !mapExpanded },
                     ) {
                         var gradeMapExpanded by remember { mutableStateOf(false) }
-                        val saveGradeMap: suspend (GradeMapConfig) -> Unit = { updated ->
-                            gradeMapConfig = updated
-                            saveGradeMapConfig(updated)
-                        }
                         GradeMapCard(
                             config = gradeMapConfig,
                             sparklineConfig = fieldSparklineConfig,
@@ -1230,9 +1230,23 @@ class MainActivity : ComponentActivity() {
                             selected = gradeMapExpanded,
                             onSelect = { gradeMapExpanded = !gradeMapExpanded },
                             onUpdate = { updated ->
-                                lifecycleScope.launch { saveGradeMap(updated) }
+                                gradeMapConfig = updated
+                                lifecycleScope.launch { saveGradeMapConfig(updated) }
                             },
-                            save = saveGradeMap,
+                        )
+                        var karooFilesExpanded by remember { mutableStateOf(false) }
+                        val saveKarooFiles: suspend (KarooFilesConfig) -> Unit = { updated ->
+                            karooFilesConfig = updated
+                            saveKarooFilesConfig(updated)
+                        }
+                        KarooFilesCard(
+                            config = karooFilesConfig,
+                            selected = karooFilesExpanded,
+                            onSelect = { karooFilesExpanded = !karooFilesExpanded },
+                            onUpdate = { updated ->
+                                lifecycleScope.launch { saveKarooFiles(updated) }
+                            },
+                            save = saveKarooFiles,
                         )
                     } // end Map
 
@@ -1322,8 +1336,6 @@ internal fun GradeMapCard(
     selected: Boolean,
     onSelect: () -> Unit,
     onUpdate: (GradeMapConfig) -> Unit,
-    // Stores a config and returns once it is on disk, where [onUpdate] only starts the save.
-    save: suspend (GradeMapConfig) -> Unit,
 ) {
     ExpandableCard(
         title = "GRADE MAP",
@@ -1423,8 +1435,6 @@ internal fun GradeMapCard(
                     help = "Bunch chevrons on the steepest ramps, or where the gradient shifts.",
                 )
             }
-
-            FollowRoadRow(config = config, onUpdate = onUpdate, save = save)
         }
     }
 }
@@ -2225,9 +2235,13 @@ private class InputUnit(
     val keyboardType: KeyboardType,
 )
 
+/** A stored speed as a speed input shows it: display units, one decimal like the speed fields. */
+internal fun formatSpeedInput(valueKph: Double, profile: UserProfile): String =
+    "%.1f".format(Locale.ROOT, ConvertType.SPEED.toDisplay(valueKph, profile))
+
 private fun speedInputUnit(profile: UserProfile) =
     InputUnit(
-        format = { ConvertType.SPEED.toDisplay(it, profile).toString() },
+        format = { formatSpeedInput(it, profile) },
         parse = { ConvertType.SPEED.fromDisplay(it, profile) },
         keyboardType = KeyboardType.Decimal,
     )
@@ -2239,6 +2253,13 @@ private val RPM_INPUT_UNIT =
         keyboardType = KeyboardType.Number,
     )
 
+/**
+ * The text a number field stores when it loses focus, or null when the rider left [shown] as it
+ * was. The shown text is rounded for display, so parsing it back would move the stored value: 25
+ * km/h shows as 15.53 mph, which reads back as 24.99 km/h.
+ */
+internal fun textToCommit(shown: String, text: String): String? = text.takeIf { it != shown }
+
 /** A value where 0 means unset and shows as an empty field. */
 @Composable
 private fun NumberInput(
@@ -2247,11 +2268,14 @@ private fun NumberInput(
     placeholder: String,
     onValueChange: (Double) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(if (value == 0.0) "" else unit.format(value)) }
+    val shown = if (value == 0.0) "" else unit.format(value)
+    var text by remember(value) { mutableStateOf(shown) }
     CommitOnFocusLossTextField(
         text = text,
         onTextChange = { text = it },
-        onCommit = { onValueChange(unit.parse(text.toDoubleOrNull() ?: 0.0)) },
+        onCommit = {
+            textToCommit(shown, text)?.let { onValueChange(unit.parse(it.toDoubleOrNull() ?: 0.0)) }
+        },
         placeholder = placeholder,
         keyboardType = unit.keyboardType,
     )
@@ -2265,11 +2289,14 @@ private fun NullableNumberInput(
     placeholder: String,
     onValueChange: (Double?) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(value?.let(unit.format).orEmpty()) }
+    val shown = value?.let(unit.format).orEmpty()
+    var text by remember(value) { mutableStateOf(shown) }
     CommitOnFocusLossTextField(
         text = text,
         onTextChange = { text = it },
-        onCommit = { onValueChange(text.toDoubleOrNull()?.let(unit.parse)) },
+        onCommit = {
+            textToCommit(shown, text)?.let { onValueChange(it.toDoubleOrNull()?.let(unit.parse)) }
+        },
         placeholder = placeholder,
         keyboardType = unit.keyboardType,
     )

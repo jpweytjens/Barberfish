@@ -31,19 +31,23 @@ internal class GradeMapController(
     private var previousIds: Set<String> = emptySet()
     private var casingBeneath = false
 
+    // Suppressed: the casing and the fills are drawn in one call because their order on the map
+    // is decided here, and each needs its geometry and width.
+    @Suppress("LongParameterList")
     suspend fun emit(
         emitter: Emitter<MapEffect>,
         casingEncoded: String,
         specs: List<GradeMapPolylineSpec>,
         fillWidth: Int,
         casingWidth: Int,
+        casingColor: Int = CASING_COLOR,
     ) {
         val newIds = specs.mapTo(mutableSetOf()) { it.id }
         val casing =
             ShowPolyline(
                 id = casingId,
                 encodedPolyline = casingEncoded,
-                color = CASING_COLOR,
+                color = casingColor,
                 width = casingWidth,
             )
         if (casingWidth == 0) {
