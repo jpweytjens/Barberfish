@@ -323,6 +323,7 @@ class MainActivity : ComponentActivity() {
         var fieldsExpanded by remember { mutableStateOf(false) }
         var hudExpanded by remember { mutableStateOf(false) }
         var mapExpanded by remember { mutableStateOf(false) }
+        var karooFilesExpanded by remember { mutableStateOf(false) }
         var etaExpanded by remember { mutableStateOf(false) }
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
@@ -1239,21 +1240,25 @@ class MainActivity : ComponentActivity() {
                                 lifecycleScope.launch { saveGradeMapConfig(updated) }
                             },
                         )
-                        var karooFilesExpanded by remember { mutableStateOf(false) }
+                    } // end Map
+
+                    CollapsibleSection(
+                        section = ConfigSection.KAROO_FILES,
+                        expanded = karooFilesExpanded,
+                        onToggle = { karooFilesExpanded = !karooFilesExpanded },
+                    ) {
                         val saveKarooFiles: suspend (KarooFilesConfig) -> Unit = { updated ->
                             karooFilesConfig = updated
                             saveKarooFilesConfig(updated)
                         }
-                        KarooFilesCard(
+                        KarooFilesSection(
                             config = karooFilesConfig,
-                            selected = karooFilesExpanded,
-                            onSelect = { karooFilesExpanded = !karooFilesExpanded },
                             onUpdate = { updated ->
                                 lifecycleScope.launch { saveKarooFiles(updated) }
                             },
                             save = saveKarooFiles,
                         )
-                    } // end Map
+                    } // end Karoo files
 
                     CollapsibleSection(
                         section = ConfigSection.ETA,
@@ -1634,6 +1639,12 @@ internal enum class ConfigSection(
         R.drawable.ic_section_fields,
     ),
     MAP("Map", "map", "Overlays drawn on the Karoo map", R.drawable.ic_section_map),
+    KAROO_FILES(
+        "Karoo files",
+        "karoo-files",
+        "Offline maps read from the Karoo",
+        R.drawable.ic_section_files,
+    ),
     ETA("ETA", "eta", "Time of arrival estimation", R.drawable.ic_finish_flag),
     TIME("Time", "time", "Format for time and duration fields", R.drawable.ic_stopwatch),
     DATA_FIELD_DESIGN(
