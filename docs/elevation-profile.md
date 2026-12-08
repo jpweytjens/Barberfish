@@ -40,7 +40,7 @@ Climbs detected by Karoo tint the outline blue, and points of interest on the ro
   </tr>
 </table>
 
-The strip shows a fixed window of road ahead: 5, 10, or 20 km. Tapping the profile cycles through the three, on the HUD strip and the Profile field alike.
+The strip shows a fixed window of road ahead: 5, 10, or 20 km. Tapping the profile cycles through the three, on the HUD strip and the Profile field alike. The new view shows at once, with its distance in a pill over it for 2 s, in the colour of the position dot.
 
 ## The position dot
 
