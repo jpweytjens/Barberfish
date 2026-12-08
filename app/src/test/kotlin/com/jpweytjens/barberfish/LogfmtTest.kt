@@ -96,7 +96,11 @@ class LogfmtTest {
             LogComponent.entries.map { it.key }.toSet().size,
         )
         assertTrue(
-            LogComponent.entries.all { it.description.isNotBlank() && it.key != OTHER_COMPONENT }
+            LogComponent.entries.all {
+                it.contents.isNotEmpty() &&
+                    it.contents.none(String::isBlank) &&
+                    it.key != OTHER_COMPONENT
+            }
         )
     }
 }
