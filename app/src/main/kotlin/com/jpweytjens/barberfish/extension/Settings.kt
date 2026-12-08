@@ -654,7 +654,7 @@ enum class ChevronEmphasis(val alpha: Double, val label: String) {
  * route line's own outline. Tuned on-device.
  */
 enum class GradeMapWidth(val label: String, val fillDp: Int, val casingDp: Int) {
-    NARROW("Narrow", 7, 0),
+    NARROW("Narrow", 8, 0),
     MEDIUM("Medium", 18, 21),
     WIDE("Wide", 25, 28);
 
