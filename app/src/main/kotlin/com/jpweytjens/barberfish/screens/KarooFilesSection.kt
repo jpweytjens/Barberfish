@@ -66,15 +66,13 @@ internal suspend fun turnKarooFilesOn(
 }
 
 /**
- * The KAROO FILES card, one OFFLINE MAPS switch. [onUpdate] stores a change without waiting, as
- * every other card does; [save] returns once the change is on disk, which turning the switch on
- * needs before it opens the permission dialog.
+ * The Karoo files section's content, one OFFLINE MAPS switch. [onUpdate] stores a change without
+ * waiting, as every other row does; [save] returns once the change is on disk, which turning the
+ * switch on needs before it opens the permission dialog.
  */
 @Composable
-internal fun KarooFilesCard(
+internal fun KarooFilesSection(
     config: KarooFilesConfig,
-    selected: Boolean,
-    onSelect: () -> Unit,
     onUpdate: (KarooFilesConfig) -> Unit,
     save: suspend (KarooFilesConfig) -> Unit,
 ) {
@@ -102,31 +100,29 @@ internal fun KarooFilesCard(
                 } ?: false
             if (!storageGranted && canAskAgain) onUpdate(latest.copy(enabled = false))
         }
-    ExpandableCard(title = "KAROO FILES", selected = selected, onSelect = onSelect) {
-        BoolToggleRow(
-            label = "OFFLINE MAPS",
-            value = supported && config.enabled,
-            onChange = { on ->
-                when {
-                    !supported || turningOn -> Unit
-                    !on -> onUpdate(config.copy(enabled = false))
-                    else ->
-                        scope.launch {
-                            turningOn = true
-                            try {
-                                turnKarooFilesOn(storageGranted, save) {
-                                    storageDialog.launch(ROAD_DATA_PERMISSIONS)
-                                }
-                            } catch (e: IOException) {
-                                // Not stored, so not turned on: no dialog, the toggle stays off.
-                                Timber.w(e, "Could not store the Karoo files setting")
-                            } finally {
-                                turningOn = false
+    BoolToggleRow(
+        label = "OFFLINE MAPS",
+        value = supported && config.enabled,
+        onChange = { on ->
+            when {
+                !supported || turningOn -> Unit
+                !on -> onUpdate(config.copy(enabled = false))
+                else ->
+                    scope.launch {
+                        turningOn = true
+                        try {
+                            turnKarooFilesOn(storageGranted, save) {
+                                storageDialog.launch(ROAD_DATA_PERMISSIONS)
                             }
+                        } catch (e: IOException) {
+                            // Not stored, so not turned on: no dialog, the toggle stays off.
+                            Timber.w(e, "Could not store the Karoo files setting")
+                        } finally {
+                            turningOn = false
                         }
-                }
-            },
-            help = karooFilesHelp(config.enabled, supported, storageGranted, status),
-        )
-    }
+                    }
+            }
+        },
+        help = karooFilesHelp(config.enabled, supported, storageGranted, status),
+    )
 }
