@@ -2,7 +2,9 @@ package com.jpweytjens.barberfish
 
 import android.util.Log
 import com.jpweytjens.barberfish.log.FileTree
+import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.LogFile
+import com.jpweytjens.barberfish.log.parseLogfmt
 import com.jpweytjens.barberfish.log.reachesFile
 import java.io.File
 import java.time.LocalDateTime
@@ -102,6 +104,52 @@ class FileTreeTest {
         val line = text(file)
         assertTrue(line.contains("message=failed exception="))
         assertEquals(1, Regex("IllegalStateException: boom").findAll(line).count())
+    }
+
+    @Test
+    fun coordinates_split_by_a_newline_or_tab_are_scrubbed() {
+        val (tree, file) = tree(debugBuild = false)
+        tree.enabled = true
+        Timber.tag("grademap").d("from\n50.84567\n3.61234")
+        Timber.tag("grademap").d("lat\tlng\n50.84567\t3.61234")
+        tree.flush()
+        assertFalse(text(file).contains("50.84567"))
+    }
+
+    @Test
+    fun a_scrubbed_bare_pair_stays_one_value() {
+        val (tree, file) = tree(debugBuild = false)
+        tree.enabled = true
+        Timber.tag("grademap").d("50.84567,3.61234")
+        tree.flush()
+        assertEquals("[coordinates removed]", parseLogfmt(text(file).trim())["message"])
+    }
+
+    @Test
+    fun header_survives_two_rollovers() {
+        val file = LogFile(File(folder.root, "log"), capBytes = 1024)
+        val tree = FileTree(file, debugBuild = false, pid = 7)
+        tree.enabled = true
+        tree.writeHeader(LogComponent.APP, Log.INFO, "debug log started: test")
+        tree.writeHeader(LogComponent.CONFIG, Log.INFO, "{\"settings\":1}")
+        repeat(200) { tree.write(LogComponent.GRADEMAP, Log.DEBUG, "line $it") }
+        tree.flush()
+        val joined = String(file.joined())
+        assertTrue(joined.contains("debug log started: test"))
+        assertTrue(joined.contains("settings"))
+        assertTrue(joined.lines().first().contains("debug log started: test"))
+    }
+
+    @Test
+    fun clear_forgets_the_header() {
+        val file = LogFile(File(folder.root, "log"), capBytes = 1024)
+        val tree = FileTree(file, debugBuild = false, pid = 7)
+        tree.enabled = true
+        tree.writeHeader(LogComponent.APP, Log.INFO, "debug log started: old")
+        tree.clear()
+        repeat(200) { tree.write(LogComponent.GRADEMAP, Log.DEBUG, "line $it") }
+        tree.flush()
+        assertFalse(String(file.joined()).contains("debug log started: old"))
     }
 
     @Test

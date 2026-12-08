@@ -57,7 +57,7 @@ private val escapedChar = Regex("""\\.""")
 
 /**
  * One log record as a single logfmt line, without its line break: `time`, `level`, `component`,
- * `pid`, `message`, and `exception` when there is one.
+ * `pid`, `message`, and `exception` (a stack trace) when there is one.
  */
 @Suppress("LongParameterList")
 fun logfmtRecord(
@@ -66,14 +66,14 @@ fun logfmtRecord(
     component: String,
     pid: Int,
     message: String,
-    exception: Throwable?,
+    exception: String?,
 ): String = buildString {
     append("time=").append(time.format(timeFormat))
     append(" level=").append(levelName(priority))
     append(" component=").append(logfmtValue(component))
     append(" pid=").append(pid)
     append(" message=").append(logfmtValue(message))
-    if (exception != null) append(" exception=").append(logfmtValue(exception.stackTraceToString()))
+    if (exception != null) append(" exception=").append(logfmtValue(exception))
 }
 
 private const val REMOVED = "[coordinates removed]"

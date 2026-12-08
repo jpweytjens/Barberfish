@@ -35,8 +35,10 @@ fun summarize(log: ByteArray): LogSummary {
     val starts =
         records
             .filter { it["component"] == LogComponent.APP.key }
+            .filter { it["message"]?.startsWith(START_RECORD_PREFIX) == true }
+            // A rollover repeats the start record at the top of the new file: the same record.
+            .distinct()
             .mapNotNull { it["message"] }
-            .filter { it.startsWith(START_RECORD_PREFIX) }
     val problems = records.filter { it["level"] == "warn" || it["level"] == "error" }
     return LogSummary(
         start = starts.lastOrNull()?.removePrefix(START_RECORD_PREFIX),

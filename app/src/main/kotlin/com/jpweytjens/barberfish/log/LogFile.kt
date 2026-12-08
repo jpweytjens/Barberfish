@@ -11,12 +11,17 @@ class LogFile(private val dir: File, private val capBytes: Long = 2L * 1024 * 10
     private val current = File(dir, CURRENT)
     private val previous = File(dir, PREVIOUS)
 
-    fun append(line: String) {
+    /**
+     * Appends [line]. When it starts a fresh current file, the [header] lines go first, so either
+     * file opens with them.
+     */
+    fun append(line: String, header: List<String> = emptyList()) {
         val bytes = (line + "\n").toByteArray(Charsets.UTF_8)
+        dir.mkdirs()
         if (current.length() > 0 && current.length() + bytes.size > capBytes) {
             current.renameTo(previous)
+            header.forEach { current.appendBytes((it + "\n").toByteArray(Charsets.UTF_8)) }
         }
-        dir.mkdirs()
         current.appendBytes(bytes)
     }
 

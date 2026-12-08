@@ -45,20 +45,46 @@ class FileTree(
         if (enabled) enqueue(priority, component.key, message, t)
     }
 
+    /**
+     * Writes a record that every file of the log should open with, the start record and the
+     * settings: it is written now, and again at the top of each fresh file after a rollover. A
+     * later header record for the same [component] replaces the earlier one.
+     */
+    fun writeHeader(component: LogComponent, priority: Int, message: String) {
+        if (enabled) enqueue(priority, component.key, message, null) { header[component] = it }
+    }
+
     /** Waits up to [timeoutMs] for the records already queued to reach the file. */
     fun flush(timeoutMs: Long = 1000) {
         runCatching { writer.submit {}.get(timeoutMs, TimeUnit.MILLISECONDS) }
     }
 
     fun clear() {
-        writer.execute { file.delete() }
+        writer.execute {
+            header.clear()
+            file.delete()
+        }
     }
 
-    private fun enqueue(priority: Int, component: String, message: String, t: Throwable?) {
+    // Read and written on the writer thread only.
+    private val header = LinkedHashMap<LogComponent, String>()
+
+    // Coordinates are removed before formatting, so the guard sees real newlines and tabs, and its
+    // replacement is quoted like any other text.
+    private fun enqueue(
+        priority: Int,
+        component: String,
+        message: String,
+        t: Throwable?,
+        written: (String) -> Unit = {},
+    ) {
         val time = clock()
         writer.execute {
-            val record = logfmtRecord(time, priority, component, pid, message, t)
-            runCatching { file.append(removeCoordinates(record)) }
+            val trace = t?.stackTraceToString()?.let(::removeCoordinates)
+            val record =
+                logfmtRecord(time, priority, component, pid, removeCoordinates(message), trace)
+            runCatching { file.append(record, header.values.toList()) }
+            written(record)
         }
     }
 
