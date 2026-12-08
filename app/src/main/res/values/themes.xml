@@ -9,6 +9,7 @@
 
     <style name="Theme.Barberfish.ActionBar" parent="android:Widget.Material.Light.ActionBar.Solid">
         <item name="android:background">@color/barberfish_yellow</item>
+        <item name="android:height">44dp</item>
         <item name="android:titleTextStyle">@style/Theme.Barberfish.ActionBar.TitleText</item>
     </style>
 
