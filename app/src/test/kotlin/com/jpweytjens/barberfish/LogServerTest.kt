@@ -6,8 +6,10 @@ import com.jpweytjens.barberfish.log.LogServer
 import com.jpweytjens.barberfish.log.Versions
 import com.jpweytjens.barberfish.log.bugReportUrl
 import com.jpweytjens.barberfish.log.downloadBaseName
+import com.jpweytjens.barberfish.log.exportPage
 import com.jpweytjens.barberfish.log.logfmtRecord
 import com.jpweytjens.barberfish.log.newToken
+import com.jpweytjens.barberfish.log.summarize
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.Socket
@@ -122,6 +124,29 @@ class LogServerTest {
         assertTrue(page.contains("href=\"https://github.com/jpweytjens/Barberfish/issues/new?"))
         assertTrue(page.contains("attach the log"))
         assertTrue(page.contains("target=\"_blank\" rel=\"noopener\""))
+    }
+
+    @Test
+    fun page_shows_an_update_within_the_log() {
+        val old = Versions("4.0", 14, "stable", "1.670.2500", "12", "4.219.0")
+        val new = old.copy(barberfish = "4.1", build = 15, karooSoftware = "1.671.2582")
+        val log =
+            listOf(old, new)
+                .mapIndexed { i, v ->
+                    logfmtRecord(
+                        LocalDateTime.of(2026, 12, 8, 12, i),
+                        Log.INFO,
+                        "app",
+                        i,
+                        v.startMessage(),
+                        null,
+                    ) + "\n"
+                }
+                .joinToString("")
+        val page = exportPage(summarize(log.toByteArray()), 0, "K3", "abc123", null)
+        assertTrue(page.contains("<dd>4.0 (14) stable → 4.1 (15) stable</dd>"))
+        assertTrue(page.contains("<dd>K3, software 1.670.2500 → 1.671.2582</dd>"))
+        assertTrue(page.contains("<dt>Android</dt><dd>12</dd>"))
     }
 
     @Test
