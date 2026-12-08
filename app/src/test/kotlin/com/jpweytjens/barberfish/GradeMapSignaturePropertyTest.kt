@@ -3,10 +3,14 @@ package com.jpweytjens.barberfish
 import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
+import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
+import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfigInputs
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.extension.RejoinRoad
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState
 import io.hammerhead.karooext.models.Symbol
 import io.kotest.property.Arb
@@ -117,6 +121,15 @@ private val inputs: Arb<GradeMapConfigInputs> =
         GradeMapConfigInputs(enabled, chevronBlend, width, palette, tuning, route)
     }
 
+// A matched line is compared by identity, so every value drawn differs from every other.
+private val roadLine: Arb<MatchedRoadLine> = gpsPolyline.map { encoded ->
+    decodeGpsPolyline(encoded).let { MatchedRoadLine(it, cumulativeDistancesM(it)) }
+}
+
+private fun rejoinRoad(rejoinPolyline: String, line: MatchedRoadLine?): RejoinRoad? = line?.let {
+    RejoinRoad(rejoinPolyline, it, emptyList())
+}
+
 private fun <T> twoDifferent(values: Arb<T>): Arb<Pair<T, T>> =
     Arb.pair(values, values).filter { (a, b) -> a != b }
 
@@ -204,6 +217,49 @@ private val classification: Map<Class<*>, Map<String, Rule>> =
                     ),
                 "tuning" to Rule(nested = true),
                 "route" to Rule(nested = true),
+                "followRoad" to
+                    Rule(
+                        changes =
+                            signatureChanges(Arb.boolean()) { b, _, v -> b.copy(followRoad = v) }
+                    ),
+                "road" to
+                    Rule(
+                        changes =
+                            signatureChanges(roadLine.orNull()) { b, _, v -> b.copy(road = v) }
+                    ),
+                "rejoinRoad" to
+                    Rule(
+                        changes = { field ->
+                            checkAll(inputs, route, gpsPolyline, twoDifferent(roadLine.orNull())) {
+                                base,
+                                route,
+                                line,
+                                (a, b) ->
+                                val offRoute = base.copy(route = route.copy(rejoinPolyline = line))
+                                assertSignatureChanges(
+                                    field,
+                                    offRoute.copy(rejoinRoad = rejoinRoad(line, a)),
+                                    offRoute.copy(rejoinRoad = rejoinRoad(line, b)),
+                                )
+                            }
+                        },
+                        ignores = { field ->
+                            checkAll(
+                                inputs,
+                                route,
+                                twoDifferent(gpsPolyline),
+                                twoDifferent(roadLine.orNull()),
+                            ) { base, route, (line, another), (a, b) ->
+                                val offRoute = base.copy(route = route.copy(rejoinPolyline = line))
+                                assertSignatureIgnores(
+                                    field,
+                                    offRoute.copy(rejoinRoad = rejoinRoad(another, a)),
+                                    offRoute.copy(rejoinRoad = rejoinRoad(another, b)),
+                                )
+                            }
+                        },
+                        exemption = "a result for another rejoin line is not drawn",
+                    ),
             ),
         EffectiveGradeMapTuning::class.java to
             mapOf(
