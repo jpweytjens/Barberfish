@@ -137,7 +137,17 @@ class FileTreeTest {
         val joined = String(file.joined())
         assertTrue(joined.contains("debug log started: test"))
         assertTrue(joined.contains("settings"))
-        assertTrue(joined.lines().first().contains("debug log started: test"))
+        val top = parseLogfmt(joined.lines().first())
+        assertEquals("debug log started: test", top["message"])
+        assertEquals("true", top["repeat"])
+    }
+
+    @Test
+    fun read_waits_for_queued_writes() {
+        val (tree, _) = tree(debugBuild = false)
+        tree.enabled = true
+        repeat(2000) { tree.write(LogComponent.GRADEMAP, Log.DEBUG, "line $it") }
+        assertTrue(String(tree.read()).contains("message=\"line 1999\""))
     }
 
     @Test

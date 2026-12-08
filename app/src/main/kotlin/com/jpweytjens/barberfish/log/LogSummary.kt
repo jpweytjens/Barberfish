@@ -27,21 +27,22 @@ data class LogSummary(
 /**
  * Summarises a log: the latest start record without its prefix, the span of times, counts per level
  * and component, and the newest warnings and errors first. A line without a `time` is not a record
- * and is skipped.
+ * and is skipped. A [repeated] record is counted nowhere, but still names the version when the
+ * start record it copies has rolled out of the log.
  */
 fun summarize(log: ByteArray): LogSummary {
-    val records =
+    val all =
         log.decodeToString().lineSequence().map(::parseLogfmt).filter { "time" in it }.toList()
-    val starts =
+    fun startsIn(records: List<Map<String, String>>) =
         records
             .filter { it["component"] == LogComponent.APP.key }
-            .filter { it["message"]?.startsWith(START_RECORD_PREFIX) == true }
-            // A rollover repeats the start record at the top of the new file: the same record.
-            .distinct()
             .mapNotNull { it["message"] }
+            .filter { it.startsWith(START_RECORD_PREFIX) }
+    val records = all.filter { REPEAT_KEY !in it }
+    val starts = startsIn(records)
     val problems = records.filter { it["level"] == "warn" || it["level"] == "error" }
     return LogSummary(
-        start = starts.lastOrNull()?.removePrefix(START_RECORD_PREFIX),
+        start = startsIn(all).lastOrNull()?.removePrefix(START_RECORD_PREFIX),
         firstTime = records.firstOrNull()?.get("time"),
         lastTime = records.lastOrNull()?.get("time"),
         lines = records.size,
