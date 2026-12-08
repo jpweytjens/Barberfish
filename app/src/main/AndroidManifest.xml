@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The Developer section serves the debug log to a phone on the same network, only while
-         its share view is open. Barberfish makes no outgoing connections. -->
+         the section is open with the log on. Barberfish makes no outgoing connections. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Reads the Karoo's Wi-Fi address to show where the log can be fetched. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
