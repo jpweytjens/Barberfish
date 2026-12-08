@@ -38,10 +38,10 @@ class LookaheadPillTest {
         val spec = LookaheadPillSpec("10km", KAROO_DESTINATION_PURPLE.toArgb(), density = 1.875f)
         val bmp = lookaheadPillBitmap(context, spec)
         assertTrue("height ${bmp.height}", bmp.height in 20..40)
-        // Inside the right end cap, away from the text: pure fill.
+        // Inside the right end cap, past the text: pure fill.
         assertEquals(
             KAROO_DESTINATION_PURPLE.toArgb(),
-            bmp.getPixel(bmp.width - bmp.height / 2, bmp.height / 2),
+            bmp.getPixel(bmp.width - 4, bmp.height / 2),
         )
         assertSame(bmp, lookaheadPillBitmap(context, spec))
     }
