@@ -73,6 +73,21 @@ class LookaheadAnnouncementsTest {
     }
 
     @Test
+    fun `a clock set back after a tap shows the pill no longer than 2 s`() = runTest {
+        // Tapped at 10 s on the wall clock; the clock then goes back an hour (a GPS time fix)
+        // before a view starts listening.
+        val taps = MutableStateFlow(tapAt to 10)
+        val seen = mutableListOf<Pair<Long, Int?>>()
+        advanceTimeBy(tapAt)
+        backgroundScope.launch {
+            lookaheadAnnouncements(taps) { testScheduler.currentTime - 3_600_000 }
+                .collect { seen += testScheduler.currentTime to it }
+        }
+        settle()
+        assertEquals(listOf(tapAt to 10, tapAt + 2_000 to null), seen)
+    }
+
+    @Test
     fun `no tap yet shows nothing`() = runTest {
         val taps = MutableStateFlow(0L to 10)
         val seen = announcements(taps, startAt = tapAt)
