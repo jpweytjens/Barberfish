@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
+import com.jpweytjens.barberfish.datatype.shared.MovingState
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.extension.GradeMapDrawnIdSpans
 import com.jpweytjens.barberfish.extension.GradeMapWidth
@@ -17,8 +18,10 @@ import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.dataStore
+import com.jpweytjens.barberfish.extension.loadMovingState
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.saveKarooFilesConfig
+import com.jpweytjens.barberfish.extension.saveMovingState
 import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.streamConfigSnapshot
 import com.jpweytjens.barberfish.extension.streamFieldSparklineConfig
@@ -28,10 +31,18 @@ import com.jpweytjens.barberfish.extension.streamKarooFilesConfig
 import com.jpweytjens.barberfish.extension.streamZoneConfig
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -80,8 +91,11 @@ class SettingsStoreTest {
     @Test
     fun a_zone_palette_write_reaches_the_zone_stream() {
         val app = karoo.app
-        runBlocking { app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO)) }
-        assertEquals(ZonePalette.WAHOO, runBlocking { app.streamZoneConfig().first() }.hrPalette)
+        runBlocking { app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO_LEGACY)) }
+        assertEquals(
+            ZonePalette.WAHOO_LEGACY,
+            runBlocking { app.streamZoneConfig().first() }.hrPalette,
+        )
     }
 
     @Test
@@ -136,5 +150,47 @@ class SettingsStoreTest {
         val spans = runBlocking { app.streamGradeMapDrawnIdSpans().first() }
         assertEquals(GradeMapDrawnIdSpans(segments = 4, chevrons = 2, rejoinChevrons = 1), spans)
         assertEquals(0, spans.rejoinSegments)
+    }
+
+    @Test
+    fun moving_state_round_trips() {
+        val app = karoo.app
+        val state = MovingState(1_000.0, 2_500.0, 3_000.0, 4_000.0)
+        runBlocking { app.saveMovingState(state) }
+        assertEquals(state, runBlocking { app.loadMovingState() })
+    }
+
+    @Test
+    fun saving_null_removes_the_moving_state() {
+        val app = karoo.app
+        runBlocking {
+            app.saveMovingState(MovingState(1.0, 2.0, 3.0, 4.0))
+            app.saveMovingState(null)
+        }
+        assertNull(runBlocking { app.loadMovingState() })
+    }
+
+    @Test
+    fun saving_the_moving_state_does_not_emit_on_the_settings_file() {
+        val app = karoo.app
+        val emissions = AtomicInteger()
+        runBlocking {
+            val collector =
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    app.dataStore.data.onEach { emissions.incrementAndGet() }.collect {}
+                }
+            // The first emission is the current value.
+            withTimeout(5_000) { while (emissions.get() < 1) yield() }
+            app.saveMovingState(MovingState(1.0, 2.0, 3.0, 4.0))
+            // Let a leaked write reach the collector before the control write can merge with it.
+            delay(500)
+            val afterMovingSave = emissions.get()
+            app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.WAHOO_LEGACY))
+            // The control write proves the collector is live; a bounded wait fails instead of
+            // hangs.
+            withTimeout(5_000) { while (emissions.get() == afterMovingSave) yield() }
+            collector.cancel()
+            assertEquals(1, afterMovingSave)
+        }
     }
 }

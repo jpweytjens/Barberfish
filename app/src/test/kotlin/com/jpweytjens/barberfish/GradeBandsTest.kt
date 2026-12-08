@@ -29,6 +29,13 @@ class GradeBandsTest {
         assertEquals(listOf(2.0, 5.0, 8.0, 11.0, 14.0, 20.0), los)
     }
 
+    // The Karoo puts its lighter green at the bottom: mint below 2 per cent, green from 2.
+    @Test
+    fun karoo_starts_with_mint_then_green() {
+        val bands = gradeBands(GradePalette.KAROO, readable = false)
+        assertEquals(listOf(Color(0xFF60EEB2), Color(0xFF00B988)), bands.take(2).map { it.color })
+    }
+
     @Test
     fun bands_tile_the_axis_without_gaps() {
         GradePalette.entries.forEach { palette ->
@@ -101,7 +108,7 @@ class GradeBandsTest {
                 neutral = NEUTRAL,
                 readable = false,
             )
-        assertEquals(Color(0xFFF08868), c)
+        assertEquals(Color(0xFFFB8C65), c)
     }
 
     // The edge itself is coloured, on both sides. The map rounds a cell's mean grade to 0.01 per
@@ -118,7 +125,7 @@ class GradeBandsTest {
                 neutral = NEUTRAL,
                 readable = false,
             )
-        assertEquals(Color(0xFFF08868), c)
+        assertEquals(Color(0xFFFB8C65), c)
     }
 
     @Test

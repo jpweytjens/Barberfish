@@ -117,6 +117,9 @@ import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.BackButtonTint
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
+import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.datatype.shared.Grey200
@@ -130,16 +133,16 @@ import com.jpweytjens.barberfish.datatype.shared.TextDark
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
-import com.jpweytjens.barberfish.datatype.shared.hrZoneColor
 import com.jpweytjens.barberfish.datatype.shared.mapNeutral
 import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
-import com.jpweytjens.barberfish.datatype.shared.powerZoneColor
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.withDesign
+import com.jpweytjens.barberfish.datatype.shared.zoneColor
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
-import com.jpweytjens.barberfish.extension.AvgSpeedConfig
+import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
+import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
 import com.jpweytjens.barberfish.extension.CadenceThresholdConfig
@@ -176,6 +179,7 @@ import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
+import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.SpeedThresholdSource
 import com.jpweytjens.barberfish.extension.ThresholdMode
 import com.jpweytjens.barberfish.extension.TimeConfig
@@ -287,8 +291,8 @@ class MainActivity : ComponentActivity() {
         var powerZoneFieldConfig by remember { mutableStateOf(PowerZoneFieldConfig()) }
         var maxPowerFieldConfig by remember { mutableStateOf(MaxPowerFieldConfig()) }
         var gradeFieldConfig by remember { mutableStateOf(GradeFieldConfig()) }
-        var avgTotalConfig by remember { mutableStateOf(AvgSpeedConfig()) }
-        var avgMovingConfig by remember { mutableStateOf(AvgSpeedConfig()) }
+        var avgTotalConfig by remember { mutableStateOf(AvgSpeedFieldConfig()) }
+        var avgMovingConfig by remember { mutableStateOf(AvgSpeedFieldConfig()) }
         var timeConfig by remember { mutableStateOf(TimeConfig()) }
         var etaConfig by remember { mutableStateOf(ETAConfig()) }
         var effortFieldConfig by remember { mutableStateOf(EffortFieldConfig()) }
@@ -978,11 +982,11 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             SpeedThresholdControls(
-                                config = speedFieldConfig,
+                                config = speedFieldConfig.threshold,
                                 profile = userProfile,
                                 onConfigChange = { cfg ->
-                                    speedFieldConfig = cfg
-                                    lifecycleScope.launch { saveSpeedFieldConfig(cfg) }
+                                    speedFieldConfig = speedFieldConfig.copy(threshold = cfg)
+                                    lifecycleScope.launch { saveSpeedFieldConfig(speedFieldConfig) }
                                 },
                             )
                         }
@@ -1019,12 +1023,12 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             AvgSpeedThresholdControls(
-                                config = avgTotalConfig,
+                                config = avgTotalConfig.threshold,
                                 profile = userProfile,
                                 onConfigChange = { cfg ->
-                                    avgTotalConfig = cfg
+                                    avgTotalConfig = avgTotalConfig.copy(threshold = cfg)
                                     lifecycleScope.launch {
-                                        saveAvgSpeedConfig(includePaused = true, cfg)
+                                        saveAvgSpeedConfig(includePaused = true, avgTotalConfig)
                                     }
                                 },
                             )
@@ -1062,12 +1066,12 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             AvgSpeedThresholdControls(
-                                config = avgMovingConfig,
+                                config = avgMovingConfig.threshold,
                                 profile = userProfile,
                                 onConfigChange = { cfg ->
-                                    avgMovingConfig = cfg
+                                    avgMovingConfig = avgMovingConfig.copy(threshold = cfg)
                                     lifecycleScope.launch {
-                                        saveAvgSpeedConfig(includePaused = false, cfg)
+                                        saveAvgSpeedConfig(includePaused = false, avgMovingConfig)
                                     }
                                 },
                             )
@@ -2102,7 +2106,8 @@ private fun zonePaletteLabel(palette: ZonePalette) =
     when (palette) {
         ZonePalette.KAROO -> "Karoo"
         ZonePalette.BARBERFISH -> "Barberfish"
-        ZonePalette.WAHOO -> "Wahoo"
+        ZonePalette.WAHOO_GEN3 -> "Wahoo"
+        ZonePalette.WAHOO_LEGACY -> "Wahoo (legacy)"
         ZonePalette.INTERVALS -> "Intervals.icu"
         ZonePalette.ZWIFT -> "Zwift"
         ZonePalette.HSLUV -> "HSLuv"
@@ -2114,18 +2119,20 @@ private fun zonePaletteLabel(palette: ZonePalette) =
 // color as cell fill with auto-picked text on top via bestTextOnBackground.
 @Composable
 private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean) {
-    val zoneCount = if (isHr) 5 else 7
+    val zoneCount = if (isHr) DEFAULT_HR_ZONES else DEFAULT_POWER_ZONES
     val labels = (1..zoneCount).map { "Z$it" }
     val isNightMode = isSystemInDarkTheme()
     val textColors =
         (1..zoneCount).map { z ->
-            if (isHr) hrZoneColor(z, palette, readable = true, isNightMode = isNightMode)
-            else powerZoneColor(z, palette, readable = true, isNightMode = isNightMode)
+            zoneColor(
+                FieldColor.Zone(z, zoneCount, palette, isHr),
+                readable = true,
+                isNightMode = isNightMode,
+            )
         }
     val fillColors =
         (1..zoneCount).map { z ->
-            if (isHr) hrZoneColor(z, palette, readable = false)
-            else powerZoneColor(z, palette, readable = false)
+            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), readable = false)
         }
     DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
 }
@@ -2353,9 +2360,9 @@ private val SPEED_THRESHOLD_SOURCE_OPTIONS =
 
 @Composable
 internal fun SpeedThresholdControls(
-    config: SpeedFieldConfig,
+    config: SpeedThresholdConfig,
     profile: UserProfile,
-    onConfigChange: (SpeedFieldConfig) -> Unit,
+    onConfigChange: (SpeedThresholdConfig) -> Unit,
 ) {
     ControlLabel("THRESHOLD SOURCE")
     SegmentedRow(
@@ -2383,9 +2390,9 @@ internal fun SpeedThresholdControls(
 
 @Composable
 internal fun AvgSpeedThresholdControls(
-    config: AvgSpeedConfig,
+    config: AvgSpeedThresholdConfig,
     profile: UserProfile,
-    onConfigChange: (AvgSpeedConfig) -> Unit,
+    onConfigChange: (AvgSpeedThresholdConfig) -> Unit,
 ) {
     ThresholdModeRow(mode = config.mode, onSelect = { onConfigChange(config.copy(mode = it)) })
     val speedUnit = ConvertType.SPEED.unit(profile)
