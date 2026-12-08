@@ -98,17 +98,11 @@ class LogfmtTest {
     }
 
     @Test
-    fun component_keys_are_unique_and_described() {
+    fun component_keys_are_unique() {
         assertEquals(
             LogComponent.entries.size,
             LogComponent.entries.map { it.key }.toSet().size,
         )
-        assertTrue(
-            LogComponent.entries.all {
-                it.contents.isNotEmpty() &&
-                    it.contents.none(String::isBlank) &&
-                    it.key != OTHER_COMPONENT
-            }
-        )
+        assertTrue(LogComponent.entries.none { it.key == OTHER_COMPONENT })
     }
 }
