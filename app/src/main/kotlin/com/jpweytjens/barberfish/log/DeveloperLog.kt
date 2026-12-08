@@ -23,17 +23,55 @@ fun karooModel(type: HardwareType?): String =
 /** How every start record begins; the share page finds the starts by it. */
 const val START_RECORD_PREFIX = "debug log started: "
 
-/** The first record of every log: which Barberfish, on which Android, next to which rideapp. */
-fun startRecordMessage(
-    versionName: String,
-    versionCode: Int,
-    beta: Boolean,
-    androidVersion: String,
-    rideappVersion: String?,
-): String =
-    START_RECORD_PREFIX +
-        "Barberfish $versionName ($versionCode) ${if (beta) "beta" else "stable"}, " +
-        "Android $androidVersion, rideapp ${rideappVersion ?: "unknown"}"
+/** Written for a version that could not be read. */
+const val UNKNOWN_VERSION = "unknown"
+
+/**
+ * Which Barberfish wrote the log and what it ran on, as the start record carries them: [channel] is
+ * `stable` or `beta`, [karooSoftware] the Karoo software build version Hammerhead's change logs
+ * name, and [rideapp] the ride app's own version.
+ */
+data class Versions(
+    val barberfish: String,
+    val build: Int,
+    val channel: String,
+    val karooSoftware: String,
+    val android: String,
+    val rideapp: String,
+) {
+    /** The start record's message: the prefix, then each version as a logfmt field. */
+    fun startMessage(): String =
+        START_RECORD_PREFIX +
+            logfmtFields(
+                listOf(
+                    "barberfish" to barberfish,
+                    "build" to build.toString(),
+                    "channel" to channel,
+                    "karoo_software" to karooSoftware,
+                    "android" to android,
+                    "rideapp" to rideapp,
+                )
+            )
+
+    companion object {
+        /** The versions in a [startMessage], or null when [message] is not one. */
+        fun fromStartMessage(message: String): Versions? {
+            if (!message.startsWith(START_RECORD_PREFIX)) return null
+            val f = parseLogfmt(message.removePrefix(START_RECORD_PREFIX))
+            val build = f["build"]?.toIntOrNull()
+            return if (build == null) null
+            else
+                Versions(
+                    barberfish = f["barberfish"] ?: UNKNOWN_VERSION,
+                    build = build,
+                    channel = f["channel"] ?: UNKNOWN_VERSION,
+                    karooSoftware = f["karoo_software"] ?: UNKNOWN_VERSION,
+                    android = f["android"] ?: UNKNOWN_VERSION,
+                    rideapp = f["rideapp"] ?: UNKNOWN_VERSION,
+                )
+        }
+    }
+}
 
 /** The settings as one JSON object, with ride profiles by id only: their names are the rider's. */
 fun configRecordMessage(snapshot: ConfigSnapshot): String {

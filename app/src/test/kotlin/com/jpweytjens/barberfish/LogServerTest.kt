@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish
 import android.util.Log
 import com.jpweytjens.barberfish.log.KAROO_OPTIONS
 import com.jpweytjens.barberfish.log.LogServer
+import com.jpweytjens.barberfish.log.Versions
 import com.jpweytjens.barberfish.log.bugReportUrl
 import com.jpweytjens.barberfish.log.downloadBaseName
 import com.jpweytjens.barberfish.log.logfmtRecord
@@ -27,13 +28,23 @@ class LogServerTest {
     private val base = "barberfish-log-K3-4.0-2026-12-08"
     private val log =
         logfmtRecord(
-            LocalDateTime.of(2026, 12, 8, 12, 0),
-            Log.WARN,
-            "grademap",
+            LocalDateTime.of(2026, 12, 8, 11, 59),
+            Log.INFO,
+            "app",
             7,
-            "<script>alert(1)</script> & more",
+            Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0").startMessage(),
             null,
-        ) + "\n"
+        ) +
+            "\n" +
+            logfmtRecord(
+                LocalDateTime.of(2026, 12, 8, 12, 0),
+                Log.WARN,
+                "grademap",
+                7,
+                "<script>alert(1)</script> & more",
+                null,
+            ) +
+            "\n"
     private lateinit var server: LogServer
 
     @Before
@@ -111,6 +122,24 @@ class LogServerTest {
         assertTrue(page.contains("href=\"https://github.com/jpweytjens/Barberfish/issues/new?"))
         assertTrue(page.contains("attach the log"))
         assertTrue(page.contains("target=\"_blank\" rel=\"noopener\""))
+    }
+
+    @Test
+    fun page_reads_versions_then_log_then_report() {
+        val page = body(get("/abc123"))
+        assertTrue(page.contains("<dt>Karoo</dt><dd>K3, software 1.671.2582</dd>"))
+        assertTrue(page.contains("<dt>Barberfish</dt><dd>4.0 (14) stable</dd>"))
+        assertTrue(page.contains(">Download log</a>") && page.contains(">View log</a>"))
+        val order =
+            listOf(
+                "<h2>Versions",
+                "<h2>Log",
+                ">Download log<",
+                "<h2>Report a bug",
+                "<h2>By component",
+            )
+        assertEquals(order, order.sortedBy { page.indexOf(it) })
+        assertTrue(order.all { page.indexOf(it) >= 0 })
     }
 
     @Test

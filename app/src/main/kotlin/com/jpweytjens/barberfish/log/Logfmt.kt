@@ -30,6 +30,13 @@ private fun logfmtValue(value: String): String {
     return "\"$escaped\""
 }
 
+/**
+ * [fields] as `key=value` pairs, values written as [logfmtRecord] writes them; [parseLogfmt] reads
+ * them back.
+ */
+fun logfmtFields(fields: List<Pair<String, String>>): String =
+    fields.joinToString(" ") { (key, value) -> "$key=${logfmtValue(value)}" }
+
 private val unescapes = escapes.entries.associate { (char, escaped) -> escaped[1] to char }
 
 /**
