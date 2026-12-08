@@ -86,6 +86,13 @@
     </issue>
 
     <issue
+        id="IconLocation"
+        message="Found bitmap drawable `res/drawable/ic_extension.png` in densityless folder">
+        <location
+            file="src/beta/res/drawable/ic_extension.png"/>
+    </issue>
+
+    <issue
         id="UseKtx"
         message="Use the KTX function `createBitmap` instead?"
         errorLine1="    val bitmap = Bitmap.createBitmap(width, bitmapHeightPx, Bitmap.Config.ARGB_8888)"
