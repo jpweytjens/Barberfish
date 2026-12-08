@@ -100,6 +100,10 @@ For the HUD, `HUDDataType.startView()` computes one `ViewSizeConfig` (with `colS
 
 A route reaches Barberfish in one of two navigation states: a loaded route, which also covers a reroute back onto it, or navigation to a dropped pin or POI. The two carry different fields, so every route-dependent surface (the HUD profile, Overview and the grade map) reads the state through one conversion, [`followedRoute()`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FollowedRoute.kt), which returns a `FollowedRoute`, or null when nothing is navigated. A pin route has no length, direction or rejoin path of its own, so `FollowedRoute` takes its length from the end of the elevation profile and marks it with a non-null `destination`. New route-dependent code reads `FollowedRoute` instead of matching navigation states itself, so a new kind of route reaches every surface at once.
 
+## Stable and beta branding
+
+A beta build installs as Betafish: its app name, its extension icon in the Karoo, and the logo in the config bar all change, while the extension id stays `barberfish`, so fields already placed on a rider's pages keep working. The brand resources (`extension_name`, `ic_extension`, `ic_logo_bar`) are left out of `src/main` and live twice, under identical names, in `app/src/stable/res` and `app/src/beta/res`. The [app build script](../app/build.gradle.kts) includes one of the two folders, chosen by whether `versionName` contains `-beta`, the same test the release workflows use to decide where a version ships. The manifest, `extension_info.xml` and `MainActivity` refer to the resources by name only, so a brand change edits both folders and nothing else.
+
 ---
 
 ## Naming conventions
