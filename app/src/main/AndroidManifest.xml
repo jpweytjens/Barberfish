@@ -15,6 +15,11 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
 
+    <!-- The debug log notes the rideapp version next to its own. -->
+    <queries>
+        <package android:name="io.hammerhead.rideapp" />
+    </queries>
+
     <application
         android:name=".BarberfishApplication"
         android:icon="@drawable/ic_extension"

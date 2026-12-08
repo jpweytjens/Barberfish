@@ -70,6 +70,8 @@ import com.jpweytjens.barberfish.datatype.shared.polylineAxisProgressM
 import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.selectChevrons
 import com.jpweytjens.barberfish.datatype.shared.whileOn
+import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.karooModel
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
@@ -216,7 +218,8 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         registerReceiver(shutdownReceiver, IntentFilter(Intent.ACTION_SHUTDOWN))
         movingTimeAndDistance // starts the tracking for the life of the service
         karooSystem.connect {
-            Timber.d("Karoo system connected")
+            Timber.tag(LogComponent.APP.key)
+                .i("Karoo connected: %s", karooModel(karooSystem.hardwareType))
             if (discoveryJob?.isActive != true) {
                 discoveryJob = discoveryScope.launch {
                     karooSystem.streamActiveRideProfile().collect {
