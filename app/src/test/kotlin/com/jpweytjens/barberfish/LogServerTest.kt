@@ -1,10 +1,13 @@
 package com.jpweytjens.barberfish
 
 import android.util.Log
+import com.jpweytjens.barberfish.log.KAROO_OPTIONS
 import com.jpweytjens.barberfish.log.LogServer
+import com.jpweytjens.barberfish.log.bugReportUrl
 import com.jpweytjens.barberfish.log.downloadBaseName
 import com.jpweytjens.barberfish.log.logfmtRecord
 import com.jpweytjens.barberfish.log.newToken
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.Socket
 import java.net.URL
@@ -77,6 +80,36 @@ class LogServerTest {
         val page = body(get("/abc123"))
         assertTrue(page.contains("<title>Barberfish log export</title>"))
         assertTrue(page.contains("src=\"data:image/png;base64,AQID\""))
+    }
+
+    @Test
+    fun bug_report_prefills_karoo_and_version() {
+        assertEquals(
+            "https://github.com/jpweytjens/Barberfish/issues/new" +
+                "?template=bug_report.yml&karoo=Karoo+3&version=4.1-beta2",
+            bugReportUrl("K3", "4.1-beta2"),
+        )
+        assertEquals(
+            "https://github.com/jpweytjens/Barberfish/issues/new" +
+                "?template=bug_report.yml&version=4.0",
+            bugReportUrl("unknown", "4.0"),
+        )
+    }
+
+    @Test
+    fun bug_report_fields_match_the_issue_template() {
+        // The template is the authority; Gradle runs unit tests from the app module.
+        val template = File("../.github/ISSUE_TEMPLATE/bug_report.yml").readText()
+        assertTrue(template.contains("id: karoo"))
+        assertTrue(template.contains("id: version"))
+        KAROO_OPTIONS.values.forEach { assertTrue(it, template.contains("- $it\n")) }
+    }
+
+    @Test
+    fun page_links_a_bug_report_and_says_to_attach_the_log() {
+        val page = body(get("/abc123"))
+        assertTrue(page.contains("href=\"https://github.com/jpweytjens/Barberfish/issues/new?"))
+        assertTrue(page.contains("attach the log"))
     }
 
     @Test

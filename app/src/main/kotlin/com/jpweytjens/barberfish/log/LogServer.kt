@@ -1,7 +1,9 @@
 package com.jpweytjens.barberfish.log
 
+import com.jpweytjens.barberfish.BuildConfig
 import fi.iki.elonen.NanoHTTPD
 import java.io.IOException
+import java.net.URLEncoder
 import java.security.SecureRandom
 import java.time.LocalDate
 import java.util.Base64
@@ -13,6 +15,7 @@ private const val TOKEN_LENGTH = 6
 private const val TOKEN_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
 private const val BYTES_PER_KB = 1024.0
 private const val MINUTE_PRECISION = 16 // "2026-12-08T12:04"
+private const val ISSUES_NEW = "https://github.com/jpweytjens/Barberfish/issues/new"
 
 /** The download's name without extension: device, version and date, for the issue it lands in. */
 fun downloadBaseName(model: String, version: String, date: LocalDate): String =
@@ -123,7 +126,11 @@ private const val PAGE_STYLE =
     .actions a { flex: 1; text-align: center; padding: 12px; border-radius: 8px;
                  font-weight: 600; text-decoration: none; color: #111; }
     .primary { background: #FBE401; }
-    .secondary { background: #fff; border: 1px solid #111; }
+    .secondary { background: #F4F4F4; }
+    .report { display: block; text-align: center; padding: 12px; border-radius: 8px;
+              font-weight: 600; text-decoration: none; color: #111; background: #F4F4F4;
+              margin-top: 8px; }
+    .note { margin: 0; color: #555; }
     dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
     dt { color: #555; }
     dd { margin: 0; }
@@ -159,6 +166,11 @@ private fun summaryPage(
     append("<main><section class=\"actions\">")
     append("<a class=\"primary\" href=\"/$token/download\">Download</a>")
     append("<a class=\"secondary\" href=\"/$token/log\">View</a></section>")
+    append("<section><h2>Report a bug</h2>")
+    append("<p class=\"note\">Opens a bug report on GitHub with your Karoo and version ")
+    append("filled in. Download first, then attach the log to the report.</p>")
+    append("<a class=\"report\" href=\"${html(bugReportUrl(model, BuildConfig.VERSION_NAME))}\">")
+    append("Report a bug</a></section>")
     append("<section><h2>Log</h2><dl>")
     append("<dt>From</dt><dd>${minute(s.firstTime)}</dd>")
     append("<dt>To</dt><dd>${minute(s.lastTime)}</dd>")
@@ -186,4 +198,22 @@ private fun summaryPage(
         append("</section>")
     }
     append("</main></body></html>")
+}
+
+/** The Karoo dropdown's options in `.github/ISSUE_TEMPLATE/bug_report.yml`, by model. */
+internal val KAROO_OPTIONS = mapOf("K2" to "Karoo 2", "K3" to "Karoo 3")
+
+/**
+ * A new GitHub issue from the bug report template, with the Karoo model and Barberfish version
+ * filled in. A model the template has no option for is left for the reporter to pick.
+ */
+fun bugReportUrl(model: String, version: String): String {
+    val fields =
+        listOfNotNull(
+            "template" to "bug_report.yml",
+            KAROO_OPTIONS[model]?.let { "karoo" to it },
+            "version" to version,
+        )
+    return "$ISSUES_NEW?" +
+        fields.joinToString("&") { (key, value) -> "$key=${URLEncoder.encode(value, "UTF-8")}" }
 }
