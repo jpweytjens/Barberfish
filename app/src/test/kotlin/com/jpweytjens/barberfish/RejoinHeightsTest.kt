@@ -62,7 +62,7 @@ class RejoinHeightsTest {
         val road = straightRoad(80.0, 1000.0)
         val roadLengthM = 920.0
         assertTrue(cumDist.last() / roadLengthM in 0.9..1.1)
-        val alignment = alignToRoad(line, cumDist, line.indices, road)
+        val alignment = alignToRoad(line, cumDist, line.indices, road.points)
         assertEquals(1, alignment.chords.count { it == null })
         assertNull(heightsOnLine(line, cumDist, road))
     }

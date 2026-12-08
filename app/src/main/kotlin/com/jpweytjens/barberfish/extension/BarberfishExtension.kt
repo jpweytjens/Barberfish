@@ -348,7 +348,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                         tuning = eff,
                         route = navEvent.state.followedRoute(),
                         followRoad = filesCfg.enabled,
-                        road = road,
+                        road = road.takeIf { filesCfg.enabled },
                         rejoinRoad = rejoin,
                     )
                 }
@@ -420,7 +420,6 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                         riderFix ?: d.index.gps.first(),
                         d.viewRadiusM,
                         d.chevronLookaheadM,
-                        d.specs.chevronRoad,
                     ),
                     d.iconRes,
                 )
@@ -637,7 +636,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     reversed = route.reversed,
                                     metresPerPixel = metresPerPixel(viewport.zoomLevel),
                                     routeIndex = index,
-                                    matchedRoadLine = inputs.road.takeIf { inputs.followRoad },
+                                    matchedRoadLine = inputs.road,
                                 )
                             Timber.d(
                                 "grademap: ${specs.polylines.size} polylines, ${specs.chevrons.size} chevrons (blend=${inputs.chevronBlend} window±${chevronWindow.toInt()}m collision=${chevronCollision.toInt()}m zoom=${viewport.zoomLevel} loc=${viewport.lat},${viewport.lng} bounds=$bounds palette=${inputs.palette} simpl=${inputs.tuning.simplification} climbEdge=${inputs.tuning.climbEdge} descentEdge=${inputs.tuning.descentEdge})"
@@ -855,7 +854,8 @@ internal data class GradeMapConfigInputs(
     val tuning: EffectiveGradeMapTuning,
     val route: FollowedRoute?,
     val followRoad: Boolean = false,
-    // The road matched so far for the followed route. A new snapshot per matched piece.
+    // The road matched so far for the followed route, null unless [followRoad]. A new snapshot
+    // per matched piece.
     val road: MatchedRoadLine? = null,
     // The rejoin line as matched, for whichever line it was; the rebuild checks it is the
     // current one.
@@ -870,7 +870,7 @@ internal data class GradeMapConfigInputs(
             followRoad = followRoad,
             // Compared by identity: each matched piece gives a new snapshot, and that is what
             // has to redraw the band.
-            road = road.takeIf { followRoad },
+            road = road,
             // By identity too: a result arriving or withdrawn redraws the rejoin band. Only a
             // result for the current line counts, as only that one is drawn.
             rejoinRoad = currentRejoinRoad,

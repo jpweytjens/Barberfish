@@ -1,8 +1,5 @@
 package com.jpweytjens.barberfish.datatype.shared
 
-import kotlin.math.PI
-import kotlin.math.cos
-
 /** A chord follows the road only when both its ends lie within this distance of the road. */
 internal const val MAX_ROAD_OFFSET_M = 5.0
 
@@ -16,8 +13,8 @@ internal const val MAX_ROAD_STRETCH = 2.0
 // its own test without costing the next chord its start.
 private const val SEARCH_STRETCH = 4.0
 
-/** One chord's stretch of road, from the projection of its first end to that of its second. */
-internal class ChordRoad(val points: List<LatLng>, val cumDist: DoubleArray)
+/** A following chord's path, joints included, with the distance along it of each point. */
+private class ChordPath(val points: List<LatLng>, val cumDist: DoubleArray)
 
 private class RoadProjection(val arcM: Double, val offsetM: Double)
 
@@ -33,14 +30,7 @@ private class Road(val points: List<LatLng>) {
     ): RoadProjection {
         val a = points[k]
         val b = points[k + 1]
-        // Local metric: longitude scaled by the cosine of the mean latitude, as
-        // projectPoiAlongRoute.
-        val kx = cos((a.lat + b.lat) * 0.5 * (PI / 180.0))
-        val dx = (b.lng - a.lng) * kx
-        val dy = b.lat - a.lat
-        val segSq = dx * dx + dy * dy
-        val along = (point.lng - a.lng) * kx * dx + (point.lat - a.lat) * dy
-        val t = if (segSq == 0.0) 0.0 else (along / segSq).coerceIn(0.0, 1.0)
+        val t = nearestFractionOnSegment(point, a, b)
         val segM = cum[k + 1] - cum[k]
         val arc =
             (cum[k] + t * segM).coerceIn(arcs.start, arcs.endInclusive).coerceIn(cum[k], cum[k + 1])
@@ -55,7 +45,7 @@ private class Road(val points: List<LatLng>) {
      * the road, and must not win a tie.
      */
     fun projectForward(point: LatLng, arcs: ClosedFloatingPointRange<Double>): RoadProjection? {
-        var k = cum.indexOfLast { it <= arcs.start }.coerceIn(0, points.lastIndex - 1)
+        var k = lastIndexAtOrBefore(arcs.start).coerceIn(0, points.lastIndex - 1)
         var best: RoadProjection? = null
         while (k < points.lastIndex && cum[k] <= arcs.endInclusive) {
             val here = nearestOnSegment(point, k, arcs)
@@ -69,19 +59,32 @@ private class Road(val points: List<LatLng>) {
         }
         return best
     }
+
+    // The last index i with cum[i] <= arcM; -1 when there is none. A binary search: this runs for
+    // every route point of a piece.
+    private fun lastIndexAtOrBefore(arcM: Double): Int {
+        var lo = 0
+        var hi = cum.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (cum[mid] <= arcM) lo = mid + 1 else hi = mid
+        }
+        return lo - 1
+    }
 }
 
 /**
  * Where the points of a line meet its road. [arcs] holds the distance along the road of each point
  * of the range, NaN for a point not found on it within [MAX_ROAD_OFFSET_M], which includes a point
- * the forward search window misses. [chords] has one entry per chord, null where the chord does not
- * follow the road.
+ * the forward search window misses. [chords] has one entry per chord, its stretch of road, null
+ * where the chord does not follow the road.
  */
-internal class RoadAlignment(val arcs: DoubleArray, val chords: List<ChordRoad?>)
+internal class RoadAlignment(val arcs: DoubleArray, val chords: List<List<LatLng>?>)
 
 /**
  * Lays the chords between the points of [pointRange] onto [road], the matched road for those
- * points. One entry per chord, null where the chord does not follow the road: an end further than
+ * points. One entry per chord, its stretch of road from the projection of its first end to that of
+ * its second, null where the chord does not follow the road: an end further than
  * [MAX_ROAD_OFFSET_M] from it, or a stretch of road longer than [MAX_ROAD_STRETCH] chords.
  * [cumDist] is `cumulativeDistancesM(points)`.
  */
@@ -89,22 +92,22 @@ internal fun alignChords(
     points: List<LatLng>,
     cumDist: DoubleArray,
     pointRange: IntRange,
-    road: MatchedRoad,
-): List<ChordRoad?> = alignToRoad(points, cumDist, pointRange, road).chords
+    road: List<LatLng>,
+): List<List<LatLng>?> = alignToRoad(points, cumDist, pointRange, road).chords
 
 /** [alignChords] with the arc position of each point of [pointRange] as well. */
 internal fun alignToRoad(
     points: List<LatLng>,
     cumDist: DoubleArray,
     pointRange: IntRange,
-    road: MatchedRoad,
+    road: List<LatLng>,
 ): RoadAlignment {
     val chordCount = maxOf(pointRange.last - pointRange.first, 0)
-    if (chordCount == 0 || road.points.size < 2) {
+    if (chordCount == 0 || road.size < 2) {
         val pointCount = maxOf(pointRange.last - pointRange.first + 1, 0)
         return RoadAlignment(DoubleArray(pointCount) { Double.NaN }, List(chordCount) { null })
     }
-    val onRoad = Road(road.points)
+    val onRoad = Road(road)
     // Arc position on the road of each point that lies on it; NaN for one that does not.
     val arcs = DoubleArray(chordCount + 1) { Double.NaN }
     var anchorArc = 0.0
@@ -124,8 +127,7 @@ internal fun alignToRoad(
             val stretchM = arcs[j + 1] - arcs[j]
             // A NaN end fails both comparisons.
             if (chordM > 0.0 && stretchM > 0.0 && stretchM <= MAX_ROAD_STRETCH * chordM) {
-                val stretch = extractSubPolyline(onRoad.points, onRoad.cum, arcs[j], arcs[j + 1])
-                ChordRoad(stretch, cumulativeDistancesM(stretch))
+                extractSubPolyline(onRoad.points, onRoad.cum, arcs[j], arcs[j + 1])
             } else {
                 null
             }
@@ -148,7 +150,7 @@ internal class MatchedRoadLine
 private constructor(
     val points: List<LatLng>,
     private val cumDist: DoubleArray,
-    private val roads: Array<ChordRoad?>,
+    private val roads: Array<List<LatLng>?>,
 ) {
     constructor(
         points: List<LatLng>,
@@ -158,23 +160,25 @@ private constructor(
     /** How many chords follow the road. */
     val followingChords: Int = roads.count { it != null }
 
-    internal val totalM = if (cumDist.isEmpty()) 0.0 else cumDist.last()
+    internal val totalM = cumDist.lastOrNull() ?: 0.0
 
     // A following chord's path, joints included; null for a straight chord.
-    private val paths: Array<ChordRoad?> =
+    private val paths: Array<ChordPath?> =
         Array(roads.size) { j ->
             roads[j]?.let { road ->
                 val path = mutableListOf(joint(j))
-                for (p in road.points + joint(j + 1)) if (p != path.last()) path += p
-                ChordRoad(path, cumulativeDistancesM(path))
+                for (p in road + joint(j + 1)) if (p != path.last()) path += p
+                ChordPath(path, cumulativeDistancesM(path))
             }
         }
 
     /**
      * The same line with the chords from [firstChord] on taking [chordRoads]. A null entry leaves
-     * its chord as it is. The result does not depend on the order of calls on different chords.
+     * its chord as it is, and all null gives this line itself. The result does not depend on the
+     * order of calls on different chords.
      */
-    fun with(firstChord: Int, chordRoads: List<ChordRoad?>): MatchedRoadLine {
+    fun with(firstChord: Int, chordRoads: List<List<LatLng>?>): MatchedRoadLine {
+        if (chordRoads.all { it == null }) return this
         val next = roads.copyOf()
         chordRoads.forEachIndexed { n, road ->
             if (road != null && firstChord + n in next.indices) next[firstChord + n] = road
@@ -186,27 +190,16 @@ private constructor(
         val before = roads.getOrNull(i - 1)
         val after = roads.getOrNull(i)
         return when {
-            i == 0 -> after?.points?.first() ?: points[i]
-            i == points.lastIndex -> before?.points?.last() ?: points[i]
+            i == 0 -> after?.first() ?: points[i]
+            i == points.lastIndex -> before?.last() ?: points[i]
             before == null || after == null -> points[i]
-            else -> before.points.last()
+            else -> before.last()
         }
-    }
-
-    // The first index i >= 1 with cumDist[i] >= distanceM; cumDist.size when there is none.
-    private fun firstIndexAtOrAfter(distanceM: Double): Int {
-        var lo = 1
-        var hi = cumDist.size
-        while (lo < hi) {
-            val mid = (lo + hi) ushr 1
-            if (cumDist[mid] < distanceM) lo = mid + 1 else hi = mid
-        }
-        return lo
     }
 
     // Position at [savedM], a distance along the saved line within its bounds.
     private fun positionAtSaved(savedM: Double): LatLng {
-        val i = firstIndexAtOrAfter(savedM).coerceAtMost(points.lastIndex)
+        val i = firstIndexAtOrAfter(cumDist, savedM).coerceAtMost(points.lastIndex)
         val path = paths[i - 1]
         return when {
             savedM <= 0.0 -> joint(0)
@@ -227,7 +220,6 @@ private constructor(
      * distance runs from the saved line's end.
      */
     fun positionAt(distanceM: Double, reversed: Boolean = false): LatLng {
-        if (points.size < 2) return points.firstOrNull() ?: LatLng(0.0, 0.0)
         val d = distanceM.coerceIn(0.0, totalM)
         return positionAtSaved(if (reversed) totalM - d else d)
     }
@@ -256,7 +248,7 @@ private constructor(
         val s = if (reversed) totalM - rideEnd else rideStart
         val e = if (reversed) totalM - rideStart else rideEnd
         val out = mutableListOf(positionAtSaved(s))
-        var i = firstIndexAtOrAfter(s)
+        var i = firstIndexAtOrAfter(cumDist, s)
         while (i < cumDist.size) {
             out += roadPointsInside(i - 1, s, e)
             if (cumDist[i] >= e) break

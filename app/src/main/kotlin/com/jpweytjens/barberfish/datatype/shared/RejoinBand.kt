@@ -88,7 +88,7 @@ internal fun buildGradedRejoinSpecs(
             encodeGpsPolyline(
                 casing.takeIf { it.size >= 2 } ?: road.line.pointsBetween(0.0, road.lengthM)
             ),
-        chevrons = specs.chevrons.map { specs.chevronRoad?.moved(it) ?: it },
+        chevrons = specs.chevrons,
         segmentIdSpan = specs.segmentIdSpan,
         chevronIdSpan = specs.chevronIdSpan,
     )

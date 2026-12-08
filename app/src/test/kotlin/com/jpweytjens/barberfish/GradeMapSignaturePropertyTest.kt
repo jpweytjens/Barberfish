@@ -225,16 +225,7 @@ private val classification: Map<Class<*>, Map<String, Rule>> =
                 "road" to
                     Rule(
                         changes =
-                            signatureChanges(roadLine.orNull()) { b, _, v ->
-                                b.copy(followRoad = true, road = v)
-                            },
-                        ignores =
-                            signatureIgnores(roadLine.orNull()) { b, _, v ->
-                                b.copy(followRoad = false, road = v)
-                            },
-                        exemption =
-                            "while the road is not followed the band is drawn on the route's " +
-                                "own chords, whatever was matched",
+                            signatureChanges(roadLine.orNull()) { b, _, v -> b.copy(road = v) }
                     ),
                 "rejoinRoad" to
                     Rule(

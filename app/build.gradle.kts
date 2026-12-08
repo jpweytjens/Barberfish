@@ -29,8 +29,15 @@ android {
         // The road matching engine is native code. Package it for the two processor types the
         // Karoos run, and not for the emulator types it also ships. Lint asks for x86_64 for
         // ChromeOS, where a Karoo extension never runs.
+        val roadMatchingAbis = listOf("arm64-v8a", "armeabi-v7a")
         //noinspection ChromeOsAbiSupport
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += roadMatchingAbis }
+        // The app reads the same list to tell whether a device can load the engine.
+        buildConfigField(
+            "String[]",
+            "ROAD_MATCHING_ABIS",
+            roadMatchingAbis.joinToString(prefix = "{", postfix = "}") { "\"$it\"" },
+        )
         // Update channel: the Karoo polls this manifest for new versions.
         // Beta builds override it via MANIFEST_URL to point at the betafish repo.
         manifestPlaceholders["manifestUrl"] = System.getenv("MANIFEST_URL")
@@ -121,7 +128,8 @@ tasks.matching { it.name == "packageRelease" }.configureEach {
         val bytes = file.length()
         if (bytes > maxReleaseApkBytes) {
             throw GradleException(
-                "app-release.apk is ${bytes / (1024 * 1024)} MB, over the 20 MB limit. The " +
+                "app-release.apk is ${bytes / (1024 * 1024)} MB, over the " +
+                    "${maxReleaseApkBytes / (1024 * 1024)} MB limit. The " +
                     "native libraries were not stripped: the NDK (android.ndkVersion in " +
                     "app/build.gradle.kts) is probably not installed on this machine."
             )
@@ -166,7 +174,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.timber)
     implementation(libs.valhalla.mobile)
-    implementation(libs.valhalla.models)
     implementation(libs.valhalla.models.config)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

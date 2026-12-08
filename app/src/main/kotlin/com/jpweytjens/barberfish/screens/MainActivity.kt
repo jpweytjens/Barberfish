@@ -1235,18 +1235,18 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                         var karooFilesExpanded by remember { mutableStateOf(false) }
+                        val saveKarooFiles: suspend (KarooFilesConfig) -> Unit = { updated ->
+                            karooFilesConfig = updated
+                            saveKarooFilesConfig(updated)
+                        }
                         KarooFilesCard(
                             config = karooFilesConfig,
                             selected = karooFilesExpanded,
                             onSelect = { karooFilesExpanded = !karooFilesExpanded },
                             onUpdate = { updated ->
-                                karooFilesConfig = updated
-                                lifecycleScope.launch { saveKarooFilesConfig(updated) }
+                                lifecycleScope.launch { saveKarooFiles(updated) }
                             },
-                            save = { updated ->
-                                karooFilesConfig = updated
-                                saveKarooFilesConfig(updated)
-                            },
+                            save = saveKarooFiles,
                         )
                     } // end Map
 
