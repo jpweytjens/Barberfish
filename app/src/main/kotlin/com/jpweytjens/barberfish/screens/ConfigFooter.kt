@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -174,7 +175,7 @@ private const val SWAY_DEGREES = 3f
 /** A slow back-and-forth in [-1, 1] while [active]; a still 0 otherwise, drawing no frames. */
 @Composable
 private fun rememberSway(active: Boolean): State<Float> {
-    if (!active) return remember { mutableStateOf(0f) }
+    if (!active) return remember { mutableFloatStateOf(0f) }
     return rememberInfiniteTransition(label = "sway")
         .animateFloat(
             initialValue = -1f,
