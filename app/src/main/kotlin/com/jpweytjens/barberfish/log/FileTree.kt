@@ -100,6 +100,8 @@ class FileTree(
     ) {
         val time = clock()
         writer.execute {
+            // A line that passed the switch just before it went off would land after the delete.
+            if (!enabled) return@execute
             val trace = t?.stackTraceToString()?.let(::removeCoordinates)
             val record =
                 logfmtRecord(time, priority, component, pid, removeCoordinates(message), trace)
