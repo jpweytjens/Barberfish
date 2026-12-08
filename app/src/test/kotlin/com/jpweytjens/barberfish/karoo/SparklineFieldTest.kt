@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
@@ -28,6 +29,7 @@ import io.hammerhead.karooext.models.StreamState
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -120,6 +122,24 @@ class SparklineFieldTest {
                 it.sameAs(climb)
             }
         }
+    }
+
+    private fun View.tappable(): Boolean =
+        findViewById<View>(R.id.sparkline_root).hasOnClickListeners()
+
+    @Test
+    fun following_a_route_the_profile_takes_a_tap() {
+        karoo.system.setNavigation(climbRoute().navigating())
+        karoo.system.setDistanceRemaining(4_000.0)
+        assertTrue(render("elevation-sparkline").tappable())
+    }
+
+    @Test
+    fun without_a_route_the_profile_ignores_a_tap() {
+        // A tap here would cycle a lookahead nobody can see, and its pill would cover No route.
+        val view = render("elevation-sparkline")
+        assertEquals("No route", view.findViewById<TextView>(R.id.sparkline_state_tv).text)
+        assertFalse(view.tappable())
     }
 
     @Test

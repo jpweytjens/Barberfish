@@ -112,13 +112,16 @@ class ElevationSparklineField(private val karooSystem: KarooSystemService) :
         } else {
             rv.setViewVisibility(R.id.lookahead_pill, View.GONE)
         }
+        // Without a route a tap would cycle a lookahead nobody can see. The null clears a tap
+        // left by an earlier frame, in case the host reapplies frames to the same view.
         if (!config.preview) {
             val pi =
                 SparklineTapReceiver.tapIntent(
-                    context,
-                    SparklineTapReceiver.SURFACE_FIELD,
-                    R.layout.barberfish_sparkline,
-                )
+                        context,
+                        SparklineTapReceiver.SURFACE_FIELD,
+                        R.layout.barberfish_sparkline,
+                    )
+                    .takeUnless { state.noRoute }
             rv.setOnClickPendingIntent(R.id.sparkline_root, pi)
         }
         return rv
