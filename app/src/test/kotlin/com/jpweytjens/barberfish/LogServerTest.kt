@@ -1,27 +1,41 @@
 package com.jpweytjens.barberfish
 
+import android.util.Log
 import com.jpweytjens.barberfish.log.LogServer
 import com.jpweytjens.barberfish.log.downloadBaseName
+import com.jpweytjens.barberfish.log.logfmtRecord
 import com.jpweytjens.barberfish.log.newToken
 import java.net.HttpURLConnection
 import java.net.Socket
 import java.net.URL
 import java.time.LocalDate
-import java.util.zip.ZipInputStream
+import java.time.LocalDateTime
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** The log served to a phone: a page, the log as text, the log as a zip, nothing else. */
+/**
+ * The log served to a phone: a summary page, the log to view, the log to download, nothing else.
+ */
 class LogServerTest {
     private val base = "barberfish-log-K3-4.0-2026-12-08"
+    private val log =
+        logfmtRecord(
+            LocalDateTime.of(2026, 12, 8, 12, 0),
+            Log.WARN,
+            "grademap",
+            7,
+            "<script>alert(1)</script> & more",
+            null,
+        ) + "\n"
     private lateinit var server: LogServer
 
     @Before
     fun start() {
-        server = LogServer("127.0.0.1", 0, "abc123", { "a\nb\n".toByteArray() }, { base })
+        server = LogServer("127.0.0.1", 0, "abc123", { log.toByteArray() }, { base }, { "K3" })
         server.start()
     }
 
@@ -29,6 +43,8 @@ class LogServerTest {
 
     private fun get(path: String): HttpURLConnection =
         URL("http://127.0.0.1:${server.listeningPort}$path").openConnection() as HttpURLConnection
+
+    private fun body(c: HttpURLConnection) = c.inputStream.readBytes().decodeToString()
 
     /** Sends [path] as written, without the client normalising `..` away. */
     private fun rawStatus(path: String): Int =
@@ -38,34 +54,48 @@ class LogServerTest {
         }
 
     @Test
-    fun page_links_log_and_zip() {
+    fun page_links_view_and_download() {
         val c = get("/abc123")
         assertEquals(200, c.responseCode)
-        val body = c.inputStream.readBytes().decodeToString()
-        assertTrue(body.contains("href=\"/abc123/log\""))
-        assertTrue(body.contains("href=\"/abc123/zip\""))
+        assertTrue(c.contentType.startsWith("text/html"))
+        val page = body(c)
+        assertTrue(page.contains("href=\"/abc123/log\""))
+        assertTrue(page.contains("href=\"/abc123/download\""))
     }
 
     @Test
-    fun log_is_plain_text_with_name() {
+    fun page_summarises_the_log() {
+        val page = body(get("/abc123"))
+        assertTrue(page.contains("K3"))
+        assertTrue(page.contains("2026-12-08 12:00"))
+        assertTrue(page.contains("grademap"))
+    }
+
+    @Test
+    fun page_escapes_log_text() {
+        val page = body(get("/abc123"))
+        assertFalse(page.contains("<script>"))
+        assertTrue(page.contains("&lt;script&gt;alert(1)&lt;/script&gt; &amp; more"))
+    }
+
+    @Test
+    fun log_is_shown_as_plain_text() {
         val c = get("/abc123/log")
         assertEquals(200, c.responseCode)
         assertTrue(c.contentType.startsWith("text/plain"))
-        assertEquals("a\nb\n", c.inputStream.readBytes().decodeToString())
-        assertTrue(c.getHeaderField("Content-Disposition").contains("$base.log"))
+        assertEquals(log, body(c))
+        assertTrue(c.getHeaderField("Content-Disposition").startsWith("inline"))
     }
 
     @Test
-    fun zip_holds_one_named_entry() {
-        val c = get("/abc123/zip")
+    fun download_is_an_attachment_with_a_descriptive_name() {
+        val c = get("/abc123/download")
         assertEquals(200, c.responseCode)
-        assertTrue(c.getHeaderField("Content-Disposition").contains("$base.zip"))
-        ZipInputStream(c.inputStream).use { zip ->
-            val entry = zip.nextEntry
-            assertEquals("$base.log", entry?.name)
-            assertEquals("a\nb\n", zip.readBytes().decodeToString())
-            assertEquals(null, zip.nextEntry)
-        }
+        assertEquals(log, body(c))
+        assertEquals(
+            "attachment; filename=\"$base.log\"",
+            c.getHeaderField("Content-Disposition"),
+        )
     }
 
     @Test
@@ -77,6 +107,7 @@ class LogServerTest {
                 "/abc124/log",
                 "/abc123/../abc123/log",
                 "/abc123/other",
+                "/abc123/zip",
             )) assertEquals(path, 404, rawStatus(path))
     }
 

@@ -30,6 +30,31 @@ private fun logfmtValue(value: String): String {
     return "\"$escaped\""
 }
 
+private val unescapes = escapes.entries.associate { (char, escaped) -> escaped[1] to char }
+
+/**
+ * The fields of one logfmt line, the reverse of [logfmtRecord]: quoted values are unescaped, and a
+ * word without `=` is skipped.
+ */
+fun parseLogfmt(line: String): Map<String, String> =
+    logfmtField.findAll(line).associate { m ->
+        val raw = m.groupValues[2]
+        val value =
+            if (raw.startsWith('"')) {
+                escapedChar.replace(raw.substring(1, raw.length - 1)) { e ->
+                    (unescapes[e.value[1]] ?: e.value[1]).toString()
+                }
+            } else {
+                raw
+            }
+        m.groupValues[1] to value
+    }
+
+// Possessive runs: a stack trace is kilobytes long, and one repetition per character would
+// overflow the regex engine's stack.
+private val logfmtField = Regex("""(?<=^|\s)([^\s="]+)=("(?:[^"\\]++|\\.)*+"|[^\s"]*)""")
+private val escapedChar = Regex("""\\.""")
+
 /**
  * One log record as a single logfmt line, without its line break: `time`, `level`, `component`,
  * `pid`, `message`, and `exception` when there is one.

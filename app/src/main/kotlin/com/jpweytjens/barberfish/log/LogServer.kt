@@ -1,17 +1,17 @@
 package com.jpweytjens.barberfish.log
 
 import fi.iki.elonen.NanoHTTPD
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.security.SecureRandom
 import java.time.LocalDate
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
+import java.util.Locale
 
 private const val FIRST_PORT = 8080
 private const val LAST_PORT = 8089
 private const val TOKEN_LENGTH = 6
 private const val TOKEN_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
+private const val BYTES_PER_KB = 1024.0
+private const val MINUTE_PRECISION = 16 // "2026-12-08T12:04"
 
 /** The download's name without extension: device, version and date, for the issue it lands in. */
 fun downloadBaseName(model: String, version: String, date: LocalDate): String =
@@ -22,9 +22,10 @@ fun newToken(random: SecureRandom = SecureRandom()): String =
     (1..TOKEN_LENGTH).map { TOKEN_ALPHABET[random.nextInt(TOKEN_ALPHABET.length)] }.joinToString("")
 
 /**
- * Serves the debug log to a phone on the same network, under `/<token>`: a page linking the two
- * downloads, the log as text at `/<token>/log`, and as a zip at `/<token>/zip`. Every other request
- * is 404. [log] and [baseName] are read per request, so a download is the log as it is then.
+ * Serves the debug log to a phone on the same network, under `/<token>`: a page summarising the
+ * log, the log to read at `/<token>/log`, and to save at `/<token>/download`. Every other request
+ * is 404. [log], [baseName] and [model] are read per request, so each answer is the log as it is
+ * then.
  */
 class LogServer(
     host: String,
@@ -32,34 +33,27 @@ class LogServer(
     val token: String,
     private val log: () -> ByteArray,
     private val baseName: () -> String,
+    private val model: () -> String,
 ) : NanoHTTPD(host, port) {
     override fun serve(session: IHTTPSession): Response =
         when {
             session.method != Method.GET -> notFound()
             session.uri == "/$token" -> page()
-            session.uri == "/$token/log" -> text()
-            session.uri == "/$token/zip" -> zip()
+            session.uri == "/$token/log" -> file("inline")
+            session.uri == "/$token/download" -> file("attachment")
             else -> notFound()
         }
 
-    private fun page(): Response =
-        newFixedLengthResponse(
+    private fun page(): Response {
+        val bytes = log()
+        return newFixedLengthResponse(
             Response.Status.OK,
             "text/html; charset=utf-8",
-            """
-            <!DOCTYPE html>
-            <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Barberfish debug log</title></head>
-            <body style="font-family: sans-serif; font-size: 1.2em; line-height: 2">
-            <h1>Barberfish debug log</h1>
-            <p><a href="/$token/log">View the log</a></p>
-            <p><a href="/$token/zip">Download as zip</a></p>
-            </body></html>
-            """
-                .trimIndent(),
+            summaryPage(summarize(bytes), bytes.size.toLong(), model(), token),
         )
+    }
 
-    private fun text(): Response {
+    private fun file(disposition: String): Response {
         val bytes = log()
         return newFixedLengthResponse(
                 Response.Status.OK,
@@ -67,25 +61,9 @@ class LogServer(
                 bytes.inputStream(),
                 bytes.size.toLong(),
             )
-            .apply { addHeader("Content-Disposition", "inline; filename=\"${baseName()}.log\"") }
-    }
-
-    private fun zip(): Response {
-        val name = baseName()
-        val buffer = ByteArrayOutputStream()
-        ZipOutputStream(buffer).use { zip ->
-            zip.putNextEntry(ZipEntry("$name.log"))
-            zip.write(log())
-            zip.closeEntry()
-        }
-        val bytes = buffer.toByteArray()
-        return newFixedLengthResponse(
-                Response.Status.OK,
-                "application/zip",
-                bytes.inputStream(),
-                bytes.size.toLong(),
-            )
-            .apply { addHeader("Content-Disposition", "attachment; filename=\"$name.zip\"") }
+            .apply {
+                addHeader("Content-Disposition", "$disposition; filename=\"${baseName()}.log\"")
+            }
     }
 
     private fun notFound(): Response =
@@ -98,13 +76,94 @@ fun startLogServer(
     token: String,
     log: () -> ByteArray,
     baseName: () -> String,
+    model: () -> String,
 ): LogServer? =
     (FIRST_PORT..LAST_PORT).firstNotNullOfOrNull { port ->
-        val server = LogServer(host, port, token, log, baseName)
+        val server = LogServer(host, port, token, log, baseName, model)
         try {
             server.start(NanoHTTPD.SOCKET_READ_TIMEOUT, true)
             server
         } catch (_: IOException) {
             null
         }
+    }
+
+private fun html(text: String): String =
+    text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+private fun minute(time: String?): String = time?.take(MINUTE_PRECISION)?.replace('T', ' ') ?: "–"
+
+private fun size(bytes: Long): String =
+    if (bytes < BYTES_PER_KB * BYTES_PER_KB) {
+        String.format(Locale.ROOT, "%.0f KB", bytes / BYTES_PER_KB)
+    } else {
+        String.format(Locale.ROOT, "%.1f MB", bytes / (BYTES_PER_KB * BYTES_PER_KB))
+    }
+
+private const val PAGE_STYLE =
+    """
+    body { margin: 0; font-family: -apple-system, Roboto, "Helvetica Neue", sans-serif;
+           background: #f4f4f4; color: #111; }
+    header { background: #FBE401; padding: 16px 20px; }
+    header h1 { margin: 0; font-size: 1.4em; }
+    header p { margin: 4px 0 0; }
+    main { padding: 12px 16px 32px; }
+    section { background: #fff; border: 1px solid #ddd; border-radius: 8px;
+              padding: 12px 14px; margin-bottom: 12px; }
+    h2 { font-size: 0.8em; letter-spacing: 0.05em; text-transform: uppercase; color: #555;
+         margin: 0 0 8px; }
+    .actions { display: flex; gap: 10px; }
+    .actions a { flex: 1; text-align: center; padding: 12px; border-radius: 8px;
+                 font-weight: 600; text-decoration: none; color: #111; }
+    .primary { background: #FBE401; }
+    .secondary { background: #fff; border: 1px solid #111; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+    dt { color: #555; }
+    dd { margin: 0; }
+    .problem { border-top: 1px solid #eee; padding: 8px 0; }
+    .problem:first-of-type { border-top: none; }
+    .meta { font-size: 0.85em; color: #555; }
+    .error { color: #c62828; font-weight: 600; }
+    .warn { color: #b26a00; font-weight: 600; }
+    pre { white-space: pre-wrap; font-size: 0.75em; }
+    """
+
+/** The share page: what is in the log, and the two ways to take it. Log text is escaped. */
+private fun summaryPage(s: LogSummary, bytes: Long, model: String, token: String): String =
+    buildString {
+        append("<!DOCTYPE html><html><head><meta charset=\"utf-8\">")
+        append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
+        append("<title>Barberfish debug log</title><style>$PAGE_STYLE</style></head><body>")
+        append("<header><h1>Barberfish debug log</h1>")
+        append("<p>${html(s.start ?: "No start recorded")} · Karoo ${html(model)}</p></header>")
+        append("<main><section class=\"actions\">")
+        append("<a class=\"primary\" href=\"/$token/download\">Download</a>")
+        append("<a class=\"secondary\" href=\"/$token/log\">View</a></section>")
+        append("<section><h2>Log</h2><dl>")
+        append("<dt>From</dt><dd>${minute(s.firstTime)}</dd>")
+        append("<dt>To</dt><dd>${minute(s.lastTime)}</dd>")
+        append("<dt>Size</dt><dd>${size(bytes)}, ${s.lines} lines</dd>")
+        append("<dt>Starts</dt><dd>${s.starts}</dd>")
+        append("<dt>Problems</dt><dd>${s.warnings} warnings, ${s.errors} errors</dd>")
+        append("</dl></section>")
+        append("<section><h2>By component</h2><dl>")
+        s.byComponent.forEach { (component, count) ->
+            append("<dt>${html(component)}</dt><dd>$count</dd>")
+        }
+        append("</dl></section>")
+        if (s.latestProblems.isNotEmpty()) {
+            append("<section><h2>Latest problems</h2>")
+            s.latestProblems.forEach { p ->
+                append("<div class=\"problem\"><div class=\"meta\">${minute(p.time)} ")
+                append("<span class=\"${html(p.level)}\">${html(p.level)}</span> ")
+                append("${html(p.component)}</div><div>${html(p.message)}</div>")
+                p.exception?.let {
+                    append("<details><summary>Stack trace</summary><pre>${html(it)}</pre>")
+                    append("</details>")
+                }
+                append("</div>")
+            }
+            append("</section>")
+        }
+        append("</main></body></html>")
     }

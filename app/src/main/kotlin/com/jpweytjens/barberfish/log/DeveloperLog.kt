@@ -20,6 +20,9 @@ fun karooModel(type: HardwareType?): String =
         else -> "unknown"
     }
 
+/** How every start record begins; the share page finds the starts by it. */
+const val START_RECORD_PREFIX = "debug log started: "
+
 /** The first record of every log: which Barberfish, on which Android, next to which rideapp. */
 fun startRecordMessage(
     versionName: String,
@@ -28,7 +31,8 @@ fun startRecordMessage(
     androidVersion: String,
     rideappVersion: String?,
 ): String =
-    "debug log started: Barberfish $versionName ($versionCode) ${if (beta) "beta" else "stable"}, " +
+    START_RECORD_PREFIX +
+        "Barberfish $versionName ($versionCode) ${if (beta) "beta" else "stable"}, " +
         "Android $androidVersion, rideapp ${rideappVersion ?: "unknown"}"
 
 /** The settings as one JSON object, with ride profiles by id only: their names are the rider's. */
