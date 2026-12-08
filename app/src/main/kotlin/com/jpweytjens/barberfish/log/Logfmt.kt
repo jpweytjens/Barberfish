@@ -76,6 +76,12 @@ fun logfmtRecord(
     if (exception != null) append(" exception=").append(logfmtValue(exception))
 }
 
+/** The key that marks a [repeated] record. */
+const val REPEAT_KEY = "repeat"
+
+/** [record] marked as a copy of an earlier record, written again at the top of a new file. */
+fun repeated(record: String): String = "$record $REPEAT_KEY=true"
+
 private const val REMOVED = "[coordinates removed]"
 private val latLngForm = Regex("""LatLng\(lat=(-?\d+\.\d+), lng=(-?\d+\.\d+)\)""")
 private val decimalPair =

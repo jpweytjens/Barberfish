@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.log
 
 import android.util.Log
 import java.time.LocalDateTime
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import timber.log.Timber
@@ -20,6 +21,8 @@ fun reachesFile(tag: String?, priority: Int, debugBuild: Boolean): Boolean =
  * one logfmt record, with coordinates removed, on a single background thread so a log call never
  * waits on the disk.
  */
+private const val READ_TIMEOUT_S = 5L
+
 class FileTree(
     private val file: LogFile,
     private val debugBuild: Boolean,
@@ -51,8 +54,25 @@ class FileTree(
      * later header record for the same [component] replaces the earlier one.
      */
     fun writeHeader(component: LogComponent, priority: Int, message: String) {
-        if (enabled) enqueue(priority, component.key, message, null) { header[component] = it }
+        if (enabled)
+            enqueue(priority, component.key, message, null) { header[component] = repeated(it) }
     }
+
+    /**
+     * The log as it stands once the records already queued are written. The read takes its turn on
+     * the writer thread, so a rollover or [clear] never lands halfway through it. Should the writer
+     * still be busy after [READ_TIMEOUT_S], the files are read as they are.
+     */
+    fun read(): ByteArray = runCatching {
+        writer.submit(Callable { file.joined() }).get(READ_TIMEOUT_S, TimeUnit.SECONDS)
+    }
+        .getOrElse { file.joined() }
+
+    /** The log's size in bytes, read on the writer thread like [read]. */
+    fun size(): Long = runCatching {
+        writer.submit(Callable { file.size() }).get(READ_TIMEOUT_S, TimeUnit.SECONDS)
+    }
+        .getOrElse { file.size() }
 
     /** Waits up to [timeoutMs] for the records already queued to reach the file. */
     fun flush(timeoutMs: Long = 1000) {

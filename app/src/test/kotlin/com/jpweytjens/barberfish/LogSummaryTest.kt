@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish
 import android.util.Log
 import com.jpweytjens.barberfish.log.logfmtRecord
 import com.jpweytjens.barberfish.log.parseLogfmt
+import com.jpweytjens.barberfish.log.repeated
 import com.jpweytjens.barberfish.log.startRecordMessage
 import com.jpweytjens.barberfish.log.summarize
 import java.time.LocalDateTime
@@ -73,10 +74,22 @@ newline = here"""
     }
 
     @Test
-    fun a_start_record_repeated_by_rollover_counts_once() {
-        val startLine = record(0, Log.INFO, "app", start, pid = 1)
-        val log = listOf(startLine, record(1, Log.DEBUG, "grademap", "x"), startLine)
-        assertEquals(1, summarize(log.joinToString("") { it + "\n" }.toByteArray()).starts)
+    fun repeated_header_is_not_a_start_and_not_the_first_time() {
+        // After two rollovers only the repeat of the start record is left, at the top.
+        val log =
+            listOf(
+                    repeated(record(0, Log.INFO, "app", start, pid = 1)),
+                    repeated(record(0, Log.INFO, "config", "{}", pid = 1)),
+                    record(30, Log.DEBUG, "grademap", "drawn", pid = 1),
+                    record(31, Log.DEBUG, "grademap", "drawn", pid = 1),
+                )
+                .joinToString("") { it + "\n" }
+        val s = summarize(log.toByteArray())
+        assertEquals("Barberfish 4.0 (14) stable, Android 12, rideapp 4.220.0", s.start)
+        assertEquals("2026-12-08T12:30:00.000", s.firstTime)
+        assertEquals(0, s.starts)
+        assertEquals(2, s.lines)
+        assertEquals(mapOf("grademap" to 2), s.byComponent)
     }
 
     @Test
