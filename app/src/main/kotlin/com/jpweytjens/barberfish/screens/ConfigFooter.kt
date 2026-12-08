@@ -91,14 +91,11 @@ internal fun ConfigFooter(screenshotMode: Boolean) {
     val sway = rememberSway(active = onScreen && !screenshotMode)
 
     Column(
-        modifier =
-            Modifier.fillMaxWidth().padding(top = 24.dp).onGloballyPositioned {
-                onScreen = !it.boundsInWindow().isEmpty
-            },
+        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Signature(screenshotMode)
-        Pond(leap, sway) {
+        Pond(leap, sway, onFishOnScreen = { onScreen = it }) {
             // A tap while the fish is in the air is ignored.
             if (leap.isRunning) return@Pond
             scope.launch {
@@ -132,11 +129,14 @@ private fun Signature(screenshotMode: Boolean) {
 
 /**
  * The fish under the waterline, posed by [leap] progress and [sway]; [onTap] when its fin is hit.
+ * [onFishOnScreen] follows the fish's resting place, not the footer, so the sway starts only once
+ * the fin itself scrolls into view.
  */
 @Composable
 private fun Pond(
     leap: Animatable<Float, AnimationVector1D>,
     sway: State<Float>,
+    onFishOnScreen: (Boolean) -> Unit,
     onTap: () -> Unit,
 ) {
     Box(
@@ -150,12 +150,16 @@ private fun Pond(
             colorFilter = if (lit) null else RestingFishFilter,
             alpha = if (lit) 1f else RESTING_FISH_ALPHA,
             modifier =
-                Modifier.offset(y = FISH_SUBMERSION).size(FISH_SIZE).graphicsLayer {
-                    val pose = leapPose(leap.value)
-                    translationX = (pose.x.dp + SWAY_DP.dp * sway.value).toPx()
-                    translationY = pose.y.dp.toPx()
-                    rotationZ = pose.rotation + SWAY_DEGREES * sway.value
-                },
+                Modifier.offset(y = FISH_SUBMERSION)
+                    .size(FISH_SIZE)
+                    // Before the layer, so the reported place is the resting one, not the leap's.
+                    .onGloballyPositioned { onFishOnScreen(!it.boundsInWindow().isEmpty) }
+                    .graphicsLayer {
+                        val pose = leapPose(leap.value)
+                        translationX = (pose.x.dp + SWAY_DP.dp * sway.value).toPx()
+                        translationY = pose.y.dp.toPx()
+                        rotationZ = pose.rotation + SWAY_DEGREES * sway.value
+                    },
         )
         Waterline(Modifier.matchParentSize().padding(top = FISH_SIZE)) { leap.value }
         // A target wider than the fin, so the fin is easy to hit.
