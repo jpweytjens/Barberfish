@@ -8,6 +8,9 @@ hooks = [
   # Plain detekt (no type resolution): fast enough for a hook. The rules that
   # need types, UnsafeCallOnNullableType among them, run as detektDebug in CI.
   { id = "detekt", name = "detekt", language = "system", entry = "./gradlew -q detekt", files = '\.kt$', pass_filenames = false },
+  # Checks workflow syntax, expressions and step references, and runs shellcheck on every
+  # run: script when shellcheck is installed. Install both with: brew install actionlint shellcheck
+  { id = "actionlint", name = "actionlint", language = "system", entry = "actionlint", files = '^\.github/workflows/.*\.ya?ml$' },
 ]
 
 [[repos]]
