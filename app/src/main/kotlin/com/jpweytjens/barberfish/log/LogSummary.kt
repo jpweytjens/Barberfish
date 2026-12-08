@@ -13,7 +13,7 @@ data class LogProblem(
 
 /** What the share page shows at a glance, read from the log file each time it is asked for. */
 data class LogSummary(
-    val versions: Versions?,
+    val versions: List<Versions>,
     val firstTime: String?,
     val lastTime: String?,
     val lines: Int,
@@ -25,11 +25,16 @@ data class LogSummary(
 )
 
 /**
- * Summarises a log: the versions in the latest start record, the span of times, counts per level
+ * Summarises a log: the versions in its start records, oldest first and each change once (more than
+ * one when Barberfish or the Karoo was updated while logging), the span of times, counts per level
  * and component, and the newest warnings and errors first. A line without a `time` is not a record
  * and is skipped. A [repeated] record is counted nowhere, but still names the version when the
  * start record it copies has rolled out of the log.
  */
+/** This list with each run of equal neighbours kept once: what changed, in order. */
+internal fun <T> List<T>.changes(): List<T> =
+    fold(emptyList()) { kept, next -> if (kept.lastOrNull() == next) kept else kept + next }
+
 fun summarize(log: ByteArray): LogSummary {
     val all =
         log.decodeToString().lineSequence().map(::parseLogfmt).filter { "time" in it }.toList()
@@ -42,7 +47,7 @@ fun summarize(log: ByteArray): LogSummary {
     val starts = startsIn(records)
     val problems = records.filter { it["level"] == "warn" || it["level"] == "error" }
     return LogSummary(
-        versions = startsIn(all).lastOrNull()?.let(Versions::fromStartMessage),
+        versions = startsIn(all).mapNotNull(Versions::fromStartMessage).changes(),
         firstTime = records.firstOrNull()?.get("time"),
         lastTime = records.lastOrNull()?.get("time"),
         lines = records.size,

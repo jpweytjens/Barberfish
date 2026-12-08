@@ -86,15 +86,19 @@ internal fun exportPage(
     append("</dl></section></main></body></html>")
 }
 
-private fun StringBuilder.versionsSection(v: Versions?, model: String) {
+/** Each version as it changed within the log, oldest first: "4.0 (14) stable → 4.1 (15) stable". */
+private fun StringBuilder.versionsSection(vs: List<Versions>, model: String) {
+    fun row(label: String, each: (Versions) -> String) =
+        append("<dt>$label</dt><dd>${html(vs.map(each).changes().joinToString(" → "))}</dd>")
     append("<section><h2>Versions</h2><dl>")
-    if (v == null) {
+    if (vs.isEmpty()) {
         append("<dt>Karoo</dt><dd>${html(model)}</dd>")
         append("<dt>Barberfish</dt><dd>No start recorded</dd>")
     } else {
-        append("<dt>Barberfish</dt><dd>${html("${v.barberfish} (${v.build}) ${v.channel}")}</dd>")
-        append("<dt>Karoo</dt><dd>${html("$model, software ${v.karooSoftware}")}</dd>")
-        append("<dt>Android</dt><dd>${html(v.android)}</dd>")
+        row("Barberfish") { "${it.barberfish} (${it.build}) ${it.channel}" }
+        append("<dt>Karoo</dt><dd>${html(model)}, software ")
+        append("${html(vs.map { it.karooSoftware }.changes().joinToString(" → "))}</dd>")
+        row("Android") { it.android }
     }
     append("</dl></section>")
 }

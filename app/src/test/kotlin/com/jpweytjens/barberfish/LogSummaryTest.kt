@@ -60,7 +60,7 @@ newline = here"""
                 )
                 .joinToString("") { it + "\n" }
         val s = summarize(log.toByteArray())
-        assertEquals(versions, s.versions)
+        assertEquals(listOf(versions), s.versions)
         assertEquals("2026-12-08T12:00:00.000", s.firstTime)
         assertEquals("2026-12-08T12:05:00.000", s.lastTime)
         assertEquals(6, s.lines)
@@ -86,7 +86,7 @@ newline = here"""
                 )
                 .joinToString("") { it + "\n" }
         val s = summarize(log.toByteArray())
-        assertEquals(versions, s.versions)
+        assertEquals(listOf(versions), s.versions)
         assertEquals("2026-12-08T12:30:00.000", s.firstTime)
         assertEquals(0, s.starts)
         assertEquals(2, s.lines)
@@ -103,6 +103,20 @@ newline = here"""
     }
 
     @Test
+    fun an_update_lists_both_versions_oldest_first() {
+        val newer = versions.copy(barberfish = "4.1", build = 15)
+        val log =
+            listOf(
+                    record(0, Log.INFO, "app", start, pid = 1),
+                    record(1, Log.DEBUG, "grademap", "drawn", pid = 1),
+                    record(2, Log.INFO, "app", newer.startMessage(), pid = 2),
+                    repeated(record(2, Log.INFO, "app", newer.startMessage(), pid = 2)),
+                )
+                .joinToString("") { it + "\n" }
+        assertEquals(listOf(versions, newer), summarize(log.toByteArray()).versions)
+    }
+
+    @Test
     fun versions_read_back_from_the_start_message() {
         val odd = Versions("4.1-beta2", 15, "beta", "unknown", "8.1", "a \"quoted\" = value")
         assertEquals(odd, Versions.fromStartMessage(odd.startMessage()))
@@ -113,7 +127,7 @@ newline = here"""
     fun empty_log_summarises_to_nothing() {
         val s = summarize(ByteArray(0))
         assertEquals(0, s.lines)
-        assertEquals(null, s.versions)
+        assertEquals(emptyList<Versions>(), s.versions)
         assertEquals(null, s.firstTime)
         assertTrue(s.latestProblems.isEmpty())
     }
