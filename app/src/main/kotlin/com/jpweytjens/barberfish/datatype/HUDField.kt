@@ -84,10 +84,7 @@ class HUDField(
         }
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
-        emitter.setCancellable {
-            scope.cancel()
-            SparklineTapReceiver.hudTapSignal.value = 0L to 10
-        }
+        emitter.setCancellable { scope.cancel() }
         scope.launch {
             val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
             val dm = context.resources.displayMetrics
