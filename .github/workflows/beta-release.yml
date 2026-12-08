@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
 
-          echo "VERSION=$current_version" >> $GITHUB_OUTPUT
+          echo "VERSION=$current_version" >> "$GITHUB_OUTPUT"
 
       - name: Extract release notes from the Betafish changelog
         id: release_notes
@@ -65,9 +65,11 @@ jobs:
             exit 1
           fi
 
-          echo "NOTES<<EOF" >> $GITHUB_OUTPUT
-          echo "$notes" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          {
+            echo "NOTES<<EOF"
+            echo "$notes"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
   build:
     runs-on: ubuntu-latest
@@ -111,10 +113,12 @@ jobs:
           SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
         run: |
           echo "$SIGNING_KEYSTORE" | base64 -d > app/barberfish.keystore
-          echo "signing.store.file=barberfish.keystore" >> local.properties
-          echo "signing.store.password=${{ secrets.SIGNING_STORE_PASSWORD }}" >> local.properties
-          echo "signing.key.alias=${{ secrets.SIGNING_KEY_ALIAS }}" >> local.properties
-          echo "signing.key.password=${{ secrets.SIGNING_KEY_PASSWORD }}" >> local.properties
+          {
+            echo "signing.store.file=barberfish.keystore"
+            echo "signing.store.password=${{ secrets.SIGNING_STORE_PASSWORD }}"
+            echo "signing.key.alias=${{ secrets.SIGNING_KEY_ALIAS }}"
+            echo "signing.key.password=${{ secrets.SIGNING_KEY_PASSWORD }}"
+          } >> local.properties
 
       - name: Assemble release APK
         env:
