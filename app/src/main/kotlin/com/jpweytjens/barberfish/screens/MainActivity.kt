@@ -149,6 +149,7 @@ import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
 import com.jpweytjens.barberfish.extension.CadenceThresholdConfig
 import com.jpweytjens.barberfish.extension.ChevronEmphasis
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.EffortFieldConfig
 import com.jpweytjens.barberfish.extension.ElevationSimplification
@@ -196,6 +197,7 @@ import com.jpweytjens.barberfish.extension.saveAvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.saveAvgSpeedConfig
 import com.jpweytjens.barberfish.extension.saveCadenceFieldConfig
 import com.jpweytjens.barberfish.extension.saveDataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.saveDeveloperConfig
 import com.jpweytjens.barberfish.extension.saveETAConfig
 import com.jpweytjens.barberfish.extension.saveEffortFieldConfig
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
@@ -220,6 +222,7 @@ import com.jpweytjens.barberfish.extension.setHUDCustom
 import com.jpweytjens.barberfish.extension.streamConfigSnapshot
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
+import com.jpweytjens.barberfish.log.karooModel
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
@@ -277,6 +280,7 @@ class MainActivity : ComponentActivity() {
         var fieldSparklineConfig by remember { mutableStateOf(SparklineConfig()) }
         var gradeMapConfig by remember { mutableStateOf(GradeMapConfig()) }
         var karooFilesConfig by remember { mutableStateOf(KarooFilesConfig()) }
+        var developerConfig by remember { mutableStateOf(DeveloperConfig()) }
         var powerFieldConfig by remember { mutableStateOf(PowerFieldConfig()) }
         var hrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
         var avgHrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
@@ -326,6 +330,7 @@ class MainActivity : ComponentActivity() {
         var hudExpanded by remember { mutableStateOf(false) }
         var mapExpanded by remember { mutableStateOf(false) }
         var karooFilesExpanded by remember { mutableStateOf(false) }
+        var developerExpanded by remember { mutableStateOf(false) }
         var etaExpanded by remember { mutableStateOf(false) }
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
@@ -342,6 +347,7 @@ class MainActivity : ComponentActivity() {
                     fieldSparklineConfig = snapshot.fieldSparkline
                     gradeMapConfig = snapshot.gradeMap
                     karooFilesConfig = snapshot.karooFiles
+                    developerConfig = snapshot.developer
                     powerFieldConfig = snapshot.powerField
                     hrFieldConfig = snapshot.hrField
                     avgHrFieldConfig = snapshot.avgHrField
@@ -1306,6 +1312,20 @@ class MainActivity : ComponentActivity() {
                             save = saveKarooFiles,
                         )
                     } // end Karoo files
+                    CollapsibleSection(
+                        section = ConfigSection.DEVELOPER,
+                        expanded = developerExpanded,
+                        onToggle = { developerExpanded = !developerExpanded },
+                    ) {
+                        DeveloperSection(
+                            config = developerConfig,
+                            onUpdate = { updated ->
+                                developerConfig = updated
+                                lifecycleScope.launch { saveDeveloperConfig(updated) }
+                            },
+                            model = { karooModel(karooSystem.hardwareType) },
+                        )
+                    } // end Developer
                     Spacer(modifier = Modifier.height(72.dp))
                 }
                 if (!screenshotMode) {
@@ -1653,6 +1673,12 @@ internal enum class ConfigSection(
         "karoo-files",
         "Offline maps read from the Karoo",
         R.drawable.ic_section_files,
+    ),
+    DEVELOPER(
+        "Developer",
+        "developer",
+        "Debug log for bug reports",
+        R.drawable.ic_section_developer,
     ),
 }
 
