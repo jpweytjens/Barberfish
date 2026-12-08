@@ -252,7 +252,7 @@ class MainActivity : ComponentActivity() {
                     android.text.Spannable.SPAN_INCLUSIVE_INCLUSIVE,
                 )
             }
-        actionBar?.setIcon(R.drawable.ic_logo_bar)
+        actionBar?.setIcon(R.drawable.action_bar_logo)
         actionBar?.setDisplayShowHomeEnabled(true)
         setContent {
             MaterialTheme(
