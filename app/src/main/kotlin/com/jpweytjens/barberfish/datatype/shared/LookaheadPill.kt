@@ -8,6 +8,8 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.LruCache
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import com.jpweytjens.barberfish.R
 import io.hammerhead.karooext.models.UserProfile
 import kotlin.math.ceil
@@ -61,7 +63,7 @@ private fun renderPill(context: Context, spec: LookaheadPillSpec): Bitmap {
         ceil(PILL_PAD_START_DP * d + arrowPx + PILL_GAP_DP * d + textWidth + PILL_PAD_END_DP * d)
             .toInt()
 
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(width, height)
     bitmap.density = Bitmap.DENSITY_NONE
     val canvas = Canvas(bitmap)
     val radius = height / 2f
@@ -73,7 +75,7 @@ private fun renderPill(context: Context, spec: LookaheadPillSpec): Bitmap {
     )
     val arrowLeft = (PILL_PAD_START_DP * d).toInt()
     val arrowTop = (height - arrowPx) / 2
-    context.getDrawable(R.drawable.ic_swap_horiz)?.mutate()?.apply {
+    ContextCompat.getDrawable(context, R.drawable.ic_swap_horiz)?.mutate()?.apply {
         setTint(content)
         setBounds(arrowLeft, arrowTop, arrowLeft + arrowPx, arrowTop + arrowPx)
         draw(canvas)
