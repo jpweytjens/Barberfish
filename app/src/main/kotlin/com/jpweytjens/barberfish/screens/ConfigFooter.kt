@@ -6,7 +6,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -24,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,7 +30,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -46,7 +43,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,7 +52,6 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.MutedTextGrey
 import kotlin.math.PI
 import kotlin.math.sin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val WaterFill = Color(0xFFEAF0F3)
@@ -72,9 +67,6 @@ private val FISH_SUBMERSION = 24.dp
 private val RestingFishFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 private const val RESTING_FISH_ALPHA = 0.45f
-private const val QUIP_EVERY = 5
-private const val QUIP_SHOWN_MS = 2800L
-private const val QUIP_FADE_MS = 500
 private const val LEAP_MS = 1400
 private const val SWAY_MS = 2400
 
@@ -83,62 +75,31 @@ private const val TAKE_OFF = 0.15f
 private const val LANDING = 0.85f
 private const val SPLASH_SPAN = 0.25f
 
-internal val FOOTER_QUIPS =
-    listOf(
-        "Barberfish clean hammerheads. This one cleans yours.",
-        "No hammerheads were harmed.",
-        "Made a long way from any sea.",
-        "Cleaning station open.",
-    )
-
-/** The one-liner a leap earns: every fifth leap, the next in [FOOTER_QUIPS], round and round. */
-internal fun footerQuip(leaps: Int): String? =
-    if (leaps > 0 && leaps % QUIP_EVERY == 0) {
-        FOOTER_QUIPS[(leaps / QUIP_EVERY - 1) % FOOTER_QUIPS.size]
-    } else {
-        null
-    }
-
 /**
  * The config screen's sign-off: the version and maker, over a waterline from which the barberfish's
  * fin pokes. Screenshot mode leaves the version out, so shots do not change with each release.
  *
- * The fin sways only while the footer is on screen and leaps when tapped; every fifth leap a
- * one-liner fades in above the signature.
+ * The fin sways only while the footer is on screen and leaps when tapped.
  */
 @Composable
 internal fun ConfigFooter(screenshotMode: Boolean) {
     val scope = rememberCoroutineScope()
     var onScreen by remember { mutableStateOf(false) }
-    var leaps by remember { mutableIntStateOf(0) }
-    var quip by remember { mutableStateOf("") }
-    var quipShown by remember { mutableStateOf(false) }
-    val quipAlpha by
-        animateFloatAsState(if (quipShown) 1f else 0f, tween(QUIP_FADE_MS), label = "quip")
     val leap = remember { Animatable(0f) }
     val airborne = leap.isRunning
     val sway = rememberSway(active = onScreen && !screenshotMode && !airborne)
 
     Column(
         modifier =
-            Modifier.fillMaxWidth().onGloballyPositioned {
+            Modifier.fillMaxWidth().padding(top = 24.dp).onGloballyPositioned {
                 onScreen = !it.boundsInWindow().isEmpty
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Signature(quip, quipAlpha, screenshotMode)
+        Signature(screenshotMode)
         Pond(leap, sway) {
-            // A tap while the fish is in the air is ignored, and not counted toward a one-liner.
+            // A tap while the fish is in the air is ignored.
             if (leap.isRunning) return@Pond
-            leaps += 1
-            footerQuip(leaps)?.let { line ->
-                quip = line
-                quipShown = true
-                scope.launch {
-                    delay(QUIP_SHOWN_MS)
-                    quipShown = false
-                }
-            }
             scope.launch {
                 leap.animateTo(1f, tween(LEAP_MS, easing = LinearEasing))
                 leap.snapTo(0f)
@@ -147,32 +108,23 @@ internal fun ConfigFooter(screenshotMode: Boolean) {
     }
 }
 
-/**
- * The one-liner's slot, kept laid out while hidden so nothing jumps, over the version and maker.
- */
+/** The version and maker. The theme's default line height is far too tall for 11 sp. */
 @Composable
-private fun Signature(quip: String, quipAlpha: Float, screenshotMode: Boolean) {
-    Text(
-        quip,
-        color = MutedTextGrey,
-        fontSize = 12.sp,
-        fontStyle = FontStyle.Italic,
-        textAlign = TextAlign.Center,
-        minLines = 2,
-        modifier = Modifier.padding(horizontal = 16.dp).alpha(quipAlpha),
-    )
+private fun Signature(screenshotMode: Boolean) {
     if (!screenshotMode) {
         Text(
             "${stringResource(R.string.extension_name)} ${BuildConfig.VERSION_NAME}",
             color = MutedTextGrey,
             fontSize = 11.sp,
+            lineHeight = 15.sp,
             fontWeight = FontWeight.SemiBold,
         )
     }
     Text(
-        "made by Johannes in the Flemish Ardennes",
+        "made by Johannes\nin the Flemish Ardennes",
         color = MutedTextGrey,
         fontSize = 11.sp,
+        lineHeight = 15.sp,
         textAlign = TextAlign.Center,
     )
 }
