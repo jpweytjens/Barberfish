@@ -25,8 +25,9 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 private const val KAROO_FILES_EXPLANATION =
-    "Reads the Karoo's offline maps. The grade map follows the road through bends, and off the " +
-        "route the grade map and Profile show the climb back to it."
+    "Reads the Karoo's offline maps.\n" +
+        "With them, the grade map follows the road through bends, and a reroute gets its own " +
+        "elevation profile."
 
 /**
  * The help line under OFFLINE MAPS. The first case that holds wins. It explains the switch, adds
@@ -46,7 +47,7 @@ internal fun karooFilesHelp(
         on && status == RoadFollowStatus.NO_MAP ->
             "No offline map for this route, so the grade map keeps to the route line."
         !storageGranted ->
-            "$KAROO_FILES_EXPLANATION Android will ask for access to photos and media, " +
+            "$KAROO_FILES_EXPLANATION\nAndroid will ask for access to photos and media, " +
                 "where the maps are stored."
         else -> KAROO_FILES_EXPLANATION
     }
