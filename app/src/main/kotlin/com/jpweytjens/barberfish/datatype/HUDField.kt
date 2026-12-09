@@ -591,10 +591,10 @@ class HUDField(
             return (0 until n).map { i ->
                 HUDState(
                     columns = slots.columns,
-                    left = SlotState(l[i], slots.leftSlot.colorMode),
-                    middle = SlotState(m[i], slots.middleSlot.colorMode),
-                    right = SlotState(r[i], slots.rightSlot.colorMode),
-                    fourth = SlotState(f[i], slots.fourthSlot.colorMode),
+                    left = SlotState(l[i], slots.leftSlot.colorMode, slots.leftSlot.field),
+                    middle = SlotState(m[i], slots.middleSlot.colorMode, slots.middleSlot.field),
+                    right = SlotState(r[i], slots.rightSlot.colorMode, slots.rightSlot.field),
+                    fourth = SlotState(f[i], slots.fourthSlot.colorMode, slots.fourthSlot.field),
                     profile = profile,
                 )
             }
@@ -620,10 +620,10 @@ internal fun hudStates(
     ) { left, middle, right, fourth ->
         HUDState(
             columns = cfg.columns,
-            left = SlotState(left, cfg.leftSlot.colorMode),
-            middle = SlotState(middle, cfg.middleSlot.colorMode),
-            right = SlotState(right, cfg.rightSlot.colorMode),
-            fourth = SlotState(fourth, cfg.fourthSlot.colorMode),
+            left = SlotState(left, cfg.leftSlot.colorMode, cfg.leftSlot.field),
+            middle = SlotState(middle, cfg.middleSlot.colorMode, cfg.middleSlot.field),
+            right = SlotState(right, cfg.rightSlot.colorMode, cfg.rightSlot.field),
+            fourth = SlotState(fourth, cfg.fourthSlot.colorMode, cfg.fourthSlot.field),
             profile = profile,
         )
     }
