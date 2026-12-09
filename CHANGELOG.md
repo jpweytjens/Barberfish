@@ -31,6 +31,11 @@ Battery:
 - Fields redraw only when what they show has changed
 - The grade map does less work per GPS fix on long routes
 
+Debug log:
+- Barberfish keeps a log on your Karoo, so a bug can be reported with the log of the ride where it happened. Nothing leaves the Karoo unless you export it
+- Export it to your phone over Wi-Fi from the new Report a bug section, which also opens a bug report with your Karoo and version filled in. GitHub issues are public, so an attached log is too
+- On by default. Turning it off deletes the log
+
 Fixes:
 - Avg Speed (moving) no longer shows an impossible value, such as 2386 mph, after the Karoo is switched off and on mid-ride. Thanks to bhcohen for the reports.
 - Moving Time no longer runs while you stand still without a speed signal, so it can differ from the Karoo's ride timer. Avg Speed (moving) and ETA follow it
