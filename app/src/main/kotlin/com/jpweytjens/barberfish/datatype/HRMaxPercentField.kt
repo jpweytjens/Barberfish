@@ -27,9 +27,11 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HRMaxPercentField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "hr-percent-max") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "hr-percent-max"
+
         private const val LABEL = "%Max HR"
 
         fun toFieldState(

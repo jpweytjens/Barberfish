@@ -35,7 +35,7 @@ import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GradeField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "grade") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         combine(context.streamGradeFieldConfig(), context.streamZoneConfig()) { cfg, zones ->
@@ -58,6 +58,8 @@ class GradeField(private val karooSystem: KarooSystemService) :
             .flatMapLatest { (cfg, zones) -> cyclePreview(previewStates(cfg, zones)) }
 
     companion object {
+        const val TYPE_ID = "grade"
+
         /**
          * The live grade reading: the OLS fit, or on debug builds the pinned reading while one is
          * set (see [pinnedOrLive]).

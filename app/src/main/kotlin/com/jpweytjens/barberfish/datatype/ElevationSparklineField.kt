@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ElevationSparklineField(private val karooSystem: KarooSystemService) :
-    BarberfishBase<SparklineRender>("barberfish", "elevation-sparkline") {
+    BarberfishBase<SparklineRender>("barberfish", TYPE_ID) {
 
     private fun bitmapFlow(
         context: Context,
@@ -82,5 +82,9 @@ class ElevationSparklineField(private val karooSystem: KarooSystemService) :
             rv.setOnClickPendingIntent(R.id.sparkline_root, pi)
         }
         return rv
+    }
+
+    companion object {
+        const val TYPE_ID = "elevation-sparkline"
     }
 }

@@ -22,9 +22,11 @@ import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 class HRField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "hr") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "hr"
+
         fun toFieldState(
             state: StreamState,
             profile: UserProfile,

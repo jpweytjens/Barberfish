@@ -596,7 +596,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("POWER")
                         FieldCard(
                             title = "POWER",
-                            typeId = "power",
+                            typeId = PowerField.TYPE_ID,
                             description = "Current power output",
                             previewFields = powerPreviewStates,
                             colorMode = powerFieldConfig.colorMode,
@@ -628,7 +628,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG POWER",
-                            typeId = "avg-power",
+                            typeId = AvgPowerField.TYPE_ID,
                             description = "Average power with zone coloring.",
                             previewFields = avgPowerPreviewStates,
                             colorMode = avgPowerFieldConfig.colorMode,
@@ -651,7 +651,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "NORMALIZED POWER",
-                            typeId = "np",
+                            typeId = NPField.TYPE_ID,
                             description = "Normalized power with zone coloring.",
                             previewFields = npPreviewStates,
                             colorMode = npFieldConfig.colorMode,
@@ -671,7 +671,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG POWER",
-                            typeId = "lap-power",
+                            typeId = LapPowerField.typeId(isLastLap = false),
                             description = "Average power this lap with zone coloring.",
                             previewFields = lapPowerPreviewStates,
                             colorMode = lapPowerFieldConfig.colorMode,
@@ -698,7 +698,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG POWER",
-                            typeId = "last-lap-power",
+                            typeId = LapPowerField.typeId(isLastLap = true),
                             description = "Average power from the previous lap with zone coloring.",
                             previewFields = lastLapPowerPreviewStates,
                             colorMode = lastLapPowerFieldConfig.colorMode,
@@ -726,7 +726,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "POWER ZONE",
-                            typeId = "power-zone",
+                            typeId = PowerZoneField.TYPE_ID,
                             description = "Current power zone, with zone coloring.",
                             previewFields = powerZonePreviewStates,
                             colorMode = powerZoneFieldConfig.colorMode,
@@ -760,7 +760,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX POWER",
-                            typeId = "max-power",
+                            typeId = MaxPowerField.TYPE_ID,
                             description = "Maximum power reached this ride, with zone coloring.",
                             previewFields = maxPowerPreviewStates,
                             colorMode = maxPowerFieldConfig.colorMode,
@@ -784,7 +784,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("HEART RATE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "HEART RATE",
-                            typeId = "hr",
+                            typeId = HRField.TYPE_ID,
                             description = "Current heart rate",
                             previewFields = hrPreviewStates,
                             colorMode = hrFieldConfig.colorMode,
@@ -807,7 +807,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG HR",
-                            typeId = "avg-hr",
+                            typeId = AvgHRField.TYPE_ID,
                             description = "Average heart rate with zone coloring.",
                             previewFields = avgHrPreviewStates,
                             colorMode = avgHrFieldConfig.colorMode,
@@ -830,7 +830,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG HR",
-                            typeId = "lap-avg-hr",
+                            typeId = LapAvgHRField.TYPE_ID,
                             description = "Average heart rate this lap with zone coloring.",
                             previewFields = lapAvgHrPreviewStates,
                             colorMode = lapAvgHrFieldConfig.colorMode,
@@ -853,7 +853,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG HR",
-                            typeId = "last-lap-avg-hr",
+                            typeId = LastLapAvgHRField.TYPE_ID,
                             description =
                                 "Average heart rate from the previous lap with zone coloring.",
                             previewFields = lastLapAvgHrPreviewStates,
@@ -882,7 +882,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "%MAX HR",
-                            typeId = "hr-percent-max",
+                            typeId = HRMaxPercentField.TYPE_ID,
                             description =
                                 "Current heart rate as a percentage of max HR, with zone coloring.",
                             previewFields = hrMaxPercentPreviewStates,
@@ -907,7 +907,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX HR",
-                            typeId = "max-hr",
+                            typeId = MaxHRField.TYPE_ID,
                             description =
                                 "Maximum heart rate reached this ride, with zone coloring.",
                             previewFields = maxHrPreviewStates,
@@ -929,7 +929,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "HR ZONE",
-                            typeId = "hr-zone",
+                            typeId = HRZoneField.TYPE_ID,
                             description = "Current heart rate zone, with zone coloring.",
                             previewFields = hrZonePreviewStates,
                             colorMode = hrZoneFieldConfig.colorMode,
@@ -963,7 +963,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("SPEED", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "SPEED",
-                            typeId = "speed",
+                            typeId = SpeedField.TYPE_ID,
                             description = "Current speed",
                             previewFields = speedPreviewStates,
                             colorMode = speedFieldConfig.colorMode,
@@ -1012,7 +1012,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG SPEED (TOTAL)",
-                            typeId = "avg-speed-total",
+                            typeId = AvgSpeedField.typeId(includePaused = true),
                             description = "Average speed including paused time.",
                             previewFields = avgTotalPreviewStates,
                             colorMode = avgTotalConfig.colorMode,
@@ -1055,7 +1055,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG SPEED (MOVING)",
-                            typeId = "avg-speed-moving",
+                            typeId = AvgSpeedField.typeId(includePaused = false),
                             description = "Average speed excluding paused time.",
                             previewFields = avgMovingPreviewStates,
                             colorMode = avgMovingConfig.colorMode,
@@ -1090,7 +1090,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CADENCE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "CADENCE",
-                            typeId = "cadence",
+                            typeId = CadenceField.TYPE_ID,
                             description = "Current cadence with threshold coloring.",
                             previewFields = cadencePreviewStates,
                             colorMode = cadenceFieldConfig.colorMode,
@@ -1136,7 +1136,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CLIMBING", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "GRADE",
-                            typeId = "grade",
+                            typeId = GradeField.TYPE_ID,
                             description = "Road gradient with color coding.",
                             previewFields = gradePreviewStates,
                             colorMode = gradeFieldConfig.colorMode,
@@ -1193,7 +1193,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("NAVIGATION", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "RIDE REMAINING",
-                            typeId = "remaining-effort",
+                            typeId = EffortField.TYPE_ID,
                             description = "Distance and ascent remaining, stacked.",
                             previewFields = effortPreviewStates,
                             colorMode = ZoneColorMode.NONE,

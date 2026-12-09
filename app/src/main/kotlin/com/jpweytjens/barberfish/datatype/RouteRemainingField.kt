@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RouteRemainingField(private val karooSystem: KarooSystemService) :
-    BarberfishBase<SparklineRender>("barberfish", "route-remaining") {
+    BarberfishBase<SparklineRender>("barberfish", TYPE_ID) {
 
     private fun bitmapFlow(
         context: Context,
@@ -73,5 +73,9 @@ class RouteRemainingField(private val karooSystem: KarooSystemService) :
         state.bitmap?.let { rv.setImageViewBitmap(R.id.sparkline_image, it) }
         applySparklineNoRoute(rv, state.noRoute, config, context)
         return rv
+    }
+
+    companion object {
+        const val TYPE_ID = "route-remaining"
     }
 }

@@ -45,7 +45,7 @@ internal fun averageThreshold(
 class SpeedField(
     private val karooSystem: KarooSystemService,
     private val moving: Flow<MovingTimeAndDistance?>,
-) : BarberfishDataType("barberfish", "speed") {
+) : BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         combine(context.streamSpeedFieldConfig(), karooSystem.streamUserProfile()) { cfg, profile ->
@@ -60,6 +60,8 @@ class SpeedField(
             .flatMapLatest { (cfg, profile) -> cyclePreview(previewStates(cfg, profile)) }
 
     companion object {
+        const val TYPE_ID = "speed"
+
         // The live speed colored against its config's threshold. Shared between SpeedField and
         // the HUD's speed slot.
         fun streamFlow(

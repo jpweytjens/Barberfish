@@ -74,7 +74,7 @@ import timber.log.Timber
 class HUDField(
     private val karooSystem: KarooSystemService,
     private val moving: Flow<MovingTimeAndDistance?>,
-) : HUDDataType("barberfish", "three-column") {
+) : HUDDataType("barberfish", TYPE_ID) {
 
     @OptIn(FlowPreview::class)
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
@@ -461,6 +461,8 @@ class HUDField(
         }
 
     companion object {
+        const val TYPE_ID = "three-column"
+
         fun previewStates(
             slots: HUDSlots,
             timeCfg: TimeConfig,

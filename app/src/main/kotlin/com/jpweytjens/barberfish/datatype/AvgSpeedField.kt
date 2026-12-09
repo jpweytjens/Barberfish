@@ -65,7 +65,7 @@ class AvgSpeedField(
     private val karooSystem: KarooSystemService,
     private val includePaused: Boolean,
     private val moving: Flow<MovingTimeAndDistance?>,
-) : BarberfishDataType("barberfish", if (includePaused) "avg-speed-total" else "avg-speed-moving") {
+) : BarberfishDataType("barberfish", typeId(includePaused)) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         combine(context.streamAvgSpeedConfig(includePaused), karooSystem.streamUserProfile()) {
@@ -88,6 +88,9 @@ class AvgSpeedField(
             }
 
     companion object {
+        fun typeId(includePaused: Boolean): String =
+            if (includePaused) "avg-speed-total" else "avg-speed-moving"
+
         // Raw average speed in m/s. Total is DISTANCE / RIDE_TIME. Moving is our moving
         // distance / moving time, or DISTANCE / ELAPSED_TIME while the pair is null; the
         // Karoo streams for it exist only while it is null. Returns 0.0 until the time has
