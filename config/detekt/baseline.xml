@@ -13,7 +13,7 @@
     <ID>CyclomaticComplexMethod:FieldColors.kt:internal fun FieldColor.toColorConfig: ColorConfig</ID>
     <ID>CyclomaticComplexMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
     <ID>CyclomaticComplexMethod:GradeBands.kt:private fun gradeThresholdColors: List&lt;Pair&lt;Double, Color&gt;&gt;</ID>
-    <ID>CyclomaticComplexMethod:GradeSmoother.kt:GradeSmoother$fun update: Float?</ID>
+    <ID>CyclomaticComplexMethod:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@Composable internal fun SparklinePreview</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun HUDConfigSection</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDFieldTypeDropdown</ID>
@@ -83,7 +83,7 @@
     <ID>ReturnCount:GradeMapPolylines.kt:internal fun elevationAtM: Double</ID>
     <ID>ReturnCount:GradeMapPreview.kt:private fun dropFromStart: List&lt;Offset&gt;</ID>
     <ID>ReturnCount:GradeMapProgress.kt:GradeMapProgress$fun advance: Boolean</ID>
-    <ID>ReturnCount:GradeSmoother.kt:GradeSmoother$fun update: Float?</ID>
+    <ID>ReturnCount:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>
     <ID>ReturnCount:HRField.kt:HRField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:HRZoneField.kt:HRZoneField.Companion$fun toFieldState: FieldState</ID>
