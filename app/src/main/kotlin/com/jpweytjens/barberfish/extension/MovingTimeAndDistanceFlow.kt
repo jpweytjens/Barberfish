@@ -118,6 +118,7 @@ internal fun movingTimeAndDistanceFlow(
         }
 }
     .distinctUntilChanged()
+    .warningImplausibleSpeed()
 
 /** The gate's changes, each followed by [ticks] for as long as the gate is on. */
 @OptIn(ExperimentalCoroutinesApi::class)

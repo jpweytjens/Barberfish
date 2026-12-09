@@ -28,6 +28,7 @@ import com.jpweytjens.barberfish.datatype.shared.renderTwoRowValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.toColorConfig
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.valuePaint
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.ViewConfig
 import timber.log.Timber
@@ -59,8 +60,8 @@ private const val HEADER_BAND_MIN_DP = 22f
 private const val HEADER_LABEL_CHROME_DP = 3f
 
 /**
- * A field's views. [onValueSize] hears the size the value is drawn at, in sp, each render that
- * draws a single-row value.
+ * A field's views. [onValueSize] hears the size the value is drawn at, in sp, and whether it fits
+ * the cell at that size, each render that draws a single-row value.
  */
 fun barberfishFieldRemoteViews(
     field: FieldState,
@@ -69,7 +70,7 @@ fun barberfishFieldRemoteViews(
     sizeConfig: ViewSizeConfig,
     preview: Boolean,
     context: Context,
-    onValueSize: (Int) -> Unit = {},
+    onValueSize: (sp: Int, fits: Boolean) -> Unit = { _, _ -> },
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val paddingHPx = (sizeConfig.paddingH.value * dm.density).toInt()
@@ -241,7 +242,7 @@ private fun makeFieldRemoteViews(
     sizeConfig: ViewSizeConfig,
     paddingHPx: Int,
     context: Context,
-    onValueSize: (Int) -> Unit,
+    onValueSize: (sp: Int, fits: Boolean) -> Unit,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val density = dm.density
@@ -322,7 +323,10 @@ private fun makeFieldRemoteViews(
                 row2Icon = if (primaryIsClimb) routeGlyph else arrowGlyph,
             )
         } else {
-            if (field.color !is FieldColor.StreamState) onValueSize(fontSp)
+            if (field.color !is FieldColor.StreamState) {
+                val fits = valuePaint(fontSp * density).measureText(valueText) <= cellWidthPx
+                onValueSize(fontSp, fits)
+            }
             renderValueBitmap(
                 text = valueText,
                 fontSizePx = fontSp * density,
