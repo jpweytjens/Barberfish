@@ -421,12 +421,11 @@ private val loggedRouteInputs = AtomicReference<Any?>()
  */
 private fun logRouteInputs(key: Any, route: FollowedRoute, globalPois: Int, onRoute: Int) {
     if (loggedRouteInputs.getAndSet(key) == key) return
-    Timber.tag(LogComponent.ROUTE.key)
-        .i(
-            "route length_m=${route.distanceM.roundToLong()} climbs=${route.climbs.size} " +
-                "route_pois=${route.pois.size} global_pois=$globalPois " +
-                "on_route_global_pois=$onRoute"
-        )
+    val message =
+        "route length_m=${route.distanceM.roundToLong()} climbs=${route.climbs.size} " +
+            "route_pois=${route.pois.size} global_pois=$globalPois " +
+            "on_route_global_pois=$onRoute"
+    Timber.tag(LogComponent.ROUTE.key).i(message)
 }
 
 internal data class SparklineInputs(

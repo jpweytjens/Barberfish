@@ -28,10 +28,10 @@ internal fun Flow<RideReadings?>.loggingFirst(): Flow<RideReadings?> = flow {
     collect { readings ->
         if (readings != null && !logged) {
             logged = true
-            rideLog.i(
+            val message =
                 "first readings recording_time_s=${seconds(readings.recordingTimeMs)} " +
                     "distance_m=${readings.distanceM.roundToLong()}"
-            )
+            rideLog.i(message)
         }
         emit(readings)
     }
@@ -56,11 +56,11 @@ internal fun Flow<MovingTimeAndDistance?>.warningImplausibleSpeed(): Flow<Moving
                     ?.let { it.distanceM / it.timeMs * 1_000 * KMH_PER_MS }
             if (pair != null && kmh != null && kmh > IMPLAUSIBLE_SPEED_KMH) {
                 if (!above) {
-                    rideLog.w(
+                    val message =
                         "implausible avg speed avg_speed_kmh=${kmh.roundToLong()} " +
                             "moving_time_s=${seconds(pair.timeMs)} " +
                             "moving_distance_m=${pair.distanceM.roundToLong()}"
-                    )
+                    rideLog.w(message)
                 }
                 above = true
             } else {
