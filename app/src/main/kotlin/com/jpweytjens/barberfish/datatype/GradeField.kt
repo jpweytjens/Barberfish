@@ -19,6 +19,7 @@ import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamGradeFieldConfig
 import com.jpweytjens.barberfish.extension.streamGradePin
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
+import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GradeField(private val karooSystem: KarooSystemService) :
@@ -100,7 +102,8 @@ class GradeField(private val karooSystem: KarooSystemService) :
                         ?.get(DataType.Field.SPEED)
                         ?.toFloat()
                 }
-            val smoother = GradeSmoother()
+            val smoother =
+                GradeSmoother(onPhase = { Timber.tag(LogComponent.GRADE.key).i("grade phase=$it") })
             return combine(elevFlow, distFlow, speedFlow) { e, d, v ->
                     if (e == null || d == null || v == null) null else smoother.update(e, d, v)
                 }

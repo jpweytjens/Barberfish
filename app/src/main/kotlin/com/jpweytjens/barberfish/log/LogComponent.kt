@@ -12,6 +12,7 @@ enum class LogComponent(val key: String) {
     APP("app"),
     CONFIG("config"),
     FIELD("field"),
+    GRADE("grade"),
     GRADEMAP("grademap"),
     KAROO("karoo"),
     RIDE("ride"),
