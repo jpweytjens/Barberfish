@@ -9,6 +9,7 @@ import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.FieldStateKind
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SlotState
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.kind
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.ZoneColorMode
@@ -75,8 +76,9 @@ class FieldStateKindTest {
     @Test
     fun a_field_logs_each_change_of_kind_and_never_its_value() {
         val field = SpeedField(karooSystem, MutableStateFlow(null))
+        val log = ViewLog(field.typeId)
         for (state in listOf(value("12.3"), value("12.4"), FieldState.searching(), value("12.5"))) {
-            field.renderState(state, DataFieldDesignConfig(), FIELD_CONFIG, app)
+            field.renderState(state, DataFieldDesignConfig(), FIELD_CONFIG, app, log)
         }
         assertEquals(
             listOf("VALUE", "SEARCHING", "VALUE").map {
@@ -99,13 +101,15 @@ class FieldStateKindTest {
                 fourth = SlotState(value("4"), ZoneColorMode.TEXT),
                 profile = FakeKarooSystem.metricProfile(),
             )
-        hud.renderState(state(value("2")), DataFieldDesignConfig(), TALL_FIELD_CONFIG, app)
+        val log = ViewLog(hud.typeId)
+        hud.renderState(state(value("2")), DataFieldDesignConfig(), TALL_FIELD_CONFIG, app, log)
         captured.lines.clear()
         hud.renderState(
             state(FieldState.searching()),
             DataFieldDesignConfig(),
             TALL_FIELD_CONFIG,
             app,
+            log,
         )
         assertEquals(listOf("state type=${hud.typeId} slot=2 kind=SEARCHING"), captured.lines)
     }

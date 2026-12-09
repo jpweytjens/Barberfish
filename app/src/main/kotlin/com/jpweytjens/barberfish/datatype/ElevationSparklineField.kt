@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.SparklineTapReceiver
@@ -54,6 +55,7 @@ class ElevationSparklineField(private val karooSystem: KarooSystemService) :
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
     ): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.barberfish_sparkline)
         if (state.showHeader) {

@@ -6,9 +6,8 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.FieldStateLog
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
@@ -30,21 +29,20 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
     final override fun previewFlow(context: Context, config: ViewConfig): Flow<HUDState> =
         previewFlow(context)
 
-    private val slotValueSizes by lazy { List(MAX_SLOTS) { ValueSizeLog(typeId, slot = it + 1) } }
-    private val slotStates by lazy { List(MAX_SLOTS) { FieldStateLog(typeId, slot = it + 1) } }
-
     override fun renderState(
         state: HUDState,
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
-    ): RemoteViews = buildHudRemoteViews(state, design, config, context)
+        log: ViewLog,
+    ): RemoteViews = buildHudRemoteViews(state, design, config, context, log)
 
     protected fun buildHudRemoteViews(
         state: HUDState,
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
         sparklineHeightPx: Int = 0,
     ): RemoteViews {
         val density = context.resources.displayMetrics.density
@@ -92,7 +90,7 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
             )
         state.slots.forEachIndexed { index, slot ->
             // Hidden slots too: a slot dropped for No sensor is a state worth seeing.
-            if (!config.preview) slotStates[index].record(slot.field)
+            if (!config.preview) log.state(slot = index + 1).record(slot.field)
             val slotId = slotIds[index]
             if (index !in visible) {
                 rv.setViewVisibility(slotId, View.GONE)
@@ -110,16 +108,14 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     preview = false,
                     context = context,
                     onValueSize =
-                        if (config.preview) ({ _, _ -> }) else slotValueSizes[index]::record,
+                        if (config.preview) ({ _, _ -> })
+                        else log.valueSize(slot = index + 1)::record,
                 ),
             )
         }
         return rv
     }
 }
-
-// The four-slot layout's slot count.
-private const val MAX_SLOTS = 4
 
 /**
  * The HUD strip's horizontal inset on each side of the slot row. It equals the slot presets'

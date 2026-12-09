@@ -11,6 +11,7 @@ import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
@@ -88,6 +89,7 @@ class HUDField(
             scope.cancel()
             SparklineTapReceiver.tapSignal.value = 0L to 10
         }
+        val log = ViewLog(typeId)
         scope.launch {
             val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
             val dm = context.resources.displayMetrics
@@ -148,6 +150,7 @@ class HUDField(
                             design,
                             config,
                             context,
+                            log,
                             sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
                         )
                     when {
