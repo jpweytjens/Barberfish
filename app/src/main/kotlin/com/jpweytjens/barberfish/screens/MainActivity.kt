@@ -476,119 +476,123 @@ class MainActivity : ComponentActivity() {
                         }
                     } // end HUD
 
-                    val powerPreviewStates =
-                        remember(powerFieldConfig, userProfile, zoneConfig) {
-                            PowerField.previewStates(powerFieldConfig, userProfile, zoneConfig)
-                        }
-                    val hrPreviewStates =
-                        remember(hrFieldConfig, userProfile, zoneConfig) {
-                            HRField.previewStates(hrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val avgHrPreviewStates =
-                        remember(avgHrFieldConfig, userProfile, zoneConfig) {
-                            AvgHRField.previewStates(avgHrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val lapAvgHrPreviewStates =
-                        remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
-                            LapAvgHRField.previewStates(
-                                lapAvgHrFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val lastLapAvgHrPreviewStates =
-                        remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
-                            LastLapAvgHRField.previewStates(
-                                lastLapAvgHrFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val hrMaxPercentPreviewStates =
-                        remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
-                            HRMaxPercentField.previewStates(
-                                hrMaxPercentFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val maxHrPreviewStates =
-                        remember(maxHrFieldConfig, userProfile, zoneConfig) {
-                            MaxHRField.previewStates(maxHrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val hrZonePreviewStates =
-                        remember(hrZoneFieldConfig, userProfile, zoneConfig) {
-                            HRZoneField.previewStates(hrZoneFieldConfig, userProfile, zoneConfig)
-                        }
-                    val speedPreviewStates =
-                        remember(speedFieldConfig, userProfile) {
-                            SpeedField.previewStates(speedFieldConfig, userProfile)
-                        }
-                    val cadencePreviewStates =
-                        remember(cadenceFieldConfig) {
-                            CadenceField.previewStates(cadenceFieldConfig)
-                        }
-                    val avgPowerPreviewStates =
-                        remember(avgPowerFieldConfig, userProfile, zoneConfig) {
-                            AvgPowerField.previewStates(
-                                avgPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val npPreviewStates =
-                        remember(npFieldConfig, userProfile, zoneConfig) {
-                            NPField.previewStates(npFieldConfig, userProfile, zoneConfig)
-                        }
-                    val lapPowerPreviewStates =
-                        remember(lapPowerFieldConfig, userProfile, zoneConfig) {
-                            LapPowerField.previewStates(
-                                lapPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                                isLastLap = false,
-                            )
-                        }
-                    val lastLapPowerPreviewStates =
-                        remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
-                            LapPowerField.previewStates(
-                                lastLapPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                                isLastLap = true,
-                            )
-                        }
-                    val powerZonePreviewStates =
-                        remember(powerZoneFieldConfig, userProfile, zoneConfig) {
-                            PowerZoneField.previewStates(
-                                powerZoneFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val maxPowerPreviewStates =
-                        remember(maxPowerFieldConfig, userProfile, zoneConfig) {
-                            MaxPowerField.previewStates(
-                                maxPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val gradePreviewStates =
-                        remember(gradeFieldConfig, zoneConfig) {
-                            GradeField.previewStates(gradeFieldConfig, zoneConfig)
-                        }
-                    val effortPreviewStates =
-                        remember(effortFieldConfig, userProfile) {
-                            EffortField.previewStates(userProfile, effortFieldConfig.climbFirst)
-                        }
-
                     CollapsibleSection(
                         section = ConfigSection.DATA_FIELDS,
                         expanded = fieldsExpanded,
                         onToggle = { fieldsExpanded = !fieldsExpanded },
                     ) {
                         var selectedDataField by remember { mutableStateOf<String?>(null) }
+
+                        val powerPreviewStates =
+                            remember(powerFieldConfig, userProfile, zoneConfig) {
+                                PowerField.previewStates(powerFieldConfig, userProfile, zoneConfig)
+                            }
+                        val hrPreviewStates =
+                            remember(hrFieldConfig, userProfile, zoneConfig) {
+                                HRField.previewStates(hrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val avgHrPreviewStates =
+                            remember(avgHrFieldConfig, userProfile, zoneConfig) {
+                                AvgHRField.previewStates(avgHrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val lapAvgHrPreviewStates =
+                            remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
+                                LapAvgHRField.previewStates(
+                                    lapAvgHrFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val lastLapAvgHrPreviewStates =
+                            remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
+                                LastLapAvgHRField.previewStates(
+                                    lastLapAvgHrFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val hrMaxPercentPreviewStates =
+                            remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
+                                HRMaxPercentField.previewStates(
+                                    hrMaxPercentFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val maxHrPreviewStates =
+                            remember(maxHrFieldConfig, userProfile, zoneConfig) {
+                                MaxHRField.previewStates(maxHrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val hrZonePreviewStates =
+                            remember(hrZoneFieldConfig, userProfile, zoneConfig) {
+                                HRZoneField.previewStates(
+                                    hrZoneFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val speedPreviewStates =
+                            remember(speedFieldConfig, userProfile) {
+                                SpeedField.previewStates(speedFieldConfig, userProfile)
+                            }
+                        val cadencePreviewStates =
+                            remember(cadenceFieldConfig) {
+                                CadenceField.previewStates(cadenceFieldConfig)
+                            }
+                        val avgPowerPreviewStates =
+                            remember(avgPowerFieldConfig, userProfile, zoneConfig) {
+                                AvgPowerField.previewStates(
+                                    avgPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val npPreviewStates =
+                            remember(npFieldConfig, userProfile, zoneConfig) {
+                                NPField.previewStates(npFieldConfig, userProfile, zoneConfig)
+                            }
+                        val lapPowerPreviewStates =
+                            remember(lapPowerFieldConfig, userProfile, zoneConfig) {
+                                LapPowerField.previewStates(
+                                    lapPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                    isLastLap = false,
+                                )
+                            }
+                        val lastLapPowerPreviewStates =
+                            remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
+                                LapPowerField.previewStates(
+                                    lastLapPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                    isLastLap = true,
+                                )
+                            }
+                        val powerZonePreviewStates =
+                            remember(powerZoneFieldConfig, userProfile, zoneConfig) {
+                                PowerZoneField.previewStates(
+                                    powerZoneFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val maxPowerPreviewStates =
+                            remember(maxPowerFieldConfig, userProfile, zoneConfig) {
+                                MaxPowerField.previewStates(
+                                    maxPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val gradePreviewStates =
+                            remember(gradeFieldConfig, zoneConfig) {
+                                GradeField.previewStates(gradeFieldConfig, zoneConfig)
+                            }
+                        val effortPreviewStates =
+                            remember(effortFieldConfig, userProfile) {
+                                EffortField.previewStates(userProfile, effortFieldConfig.climbFirst)
+                            }
 
                         ControlLabel("POWER")
                         FieldCard(
