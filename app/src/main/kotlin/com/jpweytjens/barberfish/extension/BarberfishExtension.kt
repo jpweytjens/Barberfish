@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.AvgHRField
@@ -237,7 +238,10 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
             }
             if (karooContextJob?.isActive != true) {
                 karooContextJob = discoveryScope.launch {
-                    applicationContext.logKarooContext(karooSystem)
+                    applicationContext.logKarooContext(
+                        karooSystem,
+                        (application as BarberfishApplication).debugLog,
+                    )
                 }
             }
             if (rejoinJob?.isActive != true) {

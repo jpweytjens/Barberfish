@@ -5,6 +5,9 @@ import java.time.Instant
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import timber.log.Timber
 
 /**
@@ -29,7 +32,16 @@ class FileTree(
     private val pid: Int,
     private val clock: () -> Instant = Instant::now,
 ) : Timber.Tree() {
-    @Volatile var enabled: Boolean = false
+    private val switch = MutableStateFlow(false)
+
+    var enabled: Boolean
+        get() = switch.value
+        set(value) {
+            switch.value = value
+        }
+
+    /** Whether the log is on, now and on every change: what writes to it waits for this. */
+    val on: StateFlow<Boolean> = switch.asStateFlow()
 
     private val writer = Executors.newSingleThreadExecutor { r ->
         Thread(r, "barberfish-log").apply { isDaemon = true }

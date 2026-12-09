@@ -3,8 +3,8 @@ package com.jpweytjens.barberfish.log
 import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
+import android.util.Log
 import com.jpweytjens.barberfish.extension.streamActiveRideProfile
-import com.jpweytjens.barberfish.extension.streamConfigSnapshot
 import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import io.hammerhead.karooext.KarooSystemService
@@ -20,8 +20,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
-import timber.log.Timber
 
 /**
  * The Karoo settings and state Barberfish runs in, as the debug log records them: the [locale] as a
@@ -92,10 +90,17 @@ fun karooContexts(
 ): Flow<KarooContext> =
     combine(users, profiles, rideStates, configurations, ::karooContext).distinctUntilChanged()
 
-/** Writes each Karoo context to the log as one line. */
-suspend fun logKarooContext(contexts: Flow<KarooContext>) = contexts.collect {
-    Timber.tag(LogComponent.KAROO.key).i(it.message())
-}
+/**
+ * Writes each of [contexts] to [tree] while it is on, as a header record, so each file of the log
+ * opens with the latest and a rollover never loses it. The wait is on the tree itself, not the
+ * setting: a context sent before the tree is on would be dropped and, with no change, never sent
+ * again. Switching the tree on starts [contexts] afresh, so the current one is written then.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+suspend fun logKarooContext(contexts: Flow<KarooContext>, tree: FileTree) =
+    tree.on
+        .flatMapLatest { on -> if (on) contexts else emptyFlow() }
+        .collect { tree.writeHeader(LogComponent.KAROO, Log.INFO, it.message()) }
 
 /**
  * This context's configuration, now and on every change: the locale and night mode change through
@@ -115,23 +120,14 @@ fun Context.configurations(): Flow<Configuration> = callbackFlow {
     awaitClose { unregisterComponentCallbacks(callbacks) }
 }
 
-/** Writes the Karoo context to the log while the debug log is on: nothing else reads it. */
-@OptIn(ExperimentalCoroutinesApi::class)
-suspend fun Context.logKarooContext(karooSystem: KarooSystemService) =
+/** Writes the Karoo context to [tree] while it is on: nothing else reads it. */
+suspend fun Context.logKarooContext(karooSystem: KarooSystemService, tree: FileTree) =
     logKarooContext(
-        streamConfigSnapshot()
-            .map { it.developer.logEnabled }
-            .distinctUntilChanged()
-            .flatMapLatest { on ->
-                if (on) {
-                    karooContexts(
-                        karooSystem.streamUserProfile(),
-                        karooSystem.streamActiveRideProfile(),
-                        karooSystem.streamRideState(),
-                        configurations(),
-                    )
-                } else {
-                    emptyFlow()
-                }
-            }
+        karooContexts(
+            karooSystem.streamUserProfile(),
+            karooSystem.streamActiveRideProfile(),
+            karooSystem.streamRideState(),
+            configurations(),
+        ),
+        tree,
     )

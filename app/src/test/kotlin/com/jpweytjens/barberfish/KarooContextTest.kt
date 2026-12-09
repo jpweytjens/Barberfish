@@ -1,7 +1,9 @@
 package com.jpweytjens.barberfish
 
 import android.content.res.Configuration
+import com.jpweytjens.barberfish.log.FileTree
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.LogFile
 import com.jpweytjens.barberfish.log.karooContext
 import com.jpweytjens.barberfish.log.karooContexts
 import com.jpweytjens.barberfish.log.logKarooContext
@@ -9,6 +11,7 @@ import io.hammerhead.karooext.models.ActiveRideProfile
 import io.hammerhead.karooext.models.RideProfile
 import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.UserProfile
+import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +22,9 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -30,13 +35,7 @@ import timber.log.Timber
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class KarooContextTest {
-    private class Captured : Timber.Tree() {
-        val lines = mutableListOf<Pair<String?, String>>()
-
-        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
-            lines += tag to message
-        }
-    }
+    @get:Rule val folder = TemporaryFolder()
 
     @After fun uproot() = Timber.uprootAll()
 
@@ -118,28 +117,66 @@ class KarooContextTest {
         assertTrue(m, m.contains("ride_state=auto_paused"))
     }
 
+    private fun tree(capBytes: Long = 1L shl 20): Pair<FileTree, LogFile> {
+        val file = LogFile(File(folder.root, "log"), capBytes)
+        return FileTree(file, debugBuild = false, pid = 7) to file
+    }
+
+    private fun contextLines(file: LogFile): List<String> =
+        String(file.joined()).lines().filter { "component=karoo" in it }
+
     @Test
     fun a_line_per_change_and_none_for_a_repeat() = runTest {
-        val captured = Captured()
-        Timber.plant(captured)
+        val (tree, file) = tree()
+        tree.enabled = true
         val users = MutableStateFlow(user)
         val profiles = MutableStateFlow(profile)
         val rideStates = MutableStateFlow<RideState>(RideState.Idle)
         val configurations = MutableStateFlow(configuration(Locale.UK))
         val job =
             launch(UnconfinedTestDispatcher(testScheduler)) {
-                logKarooContext(karooContexts(users, profiles, rideStates, configurations))
+                logKarooContext(karooContexts(users, profiles, rideStates, configurations), tree)
             }
-        assertEquals(1, captured.lines.size)
         rideStates.value = RideState.Recording
-        assertEquals(2, captured.lines.size)
         // The same settings sent again, as the Karoo does on every reconnect.
         users.value = user.copy()
         configurations.value = configuration(Locale.UK)
-        assertEquals(2, captured.lines.size)
         configurations.value = configuration(Locale.UK, night = true)
-        assertEquals(3, captured.lines.size)
-        assertTrue(captured.lines.all { it.first == LogComponent.KAROO.key })
+        tree.flush()
+        val lines = contextLines(file)
+        assertEquals(3, lines.size)
+        assertTrue(lines[1], "ride_state=recording" in lines[1])
+        assertTrue(lines[2], "night=true" in lines[2])
+        job.cancel()
+    }
+
+    @Test
+    fun a_context_sent_before_the_log_is_on_is_written_once_it_is() = runTest {
+        val (tree, file) = tree()
+        val contexts =
+            MutableStateFlow(karooContext(user, profile, RideState.Idle, configuration(Locale.UK)))
+        val job =
+            launch(UnconfinedTestDispatcher(testScheduler)) { logKarooContext(contexts, tree) }
+        tree.enabled = true
+        tree.flush()
+        assertEquals(1, contextLines(file).size)
+        job.cancel()
+    }
+
+    @Test
+    fun every_file_of_the_log_opens_with_the_karoo_context() = runTest {
+        val (tree, file) = tree(capBytes = 2_000)
+        tree.enabled = true
+        Timber.plant(tree)
+        val contexts =
+            MutableStateFlow(karooContext(user, profile, RideState.Idle, configuration(Locale.UK)))
+        val job =
+            launch(UnconfinedTestDispatcher(testScheduler)) { logKarooContext(contexts, tree) }
+        // Enough grade map lines to roll the log over several times, pushing the first file out.
+        repeat(200) { Timber.tag(LogComponent.GRADEMAP.key).d("progress=${it * 10}m") }
+        tree.flush()
+        val first = String(file.joined()).lines().first { it.isNotBlank() }
+        assertTrue(first, "component=karoo" in first)
         job.cancel()
     }
 }
