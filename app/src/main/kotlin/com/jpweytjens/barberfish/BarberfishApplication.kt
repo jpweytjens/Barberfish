@@ -84,8 +84,13 @@ class BarberfishApplication : Application() {
 
     /** A system property through `getprop`, the one way an app may read it; null when unset. */
     private fun systemProperty(name: String): String? = runCatching {
-        ProcessBuilder("getprop", name).start().inputStream.bufferedReader().use {
-            it.readText().trim()
+        val getprop = ProcessBuilder("getprop", name).start()
+        try {
+            getprop.inputStream.bufferedReader().use { it.readText().trim() }
+        } finally {
+            // Its errors are of no use: closed unread, then the process is waited for.
+            getprop.errorStream.close()
+            getprop.waitFor()
         }
     }
         .getOrNull()
