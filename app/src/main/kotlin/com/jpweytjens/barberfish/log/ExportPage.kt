@@ -142,7 +142,7 @@ private fun StringBuilder.logSection(
 
 private fun StringBuilder.reportSection(model: String) {
     append("<section><h2>Report a bug</h2>")
-    append("<p class=\"note\">Opens a bug report on GitHub with your Karoo and version ")
+    append("<p class=\"note\">Opens a bug report on GitHub with your Barberfish version ")
     append("filled in. Download the log first, then attach the log to the report. GitHub ")
     append("issues are public, so anyone can read an attached log.</p>")
     append("<a class=\"report\" target=\"_blank\" rel=\"noopener\" ")
