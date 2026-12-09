@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.FieldStateLog
 import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
@@ -106,6 +107,7 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
         previewFlow(context)
 
     private val valueSize by lazy { ValueSizeLog(typeId) }
+    private val shownState by lazy { FieldStateLog(typeId) }
 
     override fun renderState(
         state: FieldState,
@@ -113,6 +115,8 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
         config: ViewConfig,
         context: Context,
     ): RemoteViews {
+        // Previews show sample states, not the ride's.
+        if (!config.preview) shownState.record(state)
         val sizeConfig = config.toViewSizeConfig(design = design)
         return barberfishFieldRemoteViews(
             field = state,
