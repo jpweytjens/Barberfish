@@ -736,6 +736,17 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                         elev.firstOrNull()?.second,
                                         elev.lastOrNull()?.second,
                                     )
+                                // Direction diagnostic. routePolyline always arrives in saved
+                                // order, so gpsFirst/gpsLast are identical forward and reversed;
+                                // segStart is what moves once the reversal is applied.
+                                val gpsPts = decodeGpsPolyline(route.polyline)
+                                val segStart =
+                                    specs.polylines.firstOrNull()?.let {
+                                        decodeGpsPolyline(it.encoded).firstOrNull()
+                                    }
+                                Timber.d(
+                                    "grademap: direction name=${route.name} reversed=${route.reversed} gpsFirst=${gpsPts.firstOrNull()} gpsLast=${gpsPts.lastOrNull()} segStart=$segStart elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"
+                                )
                                 val segLen =
                                     specs.polylines
                                         .map { decodeGpsPolyline(it.encoded) }
