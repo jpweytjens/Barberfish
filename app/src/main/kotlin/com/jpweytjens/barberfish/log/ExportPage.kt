@@ -1,6 +1,9 @@
 package com.jpweytjens.barberfish.log
 
 import com.jpweytjens.barberfish.BuildConfig
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Base64
 import java.util.Locale
 
@@ -10,7 +13,25 @@ private const val MINUTE_PRECISION = 16 // "2026-12-08T12:04"
 private fun html(text: String): String =
     text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
-private fun minute(time: String?): String = time?.take(MINUTE_PRECISION)?.replace('T', ' ') ?: "–"
+private val minuteFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+/**
+ * A record's [time] to the minute, in local time at [offset]. A UTC time without a known offset
+ * says UTC; a time from an older log, written in local time without a `Z`, is shown as it is.
+ */
+private fun minute(time: String?, offset: ZoneOffset?): String {
+    if (time == null) return "–"
+    val instant = runCatching { Instant.parse(time) }.getOrNull()
+    return when {
+        instant == null -> time.take(MINUTE_PRECISION).replace('T', ' ')
+        offset == null -> minuteFormat.format(instant.atOffset(ZoneOffset.UTC)) + " UTC"
+        else -> minuteFormat.format(instant.atOffset(offset))
+    }
+}
+
+/** The offset in the newest start record, null when it has none. */
+private fun offsetOf(vs: List<Versions>): ZoneOffset? =
+    vs.lastOrNull()?.let { runCatching { ZoneOffset.of(it.utcOffset) }.getOrNull() }
 
 private fun size(bytes: Long): String =
     if (bytes < BYTES_PER_KB * BYTES_PER_KB) {
@@ -74,9 +95,10 @@ internal fun exportPage(
     logoData?.let { append("<img alt=\"\" src=\"$it\">") }
     append("<h1>Barberfish log export</h1></header><main>")
     versionsSection(s.versions, model)
-    logSection(s, bytes, token)
+    val offset = offsetOf(s.versions)
+    logSection(s, bytes, token, offset)
     reportSection(model)
-    problemsSection(s.latestProblems)
+    problemsSection(s.latestProblems, offset)
     append("<section><h2>By component</h2><dl>")
     s.byComponent.forEach { (component, count) ->
         append("<dt>${html(component)}</dt><dd>$count</dd>")
@@ -101,10 +123,15 @@ private fun StringBuilder.versionsSection(vs: List<Versions>, model: String) {
     append("</dl></section>")
 }
 
-private fun StringBuilder.logSection(s: LogSummary, bytes: Long, token: String) {
+private fun StringBuilder.logSection(
+    s: LogSummary,
+    bytes: Long,
+    token: String,
+    offset: ZoneOffset?,
+) {
     append("<section><h2>Log</h2><dl>")
-    append("<dt>From</dt><dd>${html(minute(s.firstTime))}</dd>")
-    append("<dt>To</dt><dd>${html(minute(s.lastTime))}</dd>")
+    append("<dt>From</dt><dd>${html(minute(s.firstTime, offset))}</dd>")
+    append("<dt>To</dt><dd>${html(minute(s.lastTime, offset))}</dd>")
     append("<dt>Size</dt><dd>${size(bytes)}, ${s.lines} lines</dd>")
     append("<dt>Starts</dt><dd>${s.starts}</dd>")
     append("<dt>Problems</dt><dd>${s.warnings} warnings, ${s.errors} errors</dd>")
@@ -123,11 +150,11 @@ private fun StringBuilder.reportSection(model: String) {
     append("Report a bug</a></section>")
 }
 
-private fun StringBuilder.problemsSection(problems: List<LogProblem>) {
+private fun StringBuilder.problemsSection(problems: List<LogProblem>, offset: ZoneOffset?) {
     if (problems.isEmpty()) return
     append("<section><h2>Latest problems</h2>")
     problems.forEach { p ->
-        append("<div class=\"problem\"><div class=\"meta\">${html(minute(p.time))} ")
+        append("<div class=\"problem\"><div class=\"meta\">${html(minute(p.time, offset))} ")
         append("<span class=\"${html(p.level)}\">${html(p.level)}</span> ")
         append("${html(p.component)}</div><div>${html(p.message)}</div>")
         p.exception?.let {

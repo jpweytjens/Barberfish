@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish
 import android.util.Log
 import com.jpweytjens.barberfish.log.KAROO_OPTIONS
 import com.jpweytjens.barberfish.log.LogServer
+import com.jpweytjens.barberfish.log.START_RECORD_PREFIX
 import com.jpweytjens.barberfish.log.Versions
 import com.jpweytjens.barberfish.log.bugReportUrl
 import com.jpweytjens.barberfish.log.downloadBaseName
@@ -14,8 +15,8 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.Socket
 import java.net.URL
+import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,16 +31,16 @@ class LogServerTest {
     private val base = "barberfish-log-K3-4.0-2026-12-08"
     private val log =
         logfmtRecord(
-            LocalDateTime.of(2026, 12, 8, 11, 59),
+            Instant.parse("2026-12-08T11:59:00Z"),
             Log.INFO,
             "app",
             7,
-            Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0").startMessage(),
+            Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0", "+01:00").startMessage(),
             null,
         ) +
             "\n" +
             logfmtRecord(
-                LocalDateTime.of(2026, 12, 8, 12, 0),
+                Instant.parse("2026-12-08T12:00:00Z"),
                 Log.WARN,
                 "grademap",
                 7,
@@ -134,13 +135,13 @@ class LogServerTest {
 
     @Test
     fun page_shows_an_update_within_the_log() {
-        val old = Versions("4.0", 14, "stable", "1.670.2500", "12", "4.219.0")
+        val old = Versions("4.0", 14, "stable", "1.670.2500", "12", "4.219.0", "+01:00")
         val new = old.copy(barberfish = "4.1", build = 15, karooSoftware = "1.671.2582")
         val log =
             listOf(old, new)
                 .mapIndexed { i, v ->
                     logfmtRecord(
-                        LocalDateTime.of(2026, 12, 8, 12, i),
+                        Instant.parse("2026-12-08T12:00:00Z").plusSeconds(60L * i),
                         Log.INFO,
                         "app",
                         i,
@@ -177,8 +178,27 @@ class LogServerTest {
     fun page_summarises_the_log() {
         val page = body(get("/abc123"))
         assertTrue(page.contains("K3"))
-        assertTrue(page.contains("2026-12-08 12:00"))
+        // 12:00Z in the start record's +01:00.
+        assertTrue(page.contains("2026-12-08 13:00"))
         assertTrue(page.contains("grademap"))
+    }
+
+    @Test
+    fun page_shows_times_in_the_start_records_offset() {
+        val v = Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0", "+01:00")
+        val at = Instant.parse("2026-12-09T06:41:07Z")
+        val log = logfmtRecord(at, Log.INFO, "app", 1, v.startMessage(), null) + "\n"
+        val page = exportPage(summarize(log.toByteArray()), 0, "K3", "abc123", null)
+        assertTrue(page.contains("<dt>From</dt><dd>2026-12-09 07:41</dd>"))
+    }
+
+    @Test
+    fun page_shows_utc_without_an_offset() {
+        val older = START_RECORD_PREFIX + "barberfish=4.0 build=14 channel=stable"
+        val at = Instant.parse("2026-12-09T06:41:07Z")
+        val log = logfmtRecord(at, Log.INFO, "app", 1, older, null) + "\n"
+        val page = exportPage(summarize(log.toByteArray()), 0, "K3", "abc123", null)
+        assertTrue(page.contains("<dt>From</dt><dd>2026-12-09 06:41 UTC</dd>"))
     }
 
     @Test

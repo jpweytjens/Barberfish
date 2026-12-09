@@ -7,7 +7,7 @@ import com.jpweytjens.barberfish.log.LogFile
 import com.jpweytjens.barberfish.log.parseLogfmt
 import com.jpweytjens.barberfish.log.reachesFile
 import java.io.File
-import java.time.LocalDateTime
+import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,7 +24,7 @@ class FileTreeTest {
     private fun tree(debugBuild: Boolean): Pair<FileTree, LogFile> {
         val file = LogFile(File(folder.root, "log"))
         val tree =
-            FileTree(file, debugBuild, pid = 7, clock = { LocalDateTime.of(2026, 12, 8, 12, 0) })
+            FileTree(file, debugBuild, pid = 7, clock = { Instant.parse("2026-12-08T12:00:00Z") })
         Timber.plant(tree)
         return tree to file
     }
@@ -62,7 +62,7 @@ class FileTreeTest {
         Timber.tag("grademap").d("drawn")
         tree.flush()
         assertEquals(
-            "time=2026-12-08T12:00:00.000 level=debug component=grademap pid=7 message=drawn\n",
+            "time=2026-12-08T12:00:00.000Z level=debug component=grademap pid=7 message=drawn\n",
             text(file),
         )
     }

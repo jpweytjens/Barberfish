@@ -5,7 +5,7 @@ import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.OTHER_COMPONENT
 import com.jpweytjens.barberfish.log.logfmtRecord
 import com.jpweytjens.barberfish.log.removeCoordinates
-import java.time.LocalDateTime
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13,19 +13,26 @@ import org.junit.Test
 
 /** One log record per line, in logfmt, and the coordinate guard in front of it. */
 class LogfmtTest {
-    private val t = LocalDateTime.of(2026, 12, 8, 12, 4, 10, 120_000_000)
+    private val t = Instant.parse("2026-12-08T12:04:10.120Z")
 
     @Test
     fun envelope_order_and_bare_values() =
         assertEquals(
-            "time=2026-12-08T12:04:10.120 level=debug component=moving pid=4411 message=hello",
+            "time=2026-12-08T12:04:10.120Z level=debug component=moving pid=4411 message=hello",
             logfmtRecord(t, Log.DEBUG, "moving", 4411, "hello", null),
+        )
+
+    @Test
+    fun time_is_utc_with_a_zone_designator() =
+        assertTrue(
+            logfmtRecord(Instant.parse("2026-12-09T06:41:07.123Z"), Log.INFO, "app", 1, "m", null)
+                .startsWith("time=2026-12-09T06:41:07.123Z ")
         )
 
     @Test
     fun spaces_quotes_backslashes_and_equals_are_quoted_and_escaped() =
         assertEquals(
-            """time=2026-12-08T12:04:10.120 level=warn component=app pid=1 message="a \"b\" c\\d e=f"""",
+            """time=2026-12-08T12:04:10.120Z level=warn component=app pid=1 message="a \"b\" c\\d e=f"""",
             logfmtRecord(t, Log.WARN, "app", 1, """a "b" c\d e=f""", null),
         )
 
