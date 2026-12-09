@@ -797,8 +797,8 @@ suspend fun Context.saveKarooFilesConfig(config: KarooFilesConfig) =
 
 // --- DeveloperConfig ---
 
-// Whether the debug log is kept. Off by default; turning it off deletes the log.
-@Serializable data class DeveloperConfig(val logEnabled: Boolean = false)
+// Whether the debug log is kept. On by default; turning it off deletes the log.
+@Serializable data class DeveloperConfig(val logEnabled: Boolean = true)
 
 private val developerConfigKey = stringPreferencesKey("developer_config")
 
