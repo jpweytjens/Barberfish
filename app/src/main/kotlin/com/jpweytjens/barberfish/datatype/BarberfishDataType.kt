@@ -4,8 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.FieldStateLog
-import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
@@ -35,11 +34,13 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
 
     abstract fun previewFlow(context: Context, config: ViewConfig): Flow<T>
 
+    /** Renders [state]; [log] is the view's own memory of what it last wrote to the log. */
     abstract fun renderState(
         state: T,
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
     ): RemoteViews
 
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
@@ -50,6 +51,7 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
+        val log = ViewLog(typeId)
         scope.launch {
             val flow =
                 if (config.preview) previewFlow(context, config) else liveFlow(context, config)
@@ -58,7 +60,7 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
                         Configuration.UI_MODE_NIGHT_YES
                 }
                 .collect { (state, design) ->
-                    emitter.updateView(renderState(state, design, config, context))
+                    emitter.updateView(renderState(state, design, config, context, log))
                 }
         }
     }
@@ -105,17 +107,15 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
     final override fun previewFlow(context: Context, config: ViewConfig): Flow<FieldState> =
         previewFlow(context)
 
-    private val valueSize by lazy { ValueSizeLog(typeId) }
-    private val shownState by lazy { FieldStateLog(typeId) }
-
     override fun renderState(
         state: FieldState,
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
     ): RemoteViews {
         // Previews show sample states, not the ride's.
-        if (!config.preview) shownState.record(state)
+        if (!config.preview) log.state().record(state)
         val sizeConfig = config.toViewSizeConfig(design = design)
         return barberfishFieldRemoteViews(
             field = state,
@@ -125,7 +125,7 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
             preview = config.preview,
             context = context,
             // Previews render sample values, not the ride's.
-            onValueSize = if (config.preview) ({ _, _ -> }) else valueSize::record,
+            onValueSize = if (config.preview) ({ _, _ -> }) else log.valueSize()::record,
         )
     }
 }

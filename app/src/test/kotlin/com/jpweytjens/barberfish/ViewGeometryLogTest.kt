@@ -10,14 +10,20 @@ import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
+import com.jpweytjens.barberfish.karoo.awaitRendered
 import com.jpweytjens.barberfish.karoo.awaitTrue
 import com.jpweytjens.barberfish.karoo.clearBarberfishSettings
+import com.jpweytjens.barberfish.karoo.fieldValue
+import com.jpweytjens.barberfish.karoo.fieldValueVisible
 import com.jpweytjens.barberfish.log.LogComponent
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
 import fi.nikosavola.karooext.testing.robolectric.RobolectricPump
+import io.hammerhead.karooext.models.DataPoint
+import io.hammerhead.karooext.models.DataType
 import kotlin.time.Duration.Companion.seconds
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -96,5 +102,43 @@ class ViewGeometryLogTest {
         assertEquals(2, logged.size)
         val (first, second) = logged.map { it.second.substringAfter("sp=").toInt() }
         assertTrue(logged.toString(), second < first)
+    }
+
+    @Test
+    fun two_views_of_one_field_at_different_sizes_each_log_their_size_once() {
+        clearBarberfishSettings(app)
+        RobolectricPump.advanceBy(1.seconds)
+        val host = karoo.host<BarberfishExtension>()
+        val large = FIELD_CONFIG.copy(textSize = 60)
+        val views = listOf(FIELD_CONFIG, large).map { it to host.startView("distance", it) }
+        fun distance(meters: Double) =
+            karoo.system.setDataPoint(
+                DataPoint(DataType.Type.DISTANCE, mapOf(DataType.Field.DISTANCE to meters))
+            )
+
+        distance(1_000.0)
+        var shown = views.map { (config, view) ->
+            view.awaitFrame(15_000)
+            view.awaitRendered(karoo, config) { it.fieldValueVisible() }.fieldValue()
+        }
+        // Each view renders again at its own size, so a memory they shared would alternate.
+        repeat(2) { round ->
+            RobolectricPump.advanceBy(1.seconds)
+            distance(2_000.0 + round * 1_000.0)
+            shown =
+                views.zip(shown).map { (pair, before) ->
+                    val (config, view) = pair
+                    view
+                        .awaitRendered(karoo, config) {
+                            it.fieldValueVisible() && !it.fieldValue().sameAs(before)
+                        }
+                        .fieldValue()
+                }
+        }
+        RobolectricPump.advanceBy(1.seconds)
+
+        val logged = captured.field("value size type=distance ")
+        assertEquals(logged.toString(), 2, logged.size)
+        assertFalse(logged.toString(), logged[0].second == logged[1].second)
     }
 }
