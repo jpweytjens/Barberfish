@@ -19,13 +19,13 @@ fun reachesFile(tag: String?, priority: Int, debugBuild: Boolean): Boolean =
     if (debugBuild) priority >= Log.VERBOSE
     else LogComponent.fromKey(tag) != null && priority >= Log.DEBUG
 
+private const val READ_TIMEOUT_S = 5L
+
 /**
  * The Timber tree behind the debug log. While [enabled], each line that [reachesFile] is written as
  * one logfmt record, with coordinates removed, on a single background thread so a log call never
  * waits on the disk.
  */
-private const val READ_TIMEOUT_S = 5L
-
 class FileTree(
     private val file: LogFile,
     private val debugBuild: Boolean,
