@@ -330,7 +330,7 @@ class MainActivity : ComponentActivity() {
         var hudExpanded by remember { mutableStateOf(false) }
         var mapExpanded by remember { mutableStateOf(false) }
         var karooFilesExpanded by remember { mutableStateOf(false) }
-        var developerExpanded by remember { mutableStateOf(false) }
+        var bugReportExpanded by remember { mutableStateOf(false) }
         var etaExpanded by remember { mutableStateOf(false) }
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
@@ -1313,11 +1313,11 @@ class MainActivity : ComponentActivity() {
                         )
                     } // end Karoo files
                     CollapsibleSection(
-                        section = ConfigSection.DEVELOPER,
-                        expanded = developerExpanded,
-                        onToggle = { developerExpanded = !developerExpanded },
+                        section = ConfigSection.BUG_REPORT,
+                        expanded = bugReportExpanded,
+                        onToggle = { bugReportExpanded = !bugReportExpanded },
                     ) {
-                        DeveloperSection(
+                        BugReportSection(
                             config = developerConfig,
                             onUpdate = { updated ->
                                 developerConfig = updated
@@ -1325,7 +1325,7 @@ class MainActivity : ComponentActivity() {
                             },
                             model = { karooModel(karooSystem.hardwareType) },
                         )
-                    } // end Developer
+                    } // end Report a bug
                     Spacer(modifier = Modifier.height(72.dp))
                 }
                 if (!screenshotMode) {
@@ -1674,11 +1674,11 @@ internal enum class ConfigSection(
         "Offline maps read from the Karoo",
         R.drawable.ic_section_files,
     ),
-    DEVELOPER(
-        "Developer",
-        "developer",
-        "Debug log for bug reports",
-        R.drawable.ic_section_developer,
+    BUG_REPORT(
+        "Report a bug",
+        "bug-report",
+        "Debug log, kept on this Karoo",
+        R.drawable.ic_section_bug_report,
     ),
 }
 

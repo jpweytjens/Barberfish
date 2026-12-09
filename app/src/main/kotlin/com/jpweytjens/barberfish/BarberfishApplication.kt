@@ -34,7 +34,7 @@ private class BarberfishTree(private val minPriority: Int) : Timber.DebugTree() 
 }
 
 class BarberfishApplication : Application() {
-    /** The debug log's tree: the Developer section reads the log through it. */
+    /** The debug log's tree: the Report a bug section reads the log through it. */
     lateinit var debugLog: FileTree
         private set
 
@@ -45,7 +45,7 @@ class BarberfishApplication : Application() {
     }
 
     /**
-     * Plants the debug log's tree and follows the Developer switch for the life of the process. The
+     * Plants the debug log's tree and follows the debug log switch for the life of the process. The
      * scope is the process's own: the log must outlive every view and service.
      */
     private fun startDeveloperLog() {
