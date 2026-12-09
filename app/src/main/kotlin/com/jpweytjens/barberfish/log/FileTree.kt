@@ -71,6 +71,17 @@ class FileTree(
     }
 
     /**
+     * Switches the log on with a header record for [component] as its first record. The record is
+     * queued before the switch flips, so nothing that waits for [on] can write ahead of it.
+     */
+    fun switchOn(component: LogComponent, priority: Int, message: String) {
+        enqueue(priority, component.key, message, null, whileOff = true) {
+            header[component] = repeated(it)
+        }
+        enabled = true
+    }
+
+    /**
      * The log as it stands once the records already queued are written. The read takes its turn on
      * the writer thread, so a rollover or [clear] never lands halfway through it. Should the writer
      * still be busy after [READ_TIMEOUT_S], the files are read as they are.
@@ -108,12 +119,13 @@ class FileTree(
         component: String,
         message: String,
         t: Throwable?,
+        whileOff: Boolean = false,
         written: (String) -> Unit = {},
     ) {
         val time = clock()
         writer.execute {
             // A line that passed the switch just before it went off would land after the delete.
-            if (!enabled) return@execute
+            if (!enabled && !whileOff) return@execute
             val trace = t?.stackTraceToString()?.let(::removeCoordinates)
             val record =
                 logfmtRecord(time, priority, component, pid, removeCoordinates(message), trace)

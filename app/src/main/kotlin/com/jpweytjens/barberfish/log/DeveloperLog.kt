@@ -96,11 +96,12 @@ class DeveloperLog(private val tree: FileTree, private val startMessage: String)
     fun onConfig(enabled: Boolean, snapshot: ConfigSnapshot) {
         val wasOn = on
         on = enabled
-        tree.enabled = enabled
         if (enabled && !wasOn) {
-            tree.writeHeader(LogComponent.APP, Log.INFO, startMessage)
+            // Before anything that waits for the switch, such as the Karoo context, can write.
+            tree.switchOn(LogComponent.APP, Log.INFO, startMessage)
             lastConfig = null
         }
+        tree.enabled = enabled
         // Every time, not only when switched off: a log left by a process stopped mid-way goes too.
         if (!enabled) tree.clear()
         if (enabled && snapshot != lastConfig) {
