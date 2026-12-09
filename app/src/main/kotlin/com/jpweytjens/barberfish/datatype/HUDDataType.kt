@@ -12,6 +12,7 @@ import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.HUDSlotField
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.flow.Flow
 
@@ -89,8 +90,9 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                 R.id.hud_slot_fourth,
             )
         state.slots.forEachIndexed { index, slot ->
+            val fieldId = slot.slotField?.typeId
             // Hidden slots too: a slot dropped for No sensor is a state worth seeing.
-            if (!config.preview) log.state(slot = index + 1).record(slot.field)
+            if (!config.preview) log.state(slot = index + 1).record(slot.field, fieldId)
             val slotId = slotIds[index]
             if (index !in visible) {
                 rv.setViewVisibility(slotId, View.GONE)
@@ -108,13 +110,47 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     preview = false,
                     context = context,
                     onValueSize =
-                        if (config.preview) null else log.valueSize(slot = index + 1)::record,
+                        if (config.preview) null
+                        else log.valueSize(slot = index + 1).recordFor(fieldId),
                 ),
             )
         }
         return rv
     }
 }
+
+/**
+ * The type id of the data field of its own that shows what this slot field shows, so a HUD slot's
+ * log lines name the field the way a field's own lines do.
+ */
+internal val HUDSlotField.typeId: String
+    get() =
+        when (this) {
+            HUDSlotField.Speed -> "speed"
+            HUDSlotField.HR -> "hr"
+            HUDSlotField.Power -> "power"
+            HUDSlotField.Cadence -> "cadence"
+            HUDSlotField.AvgPower -> "avg-power"
+            HUDSlotField.NP -> "np"
+            HUDSlotField.LapPower -> "lap-power"
+            HUDSlotField.LastLapPower -> "last-lap-power"
+            HUDSlotField.PowerZone -> "power-zone"
+            HUDSlotField.MaxPower -> "max-power"
+            HUDSlotField.AvgHR -> "avg-hr"
+            HUDSlotField.LapAvgHR -> "lap-avg-hr"
+            HUDSlotField.LastLapAvgHR -> "last-lap-avg-hr"
+            HUDSlotField.HRMaxPercent -> "hr-percent-max"
+            HUDSlotField.MaxHR -> "max-hr"
+            HUDSlotField.HRZone -> "hr-zone"
+            HUDSlotField.Grade -> "grade"
+            HUDSlotField.Distance -> ValueKind.DISTANCE.typeId
+            HUDSlotField.DistanceRemaining -> ValueKind.DISTANCE_REMAINING.typeId
+            HUDSlotField.ElevationRemaining -> ValueKind.ELEVATION_REMAINING.typeId
+            HUDSlotField.DescentRemaining -> ValueKind.DESCENT_REMAINING.typeId
+            is HUDSlotField.AvgSpeed -> if (includePaused) "avg-speed-total" else "avg-speed-moving"
+            is HUDSlotField.Time -> kind.typeId
+            is HUDSlotField.ETA -> kind.typeId
+        }
 
 /**
  * The HUD strip's horizontal inset on each side of the slot row. It equals the slot presets'

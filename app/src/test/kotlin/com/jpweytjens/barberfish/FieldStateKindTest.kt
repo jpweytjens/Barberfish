@@ -2,8 +2,10 @@ package com.jpweytjens.barberfish
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.SpeedField
+import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.FieldStateKind
@@ -11,8 +13,11 @@ import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.kind
+import com.jpweytjens.barberfish.datatype.typeId
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.ZoneColorMode
+import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.TALL_FIELD_CONFIG
 import com.jpweytjens.barberfish.log.LogComponent
@@ -112,5 +117,74 @@ class FieldStateKindTest {
             log,
         )
         assertEquals(listOf("state type=${hud.typeId} slot=2 kind=SEARCHING"), captured.lines)
+    }
+
+    @Test
+    fun a_hud_names_the_field_each_slot_shows() {
+        val hud = HUDField(karooSystem, MutableStateFlow(null))
+        fun state(second: HUDSlotField) =
+            HUDState(
+                columns = 3,
+                left = SlotState(value("1"), ZoneColorMode.TEXT, HUDSlotField.Speed),
+                middle = SlotState(value("2"), ZoneColorMode.TEXT, second),
+                right = SlotState(value("3"), ZoneColorMode.TEXT, HUDSlotField.Cadence),
+                fourth = SlotState(value("4"), ZoneColorMode.TEXT),
+                profile = FakeKarooSystem.metricProfile(),
+            )
+        val log = ViewLog(hud.typeId)
+        hud.renderState(
+            state(HUDSlotField.Power),
+            DataFieldDesignConfig(),
+            TALL_FIELD_CONFIG,
+            app,
+            log,
+        )
+        assertEquals(
+            "state type=${hud.typeId} slot=2 field=power kind=VALUE",
+            captured.lines[1],
+        )
+        captured.lines.clear()
+        // A profile switch: slot 2 now shows heart rate, still a value.
+        hud.renderState(
+            state(HUDSlotField.HR),
+            DataFieldDesignConfig(),
+            TALL_FIELD_CONFIG,
+            app,
+            log,
+        )
+        assertEquals(listOf("state type=${hud.typeId} slot=2 field=hr kind=VALUE"), captured.lines)
+    }
+
+    @Test
+    fun every_hud_slot_field_is_named_by_a_field_of_its_own() {
+        val fields =
+            listOf(
+                HUDSlotField.Speed,
+                HUDSlotField.HR,
+                HUDSlotField.Power,
+                HUDSlotField.Cadence,
+                HUDSlotField.AvgPower,
+                HUDSlotField.NP,
+                HUDSlotField.LapPower,
+                HUDSlotField.LastLapPower,
+                HUDSlotField.PowerZone,
+                HUDSlotField.MaxPower,
+                HUDSlotField.AvgHR,
+                HUDSlotField.LapAvgHR,
+                HUDSlotField.LastLapAvgHR,
+                HUDSlotField.HRMaxPercent,
+                HUDSlotField.MaxHR,
+                HUDSlotField.HRZone,
+                HUDSlotField.Grade,
+                HUDSlotField.Distance,
+                HUDSlotField.DistanceRemaining,
+                HUDSlotField.ElevationRemaining,
+                HUDSlotField.DescentRemaining,
+                HUDSlotField.AvgSpeed(includePaused = true),
+                HUDSlotField.AvgSpeed(includePaused = false),
+            ) + TimeKind.entries.map(HUDSlotField::Time) + ETAKind.entries.map(HUDSlotField::ETA)
+        val typeIds = barberfishDataTypes(karooSystem, MutableStateFlow(null)).map { it.typeId }
+        for (field in fields) assertTrue("$field is ${field.typeId}", field.typeId in typeIds)
+        assertEquals(fields.size, fields.map { it.typeId }.toSet().size)
     }
 }
