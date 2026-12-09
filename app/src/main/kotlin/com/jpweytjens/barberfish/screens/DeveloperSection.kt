@@ -166,7 +166,9 @@ internal fun DeveloperSection(
         label = "DEBUG LOG",
         value = config.logEnabled,
         onChange = { onUpdate(config.copy(logEnabled = it)) },
-        help = "Keeps a log to help fix bugs.",
+        help =
+            "Keeps a log on this Karoo to help fix bugs. It leaves only when you export it. " +
+                "Turning it off deletes it.",
         trackColor = Grey100,
     )
     BulletList("Contains", CONTAINS)
