@@ -125,7 +125,7 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
             preview = config.preview,
             context = context,
             // Previews render sample values, not the ride's.
-            onValueSize = if (config.preview) ({ _, _ -> }) else log.valueSize()::record,
+            onValueSize = if (config.preview) null else log.valueSize()::record,
         )
     }
 }
