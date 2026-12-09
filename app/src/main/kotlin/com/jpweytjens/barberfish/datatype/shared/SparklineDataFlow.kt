@@ -14,11 +14,14 @@ import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamGlobalPOIs
 import com.jpweytjens.barberfish.extension.streamNavigationState
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.OnGlobalPOIs
 import io.hammerhead.karooext.models.StreamState
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -106,6 +109,8 @@ internal fun sparklineBitmapFlow(
             .streamGlobalPOIs()
             .onStart { emit(OnGlobalPOIs(emptyList())) }
             .catch { e ->
+                // Untagged, so kept out of a rider's log: a decoding error quotes the event, and
+                // the event carries the saved POIs' names.
                 Timber.e(e, "OnGlobalPOIs stream threw")
                 emit(OnGlobalPOIs(emptyList()))
             }
@@ -252,8 +257,8 @@ internal fun sparklineBitmapFlow(
                     val decodedPts = decodeGpsPolyline(route.polyline)
                     val routePts = if (route.reversed) decodedPts.asReversed() else decodedPts
                     val routeCum = cumulativeDistancesM(routePts)
-                    cachedGlobalPoiDistances =
-                        globalPois.pois.flatMap { poi ->
+                    val distancesPerPoi =
+                        globalPois.pois.map { poi ->
                             if (poi.distancesAlongRoute.isNotEmpty())
                                 poi.distancesAlongRoute.map { it.toFloat() }
                             else
@@ -266,7 +271,16 @@ internal fun sparklineBitmapFlow(
                                     ?.let { listOf(it.toFloat()) }
                                     .orEmpty()
                         }
+                    cachedGlobalPoiDistances = distancesPerPoi.flatten()
                     cachedGlobalPoiKey = globalKey
+                    if (!isPreview) {
+                        logRouteInputs(
+                            globalKey,
+                            route,
+                            globalPois.pois.size,
+                            distancesPerPoi.count { it.isNotEmpty() },
+                        )
+                    }
                 }
             } else {
                 cachedGlobalPoiDistances = emptyList()
@@ -359,7 +373,7 @@ internal fun sparklineBitmapFlow(
                         )
                     }
                 } catch (e: RuntimeException) {
-                    Timber.w(e, "could not draw the rejoin line")
+                    Timber.tag(LogComponent.ROUTE.key).w(e, "could not draw the rejoin line")
                     null
                 }
             if (rejoinResult?.bitmap != null) {
@@ -395,6 +409,24 @@ internal fun sparklineBitmapFlow(
                 noRoute = followed == null && !isPreview,
             )
         }
+}
+
+// The route inputs last logged, process-wide: the HUD strip and the Profile field each run the
+// flow, and a route is logged once.
+private val loggedRouteInputs = AtomicReference<Any?>()
+
+/**
+ * Logs a route's inputs once per [key], the key the saved-POI projection is cached on: counts only,
+ * never names or places.
+ */
+private fun logRouteInputs(key: Any, route: FollowedRoute, globalPois: Int, onRoute: Int) {
+    if (loggedRouteInputs.getAndSet(key) == key) return
+    Timber.tag(LogComponent.ROUTE.key)
+        .i(
+            "route length_m=${route.distanceM.roundToLong()} climbs=${route.climbs.size} " +
+                "route_pois=${route.pois.size} global_pois=$globalPois " +
+                "on_route_global_pois=$onRoute"
+        )
 }
 
 internal data class SparklineInputs(
