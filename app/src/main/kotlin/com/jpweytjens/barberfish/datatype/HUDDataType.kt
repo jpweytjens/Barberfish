@@ -38,6 +38,7 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
         log: ViewLog,
     ): RemoteViews = buildHudRemoteViews(state, design, config, context, log)
 
+    @Suppress("LongParameterList")
     protected fun buildHudRemoteViews(
         state: HUDState,
         design: DataFieldDesignConfig,
