@@ -11,7 +11,8 @@ const val OTHER_COMPONENT = "other"
 enum class LogComponent(val key: String) {
     APP("app"),
     CONFIG("config"),
-    GRADEMAP("grademap");
+    GRADEMAP("grademap"),
+    KAROO("karoo");
 
     companion object {
         fun fromKey(key: String?): LogComponent? = entries.firstOrNull { it.key == key }
