@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import timber.log.Timber
 
 private const val TICK_MS = 1_000L
 private const val RETRY_MAX_MS = 60_000L
@@ -58,6 +57,8 @@ private sealed interface MovingEvent {
  * While [enabled] is false it emits null, takes no step and does not collect [ticks], but ride
  * boundaries in [phases] still apply. While it is true it emits the tracker's pair, which a null in
  * [readings] holds.
+ *
+ * Logs the state it starts from, and the first readings it is given.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList")
@@ -77,6 +78,7 @@ internal fun movingTimeAndDistanceFlow(
     var phase: RidePhase? = null
     var latest: RideReadings? = null
     val owed = MutableStateFlow(false)
+    rideLog.i(restoredMessage(initial))
     fun step(current: RidePhase) {
         tracker = tracker.next(current, if (on) latest else null)
     }
@@ -84,7 +86,7 @@ internal fun movingTimeAndDistanceFlow(
             ticksWhileOn(enabled, ticks),
             retriesWhile(owed, retries),
             phases.map { MovingEvent.Phase(it) },
-            readings.map { MovingEvent.Readings(it) },
+            readings.loggingFirst().map { MovingEvent.Readings(it) },
             shutdownNotices.map { MovingEvent.ShutdownNotice },
         )
         .collect { event ->
@@ -108,7 +110,7 @@ internal fun movingTimeAndDistanceFlow(
                     save(tracker.state)
                     saved = tracker.state
                 } catch (e: IOException) {
-                    Timber.w(e, "Could not save the moving time and distance")
+                    rideLog.w(e, "Could not save the moving time and distance")
                 }
             }
             owed.value = tracker.state != saved
@@ -171,7 +173,7 @@ internal fun Context.movingTimeAndDistance(
             try {
                 load()
             } catch (e: IOException) {
-                Timber.w(e, "Could not read the stored moving time and distance")
+                rideLog.w(e, "Could not read the stored moving time and distance")
                 null
             }
         emitAll(
@@ -188,7 +190,7 @@ internal fun Context.movingTimeAndDistance(
         )
     }
         .catch { e ->
-            Timber.e(e, "Moving time and distance stopped")
+            rideLog.e(e, "Moving time and distance stopped")
             emit(null)
         }
 }

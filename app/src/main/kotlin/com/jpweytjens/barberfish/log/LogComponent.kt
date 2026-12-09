@@ -13,7 +13,8 @@ enum class LogComponent(val key: String) {
     CONFIG("config"),
     FIELD("field"),
     GRADEMAP("grademap"),
-    KAROO("karoo");
+    KAROO("karoo"),
+    RIDE("ride");
 
     companion object {
         fun fromKey(key: String?): LogComponent? = entries.firstOrNull { it.key == key }
