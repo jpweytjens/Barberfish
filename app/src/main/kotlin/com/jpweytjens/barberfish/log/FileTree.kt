@@ -114,6 +114,7 @@ class FileTree(
 
     // Coordinates are removed before formatting, so the guard sees real newlines and tabs, and its
     // replacement is quoted like any other text.
+    @Suppress("LongParameterList")
     private fun enqueue(
         priority: Int,
         component: String,
