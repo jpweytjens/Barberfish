@@ -235,6 +235,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Set before the action bar exists, so it never decodes the app icon (ic_extension,
+        // 1024 px, scaled up on Karoo densities) only to have it replaced by the bar logo.
+        window.setIcon(R.drawable.ic_logo_bar)
         karooSystem = KarooSystemService(applicationContext)
         karooSystem.connect {}
         actionBar?.title =
