@@ -109,13 +109,18 @@ class DeveloperLog(private val tree: FileTree, private val startMessage: String)
         }
     }
 
-    /** Writes an uncaught exception to the log before the process dies, then lets it die. */
-    fun installCrashHandler() {
-        val previous = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, e ->
-            tree.write(LogComponent.APP, Log.ERROR, "uncaught exception", e)
-            tree.flush()
-            previous?.uncaughtException(thread, e)
+    companion object {
+        /**
+         * Writes an uncaught exception to [tree] before the process dies, then lets it die. It
+         * needs only the tree, so it is in place before the versions are read.
+         */
+        fun installCrashHandler(tree: FileTree) {
+            val previous = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+                tree.write(LogComponent.APP, Log.ERROR, "uncaught exception", e)
+                tree.flush()
+                previous?.uncaughtException(thread, e)
+            }
         }
     }
 }

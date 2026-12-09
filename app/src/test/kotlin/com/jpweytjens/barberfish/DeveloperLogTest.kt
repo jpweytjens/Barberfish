@@ -95,6 +95,27 @@ class DeveloperLogTest {
     }
 
     @Test
+    fun the_crash_handler_needs_only_the_tree() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        var passedOn: Throwable? = null
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> passedOn = e }
+        try {
+            tree.enabled = true
+            // No DeveloperLog, so no versions: a crash before they are read is still written.
+            DeveloperLog.installCrashHandler(tree)
+            val crash = IllegalStateException("boom")
+            Thread.getDefaultUncaughtExceptionHandler()!!.uncaughtException(
+                Thread.currentThread(),
+                crash,
+            )
+            assertEquals(1, count("uncaught exception"))
+            assertEquals(crash, passedOn)
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(previous)
+        }
+    }
+
+    @Test
     fun start_message_carries_the_utc_offset() {
         val v = Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0", "+01:00")
         assertEquals("+01:00", Versions.fromStartMessage(v.startMessage())?.utcOffset)
