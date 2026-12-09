@@ -1,5 +1,6 @@
 package com.jpweytjens.barberfish.datatype.shared
 
+import android.os.SystemClock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -36,12 +37,18 @@ internal const val VIEW_UPDATE_INTERVAL_MS = 1000L
  * [this] at most once per [intervalMs], never losing the latest: the first value goes out at once,
  * and a value that comes too soon waits for the interval to end, replaced by any newer one. Unlike
  * `sample`, a lone value is not held back; unlike a dropped update, the last value of a burst is
- * always sent, so a view that then holds steady does not stay on a stale state.
+ * always sent, so a view that then holds steady does not stay on a stale state. The interval runs
+ * from the start of each send by [clock], so the time spent drawing it counts: a field updating
+ * once a second goes out on every second instead of slipping behind.
  */
-internal fun <T> Flow<T>.throttleLatest(intervalMs: Long): Flow<T> =
+internal fun <T> Flow<T>.throttleLatest(
+    intervalMs: Long,
+    clock: () -> Long = SystemClock::elapsedRealtime,
+): Flow<T> =
     conflate().transform {
+        val sentAt = clock()
         emit(it)
-        delay(intervalMs)
+        delay(intervalMs - (clock() - sentAt))
     }
 
 fun <T> cyclePreview(states: List<T>): Flow<T> = flow {
