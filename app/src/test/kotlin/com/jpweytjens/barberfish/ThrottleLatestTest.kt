@@ -7,6 +7,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
@@ -32,8 +33,16 @@ class ThrottleLatestTest {
         }
     }
 
-    private suspend fun TestScope.sent(inputs: Flow<String>): List<Pair<Long, String>> =
-        inputs.throttleLatest(VIEW_UPDATE_INTERVAL_MS).map { currentTime to it }.toList()
+    /** What goes out, and when; each update takes [drawMs] to draw and send, as on the Karoo. */
+    private suspend fun TestScope.sent(
+        inputs: Flow<String>,
+        drawMs: Long = 0,
+    ): List<Pair<Long, String>> =
+        inputs
+            .throttleLatest(VIEW_UPDATE_INTERVAL_MS) { currentTime }
+            .map { currentTime to it }
+            .onEach { delay(drawMs) }
+            .toList()
 
     @Test
     fun the_first_state_goes_out_at_once() = runTest {
@@ -53,6 +62,17 @@ class ThrottleLatestTest {
         val spaced = timed(0L to "a", 1500L to "b", 3000L to "c")
 
         assertEquals(listOf(0L to "a", 1500L to "b", 3000L to "c"), sent(spaced))
+    }
+
+    @Test
+    fun a_clock_ticking_once_a_second_is_never_held_back() = runTest {
+        // Elapsed Time: one state a second. The window counts from the start of the last send,
+        // so the time spent drawing it does not push the next second later.
+        val ticks = timed(*(0 until 10).map { it * 1000L to "0'0$it\"" }.toTypedArray())
+
+        val out = sent(ticks, drawMs = 50)
+
+        assertEquals((0 until 10).map { it * 1000L to "0'0$it\"" }, out)
     }
 
     @Test
