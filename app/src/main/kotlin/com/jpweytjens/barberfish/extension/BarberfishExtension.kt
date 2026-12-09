@@ -72,6 +72,7 @@ import com.jpweytjens.barberfish.datatype.shared.selectChevrons
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.karooModel
+import com.jpweytjens.barberfish.log.logKarooContext
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
@@ -192,6 +193,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     // as the service, so swiping through the home-screen carousel discovers every profile.
     private val discoveryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var discoveryJob: Job? = null
+    private var karooContextJob: Job? = null
 
     private val shutdownNotices = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val shutdownReceiver =
@@ -231,6 +233,11 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                             Timber.w(e, "Could not record the active profile")
                         }
                     }
+                }
+            }
+            if (karooContextJob?.isActive != true) {
+                karooContextJob = discoveryScope.launch {
+                    applicationContext.logKarooContext(karooSystem)
                 }
             }
             if (rejoinJob?.isActive != true) {
