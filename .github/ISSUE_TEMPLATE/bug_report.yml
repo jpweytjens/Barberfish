@@ -28,3 +28,12 @@ body:
       description: What did you expect, and what did you see instead? Steps to reproduce help a lot.
     validations:
       required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: >-
+        Optional, but it helps a lot. In the Barberfish app on your Karoo, expand Report a bug and
+        scan the code with your phone, then download the log and drag it here. Issues are public,
+        so the log will be too. [What the log holds](https://github.com/jpweytjens/barberfish/blob/master/docs/debug-log.md).
