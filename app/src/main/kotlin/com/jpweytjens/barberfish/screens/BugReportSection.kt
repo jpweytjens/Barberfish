@@ -140,14 +140,14 @@ private fun BulletList(heading: String, items: List<String>) =
     }
 
 /**
- * The Developer section: the debug log switch, what the log holds, and the code to fetch it with.
- * While the log is on and this section is on screen, a server offers the log to phones on the same
- * Wi-Fi, and the screen stays on so the code can be scanned. The server stops when the section
+ * The Report a bug section: the debug log switch, what the log holds, and the code to fetch it
+ * with. While the log is on and this section is on screen, a server offers the log to phones on the
+ * same Wi-Fi, and the screen stays on so the code can be scanned. The server stops when the section
  * closes, the config screen goes to the background, or the log is switched off. [model] is read
  * when a download is named, once the Karoo has said which it is.
  */
 @Composable
-internal fun DeveloperSection(
+internal fun BugReportSection(
     config: DeveloperConfig,
     onUpdate: (DeveloperConfig) -> Unit,
     model: () -> String,
