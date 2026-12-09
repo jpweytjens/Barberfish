@@ -1,19 +1,21 @@
 package com.jpweytjens.barberfish
 
 import android.util.Log
+import com.jpweytjens.barberfish.log.START_RECORD_PREFIX
+import com.jpweytjens.barberfish.log.UNKNOWN_VERSION
 import com.jpweytjens.barberfish.log.Versions
 import com.jpweytjens.barberfish.log.logfmtRecord
 import com.jpweytjens.barberfish.log.parseLogfmt
 import com.jpweytjens.barberfish.log.repeated
 import com.jpweytjens.barberfish.log.summarize
-import java.time.LocalDateTime
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The share page's summary, read back from the log file itself. */
 class LogSummaryTest {
-    private fun at(minute: Int) = LocalDateTime.of(2026, 12, 8, 12, minute)
+    private fun at(minute: Int) = Instant.parse("2026-12-08T12:00:00Z").plusSeconds(60L * minute)
 
     private fun record(
         minute: Int,
@@ -24,7 +26,7 @@ class LogSummaryTest {
         t: Throwable? = null,
     ) = logfmtRecord(at(minute), priority, component, pid, message, t?.stackTraceToString())
 
-    private val versions = Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0")
+    private val versions = Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0", "+01:00")
     private val start = versions.startMessage()
 
     @Test
@@ -33,7 +35,7 @@ class LogSummaryTest {
             """a "quoted" back\slash, tab	and
 newline = here"""
         val fields = parseLogfmt(record(1, Log.WARN, "grademap", message))
-        assertEquals("2026-12-08T12:01:00.000", fields["time"])
+        assertEquals("2026-12-08T12:01:00.000Z", fields["time"])
         assertEquals("warn", fields["level"])
         assertEquals("grademap", fields["component"])
         assertEquals("7", fields["pid"])
@@ -61,8 +63,8 @@ newline = here"""
                 .joinToString("") { it + "\n" }
         val s = summarize(log.toByteArray())
         assertEquals(listOf(versions), s.versions)
-        assertEquals("2026-12-08T12:00:00.000", s.firstTime)
-        assertEquals("2026-12-08T12:05:00.000", s.lastTime)
+        assertEquals("2026-12-08T12:00:00.000Z", s.firstTime)
+        assertEquals("2026-12-08T12:05:00.000Z", s.lastTime)
         assertEquals(6, s.lines)
         assertEquals(2, s.starts)
         assertEquals(1, s.warnings)
@@ -87,7 +89,7 @@ newline = here"""
                 .joinToString("") { it + "\n" }
         val s = summarize(log.toByteArray())
         assertEquals(listOf(versions), s.versions)
-        assertEquals("2026-12-08T12:30:00.000", s.firstTime)
+        assertEquals("2026-12-08T12:30:00.000Z", s.firstTime)
         assertEquals(0, s.starts)
         assertEquals(2, s.lines)
         assertEquals(mapOf("grademap" to 2), s.byComponent)
@@ -118,9 +120,16 @@ newline = here"""
 
     @Test
     fun versions_read_back_from_the_start_message() {
-        val odd = Versions("4.1-beta2", 15, "beta", "unknown", "8.1", "a \"quoted\" = value")
+        val odd =
+            Versions("4.1-beta2", 15, "beta", "unknown", "8.1", "a \"quoted\" = value", "-03:30")
         assertEquals(odd, Versions.fromStartMessage(odd.startMessage()))
         assertEquals(null, Versions.fromStartMessage("Karoo connected: K3"))
+    }
+
+    @Test
+    fun a_start_record_without_an_offset_reads_as_unknown() {
+        val older = START_RECORD_PREFIX + "barberfish=4.0 build=14 channel=stable"
+        assertEquals(UNKNOWN_VERSION, Versions.fromStartMessage(older)?.utcOffset)
     }
 
     @Test

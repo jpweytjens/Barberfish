@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish.log
 
 import android.util.Log
-import java.time.LocalDateTime
+import java.time.Instant
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -27,7 +27,7 @@ class FileTree(
     private val file: LogFile,
     private val debugBuild: Boolean,
     private val pid: Int,
-    private val clock: () -> LocalDateTime = LocalDateTime::now,
+    private val clock: () -> Instant = Instant::now,
 ) : Timber.Tree() {
     @Volatile var enabled: Boolean = false
 

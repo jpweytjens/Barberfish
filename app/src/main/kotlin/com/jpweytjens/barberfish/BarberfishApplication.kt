@@ -12,6 +12,8 @@ import com.jpweytjens.barberfish.log.LogFile
 import com.jpweytjens.barberfish.log.UNKNOWN_VERSION
 import com.jpweytjens.barberfish.log.Versions
 import java.io.File
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -75,6 +77,7 @@ class BarberfishApplication : Application() {
             karooSoftware = systemProperty(KAROO_SOFTWARE_PROPERTY) ?: UNKNOWN_VERSION,
             android = Build.VERSION.RELEASE,
             rideapp = rideapp ?: UNKNOWN_VERSION,
+            utcOffset = ZoneId.systemDefault().rules.getOffset(Instant.now()).id,
         )
     }
 

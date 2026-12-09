@@ -7,6 +7,7 @@ import com.jpweytjens.barberfish.extension.streamConfigSnapshot
 import com.jpweytjens.barberfish.log.DeveloperLog
 import com.jpweytjens.barberfish.log.FileTree
 import com.jpweytjens.barberfish.log.LogFile
+import com.jpweytjens.barberfish.log.Versions
 import com.jpweytjens.barberfish.log.configRecordMessage
 import com.jpweytjens.barberfish.log.karooModel
 import io.hammerhead.karooext.models.HardwareType
@@ -91,6 +92,12 @@ class DeveloperLogTest {
         log.onConfig(false, s1)
         tree.flush()
         assertEquals(0L, file.size())
+    }
+
+    @Test
+    fun start_message_carries_the_utc_offset() {
+        val v = Versions("4.0", 14, "stable", "1.671.2582", "12", "4.220.0", "+01:00")
+        assertEquals("+01:00", Versions.fromStartMessage(v.startMessage())?.utcOffset)
     }
 
     @Test

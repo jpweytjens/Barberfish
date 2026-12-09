@@ -1,10 +1,13 @@
 package com.jpweytjens.barberfish.log
 
 import android.util.Log
-import java.time.LocalDateTime
+import java.time.Instant
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-private val timeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS")
+// UTC, so log lines line up with the ride's FIT records.
+private val timeFormat =
+    DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
 
 private fun levelName(priority: Int): String =
     when (priority) {
@@ -63,19 +66,19 @@ private val logfmtField = Regex("""(?<=^|\s)([^\s="]+)=("(?:[^"\\]++|\\.)*+"|[^\
 private val escapedChar = Regex("""\\.""")
 
 /**
- * One log record as a single logfmt line, without its line break: `time`, `level`, `component`,
- * `pid`, `message`, and `exception` (a stack trace) when there is one.
+ * One log record as a single logfmt line, without its line break: `time` (UTC), `level`,
+ * `component`, `pid`, `message`, and `exception` (a stack trace) when there is one.
  */
 @Suppress("LongParameterList")
 fun logfmtRecord(
-    time: LocalDateTime,
+    time: Instant,
     priority: Int,
     component: String,
     pid: Int,
     message: String,
     exception: String?,
 ): String = buildString {
-    append("time=").append(time.format(timeFormat))
+    append("time=").append(timeFormat.format(time))
     append(" level=").append(levelName(priority))
     append(" component=").append(logfmtValue(component))
     append(" pid=").append(pid)

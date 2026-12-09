@@ -29,7 +29,8 @@ const val UNKNOWN_VERSION = "unknown"
 /**
  * Which Barberfish wrote the log and what it ran on, as the start record carries them: [channel] is
  * `stable` or `beta`, [karooSoftware] the Karoo software build version Hammerhead's change logs
- * name, and [rideapp] the ride app's own version.
+ * name, [rideapp] the ride app's own version, and [utcOffset] the Karoo's offset from UTC (such as
+ * `+01:00`), so the export page can show the log's UTC times in local time.
  */
 data class Versions(
     val barberfish: String,
@@ -38,6 +39,7 @@ data class Versions(
     val karooSoftware: String,
     val android: String,
     val rideapp: String,
+    val utcOffset: String,
 ) {
     /** The start record's message: the prefix, then each version as a logfmt field. */
     fun startMessage(): String =
@@ -50,6 +52,7 @@ data class Versions(
                     "karoo_software" to karooSoftware,
                     "android" to android,
                     "rideapp" to rideapp,
+                    "utc_offset" to utcOffset,
                 )
             )
 
@@ -68,6 +71,7 @@ data class Versions(
                     karooSoftware = f["karoo_software"] ?: UNKNOWN_VERSION,
                     android = f["android"] ?: UNKNOWN_VERSION,
                     rideapp = f["rideapp"] ?: UNKNOWN_VERSION,
+                    utcOffset = f["utc_offset"] ?: UNKNOWN_VERSION,
                 )
         }
     }
