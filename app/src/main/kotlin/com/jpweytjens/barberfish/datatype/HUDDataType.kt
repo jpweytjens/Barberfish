@@ -109,7 +109,8 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     sizeConfig = sizeConfig,
                     preview = false,
                     context = context,
-                    onValueSize = if (config.preview) ({}) else slotValueSizes[index]::record,
+                    onValueSize =
+                        if (config.preview) ({ _, _ -> }) else slotValueSizes[index]::record,
                 ),
             )
         }

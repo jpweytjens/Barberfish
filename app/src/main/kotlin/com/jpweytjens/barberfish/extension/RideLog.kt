@@ -1,6 +1,7 @@
 package com.jpweytjens.barberfish.extension
 
 import com.jpweytjens.barberfish.datatype.shared.MovingState
+import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.RideReadings
 import com.jpweytjens.barberfish.log.LogComponent
 import kotlin.math.roundToLong
@@ -35,3 +36,36 @@ internal fun Flow<RideReadings?>.loggingFirst(): Flow<RideReadings?> = flow {
         emit(readings)
     }
 }
+
+// 150 km/h: no ride averages this while moving, so a higher moving average means the moving time
+// or distance behind it is wrong.
+private const val IMPLAUSIBLE_SPEED_KMH = 150.0
+private const val KMH_PER_MS = 3.6
+
+/**
+ * These pairs, warning when the average speed they imply crosses above 150 km/h: once per crossing,
+ * not once a second while it stays above. The speed is written in km/h whatever the rider's units.
+ */
+internal fun Flow<MovingTimeAndDistance?>.warningImplausibleSpeed(): Flow<MovingTimeAndDistance?> =
+    flow {
+        var above = false
+        collect { pair ->
+            val kmh =
+                pair
+                    ?.takeIf { it.timeMs > 0 }
+                    ?.let { it.distanceM / it.timeMs * 1_000 * KMH_PER_MS }
+            if (pair != null && kmh != null && kmh > IMPLAUSIBLE_SPEED_KMH) {
+                if (!above) {
+                    rideLog.w(
+                        "implausible avg speed avg_speed_kmh=${kmh.roundToLong()} " +
+                            "moving_time_s=${seconds(pair.timeMs)} " +
+                            "moving_distance_m=${pair.distanceM.roundToLong()}"
+                    )
+                }
+                above = true
+            } else {
+                above = false
+            }
+            emit(pair)
+        }
+    }
