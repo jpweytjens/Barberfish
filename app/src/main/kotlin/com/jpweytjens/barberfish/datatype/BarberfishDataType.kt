@@ -67,12 +67,11 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
 /** One line per view started: the cell the ride app gave it, which a new geometry restarts. */
 internal fun logViewStarted(typeId: String, config: ViewConfig, context: Context) {
     val density = context.resources.displayMetrics.density
-    Timber.tag(LogComponent.FIELD.key)
-        .i(
-            "view started type=$typeId cell=${config.viewSize.first}x${config.viewSize.second}px " +
-                "density=$density text_size=${config.textSize} " +
-                "grid=${config.gridSize.first}x${config.gridSize.second} preview=${config.preview}"
-        )
+    val message =
+        "view started type=$typeId cell=${config.viewSize.first}x${config.viewSize.second}px " +
+            "density=$density text_size=${config.textSize} " +
+            "grid=${config.gridSize.first}x${config.gridSize.second} preview=${config.preview}"
+    Timber.tag(LogComponent.FIELD.key).i(message)
 }
 
 /**
