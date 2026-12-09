@@ -61,7 +61,8 @@ private const val HEADER_LABEL_CHROME_DP = 3f
 
 /**
  * A field's views. [onValueSize] hears the size the value is drawn at, in sp, and whether it fits
- * the cell at that size, each render that draws a single-row value.
+ * the cell at that size, each render that draws a single-row value. Without one, the value is not
+ * measured for it.
  */
 fun barberfishFieldRemoteViews(
     field: FieldState,
@@ -70,7 +71,7 @@ fun barberfishFieldRemoteViews(
     sizeConfig: ViewSizeConfig,
     preview: Boolean,
     context: Context,
-    onValueSize: (sp: Int, fits: Boolean) -> Unit = { _, _ -> },
+    onValueSize: ((sp: Int, fits: Boolean) -> Unit)? = null,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val paddingHPx = (sizeConfig.paddingH.value * dm.density).toInt()
@@ -242,7 +243,7 @@ private fun makeFieldRemoteViews(
     sizeConfig: ViewSizeConfig,
     paddingHPx: Int,
     context: Context,
-    onValueSize: (sp: Int, fits: Boolean) -> Unit,
+    onValueSize: ((sp: Int, fits: Boolean) -> Unit)?,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val density = dm.density
@@ -323,7 +324,7 @@ private fun makeFieldRemoteViews(
                 row2Icon = if (primaryIsClimb) routeGlyph else arrowGlyph,
             )
         } else {
-            if (field.color !is FieldColor.StreamState) {
+            if (onValueSize != null && field.color !is FieldColor.StreamState) {
                 val fits = valuePaint(fontSp * density).measureText(valueText) <= cellWidthPx
                 onValueSize(fontSp, fits)
             }
