@@ -1,6 +1,10 @@
 package com.jpweytjens.barberfish
 
+import android.app.Application
 import android.content.res.Configuration
+import androidx.test.core.app.ApplicationProvider
+import com.jpweytjens.barberfish.extension.streamConfigSnapshot
+import com.jpweytjens.barberfish.log.DeveloperLog
 import com.jpweytjens.barberfish.log.FileTree
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.LogFile
@@ -15,7 +19,9 @@ import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -177,6 +183,24 @@ class KarooContextTest {
         tree.flush()
         val first = String(file.joined()).lines().first { it.isNotBlank() }
         assertTrue(first, "component=karoo" in first)
+        job.cancel()
+    }
+
+    @Test
+    fun switching_the_log_on_writes_the_start_record_before_the_karoo_context() = runTest {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val snapshot = runBlocking { app.streamConfigSnapshot().first() }
+        val (tree, file) = tree()
+        // The context is ready before the log is on, as it is on the Karoo once connected.
+        val contexts =
+            MutableStateFlow(karooContext(user, profile, RideState.Idle, configuration(Locale.UK)))
+        val job =
+            launch(UnconfinedTestDispatcher(testScheduler)) { logKarooContext(contexts, tree) }
+        DeveloperLog(tree, "debug log started: test").onConfig(true, snapshot)
+        tree.flush()
+        val first = String(file.joined()).lines().first { it.isNotBlank() }
+        assertTrue(first, "debug log started" in first)
+        assertEquals(1, contextLines(file).size)
         job.cancel()
     }
 }
