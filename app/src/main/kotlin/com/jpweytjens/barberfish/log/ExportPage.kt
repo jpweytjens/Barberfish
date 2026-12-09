@@ -67,13 +67,11 @@ internal fun exportPage(
 ): String = buildString {
     append("<!DOCTYPE html><html><head><meta charset=\"utf-8\">")
     append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-    append("<title>Barberfish log export</title><style>$PAGE_STYLE</style></head><body>")
-    append("<header>")
-    logo?.let {
-        append("<img alt=\"\" src=\"data:image/png;base64,")
-        append(Base64.getEncoder().encodeToString(it))
-        append("\">")
-    }
+    val logoData = logo?.let { "data:image/png;base64," + Base64.getEncoder().encodeToString(it) }
+    append("<title>Barberfish log export</title><style>$PAGE_STYLE</style>")
+    logoData?.let { append("<link rel=\"icon\" type=\"image/png\" href=\"$it\">") }
+    append("</head><body><header>")
+    logoData?.let { append("<img alt=\"\" src=\"$it\">") }
     append("<h1>Barberfish log export</h1></header><main>")
     versionsSection(s.versions, model)
     logSection(s, bytes, token)

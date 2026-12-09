@@ -93,6 +93,11 @@ class LogServerTest {
         val page = body(get("/abc123"))
         assertTrue(page.contains("<title>Barberfish log export</title>"))
         assertTrue(page.contains("src=\"data:image/png;base64,AQID\""))
+        assertTrue(
+            page.contains(
+                "<link rel=\"icon\" type=\"image/png\" href=\"data:image/png;base64,AQID\">"
+            )
+        )
     }
 
     @Test
