@@ -127,28 +127,28 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
 internal val HUDSlotField.typeId: String
     get() =
         when (this) {
-            HUDSlotField.Speed -> "speed"
-            HUDSlotField.HR -> "hr"
-            HUDSlotField.Power -> "power"
-            HUDSlotField.Cadence -> "cadence"
-            HUDSlotField.AvgPower -> "avg-power"
-            HUDSlotField.NP -> "np"
-            HUDSlotField.LapPower -> "lap-power"
-            HUDSlotField.LastLapPower -> "last-lap-power"
-            HUDSlotField.PowerZone -> "power-zone"
-            HUDSlotField.MaxPower -> "max-power"
-            HUDSlotField.AvgHR -> "avg-hr"
-            HUDSlotField.LapAvgHR -> "lap-avg-hr"
-            HUDSlotField.LastLapAvgHR -> "last-lap-avg-hr"
-            HUDSlotField.HRMaxPercent -> "hr-percent-max"
-            HUDSlotField.MaxHR -> "max-hr"
-            HUDSlotField.HRZone -> "hr-zone"
-            HUDSlotField.Grade -> "grade"
+            HUDSlotField.Speed -> SpeedField.TYPE_ID
+            HUDSlotField.HR -> HRField.TYPE_ID
+            HUDSlotField.Power -> PowerField.TYPE_ID
+            HUDSlotField.Cadence -> CadenceField.TYPE_ID
+            HUDSlotField.AvgPower -> AvgPowerField.TYPE_ID
+            HUDSlotField.NP -> NPField.TYPE_ID
+            HUDSlotField.LapPower -> LapPowerField.typeId(isLastLap = false)
+            HUDSlotField.LastLapPower -> LapPowerField.typeId(isLastLap = true)
+            HUDSlotField.PowerZone -> PowerZoneField.TYPE_ID
+            HUDSlotField.MaxPower -> MaxPowerField.TYPE_ID
+            HUDSlotField.AvgHR -> AvgHRField.TYPE_ID
+            HUDSlotField.LapAvgHR -> LapAvgHRField.TYPE_ID
+            HUDSlotField.LastLapAvgHR -> LastLapAvgHRField.TYPE_ID
+            HUDSlotField.HRMaxPercent -> HRMaxPercentField.TYPE_ID
+            HUDSlotField.MaxHR -> MaxHRField.TYPE_ID
+            HUDSlotField.HRZone -> HRZoneField.TYPE_ID
+            HUDSlotField.Grade -> GradeField.TYPE_ID
             HUDSlotField.Distance -> ValueKind.DISTANCE.typeId
             HUDSlotField.DistanceRemaining -> ValueKind.DISTANCE_REMAINING.typeId
             HUDSlotField.ElevationRemaining -> ValueKind.ELEVATION_REMAINING.typeId
             HUDSlotField.DescentRemaining -> ValueKind.DESCENT_REMAINING.typeId
-            is HUDSlotField.AvgSpeed -> if (includePaused) "avg-speed-total" else "avg-speed-moving"
+            is HUDSlotField.AvgSpeed -> AvgSpeedField.typeId(includePaused)
             is HUDSlotField.Time -> kind.typeId
             is HUDSlotField.ETA -> kind.typeId
         }

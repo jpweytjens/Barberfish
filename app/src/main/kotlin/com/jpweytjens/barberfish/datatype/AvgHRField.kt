@@ -28,9 +28,11 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AvgHRField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "avg-hr") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "avg-hr"
+
         fun toFieldState(
             state: StreamState,
             profile: UserProfile,
