@@ -61,7 +61,7 @@ class FieldStateLog(private val typeId: String, private val slot: Int? = null) {
         val kind = state.kind()
         if (fieldId to kind == last) return
         last = fieldId to kind
-        val field = fieldId?.let { " field=$it" } ?: ""
+        val field = fieldId?.let { " field=$it" }.orEmpty()
         Timber.tag(LogComponent.FIELD.key)
             .i("state type=$typeId slot=${slot ?: "-"}$field kind=$kind")
     }

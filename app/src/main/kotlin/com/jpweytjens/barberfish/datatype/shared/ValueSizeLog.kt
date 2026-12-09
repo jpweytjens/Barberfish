@@ -25,7 +25,7 @@ class ValueSizeLog(private val typeId: String, private val slot: Int? = null) {
         val previous = last
         if (previous == Triple(fieldId, sp, fits)) return
         last = Triple(fieldId, sp, fits)
-        val where = "type=$typeId slot=${slot ?: "-"}" + (fieldId?.let { " field=$it" } ?: "")
+        val where = "type=$typeId slot=${slot ?: "-"}" + (fieldId?.let { " field=$it" }.orEmpty())
         if (previous == null || previous.first != fieldId || previous.second != sp)
             Timber.tag(LogComponent.FIELD.key).d("value size $where sp=$sp")
         if (!fits) Timber.tag(LogComponent.FIELD.key).w("value does not fit $where sp=$sp")
