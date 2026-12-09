@@ -81,6 +81,7 @@ class HUDField(
             super.startView(context, config, emitter)
             return
         }
+        logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable {
