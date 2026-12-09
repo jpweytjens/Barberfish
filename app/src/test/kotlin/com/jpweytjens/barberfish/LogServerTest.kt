@@ -123,6 +123,7 @@ class LogServerTest {
         val page = body(get("/abc123"))
         assertTrue(page.contains("href=\"https://github.com/jpweytjens/Barberfish/issues/new?"))
         assertTrue(page.contains("attach the log"))
+        assertTrue(page.contains("issues are public"))
         assertTrue(page.contains("target=\"_blank\" rel=\"noopener\""))
     }
 
