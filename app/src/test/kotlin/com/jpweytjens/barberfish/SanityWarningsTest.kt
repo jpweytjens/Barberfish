@@ -73,8 +73,10 @@ class SanityWarningsTest {
         // Zone 7 of a profile whose zones the palette colours with a row of 5.
         val zone = FieldColor.Zone(zone = 7, total = 5, palette = ZonePalette.KAROO, isHr = true)
         repeat(3) { zoneColor(zone) }
+        // Zone 6 of the same profile is the same fault: no second warning, and no zone in it.
+        zoneColor(zone.copy(zone = 6))
         assertEquals(
-            listOf(LogComponent.FIELD.key to "zone has no colour zone=7 colors=5 hr=true"),
+            listOf(LogComponent.FIELD.key to "zone has no colour zones=5 colors=5 hr=true"),
             captured.warnings,
         )
     }

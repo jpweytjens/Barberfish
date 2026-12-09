@@ -592,8 +592,9 @@ fun zoneColor(
     }
     val row = zoneSelection(zone.palette, zone.isHr)[zone.total.coerceIn(1, MAX_ZONES) - 1]
     if (zone.zone - 1 !in row.indices) {
-        warnOnce(listOf("zone", zone.palette, zone.isHr, zone.zone, row.size)) {
-            "zone has no colour zone=${zone.zone} colors=${row.size} hr=${zone.isHr}"
+        // The count, not the zone itself: the zone a heart rate is in is a heart rate reading.
+        warnOnce(listOf("zone", zone.palette, zone.isHr, zone.total, row.size)) {
+            "zone has no colour zones=${zone.total} colors=${row.size} hr=${zone.isHr}"
         }
     }
     return zonePaletteColors(zone.palette, readable, isNightMode)[
