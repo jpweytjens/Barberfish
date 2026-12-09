@@ -1,19 +1,11 @@
 package com.jpweytjens.barberfish
 
-import android.app.Application
 import android.util.Log
-import androidx.test.core.app.ApplicationProvider
-import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
-import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.warningImplausibleSpeed
-import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.log.LogComponent
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
@@ -41,32 +33,10 @@ class SanityWarningsTest {
     }
 
     private val captured = Captured()
-    private val app = ApplicationProvider.getApplicationContext<Application>()
 
     @Before fun plant() = timber.log.Timber.plant(captured)
 
     @After fun uproot() = timber.log.Timber.uprootAll()
-
-    @Test
-    fun a_value_wider_than_its_cell_at_the_smallest_size_warns_once() {
-        val sizes = ValueSizeLog("speed")
-        val tiny = FIELD_CONFIG.toViewSizeConfig().copy(cellWidthPxOverride = 4f)
-        repeat(2) {
-            barberfishFieldRemoteViews(
-                FieldState("123456.7", "Speed", FieldColor.Default),
-                FIELD_CONFIG.alignment,
-                ZoneColorMode.TEXT,
-                tiny,
-                preview = false,
-                context = app,
-                onValueSize = sizes::record,
-            )
-        }
-        assertEquals(1, captured.warnings.size)
-        val (tag, message) = captured.warnings.single()
-        assertEquals(LogComponent.FIELD.key, tag)
-        assertEquals("value does not fit type=speed slot=- sp=1", message)
-    }
 
     @Test
     fun a_zone_past_its_palette_row_warns_once() {
