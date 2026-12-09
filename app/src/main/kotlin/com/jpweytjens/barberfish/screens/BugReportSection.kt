@@ -85,6 +85,7 @@ private val CONTAINS =
     listOf(
         "Barberfish, Android and Karoo versions",
         "Your Barberfish settings",
+        "Karoo language, theme, units and zone counts",
         "What Barberfish is doing",
         "Crashes",
     )
