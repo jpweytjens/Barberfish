@@ -54,10 +54,11 @@ class BarberfishApplication : Application() {
         val tree = FileTree(LogFile(File(filesDir, "log")), BuildConfig.DEBUG, Process.myPid())
         debugLog = tree
         Timber.plant(tree)
+        // Now, not after the versions: a crash early in start-up is the one most worth having.
+        DeveloperLog.installCrashHandler(tree)
         // Off the main thread: reading the Karoo software version runs getprop.
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             val log = DeveloperLog(tree, versions().startMessage())
-            log.installCrashHandler()
             // The snapshot carries the switch too: one stream, so one record per change.
             streamConfigSnapshot().collect { log.onConfig(it.developer.logEnabled, it) }
         }
