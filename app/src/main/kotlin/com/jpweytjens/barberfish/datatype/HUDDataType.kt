@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.HUDState
+import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
@@ -27,6 +28,8 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
 
     final override fun previewFlow(context: Context, config: ViewConfig): Flow<HUDState> =
         previewFlow(context)
+
+    private val slotValueSizes by lazy { List(MAX_SLOTS) { ValueSizeLog(typeId, slot = it + 1) } }
 
     override fun renderState(
         state: HUDState,
@@ -102,12 +105,16 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     sizeConfig = sizeConfig,
                     preview = false,
                     context = context,
+                    onValueSize = if (config.preview) ({}) else slotValueSizes[index]::record,
                 ),
             )
         }
         return rv
     }
 }
+
+// The four-slot layout's slot count.
+private const val MAX_SLOTS = 4
 
 /**
  * The HUD strip's horizontal inset on each side of the slot row. It equals the slot presets'

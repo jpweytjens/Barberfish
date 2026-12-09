@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.res.Configuration
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.extension.DataTypeImpl
 import io.hammerhead.karooext.internal.ViewEmitter
 import io.hammerhead.karooext.models.UpdateGraphicConfig
@@ -40,15 +42,10 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
     ): RemoteViews
 
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
-        val density = context.resources.displayMetrics.density
-        val cellHeightDp = config.viewSize.second / density
-        val cellWidthPx = config.viewSize.first
         // headerSp omitted here: it depends on DataFieldDesignConfig (label size), which is
         // combined into the render flow below — logging toViewSizeConfig() with defaults would
         // misreport the live header size. See renderState for the design-aware sizing.
-        Timber.d(
-            "density=$density cellH=${cellHeightDp}dp cellW=${cellWidthPx}px textSize=${config.textSize}sp gridSize=${config.gridSize} typeId=$typeId"
-        )
+        logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
@@ -64,6 +61,17 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
                 }
         }
     }
+}
+
+/** One line per view started: the cell the ride app gave it, which a new geometry restarts. */
+internal fun logViewStarted(typeId: String, config: ViewConfig, context: Context) {
+    val density = context.resources.displayMetrics.density
+    Timber.tag(LogComponent.FIELD.key)
+        .i(
+            "view started type=$typeId cell=${config.viewSize.first}x${config.viewSize.second}px " +
+                "density=$density text_size=${config.textSize} " +
+                "grid=${config.gridSize.first}x${config.gridSize.second} preview=${config.preview}"
+        )
 }
 
 /**
@@ -97,6 +105,8 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
     final override fun previewFlow(context: Context, config: ViewConfig): Flow<FieldState> =
         previewFlow(context)
 
+    private val valueSize by lazy { ValueSizeLog(typeId) }
+
     override fun renderState(
         state: FieldState,
         design: DataFieldDesignConfig,
@@ -111,6 +121,8 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
             sizeConfig = sizeConfig,
             preview = config.preview,
             context = context,
+            // Previews render sample values, not the ride's.
+            onValueSize = if (config.preview) ({}) else valueSize::record,
         )
     }
 }

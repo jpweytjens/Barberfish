@@ -11,6 +11,7 @@ const val OTHER_COMPONENT = "other"
 enum class LogComponent(val key: String) {
     APP("app"),
     CONFIG("config"),
+    FIELD("field"),
     GRADEMAP("grademap"),
     KAROO("karoo");
 
