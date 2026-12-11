@@ -82,9 +82,11 @@ class HUDField(
     @OptIn(FlowPreview::class)
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
         if (config.gridSize.second < 18) {
+            // The base view logs its own cell.
             super.startView(context, config, emitter)
             return
         }
+        logCell(context, config)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val isNightMode = {
             (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
