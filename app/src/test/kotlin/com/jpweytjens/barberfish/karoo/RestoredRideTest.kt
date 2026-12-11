@@ -89,7 +89,7 @@ class RestoredRideTest {
     private fun FakeKarooHost.awaitDrawn(typeId: String, expected: (Bitmap) -> Boolean): Bitmap =
         karoo.awaitValue {
             val view = startView(typeId, FIELD_CONFIG)
-            val drawn = view.awaitFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
+            val drawn = view.awaitDrawnFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
             stopView(view)
             drawn.takeIf { it.fieldStateText() == null }?.fieldValue()?.takeIf(expected)
         }

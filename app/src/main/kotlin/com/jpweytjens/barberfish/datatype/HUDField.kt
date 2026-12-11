@@ -11,6 +11,7 @@ import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
 import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
+import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
@@ -18,6 +19,7 @@ import com.jpweytjens.barberfish.datatype.shared.lookaheadText
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
 import com.jpweytjens.barberfish.datatype.shared.whileOn
+import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
@@ -83,6 +85,11 @@ class HUDField(
             return
         }
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
+        val isNightMode = {
+            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        }
+        val placeholder = placeholder(context, isNightMode())
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
         scope.launch {
@@ -119,11 +126,11 @@ class HUDField(
                     sparklineFlow,
                     context.streamDataFieldDesignConfig(),
                     transitionFlow,
-                ) {
-                    (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                        Configuration.UI_MODE_NIGHT_YES
-                }
+                    isNightMode,
+                )
+                .withPlaceholder(VIEW_UPDATE_INTERVAL_MS)
                 .map { inputs ->
+                    if (inputs == null) return@map placeholder
                     val hudState = inputs.hudState
                     val frame = inputs.frame
                     val design = inputs.design
