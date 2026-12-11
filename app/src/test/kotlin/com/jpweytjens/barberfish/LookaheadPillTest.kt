@@ -9,7 +9,9 @@ import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
+import com.jpweytjens.barberfish.datatype.shared.lookaheadText
 import com.jpweytjens.barberfish.datatype.shared.pillContentColor
+import fi.nikosavola.karooext.testing.FakeKarooSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -25,6 +27,13 @@ import org.robolectric.annotation.GraphicsMode
 class LookaheadPillTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test
+    fun `the text is the lookahead as chosen, in the rider's unit`() {
+        assertEquals("2km", lookaheadText(2, FakeKarooSystem.metricProfile()))
+        assertEquals("2mi", lookaheadText(2, FakeKarooSystem.imperialProfile()))
+        assertEquals("20mi", lookaheadText(20, FakeKarooSystem.imperialProfile()))
+    }
 
     @Test
     fun `text is white on red and black on yellow and purple`() {
