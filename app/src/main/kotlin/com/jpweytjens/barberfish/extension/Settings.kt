@@ -17,9 +17,11 @@ import com.jpweytjens.barberfish.datatype.shared.gradeBandStops
 import com.jpweytjens.barberfish.datatype.shared.snapGradeEdges
 import com.jpweytjens.barberfish.datatype.shared.zeroStraddlingBand
 import io.hammerhead.karooext.models.DataType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
@@ -242,6 +244,10 @@ private fun List<Double>.stopAt(skipCount: Int): Double? =
         skipCount <= 0 -> 0.0
         else -> this[(skipCount - 1).coerceAtMost(lastIndex)]
     }
+
+// The lookaheads a rider can choose, in km: the config picker lists them and a tap on the profile
+// cycles through them in this order.
+val LOOKAHEAD_KM_OPTIONS = listOf(2, 5, 10, 20)
 
 @Serializable
 data class SparklineConfig(
@@ -1122,3 +1128,6 @@ fun Context.streamConfigSnapshot(): Flow<ConfigSnapshot> =
             )
         }
         .distinctUntilChanged()
+        // Decoding some 30 JSON configs would otherwise run on the collector's thread, which is
+        // the config screen's main thread.
+        .flowOn(Dispatchers.Default)
