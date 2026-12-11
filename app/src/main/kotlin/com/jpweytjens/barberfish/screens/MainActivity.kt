@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
                     android.text.Spannable.SPAN_INCLUSIVE_INCLUSIVE,
                 )
             }
-        actionBar?.setIcon(R.drawable.ic_logo_bar)
+        actionBar?.setIcon(R.drawable.action_bar_logo)
         actionBar?.setDisplayShowHomeEnabled(true)
         setContent {
             MaterialTheme(
@@ -1330,7 +1330,7 @@ class MainActivity : ComponentActivity() {
                             save = saveKarooFiles,
                         )
                     } // end Karoo files
-                    Spacer(modifier = Modifier.height(72.dp))
+                    ConfigFooter(screenshotMode)
                 }
                 if (!screenshotMode) {
                     // Hidden in screenshot mode so it never overlaps a field's config in a shot.
