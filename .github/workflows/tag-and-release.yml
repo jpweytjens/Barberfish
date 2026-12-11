@@ -28,20 +28,56 @@ jobs:
           current_version=$(grep 'versionName' app/build.gradle.kts | sed -e 's/.*"\(.*\)".*/\1/' | head -n 1)
           echo "Current version: $current_version"
 
-          if git tag -l | grep -q "^$current_version$"; then
+          if [[ -n "$(git tag -l "$current_version")" ]]; then
             echo "Version $current_version already tagged. No new release will be created."
           elif [[ "$current_version" == *-* ]]; then
             echo "::error::versionName $current_version is a pre-release; betas ship from the Betafish repo. Bump to a stable version before releasing from master."
             exit 1
           else
             echo "Version $current_version is new."
-            echo "VERSION=$current_version" >> $GITHUB_OUTPUT
+            echo "VERSION=$current_version" >> "$GITHUB_OUTPUT"
           fi
 
+      # The Karoo offers an update only when latestVersionCode exceeds the installed one, so a
+      # stable release numbered below the last beta would never reach a beta rider. Checked here,
+      # before either leg publishes, so a failure leaves no half-made release behind. Betafish may
+      # already hold this very version, mirrored by an earlier run whose main leg failed.
+      - name: Check versionCode against Betafish
+        if: steps.detect_version.outputs.VERSION
+        run: |
+          current_version="${{ steps.detect_version.outputs.VERSION }}"
+          current_code=$(grep 'versionCode' app/build.gradle.kts | sed -e 's/[^0-9]*//g' | head -n 1)
+          manifest=$(.github/scripts/betafish-manifest.sh)
+          latest_version=$(jq -r '.latestVersion' <<< "$manifest")
+          latest_code=$(jq -r '.latestVersionCode' <<< "$manifest")
+          echo "versionCode: $current_code (latest on Betafish: $latest_version, $latest_code)"
+          if [[ "$latest_version" == "$current_version" ]]; then
+            echo "Betafish already mirrors $current_version."
+          elif [[ "$current_code" -le "$latest_code" ]]; then
+            echo "::error::versionCode $current_code does not exceed Betafish's latest $latest_code. Number the stable release above its betas."
+            exit 1
+          fi
+
+  # Each stable release ships twice: to this repo, and to Betafish, so that a rider on the beta
+  # channel moves on to the next stable instead of staying on the last beta. The two builds
+  # differ only in the update channel baked into the APK and named in the manifest.
   build:
     runs-on: ubuntu-latest
     needs: check
     if: needs.check.outputs.VERSION
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - channel: main
+            repository: jpweytjens/barberfish
+            base_url: https://github.com/jpweytjens/barberfish/releases/latest/download
+          - channel: betafish
+            repository: jpweytjens/Betafish
+            base_url: https://github.com/jpweytjens/Betafish/releases/latest/download
+    env:
+      MANIFEST_URL: ${{ matrix.base_url }}/manifest.json
+      BASE_URL: ${{ matrix.base_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,9 +87,11 @@ jobs:
         run: |
           VERSION="${{ needs.check.outputs.VERSION }}"
           notes=$(awk "/^## $VERSION/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md)
-          echo "NOTES<<EOF" >> $GITHUB_OUTPUT
-          echo "$notes" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          {
+            echo "NOTES<<EOF"
+            echo "$notes"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -86,10 +124,12 @@ jobs:
           SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
         run: |
           echo "$SIGNING_KEYSTORE" | base64 -d > app/barberfish.keystore
-          echo "signing.store.file=barberfish.keystore" >> local.properties
-          echo "signing.store.password=${{ secrets.SIGNING_STORE_PASSWORD }}" >> local.properties
-          echo "signing.key.alias=${{ secrets.SIGNING_KEY_ALIAS }}" >> local.properties
-          echo "signing.key.password=${{ secrets.SIGNING_KEY_PASSWORD }}" >> local.properties
+          {
+            echo "signing.store.file=barberfish.keystore"
+            echo "signing.store.password=${{ secrets.SIGNING_STORE_PASSWORD }}"
+            echo "signing.key.alias=${{ secrets.SIGNING_KEY_ALIAS }}"
+            echo "signing.key.password=${{ secrets.SIGNING_KEY_PASSWORD }}"
+          } >> local.properties
 
       - name: Assemble release APK
         env:
@@ -108,6 +148,8 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
+          repository: ${{ matrix.repository }}
+          token: ${{ matrix.channel == 'betafish' && secrets.BETAFISH_TOKEN || secrets.GITHUB_TOKEN }}
           tag_name: ${{ needs.check.outputs.VERSION }}
           name: ${{ needs.check.outputs.VERSION }}
           body: ${{ steps.release_notes.outputs.NOTES }}
