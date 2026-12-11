@@ -245,9 +245,9 @@ private fun List<Double>.stopAt(skipCount: Int): Double? =
         else -> this[(skipCount - 1).coerceAtMost(lastIndex)]
     }
 
-// The lookaheads a rider can choose, in km: the config picker lists them and a tap on the profile
-// cycles through them in this order.
-val LOOKAHEAD_KM_OPTIONS = listOf(2, 5, 10, 20)
+// The lookaheads a rider can choose, in the rider's distance unit: the same round numbers in km or
+// mi. The config picker lists them and a tap on the profile cycles through them in this order.
+val LOOKAHEAD_OPTIONS = listOf(2, 5, 10, 20)
 
 @Serializable
 data class SparklineConfig(
@@ -255,7 +255,9 @@ data class SparklineConfig(
     // (pre-3.x installs) instead of masking it with a default. Resolve via `hudMode`.
     val mode: SparklineMode? = null,
     @SerialName("enabled") private val legacyEnabled: Boolean? = null,
-    val lookaheadKm: Int = 5,
+    // In the rider's distance unit, km or mi. Stored under its first name, from when it was km
+    // only.
+    @SerialName("lookaheadKm") val lookahead: Int = 5,
     // Legacy band-skip counts, superseded by climbEdge/descentEdge. Nothing writes them since
     // the edge sliders replaced the count selectors; they persist as migration input for stored
     // configs. Read them through `gradeEdges` rather than directly.

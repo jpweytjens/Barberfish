@@ -127,12 +127,12 @@ class HUDField(
                     val hudState = inputs.hudState
                     val frame = inputs.frame
                     val design = inputs.design
-                    val transitionKm = inputs.transitionKm
+                    val transitionLookahead = inputs.transitionLookahead
                     val isNightMode = inputs.isNightMode
                     val showSparklineArea =
                         frame.hudEnabled &&
                             (frame.bitmap != null ||
-                                transitionKm != null ||
+                                transitionLookahead != null ||
                                 frame.counterText != null)
                     val rv =
                         buildHudRemoteViews(
@@ -143,7 +143,7 @@ class HUDField(
                             sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
                         )
                     when {
-                        transitionKm != null && frame.hudEnabled -> {
+                        transitionLookahead != null && frame.hudEnabled -> {
                             // The new profile shows at once, the pill on top of it.
                             rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
                             rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
@@ -158,7 +158,7 @@ class HUDField(
                                 lookaheadPillBitmap(
                                     context,
                                     LookaheadPillSpec(
-                                        lookaheadText(transitionKm, hudState.profile),
+                                        lookaheadText(transitionLookahead, hudState.profile),
                                         frame.dotColor,
                                         dm.density,
                                     ),
@@ -624,7 +624,7 @@ internal data class HUDRenderInputs(
     val frame: SparklineFrame,
     val design: DataFieldDesignConfig,
     val isNightMode: Boolean,
-    val transitionKm: Int? = null,
+    val transitionLookahead: Int? = null,
 )
 
 /**
@@ -647,6 +647,6 @@ internal fun hudRenderInputs(
             .onRenderTick()
             .distinctUntilChanged(),
         transitions,
-    ) { inputs, transitionKm ->
-        inputs.copy(transitionKm = transitionKm)
+    ) { inputs, transitionLookahead ->
+        inputs.copy(transitionLookahead = transitionLookahead)
     }

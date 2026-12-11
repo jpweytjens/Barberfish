@@ -253,7 +253,7 @@ class SparklineRejoinTest {
                 density = karoo.app.resources.displayMetrics.density,
                 palette = palette,
                 readable = false,
-                lookaheadM = config.lookaheadKm * 1000f,
+                lookaheadM = config.lookahead * 1000f,
                 climbEdge = climbEdge,
                 descentEdge = descentEdge,
                 dotColor = dotColor,
@@ -276,7 +276,7 @@ class SparklineRejoinTest {
             rejoinView(
                 road.lengthM.toFloat(),
                 rejoinDistance,
-                config.lookaheadKm * 1000f,
+                config.lookahead * 1000f,
                 size.first,
             )
         return render(road.heights, view.positionM, size, view.windowOverride)
