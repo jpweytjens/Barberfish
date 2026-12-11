@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.SpanStyle
@@ -93,6 +94,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
+import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
@@ -115,6 +117,7 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.BackButtonTint
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
@@ -141,6 +144,7 @@ import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
 import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
+import com.jpweytjens.barberfish.extension.AvailableVersion
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
@@ -191,6 +195,7 @@ import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.applyHUDEdit
 import com.jpweytjens.barberfish.extension.hudScopeFor
 import com.jpweytjens.barberfish.extension.initialHUDSelection
+import com.jpweytjens.barberfish.extension.newerThan
 import com.jpweytjens.barberfish.extension.resolveHUDConfig
 import com.jpweytjens.barberfish.extension.saveAvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.saveAvgSpeedConfig
@@ -218,6 +223,7 @@ import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.setCustom
 import com.jpweytjens.barberfish.extension.setHUDCustom
 import com.jpweytjens.barberfish.extension.streamConfigSnapshot
+import com.jpweytjens.barberfish.extension.streamUpdateRecord
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import io.hammerhead.karooext.KarooSystemService
@@ -333,6 +339,7 @@ class MainActivity : ComponentActivity() {
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
         var designExpanded by remember { mutableStateOf(false) }
+        var availableUpdate by remember { mutableStateOf<AvailableVersion?>(null) }
 
         LaunchedEffect(Unit) {
             launch {
@@ -380,6 +387,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
             launch { karooSystem.streamUserProfile().collect { userProfile = it } }
+            launch {
+                streamUpdateRecord().collect {
+                    availableUpdate = it.newerThan(BuildConfig.VERSION_CODE)
+                }
+            }
         }
 
         val screenshotMode = remember { intent?.getBooleanExtra("screenshot", false) == true }
@@ -396,6 +408,11 @@ class MainActivity : ComponentActivity() {
                             .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    // Left out of screenshots, which must not depend on the published version.
+                    availableUpdate
+                        ?.takeUnless { screenshotMode }
+                        ?.let { UpdateCard(it) { startActivity(storeIntent()) } }
+
                     CollapsibleSection(
                         section = ConfigSection.PALETTES,
                         expanded = palettesExpanded,
@@ -1661,6 +1678,36 @@ internal enum class ConfigSection(
         "Offline maps read from the Karoo",
         R.drawable.ic_section_files,
     ),
+}
+
+/** Tells the rider a newer version is in their channel; a tap opens the extension store. */
+@Composable
+private fun UpdateCard(version: AvailableVersion, onOpen: () -> Unit) {
+    Column(
+        modifier =
+            Modifier.testTag("bf:update")
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(6.dp))
+                .background(BarberfishYellow)
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            "${stringResource(R.string.extension_name)} ${version.name} is available".uppercase(),
+            color = Color.Black,
+            style =
+                MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+        )
+        Text(
+            "Tap to update in the extension store.",
+            color = Color.Black,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }
 
 @Composable

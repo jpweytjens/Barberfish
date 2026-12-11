@@ -811,6 +811,22 @@ fun Context.streamKarooFilesConfig(): Flow<KarooFilesConfig> =
 suspend fun Context.saveKarooFilesConfig(config: KarooFilesConfig) =
     saveConfig(karooFilesConfigKey, config)
 
+// --- UpdateRecord ---
+
+private val updateRecordKey = stringPreferencesKey("update_record")
+
+fun Context.streamUpdateRecord(): Flow<UpdateRecord> = streamConfig(updateRecordKey, UpdateRecord())
+
+/** Applies [change] to the stored record, on fresh preferences, and returns the result. */
+suspend fun Context.editUpdateRecord(change: (UpdateRecord) -> UpdateRecord): UpdateRecord {
+    var edited = UpdateRecord()
+    dataStore.edit { prefs ->
+        edited = change(prefs.config(updateRecordKey, UpdateRecord()))
+        prefs[updateRecordKey] = json.encodeToString(edited)
+    }
+    return edited
+}
+
 // --- CadenceFieldConfig ---
 
 @Serializable
