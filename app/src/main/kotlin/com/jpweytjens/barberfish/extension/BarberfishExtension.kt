@@ -275,10 +275,10 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         karooSystem.dispatch(
             SystemNotification(
                 id = "barberfish-update",
-                message = "Version ${version.name} is available.",
+                message = "Version ${version.name} is available. Update in the extension store.",
                 header = name,
                 style = SystemNotification.Style.SETUP,
-                action = "Open",
+                action = "Update",
                 actionIntent = OpenStoreActivity.ACTION,
             )
         )
