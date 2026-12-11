@@ -1703,7 +1703,7 @@ private fun UpdateCard(version: AvailableVersion, onOpen: () -> Unit) {
                 ),
         )
         Text(
-            "Tap to open the extension store.",
+            "Tap to update in the extension store.",
             color = Color.Black,
             style = MaterialTheme.typography.bodySmall,
         )
