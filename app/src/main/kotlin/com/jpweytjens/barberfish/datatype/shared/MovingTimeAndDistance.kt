@@ -1,5 +1,6 @@
 package com.jpweytjens.barberfish.datatype.shared
 
+import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -116,5 +117,6 @@ fun showsMovingTimeOrDistance(
             if (hud.columns == 4) listOf(hud.fourthSlot) else emptyList()
     return fieldTypeIds.any { it in movingTimeTypeIds } ||
         ("speed" in fieldTypeIds && speed.threshold.source == SpeedThresholdSource.AVG_MOVING) ||
-        ("three-column" in fieldTypeIds && hudSlots.any { it.readsMovingTimeOrDistance() })
+        (fieldTypeIds.any { it in HUDField.TYPE_IDS } &&
+            hudSlots.any { it.readsMovingTimeOrDistance() })
 }

@@ -320,7 +320,7 @@ class MovingTimeAndDistanceFlowTest {
         // The gate matches the Speed field and the HUD by their own ids, next to the colour and
         // slot checks they need, so ask it with the ids the fields register.
         val speedId = types.filterIsInstance<SpeedField>().single().typeId
-        val hudId = types.filterIsInstance<HUDField>().single().typeId
+        val hudIds = types.filterIsInstance<HUDField>().map { it.typeId }.toSet()
         val movingSpeed =
             SpeedFieldConfig(
                 threshold = SpeedThresholdConfig(source = SpeedThresholdSource.AVG_MOVING)
@@ -328,7 +328,13 @@ class MovingTimeAndDistanceFlowTest {
         val movingHud =
             HUDSlots(leftSlot = HUDSlotConfig(field = HUDSlotField.AvgSpeed(includePaused = false)))
         assertTrue(showsMovingTimeOrDistance(setOf(speedId), HUDSlots(), movingSpeed))
-        assertTrue(showsMovingTimeOrDistance(setOf(hudId), movingHud, SpeedFieldConfig()))
+        assertEquals(HUDField.TYPE_IDS, hudIds)
+        for (hudId in hudIds) {
+            assertTrue(
+                hudId,
+                showsMovingTimeOrDistance(setOf(hudId), movingHud, SpeedFieldConfig()),
+            )
+        }
     }
 
     @Test
