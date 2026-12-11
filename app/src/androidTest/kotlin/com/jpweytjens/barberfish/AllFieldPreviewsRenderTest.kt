@@ -12,6 +12,7 @@ import com.jpweytjens.barberfish.datatype.BarberfishBase
 import com.jpweytjens.barberfish.datatype.ElevationSparklineField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HUDDataType
+import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.RouteRemainingField
 import com.jpweytjens.barberfish.datatype.SparklineRender
 import com.jpweytjens.barberfish.datatype.shared.GRADE_EDGE_OFF
@@ -119,7 +120,12 @@ class AllFieldPreviewsRenderTest {
             }
             val design = DataFieldDesignConfig()
             val outDir = File(context.getExternalFilesDir(null), "previews").apply { mkdirs() }
-            val types = barberfishDataTypes(karooSystem, MutableStateFlow(null))
+            // The narrow HUD draws as the HUD does at the same size; only the Karoo gives it a
+            // shorter row. One HUD render covers both.
+            val types =
+                barberfishDataTypes(karooSystem, MutableStateFlow(null)).filterNot {
+                    it.typeId == HUDField.NARROW_TYPE_ID
+                }
             // Preview flows cycle through the shared PreviewRide fixture at 1 Hz.
             // Sampling every field at the same cycle position keeps the sheet
             // coherent: index 4 is the ride's steep climb, so power, HR, cadence,
@@ -149,7 +155,7 @@ class AllFieldPreviewsRenderTest {
             // Second HUD render at 4 columns, so both variants land in the contact sheet.
             // HUDState carries all four slots whatever the rider's column setting, so each
             // render sets its own column count instead of reading it from the device.
-            val hud = types.filterIsInstance<HUDDataType>().single()
+            val hud = types.filterIsInstance<HUDField>().single()
             // The 3-col strip samples the cycle at drops = 0; land elsewhere so the
             // two HUD renders show different values.
             val fourCol = runBlocking { collectSample(hud, drops = 3, hudConfig, context) }
