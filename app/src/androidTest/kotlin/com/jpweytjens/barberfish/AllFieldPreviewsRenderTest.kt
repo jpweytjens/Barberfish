@@ -17,6 +17,7 @@ import com.jpweytjens.barberfish.datatype.SparklineRender
 import com.jpweytjens.barberfish.datatype.shared.GRADE_EDGE_OFF
 import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.HUDState
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
 import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
@@ -357,7 +358,14 @@ class AllFieldPreviewsRenderTest {
     ): Bitmap {
         var bitmap: Bitmap? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            val rv = sample.type.renderState(sample.state, design, config, context)
+            val rv =
+                sample.type.renderState(
+                    sample.state,
+                    design,
+                    config,
+                    context,
+                    ViewLog(sample.type.typeId),
+                )
             bitmap = remoteViewsToBitmap(rv, config.viewSize.first, config.viewSize.second, context)
         }
         return bitmap ?: error("render produced no bitmap for ${sample.type.typeId}")

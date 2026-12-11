@@ -25,9 +25,11 @@ import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 
 class PowerZoneField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "power-zone") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "power-zone"
+
         private const val LABEL = "Power Zone"
 
         fun toFieldState(

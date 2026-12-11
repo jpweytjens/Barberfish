@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
 import com.jpweytjens.barberfish.datatype.shared.lookaheadText
@@ -24,7 +25,7 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ElevationSparklineField(private val karooSystem: KarooSystemService) :
-    BarberfishBase<SparklineRender>("barberfish", "elevation-sparkline") {
+    BarberfishBase<SparklineRender>("barberfish", TYPE_ID) {
 
     private fun bitmapFlow(
         context: Context,
@@ -81,6 +82,7 @@ class ElevationSparklineField(private val karooSystem: KarooSystemService) :
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
     ): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.barberfish_sparkline)
         if (state.showHeader) {
@@ -125,5 +127,9 @@ class ElevationSparklineField(private val karooSystem: KarooSystemService) :
             rv.setOnClickPendingIntent(R.id.sparkline_root, pi)
         }
         return rv
+    }
+
+    companion object {
+        const val TYPE_ID = "elevation-sparkline"
     }
 }

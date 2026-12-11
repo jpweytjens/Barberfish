@@ -19,6 +19,7 @@ import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamGradeFieldConfig
 import com.jpweytjens.barberfish.extension.streamGradePin
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
@@ -30,10 +31,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
+import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GradeField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "grade") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         combine(context.streamGradeFieldConfig(), context.streamZoneConfig()) { cfg, zones ->
@@ -56,6 +58,8 @@ class GradeField(private val karooSystem: KarooSystemService) :
             .flatMapLatest { (cfg, zones) -> cyclePreview(previewStates(cfg, zones)) }
 
     companion object {
+        const val TYPE_ID = "grade"
+
         /**
          * The live grade reading: the OLS fit, or on debug builds the pinned reading while one is
          * set (see [pinnedOrLive]).
@@ -100,7 +104,8 @@ class GradeField(private val karooSystem: KarooSystemService) :
                         ?.get(DataType.Field.SPEED)
                         ?.toFloat()
                 }
-            val smoother = GradeSmoother()
+            val smoother =
+                GradeSmoother(onPhase = { Timber.tag(LogComponent.GRADE.key).i("grade phase=$it") })
             return combine(elevFlow, distFlow, speedFlow) { e, d, v ->
                     if (e == null || d == null || v == null) null else smoother.update(e, d, v)
                 }

@@ -44,7 +44,7 @@ internal fun cadenceFieldColor(rpm: Double, cfg: CadenceThresholdConfig): FieldC
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CadenceField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "cadence") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         context.streamCadenceFieldConfig().flatMapLatest { cfg ->
@@ -57,6 +57,8 @@ class CadenceField(private val karooSystem: KarooSystemService) :
         context.streamCadenceFieldConfig().flatMapLatest { cfg -> cyclePreview(previewStates(cfg)) }
 
     companion object {
+        const val TYPE_ID = "cadence"
+
         fun cadenceLabel(smoothing: CadenceSmoothingStream) =
             if (smoothing == CadenceSmoothingStream.S0) "Cadence" else "${smoothing.label} Cad"
 

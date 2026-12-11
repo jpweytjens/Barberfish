@@ -42,12 +42,26 @@ private class GradeRingBuffer(private val capacity: Int) {
     }
 }
 
+/**
+ * What the smoother is doing: [FILLING] its window until it spans the baseline, [PAUSED] below the
+ * speed threshold, or [ESTIMATING] a grade.
+ */
+enum class GradeSmootherPhase {
+    FILLING,
+    PAUSED,
+    ESTIMATING,
+}
+
+/** [onPhase] hears each change of [GradeSmootherPhase], once per change. */
 class GradeSmoother(
     private val baselineM: Double = GRADE_BASELINE_M,
     private val speedThresholdMs: Double = GRADE_SPEED_THRESHOLD_MS,
     private val minSampleSpacingM: Double = GRADE_MIN_SAMPLE_SPACING_M,
     capacity: Int = GRADE_RING_CAPACITY,
+    private val onPhase: (GradeSmootherPhase) -> Unit = {},
 ) {
+    private var phase: GradeSmootherPhase? = null
+
     private val buf = GradeRingBuffer(capacity)
     private var sumX = 0.0
     private var sumY = 0.0
@@ -63,6 +77,21 @@ class GradeSmoother(
     private var initialised = false
 
     fun update(elevM: Float, distM: Float, speedMs: Float): Float? {
+        val grade = estimate(elevM, distM, speedMs)
+        val now =
+            when {
+                speedMs < speedThresholdMs -> GradeSmootherPhase.PAUSED
+                grade == null -> GradeSmootherPhase.FILLING
+                else -> GradeSmootherPhase.ESTIMATING
+            }
+        if (now != phase) {
+            phase = now
+            onPhase(now)
+        }
+        return grade
+    }
+
+    private fun estimate(elevM: Float, distM: Float, speedMs: Float): Float? {
         if (!initialised) {
             lastMovingElev = elevM
             initialised = true
