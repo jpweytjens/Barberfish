@@ -179,6 +179,39 @@ apply to extension data fields rendered through `emitter.updateView(rv)`.
 
 ---
 
+## Graphical and non-graphical fields
+
+Each `DataType` in `extension_info.xml` declares `graphical="true"` or `"false"`, and
+the flag decides the height of the row the field gets. On the K3 map page, one HUD
+row measured 216 px graphical and 192 px non-graphical, both 478 px wide and both 18
+grid rows. On one-column data pages a non-graphical field gets the native row: 168
+instead of 174 px at 4×1, 142 instead of 143 px at 5×1, and at 2×1 its share of the
+grid drops from 39 to 21 rows (K3, 2026-12-11, read from the `ViewConfig` each
+`startView` logs).
+
+After an install that changes the flag, the old row height holds until the ride app
+restarts. The restart applies the new flag to fields already on a page; none had to
+be re-added.
+
+A non-graphical field still shows a view sent with `emitter.updateView(rv)`, and
+`UpdateGraphicConfig(showHeader = false)` still hides the native header. Under the
+view, though, the ride app draws the field's own value: a field with no stream shows
+No Sensor, large and right-aligned. A view with a transparent background lets it
+through, so every non-graphical Barberfish view fills its root with the page colour
+(black in dark mode, white in light, from the device's night mode), in
+[`fieldFillArgb`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FieldColors.kt).
+
+Before the first view arrives, the native text shows on its own. After a ride app
+restart it was visible for 4.5 to 5.3 s when the Barberfish process started cold and
+about 2.5 s when it was running, because the first frame waits for the field's data.
+An empty filled view sent the moment `startView` runs, through the same 1000 ms
+throttle as every update
+([`withPlaceholder`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/Delay.kt)),
+removed it on a warm start and cut a cold start to about 2.2 s, the time before
+`startView` is called at all.
+
+---
+
 ## Route polyline simplification
 
 Two separate pipelines; only one simplifies.
@@ -237,7 +270,9 @@ rideapp gives a graphical field's row a different height from a native one: 143
 against 142 px at 5×1, 174 against 168 px at 4×1, 228 against 216 px at 3×1, and
 468 against 228 px at 2×1 (Karoo 3, Data Boundaries on). Only 5×1, where the heights
 agree, compares like for like, and there the baselines match. The other one-column
-layouts were not compared.
+layouts were not compared. Numeric Barberfish fields have been non-graphical since
+5.0 and get the native row heights; see
+[Graphical and non-graphical fields](#graphical-and-non-graphical-fields).
 
 ### Header band geometry
 
