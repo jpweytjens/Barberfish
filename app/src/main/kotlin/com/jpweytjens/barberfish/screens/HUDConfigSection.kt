@@ -70,6 +70,7 @@ import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.colDeRatesClimbsFixture
 import com.jpweytjens.barberfish.datatype.shared.colDeRatesElevationFixture
 import com.jpweytjens.barberfish.datatype.shared.colDeRatesPoisFixture
+import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
 import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
@@ -85,6 +86,7 @@ import com.jpweytjens.barberfish.extension.HUDOverride
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
+import com.jpweytjens.barberfish.extension.LOOKAHEAD_OPTIONS
 import com.jpweytjens.barberfish.extension.PowerSmoothingStream
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
@@ -379,6 +381,7 @@ private val HudHeaderFontFamily = FontFamily(Font(DeviceFontFamilyName("ibm-plex
 internal fun SparklinePreview(
     sparklineConfig: SparklineConfig,
     zoneConfig: ZoneConfig,
+    profile: UserProfile,
     previewSweepSeconds: Int = 10,
     onVisibleChange: (Boolean) -> Unit = {},
     spaceReserved: Boolean = true,
@@ -483,7 +486,7 @@ internal fun SparklinePreview(
                         palette = zoneConfig.gradePalette,
                         // Sparkline always renders as a fill; use brand colors.
                         readable = false,
-                        lookaheadM = sparklineConfig.lookaheadKm * 1_000f,
+                        lookaheadM = (sparklineConfig.lookahead * distanceUnitM(profile)).toFloat(),
                         climbEdge = climbEdge,
                         descentEdge = descentEdge,
                         displayedRange = displayedRange,
@@ -616,6 +619,7 @@ private fun HUDPreview(
                 SparklinePreview(
                     sparklineConfig = sparklineConfig,
                     zoneConfig = zoneConfig,
+                    profile = profile,
                     previewSweepSeconds = previewSweepSeconds,
                     onVisibleChange = { sparklineVisible = it },
                     spaceReserved = showSparkline,
@@ -1025,13 +1029,9 @@ internal fun SparklineOptionsControls(
     if (config.hudMode != SparklineMode.CLIMBS) {
         ChoiceRow(
             label = "LOOKAHEAD",
-            options =
-                listOf(5, 10, 20).map { km ->
-                    val display = ConvertType.DISTANCE.toDisplay(km.toDouble(), profile).toInt()
-                    km to "$display ${ConvertType.DISTANCE.unit(profile)}"
-                },
-            selected = config.lookaheadKm,
-            onSelect = { onUpdate(config.copy(lookaheadKm = it)) },
+            options = LOOKAHEAD_OPTIONS.map { it to "$it ${ConvertType.DISTANCE.unit(profile)}" },
+            selected = config.lookahead,
+            onSelect = { onUpdate(config.copy(lookahead = it)) },
             help = "Distance shown ahead of your position.",
         )
     }
@@ -1151,6 +1151,7 @@ internal fun SparklineCard(
                             SparklinePreview(
                                 sparklineConfig = config,
                                 zoneConfig = zoneConfig,
+                                profile = profile,
                             )
                         }
                     }

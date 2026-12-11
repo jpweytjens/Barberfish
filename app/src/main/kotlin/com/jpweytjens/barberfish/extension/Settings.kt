@@ -17,9 +17,11 @@ import com.jpweytjens.barberfish.datatype.shared.gradeBandStops
 import com.jpweytjens.barberfish.datatype.shared.snapGradeEdges
 import com.jpweytjens.barberfish.datatype.shared.zeroStraddlingBand
 import io.hammerhead.karooext.models.DataType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
@@ -243,13 +245,19 @@ private fun List<Double>.stopAt(skipCount: Int): Double? =
         else -> this[(skipCount - 1).coerceAtMost(lastIndex)]
     }
 
+// The lookaheads a rider can choose, in the rider's distance unit: the same round numbers in km or
+// mi. The config picker lists them and a tap on the profile cycles through them in this order.
+val LOOKAHEAD_OPTIONS = listOf(2, 5, 10, 20)
+
 @Serializable
 data class SparklineConfig(
     // `mode` is nullable so an absent key falls through to the legacy `enabled` boolean
     // (pre-3.x installs) instead of masking it with a default. Resolve via `hudMode`.
     val mode: SparklineMode? = null,
     @SerialName("enabled") private val legacyEnabled: Boolean? = null,
-    val lookaheadKm: Int = 5,
+    // In the rider's distance unit, km or mi. Stored under its first name, from when it was km
+    // only.
+    @SerialName("lookaheadKm") val lookahead: Int = 5,
     // Legacy band-skip counts, superseded by climbEdge/descentEdge. Nothing writes them since
     // the edge sliders replaced the count selectors; they persist as migration input for stored
     // configs. Read them through `gradeEdges` rather than directly.
@@ -704,6 +712,16 @@ enum class GradeMapWidth(val label: String, val fillDp: Int, val casingDp: Int) 
      */
     val rejoinCasingDp: Int
         get() = if (this == NARROW) fillDp + (MEDIUM.casingDp - MEDIUM.fillDp) else casingDp
+
+    /**
+     * The width drawn at [zoom]. Zoomed out past [WIDE_FROM_ZOOM] the map draws no wide arrows for
+     * a wider band to hide, so every width draws as narrow, chevrons included.
+     */
+    fun atZoom(zoom: Double): GradeMapWidth = if (zoom < WIDE_FROM_ZOOM) NARROW else this
+
+    companion object {
+        const val WIDE_FROM_ZOOM = 15.0
+    }
 }
 
 // --- GradeMapConfig ---
@@ -804,6 +822,22 @@ private val developerConfigKey = stringPreferencesKey("developer_config")
 
 suspend fun Context.saveDeveloperConfig(config: DeveloperConfig) =
     saveConfig(developerConfigKey, config)
+
+// --- UpdateRecord ---
+
+private val updateRecordKey = stringPreferencesKey("update_record")
+
+fun Context.streamUpdateRecord(): Flow<UpdateRecord> = streamConfig(updateRecordKey, UpdateRecord())
+
+/** Applies [change] to the stored record, on fresh preferences, and returns the result. */
+suspend fun Context.editUpdateRecord(change: (UpdateRecord) -> UpdateRecord): UpdateRecord {
+    var edited = UpdateRecord()
+    dataStore.edit { prefs ->
+        edited = change(prefs.config(updateRecordKey, UpdateRecord()))
+        prefs[updateRecordKey] = json.encodeToString(edited)
+    }
+    return edited
+}
 
 // --- CadenceFieldConfig ---
 
@@ -1119,3 +1153,6 @@ fun Context.streamConfigSnapshot(): Flow<ConfigSnapshot> =
             )
         }
         .distinctUntilChanged()
+        // Decoding some 30 JSON configs would otherwise run on the collector's thread, which is
+        // the config screen's main thread.
+        .flowOn(Dispatchers.Default)

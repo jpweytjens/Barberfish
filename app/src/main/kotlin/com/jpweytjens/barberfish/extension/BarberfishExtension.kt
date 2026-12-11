@@ -184,6 +184,8 @@ fun barberfishDataTypes(
         TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DUSK, movingTimeAndDistance),
     )
 
+// Most of the class is startMap, the whole grade map; it moves into its own class in v6.
+@Suppress("LargeClass")
 class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAME) {
 
     private lateinit var karooSystem: KarooSystemService
@@ -249,8 +251,14 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                     rejoinWanted().collect { rejoinFollower.follow(it) }
                 }
             }
+            if (updateJob == null) {
+                updateJob = discoveryScope.launch { checkForUpdate(karooSystem) }
+            }
         }
     }
+
+    // One update check per service start: the store binds the service at boot.
+    private var updateJob: Job? = null
 
     // Matches the followed route to the road for the grade map. Lives as long as the service,
     // so a map page reopened on the same route keeps the road already matched (a piece takes
@@ -657,18 +665,21 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                 route.climbs.map {
                                     it.startDistance to (it.startDistance + it.length)
                                 }
+                            // Zoomed out, every width draws as narrow; a zoom across the boundary
+                            // changes the widths and so restacks the band.
+                            val width = inputs.width.atZoom(viewport.zoomLevel)
                             val routeLat =
                                 decodeGpsPolyline(route.polyline).firstOrNull()?.lat ?: viewport.lat
                             val capTrimM =
                                 lineCapTrimM(
-                                    inputs.width.fillDp,
+                                    width.fillDp,
                                     density,
                                     routeLat,
                                     viewport.zoomLevel,
                                 )
                             val casingCapTrimM =
                                 lineCapTrimM(
-                                    inputs.width.casingDp,
+                                    width.casingDp,
                                     density,
                                     routeLat,
                                     viewport.zoomLevel,
@@ -680,7 +691,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     palette = inputs.palette,
                                     readable = false,
                                     tuning = inputs.tuning,
-                                    includeChevrons = inputs.width.drawsChevrons,
+                                    includeChevrons = width.drawsChevrons,
                                     chevronBlend = inputs.chevronBlend,
                                     chevronGradeFullPct = CHEVRON_GRADE_FULL_PCT,
                                     chevronChangeWindowM = CHEVRON_CHANGE_WINDOW_M,
@@ -775,7 +786,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                                 road = road,
                                                 palette = inputs.palette,
                                                 tuning = inputs.tuning,
-                                                includeChevrons = inputs.width.drawsChevrons,
+                                                includeChevrons = width.drawsChevrons,
                                                 chevronBlend = inputs.chevronBlend,
                                                 chevronGradeFullPct = CHEVRON_GRADE_FULL_PCT,
                                                 chevronChangeWindowM = CHEVRON_CHANGE_WINDOW_M,
@@ -794,7 +805,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                                 capTrimM = capTrimM,
                                                 casingCapTrimM =
                                                     lineCapTrimM(
-                                                        inputs.width.rejoinCasingDp,
+                                                        width.rejoinCasingDp,
                                                         density,
                                                         routeLat,
                                                         viewport.zoomLevel,
@@ -818,7 +829,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                             chevronMinSpacingM = chevronCollision,
                                             capTrimM = capTrimM,
                                             casingCapTrimM = casingCapTrimM,
-                                            includeChevrons = inputs.width.drawsChevrons,
+                                            includeChevrons = width.drawsChevrons,
                                         )
                                     }
                             val newSpans =
@@ -850,7 +861,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                         CHEVRON_LOOKAHEAD_PX * metresPerPixel(viewport.zoomLevel),
                                     sdkRouteDistanceM = route.distanceM,
                                     iconRes = gradeChevronDrawable(inputs.palette),
-                                    width = inputs.width,
+                                    width = width,
                                 )
                             drawing = current
                             drawRoute(current)
@@ -860,10 +871,9 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     emitter,
                                     casingEncoded = rejoinSpecs.casing,
                                     specs = rejoinSpecs.fills,
-                                    fillWidth = inputs.width.fillDp,
+                                    fillWidth = width.fillDp,
                                     casingWidth =
-                                        if (graded) inputs.width.rejoinCasingDp
-                                        else inputs.width.casingDp,
+                                        if (graded) width.rejoinCasingDp else width.casingDp,
                                     casingColor = if (graded) RerouteRed.toArgb() else CASING_COLOR,
                                 )
                                 rejoinChevronController.emit(
