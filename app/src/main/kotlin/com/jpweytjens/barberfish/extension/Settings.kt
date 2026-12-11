@@ -813,6 +813,16 @@ fun Context.streamKarooFilesConfig(): Flow<KarooFilesConfig> =
 suspend fun Context.saveKarooFilesConfig(config: KarooFilesConfig) =
     saveConfig(karooFilesConfigKey, config)
 
+// --- DeveloperConfig ---
+
+// Whether the debug log is kept. On by default; turning it off deletes the log.
+@Serializable data class DeveloperConfig(val logEnabled: Boolean = true)
+
+private val developerConfigKey = stringPreferencesKey("developer_config")
+
+suspend fun Context.saveDeveloperConfig(config: DeveloperConfig) =
+    saveConfig(developerConfigKey, config)
+
 // --- UpdateRecord ---
 
 private val updateRecordKey = stringPreferencesKey("update_record")
@@ -1063,12 +1073,14 @@ suspend fun Context.saveDataFieldDesignConfig(config: DataFieldDesignConfig) =
  * this once and gets one consistent reading per write, instead of one emission per key. Decoding
  * goes through the same helpers as the per-key streams, so the two cannot drift.
  */
+@Serializable
 data class ConfigSnapshot(
     val hud: HUDSlots,
     val hudSparkline: SparklineConfig,
     val fieldSparkline: SparklineConfig,
     val gradeMap: GradeMapConfig,
     val karooFiles: KarooFilesConfig,
+    val developer: DeveloperConfig,
     val powerField: PowerFieldConfig,
     val hrField: HRFieldConfig,
     val avgHrField: HRFieldConfig,
@@ -1108,6 +1120,7 @@ fun Context.streamConfigSnapshot(): Flow<ConfigSnapshot> =
                 fieldSparkline = prefs.fieldSparklineConfig(),
                 gradeMap = prefs.config(gradeMapConfigKey, GradeMapConfig()),
                 karooFiles = prefs.config(karooFilesConfigKey, KarooFilesConfig()),
+                developer = prefs.config(developerConfigKey, DeveloperConfig()),
                 powerField = prefs.config(powerFieldConfigKey, PowerFieldConfig()),
                 hrField = prefs.config(HRFieldKind.HR.key, HRFieldConfig()),
                 avgHrField = prefs.config(HRFieldKind.AVG.key, HRFieldConfig()),

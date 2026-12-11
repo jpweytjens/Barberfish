@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.AvgHRField
@@ -70,6 +71,9 @@ import com.jpweytjens.barberfish.datatype.shared.polylineAxisProgressM
 import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.selectChevrons
 import com.jpweytjens.barberfish.datatype.shared.whileOn
+import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.karooModel
+import com.jpweytjens.barberfish.log.logKarooContext
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
@@ -180,6 +184,8 @@ fun barberfishDataTypes(
         TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DUSK, movingTimeAndDistance),
     )
 
+// Most of the class is startMap, the whole grade map; it moves into its own class in v6.
+@Suppress("LargeClass")
 class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAME) {
 
     private lateinit var karooSystem: KarooSystemService
@@ -190,6 +196,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     // as the service, so swiping through the home-screen carousel discovers every profile.
     private val discoveryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var discoveryJob: Job? = null
+    private var karooContextJob: Job? = null
 
     private val shutdownNotices = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val shutdownReceiver =
@@ -216,7 +223,8 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         registerReceiver(shutdownReceiver, IntentFilter(Intent.ACTION_SHUTDOWN))
         movingTimeAndDistance // starts the tracking for the life of the service
         karooSystem.connect {
-            Timber.d("Karoo system connected")
+            Timber.tag(LogComponent.APP.key)
+                .i("Karoo connected: %s", karooModel(karooSystem.hardwareType))
             if (discoveryJob?.isActive != true) {
                 discoveryJob = discoveryScope.launch {
                     karooSystem.streamActiveRideProfile().collect {
@@ -228,6 +236,14 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                             Timber.w(e, "Could not record the active profile")
                         }
                     }
+                }
+            }
+            if (karooContextJob?.isActive != true) {
+                karooContextJob = discoveryScope.launch {
+                    applicationContext.logKarooContext(
+                        karooSystem,
+                        (application as BarberfishApplication).debugLog,
+                    )
                 }
             }
             if (rejoinJob?.isActive != true) {
@@ -328,7 +344,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     private var visibility: RideVisibility? = null
 
     override fun startMap(emitter: Emitter<MapEffect>) {
-        Timber.d("grademap: startMap invoked")
+        Timber.tag(LogComponent.GRADEMAP.key).d("startMap invoked")
         val layerPlanner = GradeMapLayerPlanner()
         val chevronController = GradeMapChevronController()
         val rejoinController = GradeMapController(casingId = GRADE_MAP_REJOIN_CASING_ID)
@@ -438,17 +454,22 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 )
                 val pieces = d.specs.polylines.filter { d.visibility.pieceDrawable(it.visitKey) }
                 val batches = layerPlanner.plan(pieces, d.width.fillDp, d.width.casingDp)
-                Timber.d(
-                    "grademap: draw ${pieces.size}/${d.specs.polylines.size} pieces in " +
-                        "${batches.size} batches, " +
-                        "hidden visits=${d.visibility.hiddenVisits.size}"
-                )
+                Timber.tag(LogComponent.GRADEMAP.key)
+                    .d(
+                        GRADEMAP_DRAW_LOG,
+                        pieces.size,
+                        d.specs.polylines.size,
+                        batches.size,
+                        d.visibility.hiddenVisits.size,
+                    )
                 val emitStartMs = System.currentTimeMillis()
                 emitLayerBatches(emitter, batches)
-                Timber.d(
-                    "grademap: sent ${batches.sumOf { it.effects.size }} effects in " +
-                        "${System.currentTimeMillis() - emitStartMs} ms"
-                )
+                Timber.tag(LogComponent.GRADEMAP.key)
+                    .d(
+                        GRADEMAP_SENT_LOG,
+                        batches.sumOf { it.effects.size },
+                        System.currentTimeMillis() - emitStartMs,
+                    )
                 chevronController.emit(
                     emitter,
                     selectChevrons(
@@ -524,13 +545,19 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     route.distanceM,
                                 )
                             if (advanced) {
-                                Timber.d("grademap: progress=${progressLatch.progressM.toInt()}m")
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d("progress=${progressLatch.progressM.toInt()}m")
                                 drawing?.let { drawRoute(it) }
                             } else {
                                 progressLatch.heldM?.let {
-                                    Timber.d(
-                                        "grademap: progress held at ${it.toInt()}m (distanceToDestination=${event.distanceToDestinationM} onRoute=${event.onRoute} routeDist=${route.distanceM.toInt()})"
-                                    )
+                                    Timber.tag(LogComponent.GRADEMAP.key)
+                                        .d(
+                                            GRADEMAP_PROGRESS_HELD_LOG,
+                                            it.toInt(),
+                                            event.distanceToDestinationM,
+                                            event.onRoute,
+                                            route.distanceM.toInt(),
+                                        )
                                 }
                             }
                         }
@@ -580,14 +607,17 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                                     route.distanceM,
                                                     it.lengthM,
                                                 )
-                                            Timber.d(
-                                                "grademap: route index ${it.visits.size} visits, " +
-                                                    "${repeated.size} repeated, " +
-                                                    "deepest=${it.visits.maxOfOrNull { v -> v.depth }} " +
-                                                    "axisRatio=${route.distanceM / it.lengthM} " +
-                                                    "scaledEnd=${scaledEndM.toInt()}m " +
-                                                    "buildMs=$buildMs repeats=$repeatSummary"
-                                            )
+                                            Timber.tag(LogComponent.GRADEMAP.key)
+                                                .d(
+                                                    GRADEMAP_ROUTE_INDEX_LOG,
+                                                    it.visits.size,
+                                                    repeated.size,
+                                                    it.visits.maxOfOrNull { v -> v.depth },
+                                                    route.distanceM / it.lengthM,
+                                                    scaledEndM.toInt(),
+                                                    buildMs,
+                                                    repeatSummary,
+                                                )
                                         }
                                     }
                             // The map page only ever starts the road being followed. Stopping is
@@ -680,15 +710,43 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     routeIndex = index,
                                     matchedRoadLine = inputs.road,
                                 )
-                            Timber.d(
-                                "grademap: ${specs.polylines.size} polylines, ${specs.chevrons.size} chevrons (blend=${inputs.chevronBlend} window±${chevronWindow.toInt()}m collision=${chevronCollision.toInt()}m zoom=${viewport.zoomLevel} loc=${viewport.lat},${viewport.lng} bounds=$bounds palette=${inputs.palette} simpl=${inputs.tuning.simplification} climbEdge=${inputs.tuning.climbEdge} descentEdge=${inputs.tuning.descentEdge})"
-                            )
+                            Timber.tag(LogComponent.GRADEMAP.key)
+                                .d(
+                                    GRADEMAP_SPECS_LOG,
+                                    specs.polylines.size,
+                                    specs.chevrons.size,
+                                    inputs.chevronBlend,
+                                    chevronWindow.toInt(),
+                                    chevronCollision.toInt(),
+                                    viewport.zoomLevel,
+                                    inputs.palette,
+                                    inputs.tuning.simplification,
+                                    inputs.tuning.climbEdge,
+                                    inputs.tuning.descentEdge,
+                                )
                             if (BuildConfig.DEBUG) {
                                 val elev =
                                     decodeElevationPolyline(route.elevationPolyline.orEmpty())
-                                Timber.d(
-                                    "grademap: routeDist=${route.distanceM.toInt()}m rejoinDist=${route.rejoinDistanceM?.toInt()} reversed=${route.reversed} elevSpan=${elev.firstOrNull()?.first?.toInt()}..${elev.lastOrNull()?.first?.toInt()} climbs=${route.climbs.size} ranges=${climbRanges.map { "${it.first.toInt()}-${it.second.toInt()}" }}"
-                                )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        GRADEMAP_ROUTE_LOG,
+                                        route.distanceM.toInt(),
+                                        route.rejoinDistanceM?.toInt(),
+                                        route.reversed,
+                                        elev.firstOrNull()?.first?.toInt(),
+                                        elev.lastOrNull()?.first?.toInt(),
+                                        route.climbs.size,
+                                        climbRanges.map {
+                                            "${it.first.toInt()}-${it.second.toInt()}"
+                                        },
+                                    )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        GRADEMAP_DIRECTION_LOG,
+                                        route.reversed,
+                                        elev.firstOrNull()?.second,
+                                        elev.lastOrNull()?.second,
+                                    )
                                 // Direction diagnostic. routePolyline always arrives in saved
                                 // order, so gpsFirst/gpsLast are identical forward and reversed;
                                 // segStart is what moves once the reversal is applied.
@@ -708,9 +766,14 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                             else cumulativeDistancesM(it).last()
                                         }
                                         .sorted()
-                                Timber.d(
-                                    "grademap: segment lengths (m) min=${segLen.firstOrNull()?.toInt()} median=${segLen.getOrNull(segLen.size / 2)?.toInt()} max=${segLen.lastOrNull()?.toInt()} <collision=${segLen.count { it < chevronCollision }}"
-                                )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        GRADEMAP_SEGMENTS_LOG,
+                                        segLen.firstOrNull()?.toInt(),
+                                        segLen.getOrNull(segLen.size / 2)?.toInt(),
+                                        segLen.lastOrNull()?.toInt(),
+                                        segLen.count { it < chevronCollision },
+                                    )
                             }
                             // The reroute band: the path back to the route while off it. Graded on
                             // the road when the rejoin line matched is this very line; old terrain
@@ -832,7 +895,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 }
         }
         emitter.setCancellable {
-            Timber.d("grademap: startMap cancelled")
+            Timber.tag(LogComponent.GRADEMAP.key).d("startMap cancelled")
             job.cancel()
             scope.cancel()
         }
@@ -847,6 +910,23 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
 // How long progress ticks are held after a route change, while the distance stream may
 // still deliver samples computed against the previous route.
 private const val PROGRESS_SETTLE_MS = 2_000L
+
+// Debug lines of the grade map, formatted by Timber only when a tree keeps them.
+private const val GRADEMAP_DRAW_LOG = "draw %s/%s pieces in %s batches, hidden visits=%s"
+private const val GRADEMAP_SENT_LOG = "sent %s effects in %s ms"
+private const val GRADEMAP_PROGRESS_HELD_LOG =
+    "progress held at %sm (distanceToDestination=%s onRoute=%s routeDist=%s)"
+private const val GRADEMAP_ROUTE_INDEX_LOG =
+    "route index %s visits, %s repeated, deepest=%s axisRatio=%s scaledEnd=%sm " +
+        "buildMs=%s repeats=%s"
+private const val GRADEMAP_SPECS_LOG =
+    "%s polylines, %s chevrons (blend=%s window±%sm collision=%sm zoom=%s palette=%s " +
+        "simpl=%s climbEdge=%s descentEdge=%s)"
+private const val GRADEMAP_ROUTE_LOG =
+    "routeDist=%sm rejoinDist=%s reversed=%s elevSpan=%s..%s climbs=%s ranges=%s"
+private const val GRADEMAP_DIRECTION_LOG = "direction reversed=%s elevFirst=%s elevLast=%s"
+private const val GRADEMAP_SEGMENTS_LOG =
+    "segment lengths (m) min=%s median=%s max=%s <collision=%s"
 
 // The three event kinds the map collector consumes, one of which only stores the rider's fix,
 // merged into one serially-collected flow so the single-consumer controllers never see

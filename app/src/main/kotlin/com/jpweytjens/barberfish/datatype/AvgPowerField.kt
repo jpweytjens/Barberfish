@@ -22,7 +22,7 @@ import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 class AvgPowerField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "avg-power") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         zoneFieldLiveFlow(
@@ -44,6 +44,8 @@ class AvgPowerField(private val karooSystem: KarooSystemService) :
         )
 
     companion object {
+        const val TYPE_ID = "avg-power"
+
         fun toFieldState(
             state: StreamState,
             profile: UserProfile,

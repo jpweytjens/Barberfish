@@ -11,6 +11,7 @@ import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
 import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
@@ -74,7 +75,7 @@ import timber.log.Timber
 class HUDField(
     private val karooSystem: KarooSystemService,
     private val moving: Flow<MovingTimeAndDistance?>,
-) : HUDDataType("barberfish", "three-column") {
+) : HUDDataType("barberfish", TYPE_ID) {
 
     @OptIn(FlowPreview::class)
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
@@ -82,9 +83,11 @@ class HUDField(
             super.startView(context, config, emitter)
             return
         }
+        logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
+        val log = ViewLog(typeId)
         scope.launch {
             val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
             val dm = context.resources.displayMetrics
@@ -140,6 +143,7 @@ class HUDField(
                             design,
                             config,
                             context,
+                            log,
                             sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
                         )
                     when {
@@ -452,6 +456,8 @@ class HUDField(
         }
 
     companion object {
+        const val TYPE_ID = "three-column"
+
         fun previewStates(
             slots: HUDSlots,
             timeCfg: TimeConfig,
@@ -582,10 +588,10 @@ class HUDField(
             return (0 until n).map { i ->
                 HUDState(
                     columns = slots.columns,
-                    left = SlotState(l[i], slots.leftSlot.colorMode),
-                    middle = SlotState(m[i], slots.middleSlot.colorMode),
-                    right = SlotState(r[i], slots.rightSlot.colorMode),
-                    fourth = SlotState(f[i], slots.fourthSlot.colorMode),
+                    left = SlotState(l[i], slots.leftSlot.colorMode, slots.leftSlot.field),
+                    middle = SlotState(m[i], slots.middleSlot.colorMode, slots.middleSlot.field),
+                    right = SlotState(r[i], slots.rightSlot.colorMode, slots.rightSlot.field),
+                    fourth = SlotState(f[i], slots.fourthSlot.colorMode, slots.fourthSlot.field),
                     profile = profile,
                 )
             }
@@ -611,10 +617,10 @@ internal fun hudStates(
     ) { left, middle, right, fourth ->
         HUDState(
             columns = cfg.columns,
-            left = SlotState(left, cfg.leftSlot.colorMode),
-            middle = SlotState(middle, cfg.middleSlot.colorMode),
-            right = SlotState(right, cfg.rightSlot.colorMode),
-            fourth = SlotState(fourth, cfg.fourthSlot.colorMode),
+            left = SlotState(left, cfg.leftSlot.colorMode, cfg.leftSlot.field),
+            middle = SlotState(middle, cfg.middleSlot.colorMode, cfg.middleSlot.field),
+            right = SlotState(right, cfg.rightSlot.colorMode, cfg.rightSlot.field),
+            fourth = SlotState(fourth, cfg.fourthSlot.colorMode, cfg.fourthSlot.field),
             profile = profile,
         )
     }

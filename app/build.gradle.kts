@@ -178,6 +178,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.timber)
+    implementation(libs.nanohttpd)
+    implementation(libs.qrcodegen)
     implementation(libs.valhalla.mobile)
     implementation(libs.valhalla.models.config)
     testImplementation(libs.junit)

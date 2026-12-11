@@ -22,9 +22,11 @@ import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 class MaxHRField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "max-hr") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "max-hr"
+
         private const val LABEL = "Max HR"
 
         fun toFieldState(

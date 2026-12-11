@@ -22,9 +22,11 @@ import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 class MaxPowerField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "max-power") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "max-power"
+
         private const val LABEL = "Max Power"
 
         fun toFieldState(
