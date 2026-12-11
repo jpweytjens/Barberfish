@@ -115,6 +115,7 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
             colorMode = state.colorMode,
             sizeConfig = sizeConfig,
             preview = config.preview,
+            opaque = true,
             context = context,
         )
     }
