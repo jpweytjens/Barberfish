@@ -82,15 +82,24 @@ Barberfish fields in imperial mode would settle it.
 
 ---
 
-## Preview update rate floor
+## View update rate floor
 
 The rideapp silently cancels a preview flow that emits faster than about 900 ms.
 No error is raised; the preview just stops updating.
 
+The cause is in karoo-ext, not the rideapp, and it covers live views too:
+`ViewEmitter.updateView` drops any update that comes less than 900 ms after the
+one before, and logs only `ViewEmitter: ignoring updateView, too soon` (read from
+the karoo-ext 1.1.9 bytecode). Nothing retries the dropped update. When it is the
+last of a burst, as when a field's first values arrive right after its view
+starts, the view keeps the earlier state until something it shows changes.
+
 Barberfish emits every preview at [`Delay.PREVIEW`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/Delay.kt),
-1000 ms, and never below. Live flows are unaffected: the `sampleMs = 400L` default
-in `BarberfishDataType` is safe, and `TimeField` samples at 1000 ms only because
-seconds-resolution data needs nothing faster.
+1000 ms, and never below. Live fields send their updates through
+`throttleLatest(VIEW_UPDATE_INTERVAL_MS)` in the same file: at most one per
+1000 ms, and the latest is always sent. The HUD samples at 1000 ms, and
+`TimeField` samples at 1000 ms only because seconds-resolution data needs nothing
+faster.
 
 ---
 
