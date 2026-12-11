@@ -1,6 +1,6 @@
 # Elevation profile
 
-The elevation profile shows the next 5 to 20 km of your route side on: a strip of terrain colored by grade, with a dot where you are. Where the [grade map](grade-map.md) shows which bend a climb starts at, the profile shows how long it lasts and how high it goes, early enough to shift or eat before its foot.
+The elevation profile shows the next 2 to 20 km of your route side on: a strip of terrain colored by grade, with a dot where you are. Where the [grade map](grade-map.md) shows which bend a climb starts at, the profile shows how long it lasts and how high it goes, early enough to shift or eat before its foot.
 
 <img src="screenshots/hud_sparkline.jpg" alt="3-column HUD with the elevation profile strip over the map view">
 
@@ -40,7 +40,7 @@ Climbs detected by Karoo tint the outline blue, and points of interest on the ro
   </tr>
 </table>
 
-The strip shows a fixed window of road ahead: 5, 10, or 20 km. Tapping the profile cycles through the three, on the HUD strip and the Profile field alike.
+The strip shows a fixed window of road ahead: 2, 5, 10, or 20 km. Tapping the profile cycles through the four, on the HUD strip and the Profile field alike. The new view shows at once, with its distance in a pill over it for 2 s, in the colour of the position dot.
 
 ## The position dot
 
@@ -83,7 +83,7 @@ The HUD strip and the Profile field carry the same settings, kept separately per
 
 | Setting | Options | Effect |
 | --- | --- | --- |
-| Lookahead | 5 / 10 / 20 km | Distance shown ahead of your position. Tapping the profile cycles it. |
+| Lookahead | 2 / 5 / 10 / 20 km | Distance shown ahead of your position. Tapping the profile cycles it. |
 | Emphasis | Handles on the palette bar | Grade at which color starts; gentler grades stay unfilled. What a handle can reach depends on the palette ([Emphasis](algorithms.md#emphasis)). |
 | Simplification | Off / Mild / Medium / Max | Floor on the smallest bump the profile keeps ([Simplification](algorithms.md#simplification)). |
 | X-warp | Off / Mild / Medium / Max | Fisheye magnification around the dot: nearby road gets more pixels, distant road fewer. |

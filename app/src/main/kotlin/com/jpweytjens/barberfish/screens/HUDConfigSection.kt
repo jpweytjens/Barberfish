@@ -85,6 +85,7 @@ import com.jpweytjens.barberfish.extension.HUDOverride
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
+import com.jpweytjens.barberfish.extension.LOOKAHEAD_KM_OPTIONS
 import com.jpweytjens.barberfish.extension.PowerSmoothingStream
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
@@ -1026,7 +1027,7 @@ internal fun SparklineOptionsControls(
         ChoiceRow(
             label = "LOOKAHEAD",
             options =
-                listOf(5, 10, 20).map { km ->
+                LOOKAHEAD_KM_OPTIONS.map { km ->
                     val display = ConvertType.DISTANCE.toDisplay(km.toDouble(), profile).toInt()
                     km to "$display ${ConvertType.DISTANCE.unit(profile)}"
                 },
