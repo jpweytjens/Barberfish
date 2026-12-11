@@ -20,6 +20,7 @@ import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HeaderSpec
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerBitmap
 import com.jpweytjens.barberfish.datatype.shared.headerHeightPx
@@ -68,6 +69,7 @@ fun barberfishFieldRemoteViews(
     colorMode: ZoneColorMode,
     sizeConfig: ViewSizeConfig,
     preview: Boolean,
+    opaque: Boolean,
     context: Context,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
@@ -88,11 +90,11 @@ fun barberfishFieldRemoteViews(
             context,
         )
 
-    // Background colour (zone / threshold / grade coloring in BACKGROUND mode)
+    // Background colour (zone / threshold / grade coloring in BACKGROUND mode), else the fill
     rv.setInt(
         R.id.field_root,
         "setBackgroundColor",
-        colors.background?.toArgb() ?: android.graphics.Color.TRANSPARENT,
+        fieldFillArgb(colors.background, isNightMode, opaque),
     )
 
     // Corner radius for config-screen preview (API 31+ / Karoo 3 is API 33)

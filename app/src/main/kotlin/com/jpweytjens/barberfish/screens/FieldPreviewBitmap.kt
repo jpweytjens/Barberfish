@@ -32,6 +32,7 @@ internal fun rememberFieldPreviewBitmap(
                 colorMode = colorMode,
                 sizeConfig = sizeConfig,
                 preview = true,
+                opaque = false,
                 context = context,
             )
         remoteViewsToBitmap(rv, widthPx, heightPx, context)
