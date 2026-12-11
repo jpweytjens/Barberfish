@@ -57,6 +57,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Started by the Karoo when the rider taps the update banner. -->
+        <activity
+            android:name=".screens.OpenStoreActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="com.jpweytjens.barberfish.action.OPEN_STORE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".extension.SparklineTapReceiver"
             android:exported="false">

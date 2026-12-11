@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.SpanStyle
@@ -93,6 +94,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
+import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
@@ -115,6 +117,7 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.BackButtonTint
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
@@ -141,6 +144,7 @@ import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
 import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
+import com.jpweytjens.barberfish.extension.AvailableVersion
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
@@ -192,6 +196,7 @@ import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.applyHUDEdit
 import com.jpweytjens.barberfish.extension.hudScopeFor
 import com.jpweytjens.barberfish.extension.initialHUDSelection
+import com.jpweytjens.barberfish.extension.newerThan
 import com.jpweytjens.barberfish.extension.resolveHUDConfig
 import com.jpweytjens.barberfish.extension.saveAvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.saveAvgSpeedConfig
@@ -220,6 +225,7 @@ import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.setCustom
 import com.jpweytjens.barberfish.extension.setHUDCustom
 import com.jpweytjens.barberfish.extension.streamConfigSnapshot
+import com.jpweytjens.barberfish.extension.streamUpdateRecord
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import com.jpweytjens.barberfish.log.karooModel
@@ -238,6 +244,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Set before the action bar exists, so it never decodes the app icon (ic_extension,
+        // 1024 px, scaled up on Karoo densities) only to have it replaced by the bar logo.
+        window.setIcon(R.drawable.ic_logo_bar)
         karooSystem = KarooSystemService(applicationContext)
         karooSystem.connect {}
         actionBar?.title =
@@ -249,7 +258,7 @@ class MainActivity : ComponentActivity() {
                     android.text.Spannable.SPAN_INCLUSIVE_INCLUSIVE,
                 )
             }
-        actionBar?.setIcon(R.drawable.ic_logo_bar)
+        actionBar?.setIcon(R.drawable.action_bar_logo)
         actionBar?.setDisplayShowHomeEnabled(true)
         setContent {
             MaterialTheme(
@@ -335,6 +344,7 @@ class MainActivity : ComponentActivity() {
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
         var designExpanded by remember { mutableStateOf(false) }
+        var availableUpdate by remember { mutableStateOf<AvailableVersion?>(null) }
 
         LaunchedEffect(Unit) {
             launch {
@@ -383,6 +393,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
             launch { karooSystem.streamUserProfile().collect { userProfile = it } }
+            launch {
+                streamUpdateRecord().collect {
+                    availableUpdate = it.newerThan(BuildConfig.VERSION_CODE)
+                }
+            }
         }
 
         val screenshotMode = remember { intent?.getBooleanExtra("screenshot", false) == true }
@@ -399,6 +414,11 @@ class MainActivity : ComponentActivity() {
                             .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    // Left out of screenshots, which must not depend on the published version.
+                    availableUpdate
+                        ?.takeUnless { screenshotMode }
+                        ?.let { UpdateCard(it) { startActivity(storeIntent()) } }
+
                     CollapsibleSection(
                         section = ConfigSection.PALETTES,
                         expanded = palettesExpanded,
@@ -479,119 +499,123 @@ class MainActivity : ComponentActivity() {
                         }
                     } // end HUD
 
-                    val powerPreviewStates =
-                        remember(powerFieldConfig, userProfile, zoneConfig) {
-                            PowerField.previewStates(powerFieldConfig, userProfile, zoneConfig)
-                        }
-                    val hrPreviewStates =
-                        remember(hrFieldConfig, userProfile, zoneConfig) {
-                            HRField.previewStates(hrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val avgHrPreviewStates =
-                        remember(avgHrFieldConfig, userProfile, zoneConfig) {
-                            AvgHRField.previewStates(avgHrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val lapAvgHrPreviewStates =
-                        remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
-                            LapAvgHRField.previewStates(
-                                lapAvgHrFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val lastLapAvgHrPreviewStates =
-                        remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
-                            LastLapAvgHRField.previewStates(
-                                lastLapAvgHrFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val hrMaxPercentPreviewStates =
-                        remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
-                            HRMaxPercentField.previewStates(
-                                hrMaxPercentFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val maxHrPreviewStates =
-                        remember(maxHrFieldConfig, userProfile, zoneConfig) {
-                            MaxHRField.previewStates(maxHrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val hrZonePreviewStates =
-                        remember(hrZoneFieldConfig, userProfile, zoneConfig) {
-                            HRZoneField.previewStates(hrZoneFieldConfig, userProfile, zoneConfig)
-                        }
-                    val speedPreviewStates =
-                        remember(speedFieldConfig, userProfile) {
-                            SpeedField.previewStates(speedFieldConfig, userProfile)
-                        }
-                    val cadencePreviewStates =
-                        remember(cadenceFieldConfig) {
-                            CadenceField.previewStates(cadenceFieldConfig)
-                        }
-                    val avgPowerPreviewStates =
-                        remember(avgPowerFieldConfig, userProfile, zoneConfig) {
-                            AvgPowerField.previewStates(
-                                avgPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val npPreviewStates =
-                        remember(npFieldConfig, userProfile, zoneConfig) {
-                            NPField.previewStates(npFieldConfig, userProfile, zoneConfig)
-                        }
-                    val lapPowerPreviewStates =
-                        remember(lapPowerFieldConfig, userProfile, zoneConfig) {
-                            LapPowerField.previewStates(
-                                lapPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                                isLastLap = false,
-                            )
-                        }
-                    val lastLapPowerPreviewStates =
-                        remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
-                            LapPowerField.previewStates(
-                                lastLapPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                                isLastLap = true,
-                            )
-                        }
-                    val powerZonePreviewStates =
-                        remember(powerZoneFieldConfig, userProfile, zoneConfig) {
-                            PowerZoneField.previewStates(
-                                powerZoneFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val maxPowerPreviewStates =
-                        remember(maxPowerFieldConfig, userProfile, zoneConfig) {
-                            MaxPowerField.previewStates(
-                                maxPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val gradePreviewStates =
-                        remember(gradeFieldConfig, zoneConfig) {
-                            GradeField.previewStates(gradeFieldConfig, zoneConfig)
-                        }
-                    val effortPreviewStates =
-                        remember(effortFieldConfig, userProfile) {
-                            EffortField.previewStates(userProfile, effortFieldConfig.climbFirst)
-                        }
-
                     CollapsibleSection(
                         section = ConfigSection.DATA_FIELDS,
                         expanded = fieldsExpanded,
                         onToggle = { fieldsExpanded = !fieldsExpanded },
                     ) {
                         var selectedDataField by remember { mutableStateOf<String?>(null) }
+
+                        val powerPreviewStates =
+                            remember(powerFieldConfig, userProfile, zoneConfig) {
+                                PowerField.previewStates(powerFieldConfig, userProfile, zoneConfig)
+                            }
+                        val hrPreviewStates =
+                            remember(hrFieldConfig, userProfile, zoneConfig) {
+                                HRField.previewStates(hrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val avgHrPreviewStates =
+                            remember(avgHrFieldConfig, userProfile, zoneConfig) {
+                                AvgHRField.previewStates(avgHrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val lapAvgHrPreviewStates =
+                            remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
+                                LapAvgHRField.previewStates(
+                                    lapAvgHrFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val lastLapAvgHrPreviewStates =
+                            remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
+                                LastLapAvgHRField.previewStates(
+                                    lastLapAvgHrFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val hrMaxPercentPreviewStates =
+                            remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
+                                HRMaxPercentField.previewStates(
+                                    hrMaxPercentFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val maxHrPreviewStates =
+                            remember(maxHrFieldConfig, userProfile, zoneConfig) {
+                                MaxHRField.previewStates(maxHrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val hrZonePreviewStates =
+                            remember(hrZoneFieldConfig, userProfile, zoneConfig) {
+                                HRZoneField.previewStates(
+                                    hrZoneFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val speedPreviewStates =
+                            remember(speedFieldConfig, userProfile) {
+                                SpeedField.previewStates(speedFieldConfig, userProfile)
+                            }
+                        val cadencePreviewStates =
+                            remember(cadenceFieldConfig) {
+                                CadenceField.previewStates(cadenceFieldConfig)
+                            }
+                        val avgPowerPreviewStates =
+                            remember(avgPowerFieldConfig, userProfile, zoneConfig) {
+                                AvgPowerField.previewStates(
+                                    avgPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val npPreviewStates =
+                            remember(npFieldConfig, userProfile, zoneConfig) {
+                                NPField.previewStates(npFieldConfig, userProfile, zoneConfig)
+                            }
+                        val lapPowerPreviewStates =
+                            remember(lapPowerFieldConfig, userProfile, zoneConfig) {
+                                LapPowerField.previewStates(
+                                    lapPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                    isLastLap = false,
+                                )
+                            }
+                        val lastLapPowerPreviewStates =
+                            remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
+                                LapPowerField.previewStates(
+                                    lastLapPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                    isLastLap = true,
+                                )
+                            }
+                        val powerZonePreviewStates =
+                            remember(powerZoneFieldConfig, userProfile, zoneConfig) {
+                                PowerZoneField.previewStates(
+                                    powerZoneFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val maxPowerPreviewStates =
+                            remember(maxPowerFieldConfig, userProfile, zoneConfig) {
+                                MaxPowerField.previewStates(
+                                    maxPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val gradePreviewStates =
+                            remember(gradeFieldConfig, zoneConfig) {
+                                GradeField.previewStates(gradeFieldConfig, zoneConfig)
+                            }
+                        val effortPreviewStates =
+                            remember(effortFieldConfig, userProfile) {
+                                EffortField.previewStates(userProfile, effortFieldConfig.climbFirst)
+                            }
 
                         ControlLabel("POWER")
                         FieldCard(
@@ -1326,7 +1350,7 @@ class MainActivity : ComponentActivity() {
                             model = { karooModel(karooSystem.hardwareType) },
                         )
                     } // end Report a bug
-                    Spacer(modifier = Modifier.height(72.dp))
+                    ConfigFooter(screenshotMode)
                 }
                 if (!screenshotMode) {
                     // Hidden in screenshot mode so it never overlaps a field's config in a shot.
@@ -1680,6 +1704,36 @@ internal enum class ConfigSection(
         "Debug log, kept on this Karoo",
         R.drawable.ic_section_bug_report,
     ),
+}
+
+/** Tells the rider a newer version is in their channel; a tap opens the extension store. */
+@Composable
+private fun UpdateCard(version: AvailableVersion, onOpen: () -> Unit) {
+    Column(
+        modifier =
+            Modifier.testTag("bf:update")
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(6.dp))
+                .background(BarberfishYellow)
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            "${stringResource(R.string.extension_name)} ${version.name} is available".uppercase(),
+            color = Color.Black,
+            style =
+                MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+        )
+        Text(
+            "Tap to update in the extension store.",
+            color = Color.Black,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }
 
 @Composable

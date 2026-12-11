@@ -5,14 +5,17 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.view.View
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
+import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
 import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
+import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
+import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
+import com.jpweytjens.barberfish.datatype.shared.lookaheadText
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
 import com.jpweytjens.barberfish.datatype.shared.whileOn
@@ -58,13 +61,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -85,10 +86,7 @@ class HUDField(
         logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
-        emitter.setCancellable {
-            scope.cancel()
-            SparklineTapReceiver.tapSignal.value = 0L to 10
-        }
+        emitter.setCancellable { scope.cancel() }
         val log = ViewLog(typeId)
         scope.launch {
             val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
@@ -115,15 +113,10 @@ class HUDField(
                     )
                 }
             val transitionFlow: Flow<Int?> =
-                SparklineTapReceiver.tapSignal.flatMapLatest { (ts, km) ->
-                    if (ts == 0L) flowOf(null)
-                    else
-                        flow {
-                            emit(km)
-                            delay(2000L)
-                            emit(null)
-                        }
-                }
+                lookaheadAnnouncements(
+                    SparklineTapReceiver.hudTapSignal,
+                    System::currentTimeMillis,
+                )
             hudRenderInputs(
                     hudStateFlow,
                     sparklineFlow,
@@ -137,12 +130,12 @@ class HUDField(
                     val hudState = inputs.hudState
                     val frame = inputs.frame
                     val design = inputs.design
-                    val transitionKm = inputs.transitionKm
+                    val transitionLookahead = inputs.transitionLookahead
                     val isNightMode = inputs.isNightMode
                     val showSparklineArea =
                         frame.hudEnabled &&
                             (frame.bitmap != null ||
-                                transitionKm != null ||
+                                transitionLookahead != null ||
                                 frame.counterText != null)
                     val rv =
                         buildHudRemoteViews(
@@ -154,34 +147,35 @@ class HUDField(
                             sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
                         )
                     when {
-                        transitionKm != null && frame.hudEnabled -> {
+                        transitionLookahead != null && frame.hudEnabled -> {
+                            // The new profile shows at once, the pill on top of it.
                             rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
-                            rv.setViewVisibility(R.id.hud_elevation_sparkline, View.GONE)
-                            rv.setViewVisibility(R.id.hud_sparkline_transition, View.VISIBLE)
-                            val displayDist =
-                                ConvertType.DISTANCE.toDisplay(
-                                        transitionKm.toDouble(),
-                                        hudState.profile,
-                                    )
-                                    .toInt()
-                            val distUnit = ConvertType.DISTANCE.unit(hudState.profile)
-                            rv.setTextViewText(
-                                R.id.hud_transition_text,
-                                "$displayDist$distUnit",
+                            rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
+                            if (frame.bitmap != null) {
+                                rv.setImageViewBitmap(R.id.hud_elevation_sparkline, frame.bitmap)
+                                rv.setViewVisibility(R.id.hud_elevation_sparkline, View.VISIBLE)
+                            } else {
+                                rv.setViewVisibility(R.id.hud_elevation_sparkline, View.GONE)
+                            }
+                            rv.setImageViewBitmap(
+                                R.id.lookahead_pill,
+                                lookaheadPillBitmap(
+                                    context,
+                                    LookaheadPillSpec(
+                                        lookaheadText(transitionLookahead, hudState.profile),
+                                        frame.dotColor,
+                                        dm.density,
+                                    ),
+                                ),
                             )
-                            val transitionColor = if (isNightMode) Color.WHITE else Color.BLACK
-                            rv.setTextColor(R.id.hud_transition_text, transitionColor)
-                            rv.setInt(
-                                R.id.hud_transition_icon,
-                                "setColorFilter",
-                                transitionColor,
-                            )
+                            rv.setViewVisibility(R.id.lookahead_pill, View.VISIBLE)
                         }
                         frame.counterText != null -> {
                             rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
                             rv.setViewVisibility(R.id.hud_elevation_sparkline, View.GONE)
                             rv.setViewVisibility(R.id.hud_sparkline_transition, View.VISIBLE)
                             rv.setViewVisibility(R.id.hud_transition_icon, View.GONE)
+                            rv.setViewVisibility(R.id.lookahead_pill, View.GONE)
                             rv.setTextViewText(R.id.hud_transition_text, frame.counterText)
                             rv.setTextColor(
                                 R.id.hud_transition_text,
@@ -193,6 +187,7 @@ class HUDField(
                             rv.setImageViewBitmap(R.id.hud_elevation_sparkline, frame.bitmap)
                             rv.setViewVisibility(R.id.hud_elevation_sparkline, View.VISIBLE)
                             rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
+                            rv.setViewVisibility(R.id.lookahead_pill, View.GONE)
                         }
                         else -> rv.setViewVisibility(R.id.hud_sparkline_container, View.GONE)
                     }
@@ -635,7 +630,7 @@ internal data class HUDRenderInputs(
     val frame: SparklineFrame,
     val design: DataFieldDesignConfig,
     val isNightMode: Boolean,
-    val transitionKm: Int? = null,
+    val transitionLookahead: Int? = null,
 )
 
 /**
@@ -658,6 +653,6 @@ internal fun hudRenderInputs(
             .onRenderTick()
             .distinctUntilChanged(),
         transitions,
-    ) { inputs, transitionKm ->
-        inputs.copy(transitionKm = transitionKm)
+    ) { inputs, transitionLookahead ->
+        inputs.copy(transitionLookahead = transitionLookahead)
     }

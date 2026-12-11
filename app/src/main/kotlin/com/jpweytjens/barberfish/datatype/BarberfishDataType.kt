@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.res.Configuration
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
+import com.jpweytjens.barberfish.datatype.shared.throttleLatest
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
@@ -59,6 +61,9 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
                     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                         Configuration.UI_MODE_NIGHT_YES
                 }
+                // Before drawing: the SDK drops an update that comes too soon, and the last one
+                // of a burst must not be the one dropped.
+                .throttleLatest(VIEW_UPDATE_INTERVAL_MS)
                 .collect { (state, design) ->
                     emitter.updateView(renderState(state, design, config, context, log))
                 }

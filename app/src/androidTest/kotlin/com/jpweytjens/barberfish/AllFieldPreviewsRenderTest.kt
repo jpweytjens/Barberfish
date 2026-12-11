@@ -213,7 +213,7 @@ class AllFieldPreviewsRenderTest {
                         density = context.resources.displayMetrics.density,
                         palette = gradePalette,
                         readable = false,
-                        lookaheadM = sparkCfg.lookaheadKm * 1000f,
+                        lookaheadM = sparkCfg.lookahead * 1000f,
                         climbEdge = climbEdge,
                         descentEdge = sparkEdges.second,
                         minElevRangeM = sparkCfg.yZoom.minRangeM,

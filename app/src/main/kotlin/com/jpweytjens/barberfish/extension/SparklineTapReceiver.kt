@@ -19,9 +19,11 @@ class SparklineTapReceiver : BroadcastReceiver() {
         const val EXTRA_SURFACE = "surface"
         const val SURFACE_HUD = "hud"
         const val SURFACE_FIELD = "field"
-        // Pair<tapTimestamp, nextLookaheadKm>; only the HUD strip listens (transition overlay).
-        // Timestamp is always unique (ms), preventing MutableStateFlow deduplication.
-        val tapSignal = MutableStateFlow(0L to 10)
+        // Pair<tapTimestamp, nextLookahead>, one per surface, since the HUD strip and the
+        // Profile field keep separate lookaheads: each announces only its own taps. Timestamp is
+        // always unique (ms), preventing MutableStateFlow deduplication.
+        val hudTapSignal = MutableStateFlow(0L to 10)
+        val fieldTapSignal = MutableStateFlow(0L to 10)
 
         // Views render every second, and each getBroadcast is a call into the system for a token
         // that never changes, so each (surface, requestCode) builds its intent once.
@@ -53,15 +55,15 @@ class SparklineTapReceiver : BroadcastReceiver() {
                 withTimeout(5_000L) {
                     if (isField) {
                         val cfg = context.streamFieldSparklineConfig().first()
-                        context.saveFieldSparklineConfig(
-                            cfg.copy(lookaheadKm = nextLookahead(cfg.lookaheadKm))
-                        )
+                        val next = nextLookahead(cfg.lookahead)
+                        fieldTapSignal.value = System.currentTimeMillis() to next
+                        context.saveFieldSparklineConfig(cfg.copy(lookahead = next))
                     } else {
                         // Writes to the HUD the active profile shows: its own while Custom.
                         context.updateActiveHUDConfig { config ->
-                            val next = nextLookahead(config.strip.lookaheadKm)
-                            tapSignal.value = System.currentTimeMillis() to next
-                            config.copy(strip = config.strip.copy(lookaheadKm = next))
+                            val next = nextLookahead(config.strip.lookahead)
+                            hudTapSignal.value = System.currentTimeMillis() to next
+                            config.copy(strip = config.strip.copy(lookahead = next))
                         }
                     }
                 }
@@ -73,9 +75,6 @@ class SparklineTapReceiver : BroadcastReceiver() {
     }
 }
 
-private fun nextLookahead(current: Int): Int =
-    when (current) {
-        5 -> 10
-        10 -> 20
-        else -> 5
-    }
+// A stored value that is not an option has index -1, so it restarts the cycle at the first one.
+internal fun nextLookahead(current: Int): Int =
+    LOOKAHEAD_OPTIONS[(LOOKAHEAD_OPTIONS.indexOf(current) + 1) % LOOKAHEAD_OPTIONS.size]
