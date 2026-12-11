@@ -5,7 +5,7 @@
 [![Downloads](https://img.shields.io/github/downloads/jpweytjens/barberfish/barberfish.apk)](https://github.com/jpweytjens/barberfish/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-<img src="app/src/main/res/drawable/ic_extension.png" align="left" width="120" alt="Barberfish">
+<img src="app/src/stable/res/drawable/ic_extension.png" align="left" width="120" alt="Barberfish">
 
 [Barberfishes](https://en.wikipedia.org/wiki/Johnrandallia) keep Hammerheads sharp, in [the ocean](https://www.instagram.com/reels/DEGADWAPPEy/) and on your bike.
 Native-feeling data field enhancements for the [Hammerhead Karoo](https://www.hammerhead.io/).
@@ -58,7 +58,7 @@ Tested back to firmware 1.618.2377.20 on Karoo 3 and 1.613.2351.12 on Karoo 2. N
 
 Theme, units, and zones follow your Karoo automatically; Karoo's Data Field Design settings do not. [Match Barberfish to your Karoo](docs/matching-karoo.md) shows how to mirror them.
 
-Barberfish asks for one permission, and only if you turn on Offline maps in the Karoo files card: access to photos and media, which is where the Karoo stores its offline maps. Barberfish reads the maps there to [follow the road](docs/grade-map.md#following-the-road) through bends and, off the route, to grade the [way back](docs/grade-map.md#the-way-back-to-the-route) on the grade map and show its terrain on the [Profile](docs/elevation-profile.md#rerouting).
+Barberfish asks for one permission, and only if you turn on Offline maps in the Karoo files section: access to photos and media, which is where the Karoo stores its offline maps. Barberfish reads the maps there to [follow the road](docs/grade-map.md#following-the-road) through bends and, off the route, to grade the [way back](docs/grade-map.md#the-way-back-to-the-route) on the grade map and show its terrain on the [Profile](docs/elevation-profile.md#rerouting).
 
 ## Installation
 

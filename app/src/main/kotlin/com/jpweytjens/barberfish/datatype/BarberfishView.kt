@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.ASCENT_MARKER
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.ColorConfig
 import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
@@ -40,6 +41,9 @@ data class SparklineRender(
     val bitmap: Bitmap?,
     val showHeader: Boolean,
     val noRoute: Boolean = false,
+    // The lookahead pill's text while it shows after a tap, and the dot colour it wears.
+    val pillText: String? = null,
+    val dotColor: Int = BarberfishYellow.toArgb(),
 )
 
 private const val DEBUG_LAYOUT = false

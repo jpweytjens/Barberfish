@@ -1,6 +1,6 @@
 # Elevation profile
 
-The elevation profile shows the next 5 to 20 km of your route side on: a strip of terrain colored by grade, with a dot where you are. Where the [grade map](grade-map.md) shows which bend a climb starts at, the profile shows how long it lasts and how high it goes, early enough to shift or eat before its foot.
+The elevation profile shows the next 2 to 20 km of your route side on: a strip of terrain colored by grade, with a dot where you are. Where the [grade map](grade-map.md) shows which bend a climb starts at, the profile shows how long it lasts and how high it goes, early enough to shift or eat before its foot.
 
 <img src="screenshots/hud_sparkline.jpg" alt="3-column HUD with the elevation profile strip over the map view">
 
@@ -40,7 +40,7 @@ Climbs detected by Karoo tint the outline blue, and points of interest on the ro
   </tr>
 </table>
 
-The strip shows a fixed window of road ahead: 5, 10, or 20 km. Tapping the profile cycles through the three, on the HUD strip and the Profile field alike.
+The strip shows a fixed window of road ahead: 2, 5, 10, or 20 km. Tapping the profile cycles through the four, on the HUD strip and the Profile field alike. The new view shows at once, with its distance in a pill over it for 2 s, in the colour of the position dot.
 
 ## The position dot
 
@@ -65,7 +65,7 @@ The dot is yellow while you are on the route, purple when Karoo is routing you t
 
 Leaving the route turns the dot red. Karoo plots a rejoin line back to your route (the red line on the map) but provides no elevation data for it.
 
-With the Offline maps switch on in the Karoo files card and an offline map downloaded for the area, the profile shows the terrain of that line instead: from you to where it lands on the route, with the red dot at your position. A line shorter than the lookahead is fitted to the width of the strip. The view has no POI markers and no climb markers. This works on the HUD strip in On mode and on the Profile field, with or without the [grade map](grade-map.md#the-way-back-to-the-route), and the route's profile returns once you rejoin.
+With the Offline maps switch on in the Karoo files section and an offline map downloaded for the area, the profile shows the terrain of that line instead: from you to where it lands on the route, with the red dot at your position. A line shorter than the lookahead is fitted to the width of the strip. The view has no POI markers and no climb markers. This works on the HUD strip in On mode and on the Profile field, with or without the [grade map](grade-map.md#the-way-back-to-the-route), and the route's profile returns once you rejoin.
 
 The heights come from the offline maps in steps of 2 m, so a short line can show coarse changes in color. Without a downloaded map, with the switch off, or when the line cannot be matched to the road, the profile holds your last on-route position as before, so the window stays put; once you rejoin, your position is recalculated and the window lands back where you actually are. The HUD strip's Climbs mode is unchanged off the route.
 
@@ -83,7 +83,7 @@ The HUD strip and the Profile field carry the same settings, kept separately per
 
 | Setting | Options | Effect |
 | --- | --- | --- |
-| Lookahead | 5 / 10 / 20 km | Distance shown ahead of your position. Tapping the profile cycles it. |
+| Lookahead | 2 / 5 / 10 / 20 km | Distance shown ahead of your position. Tapping the profile cycles it. |
 | Emphasis | Handles on the palette bar | Grade at which color starts; gentler grades stay unfilled. What a handle can reach depends on the palette ([Emphasis](algorithms.md#emphasis)). |
 | Simplification | Off / Mild / Medium / Max | Floor on the smallest bump the profile keeps ([Simplification](algorithms.md#simplification)). |
 | X-warp | Off / Mild / Medium / Max | Fisheye magnification around the dot: nearby road gets more pixels, distant road fewer. |
