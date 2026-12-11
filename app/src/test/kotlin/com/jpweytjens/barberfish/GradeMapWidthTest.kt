@@ -45,4 +45,20 @@ class GradeMapWidthTest {
         assertEquals(21, GradeMapWidth.MEDIUM.rejoinCasingDp)
         assertEquals(28, GradeMapWidth.WIDE.rejoinCasingDp)
     }
+
+    @Test
+    fun `zoomed out past 15 every width draws as narrow`() {
+        GradeMapWidth.entries.forEach {
+            assertEquals(it.name, GradeMapWidth.NARROW, it.atZoom(14.99))
+            assertEquals(it.name, GradeMapWidth.NARROW, it.atZoom(10.0))
+        }
+    }
+
+    @Test
+    fun `from zoom 15 in each width draws as chosen`() {
+        GradeMapWidth.entries.forEach {
+            assertEquals(it.name, it, it.atZoom(15.0))
+            assertEquals(it.name, it, it.atZoom(18.0))
+        }
+    }
 }

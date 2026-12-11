@@ -1,9 +1,12 @@
 package com.jpweytjens.barberfish.datatype.shared
 
 import androidx.compose.ui.graphics.Color
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.models.UserProfile
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.pow
+import timber.log.Timber
 
 // APCA-W3 (SAPC-0.98G-4g) Accessible Perceptual Contrast Algorithm.
 // Returns Lc value: |Lc| ≥ 50 is the minimum for readable large text (~18 sp+).
@@ -567,15 +570,33 @@ internal fun zoneSelection(palette: ZonePalette, isHr: Boolean): List<List<Int>>
         ZonePalette.HSLUV -> hsluvZoneSelection
     }
 
+// Each clamp warned about once per process: zoneColor runs on every render.
+private val warnedClamps = ConcurrentHashMap.newKeySet<List<Any>>()
+
+private fun warnOnce(key: List<Any>, message: () -> String) {
+    if (warnedClamps.add(key)) Timber.tag(LogComponent.FIELD.key).w(message())
+}
+
 // The color of a zone in a profile with [FieldColor.Zone.total] zones. A profile with more
 // zones than the Karoo allows takes the last row, and a zone past the row's end takes its top
-// color.
+// color. Both fallbacks are warned about: the field shows a colour the zone does not have.
 fun zoneColor(
     zone: FieldColor.Zone,
     readable: Boolean = true,
     isNightMode: Boolean = true,
 ): Color {
+    if (zone.total !in 1..MAX_ZONES) {
+        warnOnce(listOf("zones", zone.palette, zone.isHr, zone.total)) {
+            "zone count outside the palette zones=${zone.total} max=$MAX_ZONES hr=${zone.isHr}"
+        }
+    }
     val row = zoneSelection(zone.palette, zone.isHr)[zone.total.coerceIn(1, MAX_ZONES) - 1]
+    if (zone.zone - 1 !in row.indices) {
+        // The count, not the zone itself: the zone a heart rate is in is a heart rate reading.
+        warnOnce(listOf("zone", zone.palette, zone.isHr, zone.total, row.size)) {
+            "zone has no colour zones=${zone.total} colors=${row.size} hr=${zone.isHr}"
+        }
+    }
     return zonePaletteColors(zone.palette, readable, isNightMode)[
         row[(zone.zone - 1).coerceIn(0, row.lastIndex)]]
 }

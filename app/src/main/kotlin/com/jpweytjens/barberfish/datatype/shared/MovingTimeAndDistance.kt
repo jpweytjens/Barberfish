@@ -1,6 +1,9 @@
 package com.jpweytjens.barberfish.datatype.shared
 
+import com.jpweytjens.barberfish.datatype.AvgSpeedField
+import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.HUDField
+import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -90,11 +93,11 @@ fun MovingTracker.onShutdownNotice(): MovingTracker = copy(shuttingDown = true)
 
 internal val movingTimeTypeIds =
     setOf(
-        "avg-speed-moving",
-        "time-moving",
-        "remaining-ride-time",
-        "time-to-destination",
-        "time-of-arrival",
+        AvgSpeedField.typeId(includePaused = false),
+        TimeKind.RIDING.typeId,
+        ETAKind.REMAINING_RIDE_TIME.typeId,
+        ETAKind.TIME_TO_DESTINATION.typeId,
+        ETAKind.TIME_OF_ARRIVAL.typeId,
     )
 
 private fun HUDSlotConfig.readsMovingTimeOrDistance(): Boolean =
@@ -116,7 +119,8 @@ fun showsMovingTimeOrDistance(
         listOf(hud.leftSlot, hud.middleSlot, hud.rightSlot) +
             if (hud.columns == 4) listOf(hud.fourthSlot) else emptyList()
     return fieldTypeIds.any { it in movingTimeTypeIds } ||
-        ("speed" in fieldTypeIds && speed.threshold.source == SpeedThresholdSource.AVG_MOVING) ||
+        (SpeedField.TYPE_ID in fieldTypeIds &&
+            speed.threshold.source == SpeedThresholdSource.AVG_MOVING) ||
         (fieldTypeIds.any { it in HUDField.TYPE_IDS } &&
             hudSlots.any { it.readsMovingTimeOrDistance() })
 }

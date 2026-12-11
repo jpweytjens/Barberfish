@@ -25,9 +25,11 @@ import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 
 class HRZoneField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "hr-zone") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "hr-zone"
+
         private const val LABEL = "HR Zone"
 
         fun toFieldState(

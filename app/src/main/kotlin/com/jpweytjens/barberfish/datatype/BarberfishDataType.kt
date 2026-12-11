@@ -6,12 +6,14 @@ import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.extension.DataTypeImpl
 import io.hammerhead.karooext.internal.ViewEmitter
 import io.hammerhead.karooext.models.UpdateGraphicConfig
@@ -37,11 +39,13 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
 
     abstract fun previewFlow(context: Context, config: ViewConfig): Flow<T>
 
+    /** Renders [state]; [log] is the view's own memory of what it last wrote to the log. */
     abstract fun renderState(
         state: T,
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
     ): RemoteViews
 
     /**
@@ -50,24 +54,15 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
      */
     open fun placeholder(context: Context, isNightMode: Boolean): RemoteViews? = null
 
-    /** Logs the cell the Karoo gives this view, to compare layouts and sizes on a device. */
-    protected fun logCell(context: Context, config: ViewConfig) {
-        val density = context.resources.displayMetrics.density
-        val cellHeightDp = config.viewSize.second / density
-        val cellWidthPx = config.viewSize.first
+    override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
         // headerSp omitted here: it depends on DataFieldDesignConfig (label size), which is
         // combined into the render flow — logging toViewSizeConfig() with defaults would
         // misreport the live header size. See renderState for the design-aware sizing.
-        Timber.d(
-            "density=$density cellH=${cellHeightDp}dp cellW=${cellWidthPx}px textSize=${config.textSize}sp gridSize=${config.gridSize} typeId=$typeId"
-        )
-    }
-
-    override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
-        logCell(context, config)
+        logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
+        val log = ViewLog(typeId)
         scope.launch {
             val flow =
                 if (config.preview) previewFlow(context, config) else liveFlow(context, config)
@@ -84,12 +79,23 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
                 else inputs.withPlaceholder(VIEW_UPDATE_INTERVAL_MS)
             paced.collect { pair ->
                 val rv =
-                    pair?.let { (state, design) -> renderState(state, design, config, context) }
-                        ?: placeholder
+                    pair?.let { (state, design) ->
+                        renderState(state, design, config, context, log)
+                    } ?: placeholder
                 rv?.let(emitter::updateView)
             }
         }
     }
+}
+
+/** One line per view started: the cell the ride app gave it, which a new geometry restarts. */
+internal fun logViewStarted(typeId: String, config: ViewConfig, context: Context) {
+    val density = context.resources.displayMetrics.density
+    val message =
+        "view started type=$typeId cell=${config.viewSize.first}x${config.viewSize.second}px " +
+            "density=$density text_size=${config.textSize} " +
+            "grid=${config.gridSize.first}x${config.gridSize.second} preview=${config.preview}"
+    Timber.tag(LogComponent.FIELD.key).i(message)
 }
 
 /**
@@ -133,7 +139,10 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
     ): RemoteViews {
+        // Previews show sample states, not the ride's.
+        if (!config.preview) log.state().record(state)
         val sizeConfig = config.toViewSizeConfig(design = design)
         return barberfishFieldRemoteViews(
             field = state,
@@ -143,6 +152,8 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
             preview = config.preview,
             opaque = true,
             context = context,
+            // Previews render sample values, not the ride's.
+            onValueSize = if (config.preview) null else log.valueSize()::record,
         )
     }
 }

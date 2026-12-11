@@ -13,12 +13,17 @@ import com.jpweytjens.barberfish.extension.rejoinRoad
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamGlobalPOIs
 import com.jpweytjens.barberfish.extension.streamNavigationState
+import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.OnGlobalPOIs
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -40,7 +45,7 @@ internal val globalPoiProjections = AtomicInteger()
 internal data class SparklineFrame(
     val bitmap: Bitmap?,
     val displayedRange: Float,
-    val lookaheadKm: Int,
+    val lookahead: Int,
     val hudEnabled: Boolean,
     // "Climb n/total" heads-up text shown in the strip before a climb's profile reveals.
     val counterText: String? = null,
@@ -53,7 +58,7 @@ internal data class SparklineFrame(
     companion object {
         /** The HUD strip switched off: nothing drawn and no area reserved. */
         val OFF =
-            SparklineFrame(bitmap = null, displayedRange = 0f, lookaheadKm = 0, hudEnabled = false)
+            SparklineFrame(bitmap = null, displayedRange = 0f, lookahead = 0, hudEnabled = false)
     }
 }
 
@@ -108,6 +113,8 @@ internal fun sparklineBitmapFlow(
             .streamGlobalPOIs()
             .onStart { emit(OnGlobalPOIs(emptyList())) }
             .catch { e ->
+                // Untagged, so kept out of a rider's log: a decoding error quotes the event, and
+                // the event carries the saved POIs' names.
                 Timber.e(e, "OnGlobalPOIs stream threw")
                 emit(OnGlobalPOIs(emptyList()))
             }
@@ -124,6 +131,7 @@ internal fun sparklineBitmapFlow(
             configFlow,
             globalPoisFlow,
             rejoin,
+            karooSystem.streamUserProfile(),
         )
         .map { inputs ->
             val followed = inputs.followed
@@ -131,6 +139,7 @@ internal fun sparklineBitmapFlow(
             val zoneConfig = inputs.zoneConfig
             val sparkCfg = inputs.sparkCfg
             val globalPois = inputs.globalPois
+            val lookaheadM = (sparkCfg.lookahead * distanceUnitM(inputs.profile)).toFloat()
             val isNightMode =
                 (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                     Configuration.UI_MODE_NIGHT_YES
@@ -254,8 +263,8 @@ internal fun sparklineBitmapFlow(
                     val decodedPts = decodeGpsPolyline(route.polyline)
                     val routePts = if (route.reversed) decodedPts.asReversed() else decodedPts
                     val routeCum = cumulativeDistancesM(routePts)
-                    cachedGlobalPoiDistances =
-                        globalPois.pois.flatMap { poi ->
+                    val distancesPerPoi =
+                        globalPois.pois.map { poi ->
                             if (poi.distancesAlongRoute.isNotEmpty())
                                 poi.distancesAlongRoute.map { it.toFloat() }
                             else
@@ -268,7 +277,16 @@ internal fun sparklineBitmapFlow(
                                     ?.let { listOf(it.toFloat()) }
                                     .orEmpty()
                         }
+                    cachedGlobalPoiDistances = distancesPerPoi.flatten()
                     cachedGlobalPoiKey = globalKey
+                    if (!isPreview) {
+                        logRouteInputs(
+                            globalKey,
+                            route,
+                            globalPois.pois.size,
+                            distancesPerPoi.count { it.isNotEmpty() },
+                        )
+                    }
                 }
             } else {
                 cachedGlobalPoiDistances = emptyList()
@@ -304,7 +322,7 @@ internal fun sparklineBitmapFlow(
                     palette = zoneConfig.gradePalette,
                     // Sparkline always renders as a fill; use brand colors.
                     readable = false,
-                    lookaheadM = sparkCfg.lookaheadKm * 1000f,
+                    lookaheadM = lookaheadM,
                     climbEdge = climbEdge,
                     descentEdge = descentEdge,
                     displayedRange = range,
@@ -343,7 +361,6 @@ internal fun sparklineBitmapFlow(
                                 visvalingamWhyatt(road.heights, sparkCfg.simplification.minAreaM2)
                             cachedRejoinKey = rejoinKey
                         }
-                        val lookaheadM = sparkCfg.lookaheadKm * 1000f
                         val view =
                             rejoinView(
                                 road.lengthM.toFloat(),
@@ -361,7 +378,7 @@ internal fun sparklineBitmapFlow(
                         )
                     }
                 } catch (e: RuntimeException) {
-                    Timber.w(e, "could not draw the rejoin line")
+                    Timber.tag(LogComponent.ROUTE.key).w(e, "could not draw the rejoin line")
                     null
                 }
             if (rejoinResult?.bitmap != null) {
@@ -369,7 +386,7 @@ internal fun sparklineBitmapFlow(
                 return@map SparklineFrame(
                     bitmap = rejoinResult.bitmap,
                     displayedRange = rejoinRange,
-                    lookaheadKm = sparkCfg.lookaheadKm,
+                    lookahead = sparkCfg.lookahead,
                     hudEnabled = showArea,
                     dotColor = dotColor,
                 )
@@ -392,13 +409,30 @@ internal fun sparklineBitmapFlow(
             SparklineFrame(
                 bitmap = bitmap,
                 displayedRange = ratchetRange,
-                lookaheadKm = sparkCfg.lookaheadKm,
+                lookahead = sparkCfg.lookahead,
                 hudEnabled = showArea,
                 counterText = reveal.counterText,
                 noRoute = followed == null && !isPreview,
                 dotColor = dotColor,
             )
         }
+}
+
+// The route inputs last logged, process-wide: the HUD strip and the Profile field each run the
+// flow, and a route is logged once.
+private val loggedRouteInputs = AtomicReference<Any?>()
+
+/**
+ * Logs a route's inputs once per [key], the key the saved-POI projection is cached on: counts only,
+ * never names or places.
+ */
+private fun logRouteInputs(key: Any, route: FollowedRoute, globalPois: Int, onRoute: Int) {
+    if (loggedRouteInputs.getAndSet(key) == key) return
+    val message =
+        "route length_m=${route.distanceM.roundToLong()} climbs=${route.climbs.size} " +
+            "route_pois=${route.pois.size} global_pois=$globalPois " +
+            "on_route_global_pois=$onRoute"
+    Timber.tag(LogComponent.ROUTE.key).i(message)
 }
 
 internal data class SparklineInputs(
@@ -408,6 +442,7 @@ internal data class SparklineInputs(
     val sparkCfg: SparklineConfig,
     val globalPois: OnGlobalPOIs,
     val rejoin: RejoinRoad?,
+    val profile: UserProfile,
 )
 
 /**
@@ -423,14 +458,16 @@ internal fun sparklineInputs(
     sparkCfg: Flow<SparklineConfig>,
     globalPois: Flow<OnGlobalPOIs>,
     rejoin: Flow<RejoinRoad?>,
+    profile: Flow<UserProfile>,
 ): Flow<SparklineInputs> =
-    combine(followed, distState, zoneConfig, sparkCfg, combine(globalPois, rejoin, ::Pair)) {
-            nav,
-            dist,
-            zone,
-            cfg,
-            (pois, road) ->
-            SparklineInputs(nav, dist, zone, cfg, pois, road)
+    combine(
+            followed,
+            distState,
+            zoneConfig,
+            sparkCfg,
+            combine(globalPois, rejoin, profile, ::Triple),
+        ) { nav, dist, zone, cfg, (pois, road, user) ->
+            SparklineInputs(nav, dist, zone, cfg, pois, road, user)
         }
         .onRenderTick()
 

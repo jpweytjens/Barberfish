@@ -245,9 +245,9 @@ private fun List<Double>.stopAt(skipCount: Int): Double? =
         else -> this[(skipCount - 1).coerceAtMost(lastIndex)]
     }
 
-// The lookaheads a rider can choose, in km: the config picker lists them and a tap on the profile
-// cycles through them in this order.
-val LOOKAHEAD_KM_OPTIONS = listOf(2, 5, 10, 20)
+// The lookaheads a rider can choose, in the rider's distance unit: the same round numbers in km or
+// mi. The config picker lists them and a tap on the profile cycles through them in this order.
+val LOOKAHEAD_OPTIONS = listOf(2, 5, 10, 20)
 
 @Serializable
 data class SparklineConfig(
@@ -255,7 +255,9 @@ data class SparklineConfig(
     // (pre-3.x installs) instead of masking it with a default. Resolve via `hudMode`.
     val mode: SparklineMode? = null,
     @SerialName("enabled") private val legacyEnabled: Boolean? = null,
-    val lookaheadKm: Int = 5,
+    // In the rider's distance unit, km or mi. Stored under its first name, from when it was km
+    // only.
+    @SerialName("lookaheadKm") val lookahead: Int = 5,
     // Legacy band-skip counts, superseded by climbEdge/descentEdge. Nothing writes them since
     // the edge sliders replaced the count selectors; they persist as migration input for stored
     // configs. Read them through `gradeEdges` rather than directly.
@@ -710,6 +712,16 @@ enum class GradeMapWidth(val label: String, val fillDp: Int, val casingDp: Int) 
      */
     val rejoinCasingDp: Int
         get() = if (this == NARROW) fillDp + (MEDIUM.casingDp - MEDIUM.fillDp) else casingDp
+
+    /**
+     * The width drawn at [zoom]. Zoomed out past [WIDE_FROM_ZOOM] the map draws no wide arrows for
+     * a wider band to hide, so every width draws as narrow, chevrons included.
+     */
+    fun atZoom(zoom: Double): GradeMapWidth = if (zoom < WIDE_FROM_ZOOM) NARROW else this
+
+    companion object {
+        const val WIDE_FROM_ZOOM = 15.0
+    }
 }
 
 // --- GradeMapConfig ---
@@ -800,6 +812,32 @@ fun Context.streamKarooFilesConfig(): Flow<KarooFilesConfig> =
 
 suspend fun Context.saveKarooFilesConfig(config: KarooFilesConfig) =
     saveConfig(karooFilesConfigKey, config)
+
+// --- DeveloperConfig ---
+
+// Whether the debug log is kept. On by default; turning it off deletes the log.
+@Serializable data class DeveloperConfig(val logEnabled: Boolean = true)
+
+private val developerConfigKey = stringPreferencesKey("developer_config")
+
+suspend fun Context.saveDeveloperConfig(config: DeveloperConfig) =
+    saveConfig(developerConfigKey, config)
+
+// --- UpdateRecord ---
+
+private val updateRecordKey = stringPreferencesKey("update_record")
+
+fun Context.streamUpdateRecord(): Flow<UpdateRecord> = streamConfig(updateRecordKey, UpdateRecord())
+
+/** Applies [change] to the stored record, on fresh preferences, and returns the result. */
+suspend fun Context.editUpdateRecord(change: (UpdateRecord) -> UpdateRecord): UpdateRecord {
+    var edited = UpdateRecord()
+    dataStore.edit { prefs ->
+        edited = change(prefs.config(updateRecordKey, UpdateRecord()))
+        prefs[updateRecordKey] = json.encodeToString(edited)
+    }
+    return edited
+}
 
 // --- CadenceFieldConfig ---
 
@@ -1035,12 +1073,14 @@ suspend fun Context.saveDataFieldDesignConfig(config: DataFieldDesignConfig) =
  * this once and gets one consistent reading per write, instead of one emission per key. Decoding
  * goes through the same helpers as the per-key streams, so the two cannot drift.
  */
+@Serializable
 data class ConfigSnapshot(
     val hud: HUDSlots,
     val hudSparkline: SparklineConfig,
     val fieldSparkline: SparklineConfig,
     val gradeMap: GradeMapConfig,
     val karooFiles: KarooFilesConfig,
+    val developer: DeveloperConfig,
     val powerField: PowerFieldConfig,
     val hrField: HRFieldConfig,
     val avgHrField: HRFieldConfig,
@@ -1080,6 +1120,7 @@ fun Context.streamConfigSnapshot(): Flow<ConfigSnapshot> =
                 fieldSparkline = prefs.fieldSparklineConfig(),
                 gradeMap = prefs.config(gradeMapConfigKey, GradeMapConfig()),
                 karooFiles = prefs.config(karooFilesConfigKey, KarooFilesConfig()),
+                developer = prefs.config(developerConfigKey, DeveloperConfig()),
                 powerField = prefs.config(powerFieldConfigKey, PowerFieldConfig()),
                 hrField = prefs.config(HRFieldKind.HR.key, HRFieldConfig()),
                 avgHrField = prefs.config(HRFieldKind.AVG.key, HRFieldConfig()),

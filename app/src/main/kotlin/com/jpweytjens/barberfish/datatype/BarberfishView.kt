@@ -63,6 +63,10 @@ private const val HEADER_BAND_MIN_DP = 22f
 // crop it, clipping right-aligned labels on the right.
 private const val HEADER_LABEL_CHROME_DP = 3f
 
+/**
+ * A field's views. [onValueSize] hears the size the value is drawn at, in sp, each render that
+ * draws a single-row value.
+ */
 fun barberfishFieldRemoteViews(
     field: FieldState,
     alignment: ViewConfig.Alignment,
@@ -71,6 +75,7 @@ fun barberfishFieldRemoteViews(
     preview: Boolean,
     opaque: Boolean,
     context: Context,
+    onValueSize: ((sp: Int) -> Unit)? = null,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val paddingHPx = (sizeConfig.paddingH.value * dm.density).toInt()
@@ -88,6 +93,7 @@ fun barberfishFieldRemoteViews(
             sizeConfig,
             paddingHPx,
             context,
+            onValueSize,
         )
 
     // Background colour (zone / threshold / grade coloring in BACKGROUND mode), else the fill
@@ -241,6 +247,7 @@ private fun makeFieldRemoteViews(
     sizeConfig: ViewSizeConfig,
     paddingHPx: Int,
     context: Context,
+    onValueSize: ((sp: Int) -> Unit)?,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val density = dm.density
@@ -321,6 +328,7 @@ private fun makeFieldRemoteViews(
                 row2Icon = if (primaryIsClimb) routeGlyph else arrowGlyph,
             )
         } else {
+            if (field.color !is FieldColor.StreamState) onValueSize?.invoke(fontSp)
             renderValueBitmap(
                 text = valueText,
                 fontSizePx = fontSp * density,
