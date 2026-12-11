@@ -15,6 +15,7 @@ Easier to read:
 
 Fields:
 - Profile and Overview say No route when no route is loaded, where they used to stay blank
+- The profile can show 2 km ahead, next to 5, 10 and 20 km, on the HUD strip and the Profile field alike
 
 Zone colors:
 - Up to nine power or HR zones, the most a Karoo profile holds, are colored. Karoo, Barberfish and HSLuv have a color of their own for each zone, and HSLuv's five HR zones shift a little as a result
