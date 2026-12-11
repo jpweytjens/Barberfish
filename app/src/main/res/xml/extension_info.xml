@@ -10,6 +10,11 @@
         displayName="@string/hud_name"
         description="@string/hud_description"
         graphical="true" />
+    <DataType
+        typeId="hud-narrow"
+        displayName="@string/hud_narrow_name"
+        description="@string/hud_narrow_description"
+        graphical="false" />
     <!-- Power -->
     <DataType
         icon="@drawable/ic_col_power"

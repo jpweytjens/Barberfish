@@ -205,7 +205,11 @@ class MovingFieldsTest {
                 it.copy(slots = HUDSlots(leftSlot = slot, middleSlot = slot, rightSlot = slot))
             }
         }
-        return latest(HUDField(karooSystem, moving).liveFlow(karoo.app).map { it.left.field })
+        return latest(
+            HUDField(karooSystem, moving, HUDField.TYPE_ID).liveFlow(karoo.app).map {
+                it.left.field
+            }
+        )
     }
 
     /** Fails unless every one of [shown] reads [expected], naming each that does not. */

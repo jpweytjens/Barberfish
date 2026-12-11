@@ -76,7 +76,8 @@ import timber.log.Timber
 class HUDField(
     private val karooSystem: KarooSystemService,
     private val moving: Flow<MovingTimeAndDistance?>,
-) : HUDDataType("barberfish", "three-column") {
+    typeId: String,
+) : HUDDataType("barberfish", typeId) {
 
     @OptIn(FlowPreview::class)
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
@@ -459,6 +460,14 @@ class HUDField(
         }
 
     companion object {
+        /** The HUD, graphical: its row is taller than a native one. */
+        const val TYPE_ID = "three-column"
+
+        /** The same HUD, non-graphical: its row is as tall as a native one. */
+        const val NARROW_TYPE_ID = "hud-narrow"
+
+        val TYPE_IDS = setOf(TYPE_ID, NARROW_TYPE_ID)
+
         fun previewStates(
             slots: HUDSlots,
             timeCfg: TimeConfig,
