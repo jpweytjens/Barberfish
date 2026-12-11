@@ -1,10 +1,21 @@
 package com.jpweytjens.barberfish.karoo
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
+import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
+import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
+import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig
 import com.jpweytjens.barberfish.extension.SparklineConfig
+import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.saveRouteRemainingConfig
 import fi.nikosavola.karooext.testing.FakeKarooHost
@@ -17,6 +28,8 @@ import io.hammerhead.karooext.models.OnNavigationState
 import io.hammerhead.karooext.models.StreamState
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -46,6 +59,17 @@ class SparklineFieldTest {
         RobolectricPump.advanceBy(1.seconds)
         host = karoo.host<BarberfishExtension>()
     }
+
+    @After
+    fun forgetTaps() {
+        SparklineTapReceiver.hudTapSignal.value = 0L to 10
+        SparklineTapReceiver.fieldTapSignal.value = 0L to 10
+    }
+
+    private fun View.pill(): Bitmap? =
+        findViewById<ImageView>(R.id.lookahead_pill)
+            ?.takeIf { it.visibility == View.VISIBLE }
+            ?.let { (it.drawable as? BitmapDrawable)?.bitmap }
 
     private fun render(typeId: String) =
         host
@@ -96,6 +120,49 @@ class SparklineFieldTest {
         karoo.awaitValue {
             view.frames.last().inflate(karoo.app, TALL_FIELD_CONFIG).sparklineValue().takeUnless {
                 it.sameAs(climb)
+            }
+        }
+    }
+
+    private fun View.tappable(): Boolean =
+        findViewById<View>(R.id.sparkline_root).hasOnClickListeners()
+
+    @Test
+    fun following_a_route_the_profile_takes_a_tap() {
+        karoo.system.setNavigation(climbRoute().navigating())
+        karoo.system.setDistanceRemaining(4_000.0)
+        assertTrue(render("elevation-sparkline").tappable())
+    }
+
+    @Test
+    fun without_a_route_the_profile_ignores_a_tap() {
+        // A tap here would cycle a lookahead nobody can see, and its pill would cover No route.
+        val view = render("elevation-sparkline")
+        assertEquals("No route", view.findViewById<TextView>(R.id.sparkline_state_tv).text)
+        assertFalse(view.tappable())
+    }
+
+    @Test
+    fun only_a_tap_on_the_field_shows_the_pill_on_the_field() {
+        karoo.system.setNavigation(climbRoute().navigating())
+        karoo.system.setDistanceRemaining(4_000.0)
+        val view = host.startView("elevation-sparkline", TALL_FIELD_CONFIG)
+        view.awaitFrame(20_000)
+
+        // A HUD tap to 20 km, then a field tap to 5 km: the field shows the 5 km pill, so it
+        // listened to its own tap and not the HUD's.
+        SparklineTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
+        SparklineTapReceiver.fieldTapSignal.value = System.currentTimeMillis() to 5
+        RobolectricPump.advanceBy(1.seconds)
+        val density = karoo.app.resources.displayMetrics.density
+        val expected =
+            lookaheadPillBitmap(
+                karoo.app,
+                LookaheadPillSpec("5km", BarberfishYellow.toArgb(), density),
+            )
+        karoo.awaitValue {
+            view.frames.last().inflate(karoo.app, TALL_FIELD_CONFIG).pill()?.takeIf {
+                it.sameAs(expected)
             }
         }
     }
