@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.datatype.shared.MovingState
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
+import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.extension.GradeMapDrawnIdSpans
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.HUDConfig
@@ -19,6 +20,7 @@ import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.dataStore
 import com.jpweytjens.barberfish.extension.loadMovingState
+import com.jpweytjens.barberfish.extension.saveDeveloperConfig
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.saveKarooFilesConfig
 import com.jpweytjens.barberfish.extension.saveMovingState
@@ -61,6 +63,14 @@ class SettingsStoreTest {
     fun clean() = clearBarberfishSettings(ApplicationProvider.getApplicationContext<Application>())
 
     @Test
+    fun the_debug_log_is_on_until_the_rider_turns_it_off() {
+        val app = karoo.app
+        assertTrue(runBlocking { app.streamConfigSnapshot().first() }.developer.logEnabled)
+        runBlocking { app.saveDeveloperConfig(DeveloperConfig(logEnabled = false)) }
+        assertFalse(runBlocking { app.streamConfigSnapshot().first() }.developer.logEnabled)
+    }
+
+    @Test
     fun the_config_snapshot_reflects_a_written_key() {
         val app = karoo.app
         runBlocking {
@@ -79,13 +89,11 @@ class SettingsStoreTest {
     fun the_field_sparkline_forces_its_mode_on() {
         val app = karoo.app
         runBlocking {
-            app.saveFieldSparklineConfig(
-                SparklineConfig(mode = SparklineMode.OFF, lookaheadKm = 20)
-            )
+            app.saveFieldSparklineConfig(SparklineConfig(mode = SparklineMode.OFF, lookahead = 20))
         }
         val config = runBlocking { app.streamFieldSparklineConfig().first() }
         assertEquals(SparklineMode.ON, config.hudMode)
-        assertEquals(20, config.lookaheadKm)
+        assertEquals(20, config.lookahead)
     }
 
     @Test

@@ -22,7 +22,7 @@ class SparklineConfigSerializationTest {
         val legacy = """{"enabled":false,"lookaheadKm":10}"""
         val cfg = json.decodeFromString<SparklineConfig>(legacy)
         assertEquals(SparklineMode.OFF, cfg.hudMode)
-        assertEquals(10, cfg.lookaheadKm)
+        assertEquals(10, cfg.lookahead)
     }
 
     @Test

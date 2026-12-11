@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.map
 class LapPowerField(
     private val karooSystem: KarooSystemService,
     private val isLastLap: Boolean,
-) : BarberfishDataType("barberfish", if (isLastLap) "last-lap-power" else "lap-power") {
+) : BarberfishDataType("barberfish", typeId(isLastLap)) {
 
     private val sdkType =
         if (isLastLap) DataType.Type.AVERAGE_POWER_LAST_LAP else DataType.Type.POWER_LAP
@@ -68,6 +68,8 @@ class LapPowerField(
             }
 
     companion object {
+        fun typeId(isLastLap: Boolean): String = if (isLastLap) "last-lap-power" else "lap-power"
+
         fun toFieldState(
             state: StreamState,
             profile: UserProfile,

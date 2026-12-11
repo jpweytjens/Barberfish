@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.SpanStyle
@@ -93,6 +94,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
+import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
@@ -115,6 +117,7 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.BackButtonTint
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
@@ -141,6 +144,7 @@ import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
 import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
+import com.jpweytjens.barberfish.extension.AvailableVersion
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
@@ -149,6 +153,7 @@ import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
 import com.jpweytjens.barberfish.extension.CadenceThresholdConfig
 import com.jpweytjens.barberfish.extension.ChevronEmphasis
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.EffortFieldConfig
 import com.jpweytjens.barberfish.extension.ElevationSimplification
@@ -191,11 +196,13 @@ import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.applyHUDEdit
 import com.jpweytjens.barberfish.extension.hudScopeFor
 import com.jpweytjens.barberfish.extension.initialHUDSelection
+import com.jpweytjens.barberfish.extension.newerThan
 import com.jpweytjens.barberfish.extension.resolveHUDConfig
 import com.jpweytjens.barberfish.extension.saveAvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.saveAvgSpeedConfig
 import com.jpweytjens.barberfish.extension.saveCadenceFieldConfig
 import com.jpweytjens.barberfish.extension.saveDataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.saveDeveloperConfig
 import com.jpweytjens.barberfish.extension.saveETAConfig
 import com.jpweytjens.barberfish.extension.saveEffortFieldConfig
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
@@ -218,8 +225,10 @@ import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.setCustom
 import com.jpweytjens.barberfish.extension.setHUDCustom
 import com.jpweytjens.barberfish.extension.streamConfigSnapshot
+import com.jpweytjens.barberfish.extension.streamUpdateRecord
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
+import com.jpweytjens.barberfish.log.karooModel
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
@@ -249,7 +258,7 @@ class MainActivity : ComponentActivity() {
                     android.text.Spannable.SPAN_INCLUSIVE_INCLUSIVE,
                 )
             }
-        actionBar?.setIcon(R.drawable.ic_logo_bar)
+        actionBar?.setIcon(R.drawable.action_bar_logo)
         actionBar?.setDisplayShowHomeEnabled(true)
         setContent {
             MaterialTheme(
@@ -280,6 +289,7 @@ class MainActivity : ComponentActivity() {
         var fieldSparklineConfig by remember { mutableStateOf(SparklineConfig()) }
         var gradeMapConfig by remember { mutableStateOf(GradeMapConfig()) }
         var karooFilesConfig by remember { mutableStateOf(KarooFilesConfig()) }
+        var developerConfig by remember { mutableStateOf(DeveloperConfig()) }
         var powerFieldConfig by remember { mutableStateOf(PowerFieldConfig()) }
         var hrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
         var avgHrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
@@ -329,10 +339,12 @@ class MainActivity : ComponentActivity() {
         var hudExpanded by remember { mutableStateOf(false) }
         var mapExpanded by remember { mutableStateOf(false) }
         var karooFilesExpanded by remember { mutableStateOf(false) }
+        var bugReportExpanded by remember { mutableStateOf(false) }
         var etaExpanded by remember { mutableStateOf(false) }
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
         var designExpanded by remember { mutableStateOf(false) }
+        var availableUpdate by remember { mutableStateOf<AvailableVersion?>(null) }
 
         LaunchedEffect(Unit) {
             launch {
@@ -345,6 +357,7 @@ class MainActivity : ComponentActivity() {
                     fieldSparklineConfig = snapshot.fieldSparkline
                     gradeMapConfig = snapshot.gradeMap
                     karooFilesConfig = snapshot.karooFiles
+                    developerConfig = snapshot.developer
                     powerFieldConfig = snapshot.powerField
                     hrFieldConfig = snapshot.hrField
                     avgHrFieldConfig = snapshot.avgHrField
@@ -380,6 +393,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
             launch { karooSystem.streamUserProfile().collect { userProfile = it } }
+            launch {
+                streamUpdateRecord().collect {
+                    availableUpdate = it.newerThan(BuildConfig.VERSION_CODE)
+                }
+            }
         }
 
         val screenshotMode = remember { intent?.getBooleanExtra("screenshot", false) == true }
@@ -396,6 +414,11 @@ class MainActivity : ComponentActivity() {
                             .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    // Left out of screenshots, which must not depend on the published version.
+                    availableUpdate
+                        ?.takeUnless { screenshotMode }
+                        ?.let { UpdateCard(it) { startActivity(storeIntent()) } }
+
                     CollapsibleSection(
                         section = ConfigSection.PALETTES,
                         expanded = palettesExpanded,
@@ -597,7 +620,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("POWER")
                         FieldCard(
                             title = "POWER",
-                            typeId = "power",
+                            typeId = PowerField.TYPE_ID,
                             description = "Current power output",
                             previewFields = powerPreviewStates,
                             colorMode = powerFieldConfig.colorMode,
@@ -629,7 +652,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG POWER",
-                            typeId = "avg-power",
+                            typeId = AvgPowerField.TYPE_ID,
                             description = "Average power with zone coloring.",
                             previewFields = avgPowerPreviewStates,
                             colorMode = avgPowerFieldConfig.colorMode,
@@ -652,7 +675,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "NORMALIZED POWER",
-                            typeId = "np",
+                            typeId = NPField.TYPE_ID,
                             description = "Normalized power with zone coloring.",
                             previewFields = npPreviewStates,
                             colorMode = npFieldConfig.colorMode,
@@ -672,7 +695,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG POWER",
-                            typeId = "lap-power",
+                            typeId = LapPowerField.typeId(isLastLap = false),
                             description = "Average power this lap with zone coloring.",
                             previewFields = lapPowerPreviewStates,
                             colorMode = lapPowerFieldConfig.colorMode,
@@ -699,7 +722,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG POWER",
-                            typeId = "last-lap-power",
+                            typeId = LapPowerField.typeId(isLastLap = true),
                             description = "Average power from the previous lap with zone coloring.",
                             previewFields = lastLapPowerPreviewStates,
                             colorMode = lastLapPowerFieldConfig.colorMode,
@@ -727,7 +750,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "POWER ZONE",
-                            typeId = "power-zone",
+                            typeId = PowerZoneField.TYPE_ID,
                             description = "Current power zone, with zone coloring.",
                             previewFields = powerZonePreviewStates,
                             colorMode = powerZoneFieldConfig.colorMode,
@@ -761,7 +784,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX POWER",
-                            typeId = "max-power",
+                            typeId = MaxPowerField.TYPE_ID,
                             description = "Maximum power reached this ride, with zone coloring.",
                             previewFields = maxPowerPreviewStates,
                             colorMode = maxPowerFieldConfig.colorMode,
@@ -785,7 +808,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("HEART RATE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "HEART RATE",
-                            typeId = "hr",
+                            typeId = HRField.TYPE_ID,
                             description = "Current heart rate",
                             previewFields = hrPreviewStates,
                             colorMode = hrFieldConfig.colorMode,
@@ -808,7 +831,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG HR",
-                            typeId = "avg-hr",
+                            typeId = AvgHRField.TYPE_ID,
                             description = "Average heart rate with zone coloring.",
                             previewFields = avgHrPreviewStates,
                             colorMode = avgHrFieldConfig.colorMode,
@@ -831,7 +854,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG HR",
-                            typeId = "lap-avg-hr",
+                            typeId = LapAvgHRField.TYPE_ID,
                             description = "Average heart rate this lap with zone coloring.",
                             previewFields = lapAvgHrPreviewStates,
                             colorMode = lapAvgHrFieldConfig.colorMode,
@@ -854,7 +877,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG HR",
-                            typeId = "last-lap-avg-hr",
+                            typeId = LastLapAvgHRField.TYPE_ID,
                             description =
                                 "Average heart rate from the previous lap with zone coloring.",
                             previewFields = lastLapAvgHrPreviewStates,
@@ -883,7 +906,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "%MAX HR",
-                            typeId = "hr-percent-max",
+                            typeId = HRMaxPercentField.TYPE_ID,
                             description =
                                 "Current heart rate as a percentage of max HR, with zone coloring.",
                             previewFields = hrMaxPercentPreviewStates,
@@ -908,7 +931,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX HR",
-                            typeId = "max-hr",
+                            typeId = MaxHRField.TYPE_ID,
                             description =
                                 "Maximum heart rate reached this ride, with zone coloring.",
                             previewFields = maxHrPreviewStates,
@@ -930,7 +953,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "HR ZONE",
-                            typeId = "hr-zone",
+                            typeId = HRZoneField.TYPE_ID,
                             description = "Current heart rate zone, with zone coloring.",
                             previewFields = hrZonePreviewStates,
                             colorMode = hrZoneFieldConfig.colorMode,
@@ -964,7 +987,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("SPEED", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "SPEED",
-                            typeId = "speed",
+                            typeId = SpeedField.TYPE_ID,
                             description = "Current speed",
                             previewFields = speedPreviewStates,
                             colorMode = speedFieldConfig.colorMode,
@@ -1013,7 +1036,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG SPEED (TOTAL)",
-                            typeId = "avg-speed-total",
+                            typeId = AvgSpeedField.typeId(includePaused = true),
                             description = "Average speed including paused time.",
                             previewFields = avgTotalPreviewStates,
                             colorMode = avgTotalConfig.colorMode,
@@ -1056,7 +1079,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG SPEED (MOVING)",
-                            typeId = "avg-speed-moving",
+                            typeId = AvgSpeedField.typeId(includePaused = false),
                             description = "Average speed excluding paused time.",
                             previewFields = avgMovingPreviewStates,
                             colorMode = avgMovingConfig.colorMode,
@@ -1091,7 +1114,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CADENCE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "CADENCE",
-                            typeId = "cadence",
+                            typeId = CadenceField.TYPE_ID,
                             description = "Current cadence with threshold coloring.",
                             previewFields = cadencePreviewStates,
                             colorMode = cadenceFieldConfig.colorMode,
@@ -1137,7 +1160,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CLIMBING", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "GRADE",
-                            typeId = "grade",
+                            typeId = GradeField.TYPE_ID,
                             description = "Road gradient with color coding.",
                             previewFields = gradePreviewStates,
                             colorMode = gradeFieldConfig.colorMode,
@@ -1194,7 +1217,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("NAVIGATION", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "RIDE REMAINING",
-                            typeId = "remaining-effort",
+                            typeId = EffortField.TYPE_ID,
                             description = "Distance and ascent remaining, stacked.",
                             previewFields = effortPreviewStates,
                             colorMode = ZoneColorMode.NONE,
@@ -1313,7 +1336,21 @@ class MainActivity : ComponentActivity() {
                             save = saveKarooFiles,
                         )
                     } // end Karoo files
-                    Spacer(modifier = Modifier.height(72.dp))
+                    CollapsibleSection(
+                        section = ConfigSection.BUG_REPORT,
+                        expanded = bugReportExpanded,
+                        onToggle = { bugReportExpanded = !bugReportExpanded },
+                    ) {
+                        BugReportSection(
+                            config = developerConfig,
+                            onUpdate = { updated ->
+                                developerConfig = updated
+                                lifecycleScope.launch { saveDeveloperConfig(updated) }
+                            },
+                            model = { karooModel(karooSystem.hardwareType) },
+                        )
+                    } // end Report a bug
+                    ConfigFooter(screenshotMode)
                 }
                 if (!screenshotMode) {
                     // Hidden in screenshot mode so it never overlaps a field's config in a shot.
@@ -1661,6 +1698,42 @@ internal enum class ConfigSection(
         "Offline maps read from the Karoo",
         R.drawable.ic_section_files,
     ),
+    BUG_REPORT(
+        "Report a bug",
+        "bug-report",
+        "Debug log, kept on this Karoo",
+        R.drawable.ic_section_bug_report,
+    ),
+}
+
+/** Tells the rider a newer version is in their channel; a tap opens the extension store. */
+@Composable
+private fun UpdateCard(version: AvailableVersion, onOpen: () -> Unit) {
+    Column(
+        modifier =
+            Modifier.testTag("bf:update")
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(6.dp))
+                .background(BarberfishYellow)
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            "${stringResource(R.string.extension_name)} ${version.name} is available".uppercase(),
+            color = Color.Black,
+            style =
+                MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+        )
+        Text(
+            "Tap to update in the extension store.",
+            color = Color.Black,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }
 
 @Composable

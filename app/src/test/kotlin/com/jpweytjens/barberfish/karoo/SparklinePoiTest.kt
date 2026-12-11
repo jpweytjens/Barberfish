@@ -13,6 +13,7 @@ import com.jpweytjens.barberfish.extension.RejoinRoad
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.rejoinRoad
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
+import com.jpweytjens.barberfish.log.LogComponent
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.ViewRecorder
 import fi.nikosavola.karooext.testing.inflate
@@ -23,6 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +32,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import timber.log.Timber
 
 /**
  * Saved POIs reach the elevation strip as markers, drawn pixels that are compared across frames.
@@ -174,6 +177,65 @@ class SparklinePoiTest {
         // Back on the route, the same frame, from the projection already made.
         view.stripAfter({ comeBack(listOf(routePoi)) }) { it.sameAs(marked) }
         assertEquals(projections, globalPoiProjections.get())
+    }
+
+    // --- the log ---
+
+    private class Captured : Timber.Tree() {
+        val lines = mutableListOf<String>()
+
+        @Synchronized
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+            if (tag == LogComponent.ROUTE.key) lines += message
+        }
+
+        @Synchronized fun copy() = lines.toList()
+    }
+
+    @Test
+    fun each_routes_inputs_are_logged_once_without_names_or_places() {
+        val captured = Captured()
+        Timber.plant(captured)
+        try {
+            val routePois =
+                (1..4).map {
+                    Symbol.POI(
+                        "route-$it",
+                        RouteFixtures.point(it * 500.0, 0.0).lat,
+                        RouteFixtures.point(it * 500.0, 0.0).lng,
+                        name = "Cafe Anna $it",
+                        distancesAlongRoute = listOf(it * 500.0),
+                    )
+                }
+            // Three beside the route, three 5 km off it.
+            val globalPois =
+                (1..6).map {
+                    val north = if (it <= 3) 100.0 else 5_000.0
+                    val at = RouteFixtures.point(it * 500.0, north)
+                    Symbol.POI("saved-$it", at.lat, at.lng, name = "Home of Bert $it")
+                }
+            karoo.system.setNavigation(navigating(routePois))
+            karoo.system.setGlobalPois(globalPois)
+            host.startView("elevation-sparkline", TALL_FIELD_CONFIG).awaitFrame(15_000)
+            val expected =
+                "route length_m=4000 climbs=0 route_pois=4 global_pois=6 on_route_global_pois=3"
+            karoo.awaitTrue { expected in captured.copy() }
+
+            // The same route and saved POIs again: nothing new.
+            RobolectricPump.advanceBy(1.seconds)
+            karoo.system.setNavigation(navigating(routePois))
+            karoo.system.setGlobalPois(globalPois)
+            RobolectricPump.advanceBy(2.seconds)
+            val lines = captured.copy()
+            assertEquals(1, lines.count { it == expected })
+            for (line in lines) {
+                for (private in listOf("lat", "lon", "lng", "Cafe", "Anna", "Bert", "Test route")) {
+                    assertFalse(line, line.contains(private))
+                }
+            }
+        } finally {
+            Timber.uproot(captured)
+        }
     }
 
     @Test

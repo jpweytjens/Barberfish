@@ -20,6 +20,7 @@ import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import com.jpweytjens.barberfish.extension.movingTimeAndDistanceFlow
 import com.jpweytjens.barberfish.karoo.clearBarberfishSettings
 import com.jpweytjens.barberfish.karoo.startBarberfish
+import com.jpweytjens.barberfish.log.LogComponent
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
 import fi.nikosavola.karooext.testing.robolectric.RobolectricPump
@@ -39,21 +40,39 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
 class MovingTimeAndDistanceFlowTest {
     @get:Rule val karoo = FakeKarooRule()
+
+    /** The ride lines the flow writes to the log. */
+    private class Captured : Timber.Tree() {
+        val lines = mutableListOf<String>()
+
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+            if (tag == LogComponent.RIDE.key) lines += message
+        }
+    }
+
+    private val captured = Captured()
+
+    @Before fun plant() = Timber.plant(captured)
+
+    @After fun uproot() = Timber.uprootAll()
 
     /** Hand-fed inputs to the flow, and what it emitted and tried to save. */
     private class Run(private val scope: TestScope) {
@@ -309,6 +328,33 @@ class MovingTimeAndDistanceFlowTest {
             tick()
             assertEquals(initial.moving, emitted.filterNotNull().first())
         }
+    }
+
+    @Test
+    fun the_restored_state_is_logged() =
+        ride(initial = MovingState(50_400.0, 300.4, 60_000.0, 310.0)) {
+            assertEquals(
+                listOf("restored moving_time_s=50 moving_distance_m=300"),
+                captured.lines.filter { it.startsWith("restored") },
+            )
+        }
+
+    @Test
+    fun no_restored_state_is_logged_as_none() = ride {
+        assertEquals(listOf("restored none"), captured.lines.filter { it.startsWith("restored") })
+    }
+
+    @Test
+    fun the_first_readings_are_logged_once() = ride {
+        recording()
+        read(61_000.0, 308.0)
+        tick()
+        read(62_000.0, 316.0)
+        tick()
+        assertEquals(
+            listOf("first readings recording_time_s=60 distance_m=300"),
+            captured.lines.filter { it.startsWith("first readings") },
+        )
     }
 
     @Test

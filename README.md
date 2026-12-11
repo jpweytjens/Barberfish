@@ -60,6 +60,8 @@ Theme, units, and zones follow your Karoo automatically; Karoo's Data Field Desi
 
 Barberfish asks for one permission, and only if you turn on Offline maps in the Karoo files section: access to photos and media, which is where the Karoo stores its offline maps. Barberfish reads the maps there to [follow the road](docs/grade-map.md#following-the-road) through bends and, off the route, to grade the [way back](docs/grade-map.md#the-way-back-to-the-route) on the grade map and show its terrain on the [Profile](docs/elevation-profile.md#rerouting).
 
+Barberfish keeps a [debug log](docs/debug-log.md) on your Karoo to help fix bugs. It is on by default and never leaves the Karoo unless you export it; turning it off deletes it.
+
 ## Installation
 
 1. On your phone, download the latest [barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk).

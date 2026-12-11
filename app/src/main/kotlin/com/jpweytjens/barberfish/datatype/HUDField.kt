@@ -12,6 +12,7 @@ import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
@@ -86,7 +87,7 @@ class HUDField(
             super.startView(context, config, emitter)
             return
         }
-        logCell(context, config)
+        logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val isNightMode = {
             (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -95,6 +96,7 @@ class HUDField(
         val placeholder = placeholder(context, isNightMode())
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
+        val log = ViewLog(typeId)
         scope.launch {
             val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
             val dm = context.resources.displayMetrics
@@ -137,12 +139,12 @@ class HUDField(
                     val hudState = inputs.hudState
                     val frame = inputs.frame
                     val design = inputs.design
-                    val transitionKm = inputs.transitionKm
+                    val transitionLookahead = inputs.transitionLookahead
                     val isNightMode = inputs.isNightMode
                     val showSparklineArea =
                         frame.hudEnabled &&
                             (frame.bitmap != null ||
-                                transitionKm != null ||
+                                transitionLookahead != null ||
                                 frame.counterText != null)
                     val rv =
                         buildHudRemoteViews(
@@ -150,10 +152,11 @@ class HUDField(
                             design,
                             config,
                             context,
+                            log,
                             sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
                         )
                     when {
-                        transitionKm != null && frame.hudEnabled -> {
+                        transitionLookahead != null && frame.hudEnabled -> {
                             // The new profile shows at once, the pill on top of it.
                             rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
                             rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
@@ -168,7 +171,7 @@ class HUDField(
                                 lookaheadPillBitmap(
                                     context,
                                     LookaheadPillSpec(
-                                        lookaheadText(transitionKm, hudState.profile),
+                                        lookaheadText(transitionLookahead, hudState.profile),
                                         frame.dotColor,
                                         dm.density,
                                     ),
@@ -600,10 +603,10 @@ class HUDField(
             return (0 until n).map { i ->
                 HUDState(
                     columns = slots.columns,
-                    left = SlotState(l[i], slots.leftSlot.colorMode),
-                    middle = SlotState(m[i], slots.middleSlot.colorMode),
-                    right = SlotState(r[i], slots.rightSlot.colorMode),
-                    fourth = SlotState(f[i], slots.fourthSlot.colorMode),
+                    left = SlotState(l[i], slots.leftSlot.colorMode, slots.leftSlot.field),
+                    middle = SlotState(m[i], slots.middleSlot.colorMode, slots.middleSlot.field),
+                    right = SlotState(r[i], slots.rightSlot.colorMode, slots.rightSlot.field),
+                    fourth = SlotState(f[i], slots.fourthSlot.colorMode, slots.fourthSlot.field),
                     profile = profile,
                 )
             }
@@ -629,10 +632,10 @@ internal fun hudStates(
     ) { left, middle, right, fourth ->
         HUDState(
             columns = cfg.columns,
-            left = SlotState(left, cfg.leftSlot.colorMode),
-            middle = SlotState(middle, cfg.middleSlot.colorMode),
-            right = SlotState(right, cfg.rightSlot.colorMode),
-            fourth = SlotState(fourth, cfg.fourthSlot.colorMode),
+            left = SlotState(left, cfg.leftSlot.colorMode, cfg.leftSlot.field),
+            middle = SlotState(middle, cfg.middleSlot.colorMode, cfg.middleSlot.field),
+            right = SlotState(right, cfg.rightSlot.colorMode, cfg.rightSlot.field),
+            fourth = SlotState(fourth, cfg.fourthSlot.colorMode, cfg.fourthSlot.field),
             profile = profile,
         )
     }
@@ -642,7 +645,7 @@ internal data class HUDRenderInputs(
     val frame: SparklineFrame,
     val design: DataFieldDesignConfig,
     val isNightMode: Boolean,
-    val transitionKm: Int? = null,
+    val transitionLookahead: Int? = null,
 )
 
 /**
@@ -665,6 +668,6 @@ internal fun hudRenderInputs(
             .onRenderTick()
             .distinctUntilChanged(),
         transitions,
-    ) { inputs, transitionKm ->
-        inputs.copy(transitionKm = transitionKm)
+    ) { inputs, transitionLookahead ->
+        inputs.copy(transitionLookahead = transitionLookahead)
     }

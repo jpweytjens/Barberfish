@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PowerField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "power") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         combine(
@@ -56,6 +56,8 @@ class PowerField(private val karooSystem: KarooSystemService) :
             }
 
     companion object {
+        const val TYPE_ID = "power"
+
         fun toFieldState(
             state: StreamState,
             smoothing: PowerSmoothingStream,

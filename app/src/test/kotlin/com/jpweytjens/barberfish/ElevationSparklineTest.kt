@@ -12,7 +12,7 @@ import com.jpweytjens.barberfish.datatype.shared.sparklineWindow
 import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradePalette
-import com.jpweytjens.barberfish.extension.LOOKAHEAD_KM_OPTIONS
+import com.jpweytjens.barberfish.extension.LOOKAHEAD_OPTIONS
 import com.jpweytjens.barberfish.extension.SparklineWarp
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
@@ -156,7 +156,7 @@ class ElevationStripTest {
     // --- sparklineWindow ---
 
     // Every user-selectable lookahead (km) and warp setting.
-    private val lookaheadKmOptions = LOOKAHEAD_KM_OPTIONS
+    private val lookaheadKmOptions = LOOKAHEAD_OPTIONS
 
     // Narrowest plausible sparkline cell through a full-width one.
     private val cellWidthsPx = listOf(160, 240, 480)

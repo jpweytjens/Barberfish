@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.datatype.shared.sparklineInputs
 import com.jpweytjens.barberfish.extension.RejoinRoad
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
+import fi.nikosavola.karooext.testing.FakeKarooSystem
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.OnGlobalPOIs
@@ -53,6 +54,7 @@ class SparklineInputsTest {
                     flowOf(SparklineConfig()),
                     flowOf(OnGlobalPOIs(emptyList())),
                     flowOf<RejoinRoad?>(null),
+                    flowOf(FakeKarooSystem.metricProfile()),
                 )
                 .toList()
 

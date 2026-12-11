@@ -18,6 +18,7 @@ Fields:
 - On a one-column page, Barberfish fields take the same height as the Karoo's own, where they used to take more, up to twice as much with two rows. If a page keeps the old heights after the update, restart the Karoo
 - Profile and Overview say No route when no route is loaded, where they used to stay blank
 - The profile can show 2 km ahead, next to 5, 10 and 20 km, on the HUD strip and the Profile field alike
+- With miles as your unit, the lookahead is 2, 5, 10 or 20 mi. It used to be 5, 10 and 20 km rounded down to 3, 6 and 12 mi
 - Tapping the profile shows the new lookahead at once, with its distance in a pill in the colour of the position dot, on the HUD strip and now also the Profile field. The HUD strip used to hide the profile behind the distance for 2 s
 
 Zone colors:
@@ -26,7 +27,7 @@ Zone colors:
 
 Grade map and Overview:
 - Both now follow a route to a dropped pin or POI, as the HUD profile already did
-- The grade map has a Width setting. Narrow is as thin as the Karoo's route line and leaves the arrows to the Karoo, Medium is the width it had, and Wide also covers the larger arrows the Karoo draws just ahead of you. Thanks to alessandrovalenti for the request.
+- The grade map has a Width setting. Narrow is as thin as the Karoo's route line and leaves the arrows to the Karoo, Medium is the width it had, and Wide also covers the larger arrows the Karoo draws just ahead of you. Zoomed out far enough that the Karoo stops drawing those larger arrows, Medium and Wide draw as Narrow. Thanks to alessandrovalenti for the request.
 - The grade map can follow the road through bends and hairpins, where it used to cut the corner. Turn on Offline maps in the new Karoo files section. It uses the offline maps on your Karoo, so Android asks for access to photos and media, which is where those maps are stored
 - Off the route, the way back is colored by grade on the grade map, drawn along the road with a red edge, and the Profile field and the HUD strip show its terrain up to where it meets the route. It needs the Offline maps switch and a downloaded map; without one, the band stays red and the Profile holds its last position
 
@@ -34,6 +35,11 @@ Battery:
 - With the grade map, the HUD's profile strip or the fourth HUD column turned off, Barberfish no longer reads the data behind them
 - Fields redraw only when what they show has changed
 - The grade map does less work per GPS fix on long routes
+
+Debug log:
+- Barberfish keeps a log on your Karoo, so a bug can be reported with the log of the ride where it happened. Nothing leaves the Karoo unless you export it
+- Export it to your phone over Wi-Fi from the new Report a bug section, which also opens a bug report with your Karoo and version filled in. GitHub issues are public, so an attached log is too
+- On by default. Turning it off deletes the log
 
 Fixes:
 - Avg Speed (moving) no longer shows an impossible value, such as 2386 mph, after the Karoo is switched off and on mid-ride. Thanks to bhcohen for the reports.
