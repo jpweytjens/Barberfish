@@ -30,6 +30,11 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
     final override fun previewFlow(context: Context, config: ViewConfig): Flow<HUDState> =
         previewFlow(context)
 
+    override fun placeholder(context: Context, isNightMode: Boolean): RemoteViews =
+        RemoteViews(context.packageName, R.layout.barberfish_hud).apply {
+            setInt(R.id.hud_root, "setBackgroundColor", fieldFillArgb(null, isNightMode, true))
+        }
+
     override fun renderState(
         state: HUDState,
         design: DataFieldDesignConfig,
