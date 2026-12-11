@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.PackageManager
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.BuildConfig
@@ -71,7 +70,6 @@ import com.jpweytjens.barberfish.datatype.shared.polylineAxisProgressM
 import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.selectChevrons
 import com.jpweytjens.barberfish.datatype.shared.whileOn
-import com.jpweytjens.barberfish.screens.OpenStoreActivity
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
@@ -80,7 +78,6 @@ import io.hammerhead.karooext.models.MapEffect
 import io.hammerhead.karooext.models.OnLocationChanged
 import io.hammerhead.karooext.models.OnMapZoomLevel
 import io.hammerhead.karooext.models.StreamState
-import io.hammerhead.karooext.models.SystemNotification
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -239,50 +236,13 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 }
             }
             if (updateJob == null) {
-                updateJob = discoveryScope.launch { checkForUpdate() }
+                updateJob = discoveryScope.launch { checkForUpdate(karooSystem) }
             }
         }
     }
 
     // One update check per service start: the store binds the service at boot.
     private var updateJob: Job? = null
-
-    // Checks the update channel this build polls, the one the Karoo's store reads from our own
-    // manifest, and tells the rider once about each newer version.
-    private suspend fun checkForUpdate() {
-        @Suppress("DEPRECATION") // the flags overload needs API 33; the K3 runs 32
-        val url =
-            packageManager
-                .getApplicationInfo(packageName, PackageManager.GET_META_DATA)
-                .metaData
-                ?.getString("io.hammerhead.karooext.MANIFEST_URL") ?: return
-        // A failed write must not crash the extension, which hosts every field.
-        try {
-            announceUpdate(
-                installedCode = BuildConfig.VERSION_CODE,
-                fetchLatest = { karooSystem.fetch(url)?.let(::parseManifest) },
-                rideStates = karooSystem.streamRideState(),
-                editRecord = { applicationContext.editUpdateRecord(it) },
-                post = ::postUpdateBanner,
-            )
-        } catch (e: IOException) {
-            Timber.w(e, "Could not record the update check")
-        }
-    }
-
-    private fun postUpdateBanner(version: AvailableVersion) {
-        val name = getString(R.string.extension_name)
-        karooSystem.dispatch(
-            SystemNotification(
-                id = "barberfish-update",
-                message = "Version ${version.name} is available. Update in the extension store.",
-                header = name,
-                style = SystemNotification.Style.SETUP,
-                action = "Update",
-                actionIntent = OpenStoreActivity.ACTION,
-            )
-        )
-    }
 
     // Matches the followed route to the road for the grade map. Lives as long as the service,
     // so a map page reopened on the same route keeps the road already matched (a piece takes
