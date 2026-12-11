@@ -58,9 +58,9 @@ class MovingTimeAndDistanceGateTest {
     }
 
     @Test
-    fun the_narrow_hud_with_a_moving_average_slot_turns_it_on() {
+    fun the_compact_hud_with_a_moving_average_slot_turns_it_on() {
         assertTrue(
-            shows(setOf("hud-narrow"), hud = hudWith(HUDSlotField.AvgSpeed(includePaused = false)))
+            shows(setOf("hud-compact"), hud = hudWith(HUDSlotField.AvgSpeed(includePaused = false)))
         )
     }
 

@@ -88,10 +88,10 @@ class HudFieldTest {
     }
 
     @Test
-    fun a_narrow_hud_reports_the_three_slot_layout() {
+    fun a_compact_hud_reports_the_three_slot_layout() {
         runBlocking { saveSharedHUD(distanceSlots(columns = 3)) }
         distance(1_500.0)
-        val frame = host.startView("hud-narrow", TALL_FIELD_CONFIG).awaitDrawnFrame(20_000)
+        val frame = host.startView("hud-compact", TALL_FIELD_CONFIG).awaitDrawnFrame(20_000)
         assertEquals(R.layout.barberfish_hud, frame.layoutId)
     }
 

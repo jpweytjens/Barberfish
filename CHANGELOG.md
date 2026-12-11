@@ -4,7 +4,7 @@
 
 HUD:
 - Each Karoo profile can have its own HUD, so every bike shows the numbers that suit it. Thanks to Theolean for the request.
-- HUD (narrow) is a second HUD in the field list: the same slots and settings in a shorter row, 24 px less on the Karoo 3 map page
+- HUD (compact) is a second HUD in the field list: the same slots and settings in a shorter row, 24 px less on the Karoo 3 map page
 - Less padding above the row of numbers
 - Speed in the HUD can be colored against a target or your average speed, as the Speed field already could
 - Speed and Avg Speed in the HUD let you choose between no color, colored text and a colored fill

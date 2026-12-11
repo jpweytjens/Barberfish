@@ -466,9 +466,9 @@ class HUDField(
         const val TYPE_ID = "three-column"
 
         /** The same HUD, non-graphical: its row is as tall as a native one. */
-        const val NARROW_TYPE_ID = "hud-narrow"
+        const val COMPACT_TYPE_ID = "hud-compact"
 
-        val TYPE_IDS = setOf(TYPE_ID, NARROW_TYPE_ID)
+        val TYPE_IDS = setOf(TYPE_ID, COMPACT_TYPE_ID)
 
         fun previewStates(
             slots: HUDSlots,

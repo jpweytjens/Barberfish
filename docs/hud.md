@@ -4,7 +4,7 @@ The HUD puts three or four fields side by side in one cell, with the [elevation 
 
 On a data page the rows are shorter and the page has room of its own, so turn the strip off there and place the Profile field as a cell of its own instead.
 
-The Karoo's field list has the HUD twice. HUD (narrow) is the same HUD, with the same slots and settings, in the shorter row the Karoo gives its own fields: 24 px less on the Karoo 3 map page. The numbers and the strip keep their size, and only the space between them goes.
+The Karoo's field list has the HUD twice. HUD (compact) is the same HUD, with the same slots and settings, in the shorter row the Karoo gives its own fields: 24 px less on the Karoo 3 map page. The numbers and the strip keep their size, and only the space between them goes.
 
 <table>
   <tr>
