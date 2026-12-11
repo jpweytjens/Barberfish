@@ -426,7 +426,11 @@ class ConfigShotsRenderTest {
                         .padding(top = 8.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                PalettesSectionContent(zoneConfig = houseZones, onUpdate = {})
+                PalettesSectionContent(
+                    zoneConfig = houseZones,
+                    profile = shotProfile,
+                    onUpdate = {},
+                )
             }
         }
         captureTall("palette_config", scrollState)

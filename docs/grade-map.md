@@ -46,7 +46,7 @@ An extension can only draw on top of the Karoo's route line, never in its place,
 | Width | Narrow / Medium / Wide | Narrow is as thin as the Karoo's route line and draws no chevrons: just ahead of you, the Karoo's arrows stick out on both sides. Medium draws its own chevrons and covers most of the Karoo's arrows. Wide covers them fully, at the cost of a wider band. Zoomed out far enough that the Karoo stops drawing its larger arrows, Medium and Wide draw as Narrow, chevrons included. |
 | Chevron spacing | Gradient / Balanced / Changes | Bunch chevrons on the steepest road, where the gradient shifts, or in between. |
 
-Following the road is not set here but with the Offline maps switch in the Karoo files card, also under Map ([Following the road](#following-the-road)).
+Following the road is not set here but with the Offline maps switch in the Karoo files section ([Following the road](#following-the-road)).
 
 ## Following the road
 
@@ -54,7 +54,7 @@ The route line the Karoo hands to an extension has a point every 40 m or so, joi
 
 The road comes from the offline maps on the Karoo, the same ones it navigates with, and is looked up on the device. The band starts on the straight lines and moves onto the road a few seconds later, first around you and then along the rest of the route. Where no offline map is downloaded, or the route leaves the roads the map knows, the band keeps its straight lines for that stretch. Colors, grades and distances are the same either way.
 
-The switch is in the Karoo files card under Map, and it is off by default. Turning it on makes Android ask for access to photos and media. That is the name Android gives to the shared storage where the Karoo keeps its offline maps; Barberfish reads the maps there and nothing else. If you decline, the switch goes back to off. If you decline for good, it stays on and the card says where to allow access in the Karoo's app settings.
+The switch is in the Karoo files section, and it is off by default. Turning it on makes Android ask for access to photos and media. That is the name Android gives to the shared storage where the Karoo keeps its offline maps; Barberfish reads the maps there and nothing else. If you decline, the switch goes back to off. If you decline for good, it stays on and the section says where to allow access in the Karoo's app settings.
 
 ## The way back to the route
 

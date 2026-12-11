@@ -113,5 +113,5 @@ jobs:
           body: ${{ steps.release_notes.outputs.NOTES }}
           files: |
             app/build/outputs/apk/release/barberfish.apk
-            app/src/main/res/drawable/ic_extension.png
+            app/src/stable/res/drawable/ic_extension.png
             app/manifest.json

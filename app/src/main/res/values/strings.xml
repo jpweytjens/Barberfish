@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="extension_name">Barberfish</string>
     <!-- Invisible one-line probe that anchors the value box in the field layouts. -->
     <string name="header_probe" translatable="false">M</string>
     <string name="hud_name">HUD</string>

@@ -47,6 +47,8 @@ internal data class SparklineFrame(
     // No route is being followed. Distinct from a null bitmap, which climbs mode also yields
     // between climbs.
     val noRoute: Boolean = false,
+    // The position dot's colour, for the lookahead pill to wear.
+    val dotColor: Int = BarberfishYellow.toArgb(),
 ) {
     companion object {
         /** The HUD strip switched off: nothing drawn and no area reserved. */
@@ -369,6 +371,7 @@ internal fun sparklineBitmapFlow(
                     displayedRange = rejoinRange,
                     lookaheadKm = sparkCfg.lookaheadKm,
                     hudEnabled = showArea,
+                    dotColor = dotColor,
                 )
             }
             val (bitmap, updatedRange) =
@@ -393,6 +396,7 @@ internal fun sparklineBitmapFlow(
                 hudEnabled = showArea,
                 counterText = reveal.counterText,
                 noRoute = followed == null && !isPreview,
+                dotColor = dotColor,
             )
         }
 }
