@@ -19,7 +19,7 @@ class SparklineTapReceiver : BroadcastReceiver() {
         const val EXTRA_SURFACE = "surface"
         const val SURFACE_HUD = "hud"
         const val SURFACE_FIELD = "field"
-        // Pair<tapTimestamp, nextLookaheadKm>, one per surface, since the HUD strip and the
+        // Pair<tapTimestamp, nextLookahead>, one per surface, since the HUD strip and the
         // Profile field keep separate lookaheads: each announces only its own taps. Timestamp is
         // always unique (ms), preventing MutableStateFlow deduplication.
         val hudTapSignal = MutableStateFlow(0L to 10)
@@ -55,15 +55,15 @@ class SparklineTapReceiver : BroadcastReceiver() {
                 withTimeout(5_000L) {
                     if (isField) {
                         val cfg = context.streamFieldSparklineConfig().first()
-                        val next = nextLookahead(cfg.lookaheadKm)
+                        val next = nextLookahead(cfg.lookahead)
                         fieldTapSignal.value = System.currentTimeMillis() to next
-                        context.saveFieldSparklineConfig(cfg.copy(lookaheadKm = next))
+                        context.saveFieldSparklineConfig(cfg.copy(lookahead = next))
                     } else {
                         // Writes to the HUD the active profile shows: its own while Custom.
                         context.updateActiveHUDConfig { config ->
-                            val next = nextLookahead(config.strip.lookaheadKm)
+                            val next = nextLookahead(config.strip.lookahead)
                             hudTapSignal.value = System.currentTimeMillis() to next
-                            config.copy(strip = config.strip.copy(lookaheadKm = next))
+                            config.copy(strip = config.strip.copy(lookahead = next))
                         }
                     }
                 }
@@ -77,4 +77,4 @@ class SparklineTapReceiver : BroadcastReceiver() {
 
 // A stored value that is not an option has index -1, so it restarts the cycle at the first one.
 internal fun nextLookahead(current: Int): Int =
-    LOOKAHEAD_KM_OPTIONS[(LOOKAHEAD_KM_OPTIONS.indexOf(current) + 1) % LOOKAHEAD_KM_OPTIONS.size]
+    LOOKAHEAD_OPTIONS[(LOOKAHEAD_OPTIONS.indexOf(current) + 1) % LOOKAHEAD_OPTIONS.size]

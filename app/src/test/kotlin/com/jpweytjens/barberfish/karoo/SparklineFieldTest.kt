@@ -166,4 +166,47 @@ class SparklineFieldTest {
             }
         }
     }
+
+    @Test
+    fun an_imperial_rider_reads_the_same_lookahead_in_miles() {
+        karoo.system.setUserProfile(FakeKarooSystem.imperialProfile())
+        karoo.system.setNavigation(climbRoute().navigating())
+        karoo.system.setDistanceRemaining(4_000.0)
+        val view = host.startView("elevation-sparkline", TALL_FIELD_CONFIG)
+        view.awaitFrame(20_000)
+
+        // 5 is 5 mi, not 5 km converted and rounded down to 3 mi.
+        SparklineTapReceiver.fieldTapSignal.value = System.currentTimeMillis() to 5
+        RobolectricPump.advanceBy(1.seconds)
+        val density = karoo.app.resources.displayMetrics.density
+        val expected =
+            lookaheadPillBitmap(
+                karoo.app,
+                LookaheadPillSpec("5mi", BarberfishYellow.toArgb(), density),
+            )
+        karoo.awaitValue {
+            view.frames.last().inflate(karoo.app, TALL_FIELD_CONFIG).pill()?.takeIf {
+                it.sameAs(expected)
+            }
+        }
+    }
+
+    @Test
+    fun switching_to_miles_widens_the_profile_to_the_same_number_of_miles() {
+        karoo.system.setNavigation(climbRoute().navigating())
+        karoo.system.setDistanceRemaining(4_000.0)
+        val view = host.startView("elevation-sparkline", TALL_FIELD_CONFIG)
+        val metric = view.awaitFrame(20_000).inflate(karoo.app, TALL_FIELD_CONFIG).sparklineValue()
+
+        RobolectricPump.advanceBy(3.seconds)
+        karoo.system.setUserProfile(FakeKarooSystem.imperialProfile())
+
+        // The stored lookahead is unchanged; only the unit it is read in is. The strip must redraw
+        // over the longer window.
+        karoo.awaitValue {
+            view.frames.last().inflate(karoo.app, TALL_FIELD_CONFIG).sparklineValue().takeUnless {
+                it.sameAs(metric)
+            }
+        }
+    }
 }

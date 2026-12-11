@@ -16,6 +16,7 @@ Easier to read:
 Fields:
 - Profile and Overview say No route when no route is loaded, where they used to stay blank
 - The profile can show 2 km ahead, next to 5, 10 and 20 km, on the HUD strip and the Profile field alike
+- With miles as your unit, the lookahead is 2, 5, 10 or 20 mi. It used to be 5, 10 and 20 km rounded down to 3, 6 and 12 mi
 - Tapping the profile shows the new lookahead at once, with its distance in a pill in the colour of the position dot, on the HUD strip and now also the Profile field. The HUD strip used to hide the profile behind the distance for 2 s
 
 Zone colors:
