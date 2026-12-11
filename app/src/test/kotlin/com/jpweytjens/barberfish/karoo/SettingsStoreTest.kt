@@ -79,13 +79,11 @@ class SettingsStoreTest {
     fun the_field_sparkline_forces_its_mode_on() {
         val app = karoo.app
         runBlocking {
-            app.saveFieldSparklineConfig(
-                SparklineConfig(mode = SparklineMode.OFF, lookaheadKm = 20)
-            )
+            app.saveFieldSparklineConfig(SparklineConfig(mode = SparklineMode.OFF, lookahead = 20))
         }
         val config = runBlocking { app.streamFieldSparklineConfig().first() }
         assertEquals(SparklineMode.ON, config.hudMode)
-        assertEquals(20, config.lookaheadKm)
+        assertEquals(20, config.lookahead)
     }
 
     @Test

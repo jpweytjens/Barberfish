@@ -17,6 +17,13 @@ private fun roundToHundredths(value: Double): Double =
 private fun roundToTenths(value: Double): Double =
     if (value.isFinite()) (value * 10.0).roundToLong() / 10.0 else value
 
+/** One distance unit in metres, by the rider's unit system: a mile or a kilometre. */
+fun distanceUnitM(profile: UserProfile): Double =
+    when (profile.preferredUnit.distance) {
+        UserProfile.PreferredUnit.UnitType.IMPERIAL -> METERS_PER_MILE
+        else -> METERS_PER_KM
+    }
+
 // The SDK provides UpdateNumericConfig(formatDataTypeId) to auto-format standard
 // numeric fields, but custom Glance views render themselves, so we convert manually.
 // SDK has no .speed sub-property on PreferredUnit; .distance drives the system choice.

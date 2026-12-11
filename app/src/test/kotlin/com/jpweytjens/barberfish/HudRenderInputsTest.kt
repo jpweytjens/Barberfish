@@ -104,7 +104,7 @@ class HudRenderInputsTest {
                 ) {
                     false
                 }
-                .map { testScheduler.currentTime to it.transitionKm }
+                .map { testScheduler.currentTime to it.transitionLookahead }
                 .toList()
 
         assertEquals(listOf(1000L to null, 2500L to 7, 4500L to null), renders)
