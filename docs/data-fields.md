@@ -26,7 +26,7 @@ of its own, as do [Profile and Overview](elevation-profile.md).
   <tbody>
     <tr><th colspan="5" align="center">HUD</th></tr>
     <tr><td>HUD</td><td>per-slot</td><td>per-slot</td><td>per-slot</td><td>per-slot</td></tr>
-    <tr><td>HUD (narrow)</td><td>per-slot</td><td>per-slot</td><td>per-slot</td><td>per-slot</td></tr>
+    <tr><td>HUD (compact)</td><td>per-slot</td><td>per-slot</td><td>per-slot</td><td>per-slot</td></tr>
     <tr><th colspan="5" align="center">Power</th></tr>
     <tr><td>Power</td><td>Zone</td><td></td><td></td><td>Instant / 3s / 5s / 10s / 30s / 20m / 1h</td></tr>
     <tr><td>Avg Power</td><td>Zone</td><td></td><td></td><td></td></tr>

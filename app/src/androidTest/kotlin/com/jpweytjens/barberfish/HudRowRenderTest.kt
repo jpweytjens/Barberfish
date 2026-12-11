@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Renders the HUD and the narrow HUD through their own view start, profile strip included, in the
+ * Renders the HUD and the compact HUD through their own view start, profile strip included, in the
  * cells a K3 gives them on the map page, and writes the pair side by side for adb pull:
  *
  * adb pull /sdcard/Android/data/com.jpweytjens.barberfish/files/hud_rows
@@ -40,7 +40,7 @@ class HudRowRenderTest {
     // Cells logged on a K3 (density 1.875) for one HUD row on the map page, in a ride:
     // graphical 115.2 dp tall, non-graphical 102.4 dp, both 478 px wide and 18 grid rows.
     private val graphical = hudConfig(heightPx = 216)
-    private val narrow = hudConfig(heightPx = 192)
+    private val compact = hudConfig(heightPx = 192)
 
     private fun hudConfig(heightPx: Int) =
         ViewConfig(
@@ -53,7 +53,7 @@ class HudRowRenderTest {
         )
 
     @Test
-    fun theNarrowHudKeepsItsProfileStrip() {
+    fun theCompactHudKeepsItsProfileStrip() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context =
             instrumentation.targetContext.let {
@@ -71,40 +71,40 @@ class HudRowRenderTest {
         assertTrue("Karoo system did not connect", connected.await(15, TimeUnit.SECONDS))
         val moving = MutableStateFlow(null)
         val hud = HUDField(karooSystem, moving, HUDField.TYPE_ID)
-        val narrowHud = HUDField(karooSystem, moving, HUDField.NARROW_TYPE_ID)
+        val compactHud = HUDField(karooSystem, moving, HUDField.COMPACT_TYPE_ID)
 
         val hudFrames = CopyOnWriteArrayList<RemoteViews>()
-        val narrowFrames = CopyOnWriteArrayList<RemoteViews>()
+        val compactFrames = CopyOnWriteArrayList<RemoteViews>()
         val hudEmitter = ViewEmitter(context.packageName, recorder(hudFrames), IgnoredEvents())
-        val narrowEmitter =
-            ViewEmitter(context.packageName, recorder(narrowFrames), IgnoredEvents())
+        val compactEmitter =
+            ViewEmitter(context.packageName, recorder(compactFrames), IgnoredEvents())
         // Started together, the two preview cycles show the same values when captured.
         hud.startView(context, graphical, hudEmitter)
-        narrowHud.startView(context, narrow, narrowEmitter)
+        compactHud.startView(context, compact, compactEmitter)
         // The placeholder goes out at once; the first drawn frame, strip included, about 2.5 s on.
         Thread.sleep(FIRST_FRAME_WAIT_MS)
         hudEmitter.cancel()
-        narrowEmitter.cancel()
+        compactEmitter.cancel()
         assertTrue("HUD drew no frame after its placeholder", hudFrames.size >= 2)
-        assertTrue("Narrow HUD drew no frame after its placeholder", narrowFrames.size >= 2)
+        assertTrue("Compact HUD drew no frame after its placeholder", compactFrames.size >= 2)
 
         lateinit var hudBitmap: Bitmap
-        lateinit var narrowBitmap: Bitmap
+        lateinit var compactBitmap: Bitmap
         instrumentation.runOnMainSync {
             hudBitmap = draw(hudFrames.last(), graphical, context)
-            narrowBitmap = draw(narrowFrames.last(), narrow, context)
+            compactBitmap = draw(compactFrames.last(), compact, context)
         }
         val outDir = File(context.getExternalFilesDir(null), "hud_rows").apply { mkdirs() }
         write(hudBitmap, File(outDir, "hud.png"))
-        write(narrowBitmap, File(outDir, "hud_narrow.png"))
-        write(sideBySide(hudBitmap, narrowBitmap), File(outDir, "hud_vs_narrow.png"))
+        write(compactBitmap, File(outDir, "hud_compact.png"))
+        write(sideBySide(hudBitmap, compactBitmap), File(outDir, "hud_vs_compact.png"))
 
         val stripPx = context.resources.getDimensionPixelSize(R.dimen.hud_sparkline_height)
         val hudStrip = litFraction(hudBitmap, stripPx)
-        val narrowStrip = litFraction(narrowBitmap, stripPx)
+        val compactStrip = litFraction(compactBitmap, stripPx)
         assertTrue(
-            "Narrow HUD strip is $narrowStrip lit against $hudStrip for the HUD",
-            narrowStrip >= hudStrip / 2,
+            "Compact HUD strip is $compactStrip lit against $hudStrip for the HUD",
+            compactStrip >= hudStrip / 2,
         )
     }
 
@@ -170,7 +170,7 @@ class HudRowRenderTest {
         return lit.toFloat() / (stripPx * bitmap.width)
     }
 
-    /** The HUD over the narrow HUD, top-aligned, with a gap, so the row heights compare. */
+    /** The HUD over the compact HUD, top-aligned, with a gap, so the row heights compare. */
     private fun sideBySide(top: Bitmap, bottom: Bitmap): Bitmap =
         Bitmap.createBitmap(
                 maxOf(top.width, bottom.width),

@@ -11,9 +11,9 @@
         description="@string/hud_description"
         graphical="true" />
     <DataType
-        typeId="hud-narrow"
-        displayName="@string/hud_narrow_name"
-        description="@string/hud_narrow_description"
+        typeId="hud-compact"
+        displayName="@string/hud_compact_name"
+        description="@string/hud_compact_description"
         graphical="false" />
     <!-- Power -->
     <DataType

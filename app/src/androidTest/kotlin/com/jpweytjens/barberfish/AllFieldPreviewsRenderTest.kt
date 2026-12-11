@@ -120,11 +120,11 @@ class AllFieldPreviewsRenderTest {
             }
             val design = DataFieldDesignConfig()
             val outDir = File(context.getExternalFilesDir(null), "previews").apply { mkdirs() }
-            // The narrow HUD draws as the HUD does at the same size; only the Karoo gives it a
+            // The compact HUD draws as the HUD does at the same size; only the Karoo gives it a
             // shorter row. One HUD render covers both.
             val types =
                 barberfishDataTypes(karooSystem, MutableStateFlow(null)).filterNot {
-                    it.typeId == HUDField.NARROW_TYPE_ID
+                    it.typeId == HUDField.COMPACT_TYPE_ID
                 }
             // Preview flows cycle through the shared PreviewRide fixture at 1 Hz.
             // Sampling every field at the same cycle position keeps the sheet
