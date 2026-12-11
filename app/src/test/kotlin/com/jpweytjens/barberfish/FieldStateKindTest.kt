@@ -96,7 +96,7 @@ class FieldStateKindTest {
 
     @Test
     fun a_hud_logs_each_slot_on_its_own() {
-        val hud = HUDField(karooSystem, MutableStateFlow(null))
+        val hud = HUDField(karooSystem, MutableStateFlow(null), HUDField.TYPE_ID)
         fun state(second: FieldState) =
             HUDState(
                 columns = 4,
@@ -121,7 +121,7 @@ class FieldStateKindTest {
 
     @Test
     fun a_hud_names_the_field_each_slot_shows() {
-        val hud = HUDField(karooSystem, MutableStateFlow(null))
+        val hud = HUDField(karooSystem, MutableStateFlow(null), HUDField.TYPE_ID)
         fun state(second: HUDSlotField) =
             HUDState(
                 columns = 3,

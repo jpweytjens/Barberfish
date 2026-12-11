@@ -3,11 +3,14 @@ package com.jpweytjens.barberfish.datatype
 import android.content.Context
 import android.content.res.Configuration
 import android.widget.RemoteViews
+import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
+import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
 import com.jpweytjens.barberfish.log.LogComponent
@@ -45,9 +48,15 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
         log: ViewLog,
     ): RemoteViews
 
+    /**
+     * An empty view to show while the first state is not yet ready, or null for none. A field the
+     * Karoo draws its own text under needs one, opaque, to cover that text from the start.
+     */
+    open fun placeholder(context: Context, isNightMode: Boolean): RemoteViews? = null
+
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
         // headerSp omitted here: it depends on DataFieldDesignConfig (label size), which is
-        // combined into the render flow below — logging toViewSizeConfig() with defaults would
+        // combined into the render flow — logging toViewSizeConfig() with defaults would
         // misreport the live header size. See renderState for the design-aware sizing.
         logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
@@ -57,16 +66,24 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
         scope.launch {
             val flow =
                 if (config.preview) previewFlow(context, config) else liveFlow(context, config)
-            renderInputs(flow, context.streamDataFieldDesignConfig()) {
-                    (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                        Configuration.UI_MODE_NIGHT_YES
-                }
-                // Before drawing: the SDK drops an update that comes too soon, and the last one
-                // of a burst must not be the one dropped.
-                .throttleLatest(VIEW_UPDATE_INTERVAL_MS)
-                .collect { (state, design) ->
-                    emitter.updateView(renderState(state, design, config, context, log))
-                }
+            val isNightMode = {
+                (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+            }
+            val placeholder = placeholder(context, isNightMode())
+            val inputs = renderInputs(flow, context.streamDataFieldDesignConfig(), isNightMode)
+            // Before drawing: the SDK drops an update that comes too soon, and the last one of a
+            // burst must not be the one dropped.
+            val paced: Flow<Pair<T, DataFieldDesignConfig>?> =
+                if (placeholder == null) inputs.throttleLatest(VIEW_UPDATE_INTERVAL_MS)
+                else inputs.withPlaceholder(VIEW_UPDATE_INTERVAL_MS)
+            paced.collect { pair ->
+                val rv =
+                    pair?.let { (state, design) ->
+                        renderState(state, design, config, context, log)
+                    } ?: placeholder
+                rv?.let(emitter::updateView)
+            }
         }
     }
 }
@@ -112,6 +129,11 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
     final override fun previewFlow(context: Context, config: ViewConfig): Flow<FieldState> =
         previewFlow(context)
 
+    override fun placeholder(context: Context, isNightMode: Boolean): RemoteViews =
+        RemoteViews(context.packageName, R.layout.barberfish_field).apply {
+            setInt(R.id.field_root, "setBackgroundColor", fieldFillArgb(null, isNightMode, true))
+        }
+
     override fun renderState(
         state: FieldState,
         design: DataFieldDesignConfig,
@@ -128,6 +150,7 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
             colorMode = state.colorMode,
             sizeConfig = sizeConfig,
             preview = config.preview,
+            opaque = true,
             context = context,
             // Previews render sample values, not the ride's.
             onValueSize = if (config.preview) null else log.valueSize()::record,

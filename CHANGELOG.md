@@ -4,6 +4,7 @@
 
 HUD:
 - Each Karoo profile can have its own HUD, so every bike shows the numbers that suit it. Thanks to Theolean for the request.
+- HUD (compact) is a second HUD in the field list: the same slots and settings in a shorter row, 24 px less on the Karoo 3 map page
 - Less padding above the row of numbers
 - Speed in the HUD can be colored against a target or your average speed, as the Speed field already could
 - Speed and Avg Speed in the HUD let you choose between no color, colored text and a colored fill
@@ -14,6 +15,7 @@ Easier to read:
 - HUD labels are larger too
 
 Fields:
+- On a one-column page, Barberfish fields take the same height as the Karoo's own, where they used to take more, up to twice as much with two rows. If a page keeps the old heights after the update, restart the Karoo
 - Profile and Overview say No route when no route is loaded, where they used to stay blank
 - The profile can show 2 km ahead, next to 5, 10 and 20 km, on the HUD strip and the Profile field alike
 - With miles as your unit, the lookahead is 2, 5, 10 or 20 mi. It used to be 5, 10 and 20 km rounded down to 3, 6 and 12 mi

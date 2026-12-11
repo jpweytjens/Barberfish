@@ -121,5 +121,6 @@ fun showsMovingTimeOrDistance(
     return fieldTypeIds.any { it in movingTimeTypeIds } ||
         (SpeedField.TYPE_ID in fieldTypeIds &&
             speed.threshold.source == SpeedThresholdSource.AVG_MOVING) ||
-        (HUDField.TYPE_ID in fieldTypeIds && hudSlots.any { it.readsMovingTimeOrDistance() })
+        (fieldTypeIds.any { it in HUDField.TYPE_IDS } &&
+            hudSlots.any { it.readsMovingTimeOrDistance() })
 }

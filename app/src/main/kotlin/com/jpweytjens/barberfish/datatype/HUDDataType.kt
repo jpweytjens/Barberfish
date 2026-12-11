@@ -1,6 +1,7 @@
 package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.util.TypedValue
 import android.view.View
@@ -8,6 +9,7 @@ import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
+import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
@@ -29,6 +31,9 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
 
     final override fun previewFlow(context: Context, config: ViewConfig): Flow<HUDState> =
         previewFlow(context)
+
+    override fun placeholder(context: Context, isNightMode: Boolean): RemoteViews =
+        RemoteViews(context.packageName, R.layout.barberfish_hud).apply { fillHudRoot(isNightMode) }
 
     override fun renderState(
         state: HUDState,
@@ -69,6 +74,8 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
         val layoutRes =
             if (state.columns == 4) R.layout.barberfish_hud_four else R.layout.barberfish_hud
         val rv = RemoteViews(context.packageName, layoutRes)
+        // The slots stay transparent; the root carries the fill that hides the Karoo's own text.
+        rv.fillHudRoot(context.isNightMode())
         // Padding insets the slot row only, so the sparkline reaches the cell edge.
         // Clip slot row above the sparkline so colored backgrounds don't bleed through
         rv.setViewPadding(
@@ -109,6 +116,7 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     colorMode = slot.colorMode,
                     sizeConfig = sizeConfig,
                     preview = false,
+                    opaque = false,
                     context = context,
                     onValueSize =
                         if (config.preview) null
@@ -119,6 +127,14 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
         return rv
     }
 }
+
+/** Fills the HUD's root with the page colour, which hides the Karoo's own text beneath it. */
+private fun RemoteViews.fillHudRoot(isNightMode: Boolean) =
+    setInt(R.id.hud_root, "setBackgroundColor", fieldFillArgb(null, isNightMode, true))
+
+private fun Context.isNightMode(): Boolean =
+    (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
 
 /**
  * The type id of the data field of its own that shows what this slot field shows, so a HUD slot's

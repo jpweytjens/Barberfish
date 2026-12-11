@@ -10,124 +10,129 @@
         displayName="@string/hud_name"
         description="@string/hud_description"
         graphical="true" />
+    <DataType
+        typeId="hud-compact"
+        displayName="@string/hud_compact_name"
+        description="@string/hud_compact_description"
+        graphical="false" />
     <!-- Power -->
     <DataType
         icon="@drawable/ic_col_power"
         typeId="power"
         displayName="@string/power_name"
         description="@string/power_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_avg_power"
         typeId="avg-power"
         displayName="@string/avg_power_name"
         description="@string/avg_power_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_col_power"
         typeId="np"
         displayName="@string/np_name"
         description="@string/np_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_lap_power"
         typeId="lap-power"
         displayName="@string/lap_power_name"
         description="@string/lap_power_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_last_lap_power"
         typeId="last-lap-power"
         displayName="@string/last_lap_power_name"
         description="@string/last_lap_power_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_col_power"
         typeId="power-zone"
         displayName="@string/power_zone_name"
         description="@string/power_zone_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_col_power"
         typeId="max-power"
         displayName="@string/max_power_name"
         description="@string/max_power_description"
-        graphical="true" />
+        graphical="false" />
     <!-- HR -->
     <DataType
         icon="@drawable/ic_col_hr"
         typeId="hr"
         displayName="@string/hr_name"
         description="@string/hr_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_avg_hr"
         typeId="avg-hr"
         displayName="@string/avg_hr_name"
         description="@string/avg_hr_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_lap"
         typeId="lap-avg-hr"
         displayName="@string/lap_avg_hr_name"
         description="@string/lap_avg_hr_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_last_lap"
         typeId="last-lap-avg-hr"
         displayName="@string/last_lap_avg_hr_name"
         description="@string/last_lap_avg_hr_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_col_hr"
         typeId="hr-percent-max"
         displayName="@string/hr_percent_max_name"
         description="@string/hr_percent_max_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_col_hr"
         typeId="max-hr"
         displayName="@string/max_hr_name"
         description="@string/max_hr_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_col_hr"
         typeId="hr-zone"
         displayName="@string/hr_zone_name"
         description="@string/hr_zone_description"
-        graphical="true" />
+        graphical="false" />
     <!-- Speed -->
     <DataType
         icon="@drawable/ic_speed_average"
         typeId="speed"
         displayName="@string/speed_name"
         description="@string/speed_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_speed_average"
         typeId="avg-speed-total"
         displayName="@string/avg_speed_total_name"
         description="@string/avg_speed_total_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_speed_average"
         typeId="avg-speed-moving"
         displayName="@string/avg_speed_moving_name"
         description="@string/avg_speed_moving_description"
-        graphical="true" />
+        graphical="false" />
     <!-- Other -->
     <DataType
         icon="@drawable/ic_cadence"
         typeId="cadence"
         displayName="@string/cadence_name"
         description="@string/cadence_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_grade"
         typeId="grade"
         displayName="@string/grade_name"
         description="@string/grade_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_grade"
         typeId="elevation-sparkline"
@@ -140,31 +145,31 @@
         typeId="distance"
         displayName="@string/distance_name"
         description="@string/distance_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_col_speed"
         typeId="distance-remaining"
         displayName="@string/distance_remaining_name"
         description="@string/distance_remaining_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_grade"
         typeId="elevation-remaining"
         displayName="@string/elevation_remaining_name"
         description="@string/elevation_remaining_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_grade"
         typeId="descent-remaining"
         displayName="@string/descent_remaining_name"
         description="@string/descent_remaining_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_grade"
         typeId="remaining-effort"
         displayName="@string/remaining_effort_name"
         description="@string/remaining_effort_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_grade"
         typeId="route-remaining"
@@ -177,71 +182,71 @@
         typeId="time-elapsed"
         displayName="@string/time_elapsed_name"
         description="@string/time_elapsed_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_time_to_dest"
         typeId="time-moving"
         displayName="@string/time_moving_name"
         description="@string/time_moving_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_time_to_dest"
         typeId="time-paused"
         displayName="@string/time_paused_name"
         description="@string/time_paused_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_lap"
         typeId="time-lap"
         displayName="@string/time_lap_name"
         description="@string/time_lap_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_last_lap"
         typeId="time-last-lap"
         displayName="@string/time_last_lap_name"
         description="@string/time_last_lap_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_time_to_dest"
         typeId="remaining-ride-time"
         displayName="@string/remaining_ride_time_name"
         description="@string/remaining_ride_time_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_time_to_dest"
         typeId="time-to-destination"
         displayName="@string/time_to_destination_name"
         description="@string/time_to_destination_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_time_to_dest"
         typeId="time-of-arrival"
         displayName="@string/time_of_arrival_name"
         description="@string/time_of_arrival_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_sunrise"
         typeId="time-to-sunrise"
         displayName="@string/time_to_sunrise_name"
         description="@string/time_to_sunrise_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_sunset"
         typeId="time-to-sunset"
         displayName="@string/time_to_sunset_name"
         description="@string/time_to_sunset_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_sunrise"
         typeId="time-to-civil-dawn"
         displayName="@string/time_to_civil_dawn_name"
         description="@string/time_to_civil_dawn_description"
-        graphical="true" />
+        graphical="false" />
     <DataType
         icon="@drawable/ic_sunset"
         typeId="time-to-civil-dusk"
         displayName="@string/time_to_civil_dusk_name"
         description="@string/time_to_civil_dusk_description"
-        graphical="true" />
+        graphical="false" />
 </ExtensionInfo>

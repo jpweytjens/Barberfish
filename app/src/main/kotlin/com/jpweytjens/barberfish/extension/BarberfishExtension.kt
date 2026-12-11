@@ -137,7 +137,8 @@ fun barberfishDataTypes(
     movingTimeAndDistance: StateFlow<MovingTimeAndDistance?>,
 ): List<BarberfishBase<*>> =
     listOf(
-        HUDField(karooSystem, movingTimeAndDistance),
+        HUDField(karooSystem, movingTimeAndDistance, HUDField.TYPE_ID),
+        HUDField(karooSystem, movingTimeAndDistance, HUDField.COMPACT_TYPE_ID),
         // Power
         PowerField(karooSystem),
         AvgPowerField(karooSystem),

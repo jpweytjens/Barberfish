@@ -80,7 +80,7 @@ class LiveFieldStatesTest {
     fun a_searched_sensor_field_swaps_its_message_for_the_first_value() {
         karoo.system.setStreamState(DataType.Type.POWER, StreamState.Searching)
         val view = host.startView("power", FIELD_CONFIG)
-        val searching = view.awaitFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
+        val searching = view.awaitDrawnFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
         assertEquals("Searching…", searching.fieldStateText())
 
         RobolectricPump.advanceBy(1.seconds)
@@ -99,7 +99,7 @@ class LiveFieldStatesTest {
     fun a_route_gated_field_walks_from_no_route_to_a_value() {
         karoo.system.setStreamState(DataType.Type.DISTANCE_TO_DESTINATION, StreamState.NotAvailable)
         val view = host.startView("distance-remaining", FIELD_CONFIG)
-        val noRoute = view.awaitFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
+        val noRoute = view.awaitDrawnFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
         assertEquals("No route", noRoute.fieldStateText())
 
         RobolectricPump.advanceBy(1.seconds)
@@ -121,7 +121,7 @@ class LiveFieldStatesTest {
             dataPoint(DataType.Type.ELAPSED_TIME_LAST_LAP, DataType.Field.ELAPSED_TIME to 90.0)
         )
         val view = host.startView("time-last-lap", FIELD_CONFIG)
-        val first = view.awaitFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
+        val first = view.awaitDrawnFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
         assertEquals("No laps yet", first.fieldStateText())
 
         RobolectricPump.advanceBy(1.seconds)
