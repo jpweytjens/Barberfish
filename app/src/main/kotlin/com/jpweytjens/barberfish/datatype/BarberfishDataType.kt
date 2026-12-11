@@ -50,16 +50,21 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
      */
     open fun placeholder(context: Context, isNightMode: Boolean): RemoteViews? = null
 
-    override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
+    /** Logs the cell the Karoo gives this view, to compare layouts and sizes on a device. */
+    protected fun logCell(context: Context, config: ViewConfig) {
         val density = context.resources.displayMetrics.density
         val cellHeightDp = config.viewSize.second / density
         val cellWidthPx = config.viewSize.first
         // headerSp omitted here: it depends on DataFieldDesignConfig (label size), which is
-        // combined into the render flow below — logging toViewSizeConfig() with defaults would
+        // combined into the render flow — logging toViewSizeConfig() with defaults would
         // misreport the live header size. See renderState for the design-aware sizing.
         Timber.d(
             "density=$density cellH=${cellHeightDp}dp cellW=${cellWidthPx}px textSize=${config.textSize}sp gridSize=${config.gridSize} typeId=$typeId"
         )
+    }
+
+    override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
+        logCell(context, config)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
