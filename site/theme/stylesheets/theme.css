@@ -111,16 +111,17 @@ body { font-family: var(--md-text-font-family); }
   text-align: left; max-width: none; margin: 0; font-style: normal; }
 .md-typeset figure.narrow img { max-width: 15rem; }
 
-/* Home: the zone stripe appears once, under the hero */
+/* Home: the zone stripe appears once, under the hero. With no sidebar on the home page,
+   the column is shifted by the sidebar's width so it starts where every other page's does. */
+@media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-left: 12.5rem; } }
 .bf-hero { display: grid; grid-template-columns: minmax(0, 32rem) auto; gap: 3rem;
   align-items: center; justify-content: space-between; margin-top: 1rem; }
 @media (max-width: 60em) { .bf-hero { grid-template-columns: 1fr; } }
-.bf-hero-icon { width: 64px; }
-.md-typeset .bf-hero h1 { font-size: 2.8em; margin: .2em 0 .3em; }
+.md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
+.md-typeset .bf-title img.bf-hero-icon { height: 1.1em; width: auto; }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
 .bf-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
 .bf-hero-shots { display: grid; grid-template-columns: repeat(2, 13rem); gap: 1.2rem; }
-.bf-hero-shots img:last-child { transform: translateY(2rem); }
 .bf-zones { height: 4px; border-radius: 2px; margin: 3rem 0 1rem;
   background: linear-gradient(90deg,
     var(--bf-z1) 0 14.28%, var(--bf-z2) 0 28.57%, var(--bf-z3) 0 42.85%,
@@ -194,5 +195,5 @@ body { font-family: var(--md-text-font-family); }
   border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
 [data-md-color-scheme="slate"] .karoo { filter: none; }
 .md-typeset .shots { grid-template-columns: repeat(auto-fill, minmax(0, 14rem)) !important; align-items: start; }
-.bf-hero-shots { grid-template-columns: repeat(2, 14rem); }
-.bf-hero-shots .karoo:last-child { transform: translateY(2rem); }
+.bf-hero-shots { grid-template-columns: repeat(2, 12rem); align-items: center; }
+.bf-hero-shots .karoo { --w: 12rem; }
