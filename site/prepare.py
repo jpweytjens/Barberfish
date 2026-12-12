@@ -1,5 +1,6 @@
 """Assemble the site's docs folder from the repo's Markdown, adapting the GitHub-only layout."""
 
+import functools
 import json
 import re
 import shutil
@@ -15,6 +16,8 @@ SKIP = {"superpowers", "architecture.md", "README.md"}
 TABLE = re.compile(r"<table>(.*?)</table>", re.S)
 ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
 CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
+SECTION = re.compile(r"^(?=## )", re.M)
+VERSION = re.compile(r"^## (\d+(?:\.\d+)*)")
 # A list straight after a line of text: GitHub renders it, Python-Markdown wants a blank line.
 LIST_AFTER_TEXT = re.compile(
     r"^((?![ \t]*(?:[-*+]|\d+\.)[ \t]).*\S.*)\n([-*+] |\d+\. )", re.M
@@ -41,6 +44,7 @@ def table_to_grid(match: re.Match) -> str:
     )
 
 
+@functools.cache
 def latest_release() -> str:
     """The tag of the release the download button points at; empty when GitHub is unreachable."""
     try:
@@ -48,6 +52,23 @@ def latest_release() -> str:
             return json.load(response)["tag_name"]
     except OSError:
         return ""
+
+
+def version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
+def published(changelog: str, release: str) -> str:
+    """The changelog without the sections of versions newer than release; all of it if unknown."""
+    if not release:
+        return changelog
+    head, *sections = SECTION.split(changelog)
+    return head + "".join(
+        section
+        for section in sections
+        if not (match := VERSION.match(section))
+        or version_key(match[1]) <= version_key(release)
+    )
 
 
 def home(readme: str) -> str:
@@ -74,7 +95,8 @@ def main() -> None:
         elif src.suffix == ".md":
             (OUT / src.name).write_text(adapt(src.read_text()))
     (OUT / "index.md").write_text(home((REPO / "README.md").read_text()))
-    (OUT / "changelog.md").write_text(adapt((REPO / "CHANGELOG.md").read_text()))
+    changelog = published((REPO / "CHANGELOG.md").read_text(), latest_release())
+    (OUT / "changelog.md").write_text(adapt(changelog))
     shutil.copytree(SITE / "pages", OUT, dirs_exist_ok=True)
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
     shutil.copy(
