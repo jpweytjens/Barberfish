@@ -15,6 +15,15 @@ SKIP = {"superpowers", "architecture.md", "README.md"}
 TABLE = re.compile(r"<table>(.*?)</table>", re.S)
 ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
 CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
+# A list straight after a line of text: GitHub renders it, Python-Markdown wants a blank line.
+LIST_AFTER_TEXT = re.compile(
+    r"^((?![ \t]*(?:[-*+]|\d+\.)[ \t]).*\S.*)\n([-*+] |\d+\. )", re.M
+)
+
+
+def adapt(markdown: str) -> str:
+    """GitHub-flavoured Markdown, adapted for Zensical."""
+    return LIST_AFTER_TEXT.sub(r"\1\n\n\2", TABLE.sub(table_to_grid, markdown))
 
 
 def table_to_grid(match: re.Match) -> str:
@@ -49,10 +58,7 @@ def home(readme: str) -> str:
     )
     hero = (SITE / "hero.html").read_text().replace("{version}", latest_release())
     return (
-        "---\nhide: [navigation, toc]\n---\n\n"
-        + hero
-        + "\n## Highlights"
-        + TABLE.sub(table_to_grid, body)
+        "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n## Highlights" + adapt(body)
     )
 
 
@@ -66,8 +72,9 @@ def main() -> None:
         if src.is_dir():
             shutil.copytree(src, OUT / src.name)
         elif src.suffix == ".md":
-            (OUT / src.name).write_text(TABLE.sub(table_to_grid, src.read_text()))
+            (OUT / src.name).write_text(adapt(src.read_text()))
     (OUT / "index.md").write_text(home((REPO / "README.md").read_text()))
+    (OUT / "changelog.md").write_text(adapt((REPO / "CHANGELOG.md").read_text()))
     shutil.copytree(SITE / "pages", OUT, dirs_exist_ok=True)
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
     shutil.copy(
