@@ -5,7 +5,9 @@ docs_dir = "build/docs"
 site_dir = "build/site"
 repo_url = "https://github.com/jpweytjens/barberfish"
 repo_name = "jpweytjens/barberfish"
+copyright = "Made by Johannes in the Flemish Ardennes · built with <a href=\"https://zensical.org\">Zensical</a>"
 extra_css = ["stylesheets/theme.css"]
+extra_javascript = ["javascripts/pond.js"]
 nav = [
   { "Home" = "index.md" },
   { "Getting started" = "getting-started/index.md" },
@@ -27,11 +29,15 @@ nav = [
   ] },
 ]
 
+[project.extra]
+generator = false
+
 [project.theme]
 language = "en"
 logo = "logo.png"
 favicon = "logo.png"
 font = false
+custom_dir = "overrides"
 features = [
   "navigation.tabs",
   "navigation.indexes",

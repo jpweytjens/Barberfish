@@ -125,3 +125,60 @@ body { font-family: var(--md-text-font-family); }
   background: linear-gradient(90deg,
     var(--bf-z1) 0 14.28%, var(--bf-z2) 0 28.57%, var(--bf-z3) 0 42.85%,
     var(--bf-z4) 0 57.14%, var(--bf-z5) 0 71.42%, var(--bf-z6) 0 85.71%, var(--bf-z7) 0); }
+
+/* The pond: a fin above the footer's waterline. Tap it. */
+.bf-pond { overflow: visible; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.bf-pond svg.bf-water { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 12px; }
+.bf-pond .bf-water path.fill { fill: none; }
+.bf-pond .bf-water path.line { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1; }
+.bf-fish { position: absolute; right: 30%; bottom: -18px; width: 34px; height: 34px; 
+  filter: grayscale(1); opacity: .45; transform: translateY(0);
+  animation: bf-sway 2.4s ease-in-out infinite alternate; }
+.bf-pond.leaping .bf-fish { animation: bf-leap 1.4s linear; filter: none; opacity: 1; }
+.bf-pond .bf-water { z-index: 1; }
+@keyframes bf-sway { from { transform: translate(-4px, 0px) rotate(-3deg); }
+                     to { transform: translate(4px, 0px) rotate(3deg); } }
+@keyframes bf-leap {
+  0%   { transform: translate(0, 0px) rotate(0); filter: grayscale(1); opacity: .45; }
+  15%  { transform: translate(-40px, 16px) rotate(-40deg); filter: none; opacity: 1; }
+  32%  { transform: translate(-28px, -60px) rotate(-22deg); }
+  50%  { transform: translate(0, -106px) rotate(5deg); }
+  68%  { transform: translate(28px, -60px) rotate(32deg); }
+  85%  { transform: translate(40px, 16px) rotate(50deg); filter: none; opacity: 1; }
+  100% { transform: translate(0, 0px) rotate(0); filter: grayscale(1); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .bf-fish, .bf-pond.leaping .bf-fish { animation: none; } }
+
+/* One header row: home, sections, tools. A hairline below, nothing else. */
+.md-tabs { display: none; }
+.bf-header .md-header__inner { gap: 1.6rem; padding: 0 .8rem; height: 3rem; align-items: center; }
+.bf-home { display: flex; align-items: center; gap: .5rem; color: var(--md-default-fg-color) !important;
+  font-weight: 600; font-size: .9rem; text-decoration: none; }
+.bf-home img, .bf-home svg { height: 1.4rem; width: auto; }
+.bf-sections { display: flex; gap: 1.3rem; list-style: none; margin: 0; padding: 0; flex: 1; }
+.bf-sections .md-tabs__item { display: block; height: auto; padding: 0; }
+.bf-sections .md-tabs__link { margin: 0; padding: 0; font-size: .7rem; }
+.bf-tools { display: flex; align-items: center; gap: .2rem; }
+.bf-tools .md-search__inner { width: 10rem; }
+.bf-github { display: flex; align-items: center; gap: .35rem; color: var(--md-default-fg-color--light) !important;
+  font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%;
+  text-decoration: none; margin-left: .6rem; }
+.bf-github:hover { color: var(--md-default-fg-color) !important; }
+.bf-github svg { width: 1rem; height: 1rem; fill: currentColor; }
+@media screen and (max-width: 60em) { .bf-sections, .bf-github span { display: none; } }
+
+/* Less air above the page */
+.md-main__inner { margin-top: .6rem; }
+.md-content__inner { padding-top: .2rem; }
+.md-typeset h1 { margin-top: .4em; margin-bottom: .8em; }
+.md-sidebar { top: 3rem; padding-top: 1.2rem; }
+
+/* Footer bar is the water; the fin pokes above its edge */
+.md-footer-meta { position: relative; background: var(--md-default-fg-color--lightest); overflow: visible; }
+.md-footer-meta__inner { position: relative; z-index: 2; }
+.md-footer-meta .md-copyright { color: var(--md-default-fg-color--light); }
+.md-footer-meta .md-copyright a { color: inherit; }
+.md-footer { overflow: visible; }
+.bf-pond { position: absolute; left: 0; right: 0; top: -160px; height: 166px; z-index: 1;
+  overflow: hidden; pointer-events: none; }
+.bf-pond .bf-fish { pointer-events: auto; }
