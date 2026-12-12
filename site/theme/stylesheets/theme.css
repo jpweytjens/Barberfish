@@ -130,9 +130,10 @@ body { font-family: var(--md-text-font-family); }
 .bf-pond { overflow: visible; cursor: pointer;
   -webkit-tap-highlight-color: transparent; }
 .bf-pond svg.bf-water { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 12px; }
-.bf-pond .bf-water path.fill { fill: none; }
-.bf-pond .bf-water path.line { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1; }
-.bf-fish { position: absolute; right: 30%; bottom: -18px; width: 34px; height: 34px; 
+.bf-pond .bf-water path.fill { fill: var(--md-default-fg-color--lightest); }
+.bf-pond .bf-water path.line { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1;
+  vector-effect: non-scaling-stroke; }
+.bf-fish { position: absolute; right: 30%; bottom: -12px; width: 34px; height: 34px; 
   filter: grayscale(1); opacity: .45; transform: translateY(0);
   animation: bf-sway 2.4s ease-in-out infinite alternate; }
 .bf-pond.leaping .bf-fish { animation: bf-leap 1.4s linear; filter: none; opacity: 1; }
@@ -179,7 +180,7 @@ body { font-family: var(--md-text-font-family); }
 .md-footer-meta .md-copyright { color: var(--md-default-fg-color--light); }
 .md-footer-meta .md-copyright a { color: inherit; }
 .md-footer { overflow: visible; }
-.bf-pond { position: absolute; left: 0; right: 0; top: -160px; height: 166px; z-index: 1;
+.bf-pond { position: absolute; left: 0; right: 0; top: -160px; height: 160px; z-index: 1;
   overflow: hidden; pointer-events: none; }
 .bf-pond .bf-fish { pointer-events: auto; }
 
