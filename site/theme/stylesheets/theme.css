@@ -1,0 +1,127 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wdth,wght@0,85..100,400..600;1,85..100,400..600&display=swap");
+
+/* Barberfish theme. Colour only where it informs: links are OceanBlue because they can be
+   followed, screenshots and palettes carry their own colour, everything else is ink on paper.
+   Page backgrounds match the Karoo's field backgrounds, so screencaps sit flush in either theme.
+   Two weights: 450 to read, 600 to mark structure. APCA Lc noted per text/background pair. */
+
+:root {
+  --bf-z1: #5CBF66; --bf-z2: #9AB70B; --bf-z3: #BCAD0C; --bf-z4: #EB990C;
+  --bf-z5: #EA6607; --bf-z6: #D7040A; --bf-z7: #7404A8;
+  --bf-radius: 8px;
+  --bf-measure: 66ch;
+  --md-text-font: "IBM Plex Sans";
+  --md-text-font-family: "IBM Plex Sans", -apple-system, sans-serif;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #FFFFFF;              /* Karoo light field background */
+  --md-default-fg-color: #1B2D2D;              /* TextDark, Lc 101 */
+  --md-default-fg-color--light: #5E6466;       /* secondary text, Lc 78 */
+  --md-default-fg-color--lighter: #979797;
+  --md-default-fg-color--lightest: #E4E4E4;    /* rules and card borders */
+  --md-primary-fg-color: #FFFFFF;
+  --md-primary-bg-color: #1B2D2D;
+  --md-accent-fg-color: #1B2D2D;
+  --md-typeset-a-color: #2A679A;               /* OceanBlue, Lc 80 */
+  --md-code-bg-color: #F4F4F4;
+}
+
+[data-md-color-scheme="slate"] {
+  --bf-z1: #5CC066; --bf-z2: #B2D40F; --bf-z3: #F5E313; --bf-z4: #EC990C;
+  --bf-z5: #F26A08; --bf-z6: #FE5A5B; --bf-z7: #C06FFE;
+  --md-default-bg-color: #000000;              /* Karoo dark field background */
+  --md-default-fg-color: #EDEDED;              /* Lc 98 */
+  --md-default-fg-color--light: #A8ACAE;       /* Lc 63 */
+  --md-default-fg-color--lighter: #6E6E74;
+  --md-default-fg-color--lightest: #26262A;
+  --md-primary-fg-color: #000000;
+  --md-primary-bg-color: #EDEDED;
+  --md-accent-fg-color: #EDEDED;
+  --md-typeset-a-color: #9CC4E8;               /* OceanBlue lightened, Lc 70 */
+  --md-code-bg-color: #141416;
+  --md-footer-bg-color: #000000;
+  --md-footer-bg-color--dark: #000000;
+}
+
+body { font-family: var(--md-text-font-family); }
+
+/* Type: one family, two weights */
+.md-typeset { font-size: .85rem; line-height: 1.6; font-weight: 450; }
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-typeset h4 {
+  color: var(--md-default-fg-color); font-weight: 600; letter-spacing: -0.01em; }
+.md-typeset h1 { font-size: 2em; }
+.md-typeset h2 { font-size: 1.35em; margin-top: 2em; }
+.md-typeset h3 { font-size: 1.1em; }
+.md-typeset strong { font-weight: 600; }
+.md-typeset a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.md-typeset a:hover { color: var(--md-typeset-a-color); text-decoration-thickness: 2px; }
+
+/* Measure: running text stays near 70 characters a line; figures may go wider */
+.md-content__inner > :is(p, ul, ol, dl, blockquote, .admonition, details, .tabbed-set, h1, h2, h3, h4) {
+  max-width: var(--bf-measure); }
+
+/* Header and tabs: quiet. The current place is ink, the rest is grey; no fills, no underlines */
+.md-header { box-shadow: none; border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+.md-header--shadow { box-shadow: none; }
+.md-tabs { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+.md-header__title, .md-tabs__link, .md-nav__link { font-weight: 450; }
+.md-tabs__link { color: var(--md-default-fg-color--light); opacity: 1; font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; font-weight: 600; }
+.md-tabs__item--active .md-tabs__link { color: var(--md-default-fg-color); }
+.md-tabs__link:hover { color: var(--md-default-fg-color); }
+.md-tabs__item--active::after, .md-tabs__item--active::before,
+.md-tabs__item::after, .md-tabs__item::before { display: none !important; content: none !important; }
+.md-tabs__link, .md-nav__link, .md-header a { text-decoration: none !important; }
+.md-tabs__item--active { border: none !important; box-shadow: none !important; }
+.md-nav__link { color: var(--md-default-fg-color--light); }
+.md-nav__link--active, .md-nav__link--active:hover { color: var(--md-default-fg-color) !important;
+  font-weight: 600; background: none !important; }
+.md-nav__link:hover { color: var(--md-default-fg-color); background: none; }
+.md-search__form { border-radius: var(--bf-radius); }
+
+/* Buttons: ink for the one thing to do, an outline for the alternative */
+.md-typeset .md-button { border-radius: var(--bf-radius); font-weight: 600; text-decoration: none;
+  border: 1px solid var(--md-default-fg-color--lighter); color: var(--md-default-fg-color);
+  background: transparent; padding: .5em 1.3em; }
+.md-typeset .md-button--primary { background: var(--md-default-fg-color);
+  border-color: var(--md-default-fg-color); color: var(--md-default-bg-color); }
+.md-typeset .md-button:hover { border-color: var(--md-default-fg-color); color: var(--md-default-fg-color);
+  background: transparent; }
+.md-typeset .md-button--primary:hover { background: var(--md-default-fg-color); color: var(--md-default-bg-color); opacity: .88; }
+
+/* Cards, after the config screen's section cards */
+.md-typeset .grid.cards > ul > li, .md-typeset .admonition, .md-typeset details {
+  border-radius: var(--bf-radius); background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest); box-shadow: none; }
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--md-default-fg-color--lighter); box-shadow: none; }
+.md-typeset .grid.cards a { color: var(--md-default-fg-color); text-decoration: none; }
+.md-typeset .grid.cards strong { text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; }
+.md-typeset .grid.cards p:last-child { color: var(--md-default-fg-color--light); }
+.md-typeset .grid.cards .twemoji { margin-right: .4em; }
+
+/* Screenshot grids replacing the GitHub <table> layouts */
+.md-typeset .shots { display: grid; gap: 1.2rem; margin: 1.5rem 0; }
+.md-typeset .shots-2 { grid-template-columns: repeat(2, minmax(0, 15rem)); }
+.md-typeset .shots-3 { grid-template-columns: repeat(3, minmax(0, 15rem)); }
+.md-typeset p > img[src*="screenshots/"]:not([src$=".png"]) { max-width: 15rem; }
+@media (max-width: 40em) { .md-typeset .shots { grid-template-columns: 1fr; } }
+.md-typeset figure { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.md-typeset figcaption { font-size: .78rem; color: var(--md-default-fg-color--light);
+  text-align: left; max-width: none; margin: 0; font-style: normal; }
+.md-typeset figure.narrow img { max-width: 15rem; }
+
+/* Home: the zone stripe appears once, under the hero */
+.bf-hero { display: grid; grid-template-columns: minmax(0, 32rem) auto; gap: 3rem;
+  align-items: center; justify-content: space-between; margin-top: 1rem; }
+@media (max-width: 60em) { .bf-hero { grid-template-columns: 1fr; } }
+.bf-hero-icon { width: 64px; }
+.md-typeset .bf-hero h1 { font-size: 2.8em; margin: .2em 0 .3em; }
+.bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
+.bf-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.bf-hero-shots { display: grid; grid-template-columns: repeat(2, 13rem); gap: 1.2rem; }
+.bf-hero-shots img:last-child { transform: translateY(2rem); }
+.bf-zones { height: 4px; border-radius: 2px; margin: 3rem 0 1rem;
+  background: linear-gradient(90deg,
+    var(--bf-z1) 0 14.28%, var(--bf-z2) 0 28.57%, var(--bf-z3) 0 42.85%,
+    var(--bf-z4) 0 57.14%, var(--bf-z5) 0 71.42%, var(--bf-z6) 0 85.71%, var(--bf-z7) 0); }

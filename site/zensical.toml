@@ -1,0 +1,71 @@
+[project]
+site_name = "Barberfish"
+site_url = "https://example.invalid/"
+docs_dir = "build/docs"
+site_dir = "build/site"
+repo_url = "https://github.com/jpweytjens/barberfish"
+repo_name = "jpweytjens/barberfish"
+extra_css = ["stylesheets/theme.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = "getting-started/index.md" },
+  { "How-to" = [
+      "how-to/index.md",
+      { "Data fields" = "data-fields.md" },
+      { "HUD" = "hud.md" },
+      { "Elevation profile" = "elevation-profile.md" },
+      { "Grade map" = "grade-map.md" },
+      { "Match your Karoo" = "matching-karoo.md" },
+      { "Debug log" = "debug-log.md" },
+  ] },
+  { "Gallery" = "gallery.md" },
+  { "Explanation" = [
+      "explanation/index.md",
+      { "Algorithms" = "algorithms.md" },
+      { "Color palettes" = "color-palettes.md" },
+      { "Zone counts" = "zone-counts.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+logo = "logo.png"
+favicon = "logo.png"
+font = false
+features = [
+  "navigation.tabs",
+  "navigation.indexes",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.top",
+  "content.tabs.link",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Light mode"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
