@@ -19,6 +19,7 @@ On your phone, download the latest [barberfish.apk](https://github.com/jpweytjen
 
     Install from a computer following [DC Rainmaker's instructions](https://www.dcrainmaker.com/2021/02/how-to-sideload-android-apps-on-your-hammerhead-karoo-1-karoo-2.html).
 
+{beta}
 ## 3. Add a field to a data page
 
 Add Barberfish fields to a data page like any native field, [from your profile](https://support.hammerhead.io/hc/en-us/articles/25601814671259-Karoo-OS-Customising-Profiles): they are listed under Extensions.
