@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 40 735 1145">
+  <!-- Our own simplified drawing of a Karoo-style body: sides leaning out ~3 degrees toward the
+       foot, a flat top with tight corners, a narrowing foot, two buttons per side seated on the
+       slope. Tones step from edge to glass to suggest depth. -->
+  <defs>
+    <linearGradient id="edge" x1="0" x2="1">
+      <stop offset="0" stop-color="#4a4a4f"/><stop offset=".08" stop-color="#2b2b2f"/>
+      <stop offset=".92" stop-color="#2b2b2f"/><stop offset="1" stop-color="#4a4a4f"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26262a"/><stop offset="1" stop-color="#1c1c1f"/>
+    </linearGradient>
+    <pattern id="ribs" width="6" height="10" patternUnits="userSpaceOnUse">
+      <rect width="6" height="10" fill="#2a2a2e"/><rect y="6" width="6" height="2" fill="#161618"/>
+    </pattern>
+  </defs>
+  <!-- side buttons, tilted to the side's lean and seated on it -->
+  <rect x="122" y="305" width="22" height="210" rx="6" fill="url(#ribs)" transform="rotate(2.95 133 410)"/>
+  <rect x="101" y="705" width="22" height="220" rx="6" fill="url(#ribs)" transform="rotate(2.95 112 815)"/>
+  <rect x="754" y="305" width="22" height="210" rx="6" fill="url(#ribs)" transform="rotate(-2.95 765 410)"/>
+  <rect x="775" y="705" width="22" height="220" rx="6" fill="url(#ribs)" transform="rotate(-2.95 786 815)"/>
+  <!-- shell -->
+  <path d="M146 190 C146 88 172 43 262 43 L628 43 C718 43 752 88 752 190
+           L797 1050 C795 1112 758 1172 696 1172 L202 1172 C140 1172 103 1112 101 1050 Z" fill="url(#edge)"/>
+  <!-- front face -->
+  <path d="M160 196 C160 102 184 57 266 57 L624 57 C706 57 738 102 738 196
+           L781 1050 C779 1104 746 1158 690 1158 L208 1158 C152 1158 119 1104 117 1050 Z" fill="url(#face)"/>
+  <!-- foot band -->
+  <path d="M121 1100 L777 1100 C766 1134 736 1158 690 1158 L208 1158 C162 1158 132 1134 121 1100 Z" fill="#202023"/>
+  <!-- glass edge around the screen -->
+  <rect x="197" y="175" width="509" height="838" rx="26" fill="#0c0c0d"/>
+  <!-- camera dot -->
+  <circle cx="449" cy="116" r="9" fill="#151517"/>
+</svg>
