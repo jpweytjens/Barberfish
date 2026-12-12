@@ -182,3 +182,16 @@ body { font-family: var(--md-text-font-family); }
 .bf-pond { position: absolute; left: 0; right: 0; top: -160px; height: 166px; z-index: 1;
   overflow: hidden; pointer-events: none; }
 .bf-pond .bf-fish { pointer-events: auto; }
+
+/* Karoo body around full screens: our own SVG drawing, the screencap set into its screen.
+   Screen rectangle in the drawing's units: x 205..698, y 183..1005 of a 735 x 1145 view. */
+.karoo { --w: 14rem; position: relative; display: inline-block; width: var(--w);
+  aspect-ratio: 735 / 1145; background: url("../images/karoo.svg") center / contain no-repeat;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
+.md-typeset .karoo img, .bf-hero-shots .karoo img { position: absolute; display: block;
+  left: 17.01%; top: 12.49%; width: 67.07%; max-width: none; height: auto;
+  border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
+[data-md-color-scheme="slate"] .karoo { filter: none; }
+.md-typeset .shots { grid-template-columns: repeat(auto-fill, minmax(0, 14rem)) !important; align-items: start; }
+.bf-hero-shots { grid-template-columns: repeat(2, 14rem); }
+.bf-hero-shots .karoo:last-child { transform: translateY(2rem); }
