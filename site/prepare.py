@@ -2,6 +2,7 @@
 
 import functools
 import json
+import os
 import re
 import shutil
 import urllib.request
@@ -11,6 +12,10 @@ SITE = Path(__file__).parent
 REPO = SITE.parent
 OUT = SITE / "build" / "docs"
 RELEASES = "https://api.github.com/repos/jpweytjens/barberfish/releases/latest"
+BETA_RELEASES = "https://api.github.com/repos/jpweytjens/Betafish/releases/latest"
+BETA_APK = (
+    "https://github.com/jpweytjens/Betafish/releases/latest/download/barberfish.apk"
+)
 SKIP = {"superpowers", "architecture.md", "sdk-findings.md", "README.md"}
 
 TABLE = re.compile(r"<table>(.*?)</table>", re.S)
@@ -44,31 +49,77 @@ def table_to_grid(match: re.Match) -> str:
     )
 
 
-@functools.cache
-def latest_release() -> str:
-    """The tag of the release the download button points at; empty when GitHub is unreachable."""
+def fetch_tag(url: str) -> str:
+    """The tag of the latest release at url; empty when GitHub is unreachable."""
     try:
-        with urllib.request.urlopen(RELEASES, timeout=5) as response:
+        with urllib.request.urlopen(url, timeout=5) as response:
             return json.load(response)["tag_name"]
     except OSError:
         return ""
 
 
+@functools.cache
+def latest_release() -> str:
+    """The stable release the download button points at."""
+    return fetch_tag(RELEASES)
+
+
+@functools.cache
+def latest_beta() -> str:
+    """The Betafish release, only when it is ahead of stable. BETA_RELEASE overrides it, to preview."""
+    beta = os.environ.get("BETA_RELEASE") or fetch_tag(BETA_RELEASES)
+    stable = latest_release()
+    if not beta or not stable or version_key(beta) <= version_key(stable):
+        return ""
+    return beta
+
+
 def version_key(version: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in version.split("."))
+    """5.0.0-beta1 and 5.0 both as (5, 0, 0): the beta suffix and trailing zeros do not count."""
+    parts = [int(part) for part in version.split("-")[0].split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
 
 
-def published(changelog: str, release: str) -> str:
-    """The changelog without the sections of versions newer than release; all of it if unknown."""
+def split_changelog(changelog: str, release: str, beta: str) -> tuple[str, str]:
+    """The released part of the changelog, and the sections only the beta carries.
+
+    All of it counts as released when the release is unknown.
+    """
     if not release:
-        return changelog
+        return changelog, ""
     head, *sections = SECTION.split(changelog)
-    return head + "".join(
-        section
-        for section in sections
-        if not (match := VERSION.match(section))
-        or version_key(match[1]) <= version_key(release)
+    released, coming = [head], []
+    for section in sections:
+        match = VERSION.match(section)
+        if not match or version_key(match[1]) <= version_key(release):
+            released.append(section)
+        elif beta and version_key(match[1]) <= version_key(beta):
+            coming.append(section)
+    return "".join(released), "".join(coming)
+
+
+def betafish(text: str) -> str:
+    """A line marked with the beta fish."""
+    return f'<p class="bf-beta"><img src="../betafish.png" alt=""><span>{text}</span></p>\n'
+
+
+def changelog_page(released: str, coming: str) -> str:
+    """The released history, opening with a pointer to what is coming while a beta is ahead."""
+    if not coming:
+        return released
+    title, _, rest = released.partition("\n")
+    version = VERSION.match(coming)[1]
+    pointer = betafish(f'{version} is in beta. <a href="../coming/">What\'s coming</a>')
+    return f"{title}\n\n{pointer}{rest}"
+
+
+def coming_page(coming: str, beta: str) -> str:
+    intro = betafish(
+        f'These changes are in <a href="{BETA_APK}">Betafish {beta}</a>, the beta of the '
+        "next release. It installs over Barberfish the same way and keeps your settings. "
+        "Betas are less tested, so expect rough edges."
     )
+    return f"# What's coming\n\n{intro}\n{coming}"
 
 
 def home(readme: str) -> str:
@@ -77,9 +128,33 @@ def home(readme: str) -> str:
     body = re.sub(
         r"\]\(app/[^)]*\)", "](https://github.com/jpweytjens/barberfish)", body
     )
-    hero = (SITE / "hero.html").read_text().replace("{version}", latest_release())
+    beta = latest_beta()
+    beta_line = (
+        f'<p class="bf-hero-beta">or try <a href="{BETA_APK}">Betafish {beta}</a>, '
+        f'with <a href="coming/">what\'s coming</a></p>'
+        if beta
+        else ""
+    )
+    hero = (
+        (SITE / "hero.html")
+        .read_text()
+        .replace("{version}", latest_release())
+        .replace("{beta}", beta_line)
+    )
     return (
         "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n## Highlights" + adapt(body)
+    )
+
+
+def beta_aside(beta: str) -> str:
+    if not beta:
+        return ""
+    return (
+        '!!! tip "Want new features early?"\n'
+        f"    [Betafish {beta}]({BETA_APK}) is the beta of the next release. It installs over\n"
+        "    Barberfish the same way, keeps your settings, and updates itself in the Karoo's\n"
+        "    extension manager. Betas are less tested, so expect rough edges.\n"
+        "    [What it brings](../coming.md).\n"
     )
 
 
@@ -95,12 +170,21 @@ def main() -> None:
         elif src.suffix == ".md":
             (OUT / src.name).write_text(adapt(src.read_text()))
     (OUT / "index.md").write_text(home((REPO / "README.md").read_text()))
-    changelog = published((REPO / "CHANGELOG.md").read_text(), latest_release())
-    (OUT / "changelog.md").write_text(adapt(changelog))
+    released, coming = split_changelog(
+        (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
+    )
+    (OUT / "changelog.md").write_text(adapt(changelog_page(released, coming)))
+    if coming:
+        (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
     shutil.copytree(SITE / "pages", OUT, dirs_exist_ok=True)
+    start = OUT / "getting-started" / "index.md"
+    start.write_text(start.read_text().replace("{beta}", beta_aside(latest_beta())))
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
     shutil.copy(
         REPO / "app/src/stable/res/drawable-xxhdpi/ic_logo_bar.png", OUT / "logo.png"
+    )
+    shutil.copy(
+        REPO / "app/src/beta/res/drawable-xxhdpi/ic_logo_bar.png", OUT / "betafish.png"
     )
 
 

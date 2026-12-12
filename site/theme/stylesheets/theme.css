@@ -197,3 +197,9 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .shots { grid-template-columns: repeat(auto-fill, minmax(0, 14rem)) !important; align-items: start; }
 .bf-hero-shots { grid-template-columns: repeat(2, 12rem); align-items: center; }
 .bf-hero-shots .karoo { --w: 12rem; }
+
+/* Betafish: shown only while a beta is ahead of stable. The beta fish marks it; no colour. */
+.md-typeset .bf-beta { display: flex; align-items: center; gap: .6em; margin: -.4em 0 1.2em;
+  color: var(--md-default-fg-color--light); }
+.md-typeset .bf-beta img { height: 2.2em; width: auto; flex: none; }
+.md-typeset .bf-hero-beta { margin-top: .9em; font-size: .9em; color: var(--md-default-fg-color--light); }
