@@ -203,3 +203,12 @@ body { font-family: var(--md-text-font-family); }
   color: var(--md-default-fg-color--light); }
 .md-typeset .bf-beta img { height: 2.2em; width: auto; flex: none; }
 .md-typeset .bf-hero-beta { margin-top: .9em; font-size: .9em; color: var(--md-default-fg-color--light); }
+
+/* Notes and tips: grey cards like the rest, no tinted title bar; the icon stays as a quiet mark */
+.md-typeset .admonition, .md-typeset details { border-width: 1px !important; font-size: .8rem; }
+.md-typeset .admonition-title, .md-typeset summary { background: none !important; font-weight: 600;
+  color: var(--md-default-fg-color); }
+.md-typeset .admonition-title::before, .md-typeset summary::before {
+  background-color: var(--md-default-fg-color--light) !important; }
+.md-typeset .admonition, .md-typeset details { background: var(--md-default-bg-color) !important;
+  border-color: var(--md-default-fg-color--lightest) !important; box-shadow: none !important; }
