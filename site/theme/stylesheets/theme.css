@@ -84,11 +84,11 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .md-button { border-radius: var(--bf-radius); font-weight: 600; text-decoration: none;
   border: 1px solid var(--md-default-fg-color--lighter); color: var(--md-default-fg-color);
   background: transparent; padding: .5em 1.3em; }
-.md-typeset .md-button--primary { background: var(--md-default-fg-color);
-  border-color: var(--md-default-fg-color); color: var(--md-default-bg-color); }
+.md-typeset .md-button--primary { background: #FBE401; border-color: #FBE401;
+  color: #1B2D2D; }                            /* BarberfishYellow, TextDark on it: Lc 84 */
 .md-typeset .md-button:hover { border-color: var(--md-default-fg-color); color: var(--md-default-fg-color);
   background: transparent; }
-.md-typeset .md-button--primary:hover { background: var(--md-default-fg-color); color: var(--md-default-bg-color); opacity: .88; }
+.md-typeset .md-button--primary:hover { background: #FBE401; border-color: #1B2D2D; color: #1B2D2D; }
 
 /* Cards, after the config screen's section cards */
 .md-typeset .grid.cards > ul > li, .md-typeset .admonition, .md-typeset details {

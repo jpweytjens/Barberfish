@@ -1,12 +1,15 @@
 """Assemble the site's docs folder from the repo's Markdown, adapting the GitHub-only layout."""
 
+import json
 import re
 import shutil
+import urllib.request
 from pathlib import Path
 
 SITE = Path(__file__).parent
 REPO = SITE.parent
 OUT = SITE / "build" / "docs"
+RELEASES = "https://api.github.com/repos/jpweytjens/barberfish/releases/latest"
 SKIP = {"superpowers", "architecture.md", "README.md"}
 
 TABLE = re.compile(r"<table>(.*?)</table>", re.S)
@@ -29,13 +32,22 @@ def table_to_grid(match: re.Match) -> str:
     )
 
 
+def latest_release() -> str:
+    """The tag of the release the download button points at; empty when GitHub is unreachable."""
+    try:
+        with urllib.request.urlopen(RELEASES, timeout=5) as response:
+            return json.load(response)["tag_name"]
+    except OSError:
+        return ""
+
+
 def home(readme: str) -> str:
     body = readme.split("## Highlights", 1)[1].split("## Credits", 1)[0]
     body = body.replace("docs/", "").replace("(README.md)", "(how-to/index.md)")
     body = re.sub(
         r"\]\(app/[^)]*\)", "](https://github.com/jpweytjens/barberfish)", body
     )
-    hero = (SITE / "hero.html").read_text()
+    hero = (SITE / "hero.html").read_text().replace("{version}", latest_release())
     return (
         "---\nhide: [navigation, toc]\n---\n\n"
         + hero
