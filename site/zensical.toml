@@ -27,6 +27,7 @@ nav = [
       { "Color palettes" = "color-palettes.md" },
       { "Zone counts" = "zone-counts.md" },
   ] },
+  { "Changelog" = "changelog.md" },
 ]
 
 [project.extra]
