@@ -1,4 +1,4 @@
-# How the colors are tuned
+# Color tuning
 
 Why the palettes look the way they do: how three of them are built for reading at speed, and how Text and Fill mode keep any palette legible on either Karoo theme. [Color palettes](color-palettes.md) shows every palette.
 

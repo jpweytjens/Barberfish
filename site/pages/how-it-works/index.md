@@ -8,7 +8,7 @@ Why Barberfish draws what it draws: the estimators behind grade and ETA, how the
 
     The grade and ETA estimators explained.
 
--   :barberfish-section-palette: **[How the colors are tuned](../color-tuning.md)**
+-   :barberfish-section-palette: **[Color tuning](../color-tuning.md)**
 
     Palettes built for reading at speed, and the contrast tuning behind Text and Fill mode.
 
