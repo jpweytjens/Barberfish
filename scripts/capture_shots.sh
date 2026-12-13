@@ -101,33 +101,12 @@ unpin_grade() { config_set grade_pin scripts/fixtures/grade_pin_off.json; }
 
 # ---- ride-replay control (it.gangitano.karooridereplay) ----------------------
 RR=it.gangitano.karooridereplay/.MainActivity
+# ride-replay's adb interface (a receiver it registers at runtime; adb's shell user may send to it):
+# LOAD --es file <path under /sdcard>, PLAY, PAUSE, SEEK --es seconds <s>, SPEED --es multiplier
+# <x>, STATUS (replies "state=... elapsed=<s> total=<s> ..."). Seconds run on the FIT's own clock.
+replay_cmd() { A shell am broadcast -a "it.gangitano.karooridereplay.$1" "${@:2}" | tail -1; }
+replay_elapsed() { replay_cmd STATUS | sed -n 's/.*elapsed=\([0-9]*\).*/\1/p'; }
 replay_open() { A shell am start -n "$RR" >/dev/null 2>&1; settle 2; wake; }
-replay_load() { # open replay, pick the starred ride, start playback
-    replay_open
-    dump
-    if ui has text "SELECT RIDE" >/dev/null 2>&1; then
-        # Tranquilo is starred, so it is the first row, but the list keeps its last scroll
-        # position and a row carries a date and no name. Fling up until the list stops moving,
-        # then tap the first row.
-        local i j now prev=""
-        for i in $(seq 1 20); do
-            for j in 1 2 3 4 5; do A shell input swipe $((W/2)) 200 $((W/2)) 780 150; done
-            settle 1; dump
-            now=$(cksum < "$UI")
-            [[ "$now" == "$prev" ]] && break
-            prev=$now
-        done
-        tap_xy $((W/2)) 200; settle 2
-        dump
-        if ui has text "SELECT RIDE" >/dev/null 2>&1; then
-            echo "  ! no ride opened from the replay list" >&2; return 1
-        fi
-    fi
-    dump
-    # `if`, not `&&`: a false check as a function's last command is its exit status, and under
-    # `set -e` that ends the run (seen when the replay was already playing).
-    if ui has text "Play" >/dev/null 2>&1; then tap text "Play"; settle 2; fi
-}
 replay_pause() {
     replay_open; dump
     if ui has text "Pause" >/dev/null 2>&1; then tap text "Pause"; settle 1; fi
@@ -189,7 +168,7 @@ ride_load_route() { # ride_load_route <route name> — control center -> ADD Rou
     cc_ride_panel || return 1
     tap_xy 239 184; settle 3            # ADD Route tile
     tap_xy 37 89; settle 2              # search (the full list is too long to scroll through)
-    A shell input text "$1"; settle 2
+    A shell input text "${1// /%s}"; settle 2   # input text ends at a space; %s types one
     tap_xy 443 747; settle 3            # keyboard search key
     # Open the first result by position: in a dump the route name matches the search box first,
     # and tapping that only reopens the keyboard. The detail screen confirms it is the right route.
@@ -282,16 +261,44 @@ config_snapshot() { # snapshot the config the shots change, so session_end can r
     SESSION_UP=1
     set_zone scripts/fixtures/zone/barberfish.json   # house palettes unless a shot sets others
 }
+# Two kinds of ride session, each a replay from its start with the matching route loaded once the
+# ride runs. Tranquilo: the whole ride. Hero: 11 km of a ride from 95 s before the foot of
+# the Molenberg (scripts/fixtures/molenberg.fit, pushed to the K3's Download folder), with the
+# route made from the same points (molenberg.gpx). A ride started partway along a route stays a
+# free ride (K3, 2026-12-13), so the hero gets a route of its own that starts where its ride does.
+TRANQUILO_FIT=FitFiles/tranquilo_full.fit
+HERO_FIT=Download/molenberg.fit
+HERO_ROUTE=Molenberg   # one word: the route search finds nothing for a name with spaces
+SESSION_KIND=tranquilo
+session_kind() { if [[ $1 == hud_sparkline ]]; then echo hero; else echo tranquilo; fi; }
 session_start() {
     (( RIDE_UP )) && return 0
     if ride_running; then
         echo "  ! a ride is already running; end it on the device first" >&2; return 1
     fi
     config_snapshot
-    replay_load
-    ride_start
-    RIDE_UP=1
-    ride_load_route Tranquilo
+    # A fresh ride app: it keeps every ride screen a day/night switch replaces, about 9 MB each,
+    # and runs out of memory after about five (K3, 2026-12-13). Safe only with no ride running.
+    A shell am force-stop io.hammerhead.rideapp >/dev/null 2>&1
+    A shell input keyevent KEYCODE_HOME; settle 5
+    replay_cmd PAUSE >/dev/null
+    if [[ $SESSION_KIND == hero ]]; then
+        A push scripts/fixtures/molenberg.fit "/sdcard/$HERO_FIT" >/dev/null
+        replay_cmd LOAD --es file "$HERO_FIT" >/dev/null
+    else
+        replay_cmd LOAD --es file "$TRANQUILO_FIT" >/dev/null
+    fi
+    settle 2
+    if [[ $SESSION_KIND == hero ]]; then
+        # The shot comes 95 s into this replay: play only once the ride follows the route.
+        ride_start; RIDE_UP=1
+        ride_load_route "$HERO_ROUTE"
+        replay_cmd PLAY >/dev/null
+    else
+        replay_cmd PLAY >/dev/null; settle 2
+        ride_start; RIDE_UP=1
+        ride_load_route Tranquilo
+    fi
     check_sensors
 }
 session_end() { # restore the config first: it is the part a half-finished run must not lose
@@ -385,9 +392,12 @@ shot_hud_sparkline() { # page 1: map + 3-col HUD + elevation profile strip (READ
     set_hud scripts/fixtures/hud/hud_sparkline.json
     place_hero; cap_as hud_sparkline
 }
-place_hero() { # minute 31 of the replay: a hairpin on the climb, so the band and the profile both show it
-    replay_seek 0.236; settle 20
-    goto_map_page; settle_drawer
+HERO_AT_S=95   # the replay second shot (molenberg.fit): just past the crossing at the foot of the Molenberg
+place_hero() { # the map page once the replay reaches HERO_AT_S; no seek, which would lose the route
+    goto_map_page
+    local t
+    for (( t=0; t<180; t++ )); do (( $(replay_elapsed) >= HERO_AT_S )) && return 0; settle 1; done
+    echo "  ! replay never reached ${HERO_AT_S}s" >&2; return 1
 }
 
 shot_palettes() { # page 1: the hud_sparkline layout under two non-house palette pairs
@@ -523,11 +533,18 @@ for s in "${targets[@]}"; do needs_session "$s" || run_shot "$s"; done
 if needs_session "${targets[@]}"; then
     save_theme
     for MODE in night day; do
-        echo "ride session, $MODE"
         set_theme $MODE
-        session_start
-        for s in "${targets[@]}"; do needs_session "$s" && run_shot "$s"; done
-        session_end
+        for SESSION_KIND in tranquilo hero; do
+            todo=()
+            for s in "${targets[@]}"; do
+                needs_session "$s" && [[ $(session_kind "$s") == "$SESSION_KIND" ]] && todo+=("$s")
+            done
+            (( ${#todo[@]} )) || continue
+            echo "ride session, $SESSION_KIND, $MODE"
+            session_start
+            for s in "${todo[@]}"; do run_shot "$s"; done
+            session_end
+        done
     done
     restore_theme
 fi
