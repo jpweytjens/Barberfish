@@ -6,7 +6,7 @@ From the download to a first Barberfish field on a ride page, in about ten minut
 
 === "Karoo 3"
 
-    Needs the Companion app paired with the Karoo, the Karoo on Wi-Fi, and Karoo software 1.538.2049 or later.
+    Needs the Companion app paired with the Karoo, the Karoo on Wi-Fi, and [Karoo software 1.538.2049](https://shop.sram.com/blogs/change-logs/karoo-software-build-version-1-538-2049) (January 2025) or later.
 
     1. On your phone, long-press [barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk) and share it to the Companion app.
     2. On the Karoo, tap Install.
