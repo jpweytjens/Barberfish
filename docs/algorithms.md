@@ -21,9 +21,9 @@ Barometric elevation wanders a few tenths of a metre around the road, and the Ka
   </tr>
   <tr>
     <th>Grade</th>
-    <td align="center"><img src="screenshots/grade_searching.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></td>
-    <td align="center"><img src="screenshots/grade_color.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></td>
-    <td align="center"><img src="screenshots/grade_stale.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_searching_night.jpg"><img src="screenshots/grade_searching_day.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_color_night.jpg"><img src="screenshots/grade_color_day.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_stale_night.jpg"><img src="screenshots/grade_stale_day.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></picture></td>
   </tr>
 </table>
 
@@ -56,15 +56,15 @@ The Overview at Off, Medium and Max:
 <table>
   <tr>
     <th>Off</th>
-    <td align="center"><img src="screenshots/overview_off.jpg" alt="Overview field at double width with Simplification Off: every point of the route, position dot at 45 percent"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/overview_off_night.jpg"><img src="screenshots/overview_off_day.jpg" alt="Overview field at double width with Simplification Off: every point of the route, position dot at 45 percent"></picture></td>
   </tr>
   <tr>
     <th>Medium</th>
-    <td align="center"><img src="screenshots/overview_medium.jpg" alt="Overview field at double width with Simplification Medium: the default trim, small wiggles gone, position dot at 45 percent"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/overview_medium_night.jpg"><img src="screenshots/overview_medium_day.jpg" alt="Overview field at double width with Simplification Medium: the default trim, small wiggles gone, position dot at 45 percent"></picture></td>
   </tr>
   <tr>
     <th>Max</th>
-    <td align="center"><img src="screenshots/overview_max.jpg" alt="Overview field at double width with Simplification Max: only the broad shape left, position dot at 45 percent"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/overview_max_night.jpg"><img src="screenshots/overview_max_day.jpg" alt="Overview field at double width with Simplification Max: only the broad shape left, position dot at 45 percent"></picture></td>
   </tr>
 </table>
 

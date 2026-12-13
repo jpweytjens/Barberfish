@@ -10,8 +10,8 @@ The [HUD](hud.md) and the [elevation profile](elevation-profile.md) each have a 
     <td align="center">HUD config: the preview follows every setting</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="screenshots/hud_sparkline.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></td>
-    <td align="center" valign="top"><img src="screenshots/hud_config.jpg" alt="HUD config screen with a 4-column preview, the Power column selected, and its data field, smoothing, and zone color options below"></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_config_night.jpg"><img src="screenshots/hud_config_day.jpg" alt="HUD config screen with a 4-column preview, the Power column selected, and its data field, smoothing, and zone color options below"></picture></td>
   </tr>
 </table>
 
@@ -25,8 +25,8 @@ The profile stays hidden until a climb nears, flags it with a heads-up counter (
     <td align="center">Climbs mode frames the climb foot to summit</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/climbs_counter.jpg" alt="Climbs mode heads-up showing the next climb on the route"></td>
-    <td align="center"><img src="screenshots/climbs_profile.jpg" alt="Climbs mode profile framing a climb foot to summit with the position dot partway up"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_counter_night.jpg"><img src="screenshots/climbs_counter_day.jpg" alt="Climbs mode heads-up showing the next climb on the route"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_profile_night.jpg"><img src="screenshots/climbs_profile_day.jpg" alt="Climbs mode profile framing a climb foot to summit with the position dot partway up"></picture></td>
   </tr>
 </table>
 
@@ -43,9 +43,9 @@ Grade colors its cell by the gradient palette, searches until it has 30 m of roa
   </tr>
   <tr>
     <th>Grade</th>
-    <td align="center"><img src="screenshots/grade_searching.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></td>
-    <td align="center"><img src="screenshots/grade_color.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></td>
-    <td align="center"><img src="screenshots/grade_stale.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_searching_night.jpg"><img src="screenshots/grade_searching_day.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_color_night.jpg"><img src="screenshots/grade_color_day.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_stale_night.jpg"><img src="screenshots/grade_stale_day.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></picture></td>
   </tr>
 </table>
 
@@ -59,8 +59,8 @@ The grade palette and the power and HR palettes are picked separately, and each 
     <td align="center">Garmin grade, Intervals.icu zones in Fill mode</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/palette_turbo_wahoo.jpg" alt="Map page on a switchback climb, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></td>
-    <td align="center"><img src="screenshots/palette_garmin_intervals.jpg" alt="Map page on a switchback climb, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_turbo_wahoo_night.jpg"><img src="screenshots/palette_turbo_wahoo_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_garmin_intervals_night.jpg"><img src="screenshots/palette_garmin_intervals_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></picture></td>
   </tr>
 </table>
 
@@ -74,8 +74,8 @@ Light and dark mode are both supported, with [each palette tuned per theme](colo
     <td align="center">Karoo native fields beside their Barberfish counterparts</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/light_mode.jpg" alt="Light mode data page with the HUD, Overview, Ride Remaining, HR Zone and Grade"></td>
-    <td align="center"><img src="screenshots/karoo_vs_barberfish.jpg" alt="Karoo native fields next to Barberfish equivalents on a 5-row data page"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/route_fields_night.jpg"><img src="screenshots/route_fields_day.jpg" alt="Light mode data page with the HUD, Overview, Ride Remaining, HR Zone and Grade"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/karoo_vs_barberfish_night.jpg"><img src="screenshots/karoo_vs_barberfish_day.jpg" alt="Karoo native fields next to Barberfish equivalents on a 5-row data page"></picture></td>
   </tr>
 </table>
 
@@ -89,15 +89,15 @@ Every option lives in the Barberfish app with live previews, and changes apply m
     <td align="center"><a href="color-palettes.md">Palette</a> pickers with live previews</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="screenshots/config.jpg" alt="Main Barberfish config screen with its seven collapsed sections"></td>
-    <td align="center" valign="top"><img src="screenshots/palette_config.jpg" alt="Palettes section with power, HR, and grade palette pickers and their previews"></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/config_night.jpg"><img src="screenshots/config_day.jpg" alt="Main Barberfish config screen with its seven collapsed sections"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_config_night.jpg"><img src="screenshots/palette_config_day.jpg" alt="Palettes section with power, HR, and grade palette pickers and their previews"></picture></td>
   </tr>
   <tr>
     <td align="center"><a href="matching-karoo.md">Data field design</a>, set to match the Karoo's own</td>
     <td align="center"><a href="data-fields.md#thresholds">Threshold</a> controls on the Speed field</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="screenshots/design_barberfish.jpg" alt="Barberfish Data Field Design section with icons on and label size small"></td>
-    <td align="center" valign="top"><img src="screenshots/threshold_controls.jpg" alt="The Speed field's threshold controls: a source picker offering Fixed, Avg total and Avg moving, a target of 30 km/h, and under and over margins of 10 percent"></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/design_barberfish_night.jpg"><img src="screenshots/design_barberfish_day.jpg" alt="Barberfish Data Field Design section with icons on and label size small"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_controls_night.jpg"><img src="screenshots/threshold_controls_day.jpg" alt="The Speed field's threshold controls: a source picker offering Fixed, Avg total and Avg moving, a target of 30 km/h, and under and over margins of 10 percent"></picture></td>
   </tr>
 </table>

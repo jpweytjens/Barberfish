@@ -2,7 +2,7 @@
 
 The elevation profile shows the next 2 to 20 km or miles of your route side on: a strip of terrain colored by grade, with a dot where you are. Where the [grade map](grade-map.md) shows which bend a climb starts at, the profile shows how long it lasts and how high it goes, early enough to shift or eat before its foot.
 
-<img src="screenshots/hud_sparkline.jpg" alt="3-column HUD with the elevation profile strip over the map view">
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="3-column HUD with the elevation profile strip over the map view"></picture>
 
 The profile renders in three places, each with its own settings in the Barberfish app:
 
@@ -22,8 +22,8 @@ The fill uses the same [gradient palette](color-palettes.md) as the Grade field,
   </tr>
   <tr>
     <th>Emphasis</th>
-    <td align="center"><img src="screenshots/profile_emphasis_off.jpg" alt="Route-start window with the Emphasis handles met: gentle rises are colored along with the steep sections"></td>
-    <td align="center"><img src="screenshots/profile_emphasis_default.jpg" alt="The same window at the default Emphasis: gentle rises stay uncolored so the steep sections stand out"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_emphasis_off_night.jpg"><img src="screenshots/profile_emphasis_off_day.jpg" alt="Route-start window with the Emphasis handles met: gentle rises are colored along with the steep sections"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_emphasis_default_night.jpg"><img src="screenshots/profile_emphasis_default_day.jpg" alt="The same window at the default Emphasis: gentle rises stay uncolored so the steep sections stand out"></picture></td>
   </tr>
 </table>
 
@@ -39,8 +39,8 @@ Climbs detected by Karoo tint the outline blue, and points of interest on the ro
   </tr>
   <tr>
     <th>POI markers</th>
-    <td align="center"><img src="screenshots/profile_pois_off.jpg" alt="Elevation profile without POI markers"></td>
-    <td align="center"><img src="screenshots/profile_poi.jpg" alt="The same elevation profile with POI markers at the two climb summits"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_pois_off_night.jpg"><img src="screenshots/profile_pois_off_day.jpg" alt="Elevation profile without POI markers"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_poi_night.jpg"><img src="screenshots/profile_poi_day.jpg" alt="The same elevation profile with POI markers at the two climb summits"></picture></td>
   </tr>
 </table>
 
@@ -59,9 +59,9 @@ For most of a ride the dot sits an eighth of the way in from the left and the ro
   </tr>
   <tr>
     <th>Position dot</th>
-    <td align="center"><img src="screenshots/profile_dot_start.jpg" alt="Position dot at the far left edge at the route start"></td>
-    <td align="center"><img src="screenshots/profile_dot_anchor.jpg" alt="Position dot anchored about an eighth of the way in mid-ride"></td>
-    <td align="center"><img src="screenshots/profile_dot_finish.jpg" alt="Position dot traversing toward the right edge near the route end"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_dot_start_night.jpg"><img src="screenshots/profile_dot_start_day.jpg" alt="Position dot at the far left edge at the route start"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_dot_anchor_night.jpg"><img src="screenshots/profile_dot_anchor_day.jpg" alt="Position dot anchored about an eighth of the way in mid-ride"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_dot_finish_night.jpg"><img src="screenshots/profile_dot_finish_day.jpg" alt="Position dot traversing toward the right edge near the route end"></picture></td>
   </tr>
 </table>
 
@@ -84,15 +84,15 @@ Its Simplification setting trims the outline to its broad shape, Medium by defau
 <table>
   <tr>
     <th>Off</th>
-    <td align="center"><img src="screenshots/overview_off.jpg" alt="Overview field at double width with Simplification Off: every point of the route, position dot at 45 percent"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/overview_off_night.jpg"><img src="screenshots/overview_off_day.jpg" alt="Overview field at double width with Simplification Off: every point of the route, position dot at 45 percent"></picture></td>
   </tr>
   <tr>
     <th>Medium</th>
-    <td align="center"><img src="screenshots/overview_medium.jpg" alt="Overview field at double width with Simplification Medium: the default trim, small wiggles gone, position dot at 45 percent"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/overview_medium_night.jpg"><img src="screenshots/overview_medium_day.jpg" alt="Overview field at double width with Simplification Medium: the default trim, small wiggles gone, position dot at 45 percent"></picture></td>
   </tr>
   <tr>
     <th>Max</th>
-    <td align="center"><img src="screenshots/overview_max.jpg" alt="Overview field at double width with Simplification Max: only the broad shape left, position dot at 45 percent"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/overview_max_night.jpg"><img src="screenshots/overview_max_day.jpg" alt="Overview field at double width with Simplification Max: only the broad shape left, position dot at 45 percent"></picture></td>
   </tr>
 </table>
 
@@ -108,3 +108,27 @@ The HUD strip and the Profile field carry the same settings, kept separately per
 | Y-zoom | Zoom on elevation changes. Close amplifies minor bumps, Wide smooths them out. |
 
 In Climbs mode the window is pinned to the climb rather than your position, so Lookahead and X-warp have no effect there.
+
+A tap on the profile shows the new lookahead in a pill over it for a moment:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_lookahead_pill_night.jpg"><img src="screenshots/profile_lookahead_pill_day.jpg" alt="Profile field with a 10 km pill over the profile"></picture>
+
+X-warp and Y-zoom at their two ends, the warp on the window with the Muur ahead and the zoom on gentler road further on, where the bumps stay small enough for the zoom to matter:
+
+<table>
+  <tr>
+    <th></th>
+    <td align="center">Off / Close</td>
+    <td align="center">Max / Wide</td>
+  </tr>
+  <tr>
+    <th>X-warp</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_warp_off_night.jpg"><img src="screenshots/profile_warp_off_day.jpg" alt="Profile with no warp, the road spread evenly"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_warp_max_night.jpg"><img src="screenshots/profile_warp_max_day.jpg" alt="Profile at maximum warp, the road near the dot widened"></picture></td>
+  </tr>
+  <tr>
+    <th>Y-zoom</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_zoom_close_night.jpg"><img src="screenshots/profile_zoom_close_day.jpg" alt="Rolling road at Close, the bumps amplified"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_zoom_wide_night.jpg"><img src="screenshots/profile_zoom_wide_day.jpg" alt="The same road at Wide, nearly flat"></picture></td>
+  </tr>
+</table>
