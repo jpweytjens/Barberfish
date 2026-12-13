@@ -101,12 +101,18 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .grid.cards .twemoji { margin-right: .4em; }
 
 /* Screenshot grids replacing the GitHub <table> layouts */
-.md-typeset .shots { display: grid; gap: 1.2rem; margin: 1.5rem 0; }
-.md-typeset .shots-2 { grid-template-columns: repeat(2, minmax(0, 15rem)); }
-.md-typeset .shots-3 { grid-template-columns: repeat(3, minmax(0, 15rem)); }
-.md-typeset p > img[src*="screenshots/"]:not([src$=".png"]) { max-width: 15rem; }
-@media (max-width: 40em) { .md-typeset .shots { grid-template-columns: 1fr; } }
+/* One scale for every screenshot: --bf-scale CSS px per Karoo pixel, so a field cropped on its
+   own is as big as the same field inside a framed screen. frames.js passes each image's pixel
+   width as --px; the frame's width follows from the screen's 480 px. Figures are centred. */
+:root { --bf-scale: .45; }   /* two framed screens fit the 688 px column side by side */
+.md-typeset .shots { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
+  gap: 1.2rem 1.5rem; margin: 1.5rem 0; }
+.md-typeset img.bf-crop { width: calc(var(--px) * 1px * var(--bf-scale)); max-width: 100%;
+  height: auto; border-radius: 8px; }
+.md-typeset p:has(> .bf-zoom:only-child) { text-align: center; }
+.md-typeset .bf-zoom { display: inline-block; cursor: zoom-in; text-decoration: none; line-height: 0; }
 .md-typeset figure { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.md-typeset figure:has(.bf-zoom) { width: min-content; min-width: 9rem; align-items: center; }
 .md-typeset figcaption { font-size: .78rem; color: var(--md-default-fg-color--light);
   text-align: left; max-width: none; margin: 0; font-style: normal; }
 .md-typeset figure.narrow img { max-width: 15rem; }
@@ -187,14 +193,13 @@ body { font-family: var(--md-text-font-family); }
 
 /* Karoo body around full screens: our own SVG drawing, the screencap set into its screen.
    Screen rectangle in the drawing's units: x 205..698, y 183..1005 of a 735 x 1145 view. */
-.karoo { --w: 14rem; position: relative; display: inline-block; width: var(--w);
+.karoo { --w: calc(480px * var(--bf-scale) / .6707); position: relative; display: inline-block; width: var(--w);
   aspect-ratio: 735 / 1145; background: url("../images/karoo.svg") center / contain no-repeat;
   filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
 .md-typeset .karoo img, .bf-hero-shots .karoo img { position: absolute; display: block;
   left: 17.01%; top: 12.49%; width: 67.07%; max-width: none; height: auto;
   border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
 [data-md-color-scheme="slate"] .karoo { filter: none; }
-.md-typeset .shots { grid-template-columns: repeat(auto-fill, minmax(0, 14rem)) !important; align-items: start; }
 .bf-hero-shots { grid-template-columns: repeat(2, 12rem); align-items: center; }
 .bf-hero-shots .karoo { --w: 12rem; }
 

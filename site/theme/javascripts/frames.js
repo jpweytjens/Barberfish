@@ -1,23 +1,38 @@
-// Puts every full Karoo screen (480x800, 3:5) in a drawn Karoo body; crops stay as they are.
+// Sets every screenshot to one scale: full Karoo screens (480x800, 3:5) go in a drawn Karoo body,
+// other captures get their pixel width as --px for the CSS scale. Outside the hero, each opens
+// at full size on click.
 (function () {
   const SCREEN = 480 / 800;
 
-  function frame(img) {
-    if (img.closest(".karoo") || !img.naturalWidth) return;
-    if (Math.abs(img.naturalWidth / img.naturalHeight - SCREEN) > 0.01) return;
-    const body = document.createElement("span");
-    body.className = "karoo";
-    img.replaceWith(body);
-    body.appendChild(img);
+  function place(img) {
+    if (img.closest(".bf-zoom, .karoo") || !img.naturalWidth) return;
+    let inner = img;
+    if (Math.abs(img.naturalWidth / img.naturalHeight - SCREEN) <= 0.01) {
+      inner = document.createElement("span");
+      inner.className = "karoo";
+    } else {
+      img.classList.add("bf-crop");
+      img.style.setProperty("--px", img.naturalWidth);
+    }
+    // The hero keeps its own size and is not a link.
+    const outer = img.closest(".bf-hero") ? inner : document.createElement("a");
+    if (outer !== inner) {
+      outer.className = "bf-zoom";
+      outer.href = img.src;
+      outer.target = "_blank";
+    }
+    img.replaceWith(outer);
+    if (inner !== img) inner.appendChild(img);
+    if (outer !== inner) outer.appendChild(inner);
   }
 
-  function frameAll() {
+  function placeAll() {
     document.querySelectorAll(".md-typeset img[src*='screenshots/']").forEach((img) => {
-      if (img.complete) frame(img);
-      else img.addEventListener("load", () => frame(img), { once: true });
+      if (img.complete) place(img);
+      else img.addEventListener("load", () => place(img), { once: true });
     });
   }
 
-  if (typeof document$ !== "undefined") document$.subscribe(frameAll);
-  else document.addEventListener("DOMContentLoaded", frameAll);
+  if (typeof document$ !== "undefined") document$.subscribe(placeAll);
+  else document.addEventListener("DOMContentLoaded", placeAll);
 })();
