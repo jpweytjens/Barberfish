@@ -11,7 +11,7 @@ On a data page the rows are shorter and the page has room of its own, so turn th
   </tr>
   <tr>
     <td align="center" valign="top"><img src="screenshots/hud_sparkline.jpg" alt="Map page with a 3-column HUD, the elevation profile strip below it, and the route drawn as a grade-colored band"></td>
-    <td align="center" valign="top"><img src="screenshots/barberfish_fields.jpg" alt="Data page with a 3-column HUD at the top and the Profile field in the row below it"></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/barberfish_fields_night.jpg"><img src="screenshots/barberfish_fields_day.jpg" alt="Data page with a 3-column HUD at the top and the Profile field in the row below it"></picture></td>
   </tr>
 </table>
 
@@ -19,7 +19,7 @@ On a data page the rows are shorter and the page has room of its own, so turn th
 
 A slot holds power, heart rate, speed, cadence, grade, distance, time, or ETA, in the variants each comes in, from 3s Power to Lap Avg HR. Tap a column in the preview to pick its field and set its smoothing, zone coloring, thresholds, and format, the same options as the standalone field ([every field and its options](data-fields.md)), kept per slot. Tap the strip to set the profile's mode and shape.
 
-<img src="screenshots/hud_config.jpg" alt="HUD config with a 4-column live preview and the Power column selected, its data field, smoothing, and zone color options below" width="480">
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_config_night.jpg"><img src="screenshots/hud_config_day.jpg" alt="HUD config with a 4-column live preview and the Power column selected, its data field, smoothing, and zone color options below" width="480"></picture>
 
 ## A HUD per profile
 

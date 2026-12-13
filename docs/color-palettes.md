@@ -10,8 +10,8 @@ Every field has a color mode: None, the default, Text, which colors the value, o
   </tr>
   <tr>
     <th>Color mode</th>
-    <td align="center"><img src="screenshots/power_zone_text.jpg" alt="Power field in Text mode, zone-colored orange value on the dark cell background"></td>
-    <td align="center"><img src="screenshots/power_zone_fill.jpg" alt="Power field in Fill mode, orange zone-colored cell with auto-picked white value"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_text_night.jpg"><img src="screenshots/power_zone_text_day.jpg" alt="Power field in Text mode, zone-colored orange value on the dark cell background"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_fill_night.jpg"><img src="screenshots/power_zone_fill_day.jpg" alt="Power field in Fill mode, orange zone-colored cell with auto-picked white value"></picture></td>
   </tr>
 </table>
 
@@ -69,8 +69,8 @@ colors the flat band only where it spans zero.
   </tr>
   <tr>
     <th>Descent</th>
-    <td align="center"><img src="screenshots/palette_turbo_wahoo_profile.jpg" alt="HUD with an elevation profile over a summit, the climb in Turbo's yellows and reds and the descent beyond in blues and purple"></td>
-    <td align="center"><img src="screenshots/palette_garmin_intervals_profile.jpg" alt="The same HUD layout in the Garmin palette, the climb colored and the descent beyond the summit left black"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_turbo_wahoo_profile_night.jpg"><img src="screenshots/palette_turbo_wahoo_profile_day.jpg" alt="HUD with an elevation profile over a summit, the climb in Turbo's yellows and reds and the descent beyond in blues and purple"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_garmin_intervals_profile_night.jpg"><img src="screenshots/palette_garmin_intervals_profile_day.jpg" alt="The same HUD layout in the Garmin palette, the climb colored and the descent beyond the summit left black"></picture></td>
   </tr>
 </table>
 
@@ -114,12 +114,9 @@ stepped. Target mode fades from red below the target through neutral to green
 above it, and the neutral matches the cell background, so an at-target field
 blends into its neighbors. Range mode is green inside the range and red
 outside, with orange warning bands at both ends. In Text mode the scale colors
-the value instead, contrast-tuned per theme like the palettes above.
-
-| Mode                  | Scale                                        |
-| --------------------- | -------------------------------------------- |
-| Target (30 km/h)      | ![](palettes/threshold-legend-target.svg)    |
-| Range (20 to 30 km/h) | ![](palettes/threshold-legend-range.svg)     |
+the value instead, contrast-tuned per theme like the palettes above. Fields
+below, within and above each mode are shown under
+[Thresholds](data-fields.md#thresholds).
 
 ## Where the colors come from
 

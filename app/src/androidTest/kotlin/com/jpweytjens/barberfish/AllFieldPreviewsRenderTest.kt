@@ -182,8 +182,8 @@ class AllFieldPreviewsRenderTest {
             writePreviewPng(Sample(grade, state), name, cellConfig, design, context, statesDir)
         }
 
-        // Threshold coloring in docs/data-fields.md is shown as generated SVG
-        // strips (scripts/generate_threshold_legends.py), not device renders.
+        // Threshold coloring in docs/data-fields.md is shown as single fields below,
+        // within and above a threshold, rendered by FieldStatesRenderTest.
 
         // Pinned Profile renders for docs: fixed positions on the RvV fixture so
         // recaptures never move the windows. 3 km in, the default 5 km lookahead
