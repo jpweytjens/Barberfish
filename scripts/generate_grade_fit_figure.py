@@ -2,10 +2,11 @@
 Generate the figure that shows how the Grade field reads a slope.
 
 Thirty metres up the steep part of the Paterberg, as the Karoo recorded them,
-in its 0.2 m elevation steps. Two lines run through the samples: one from the
-first sample to the last, the slope two points give, and the least squares
-fit through all of them, the slope the Grade field shows. Each line is
-labelled with its grade at its end.
+in its 0.2 m elevation steps, in data ink on muted axes. Two lines run
+through the samples: a muted dashed one from the first sample to the last,
+the slope two points give, and the least squares fit through all of them, the
+slope the Grade field shows, in the Barberfish band color of its grade. Each
+line is labelled with its grade at its end.
 
 The fit here repeats the one in `GradeSmoother.kt` for illustration; the
 Kotlin code is the authority.
@@ -30,6 +31,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import vanzelfsprekend as vzs
+from palettes import _ALL_GRADE_BANDS
 from vanzelfsprekend import palettes
 
 REPO = Path(__file__).resolve().parent.parent
@@ -48,6 +50,12 @@ DARK = {
     palettes.LINE_INK.lower(): "#a4a4a4",
     "#000000": "#d4d4d4",
 }
+
+
+def band(grade_percent: float, ground: str) -> str:
+    """The Barberfish band color for a grade, in its variant readable on `ground`."""
+    bands = _ALL_GRADE_BANDS[f"BARBERFISH_GRADE_BANDS_READABLE_{ground}"]
+    return next(color for floor, color in bands if grade_percent >= floor)
 
 
 def window() -> tuple[np.ndarray, np.ndarray]:
@@ -71,15 +79,17 @@ def render() -> str:
     ends = distance[[0, -1]]
 
     fig, ax = plt.subplots(figsize=(5.6, 3.2))
-    vzs.apply(ax)
+    vzs.apply(ax, frame=(("nice", "loose"), "nice"), offset=(0, None))
     ax.plot(
         ends,
         elevation[[0, -1]],
-        color=palettes.TEXT_INK,
+        color=palettes.LINE_INK,
         linewidth=1.2,
         linestyle=(0, (4, 3)),
     )
-    ax.plot(ends, intercept + slope * ends, color=palettes.DATA_INK, linewidth=2)
+    ax.plot(
+        ends, intercept + slope * ends, color=band(slope * 100, "LIGHT"), linewidth=2
+    )
     ax.scatter(distance, elevation, s=18, color=palettes.DATA_INK, zorder=3)
     vzs.line_labels(
         ax,
@@ -105,8 +115,11 @@ def render() -> str:
 
 
 def dark(svg: str) -> str:
-    """The same figure with its inks swapped for their dark-ground values."""
-    for light, night in DARK.items():
+    """The same figure with its inks and band color swapped for their dark-ground values."""
+    distance, elevation = window()
+    grade = np.polyfit(distance, elevation, 1)[0] * 100
+    swaps = DARK | {band(grade, "LIGHT").lower(): band(grade, "DARK")}
+    for light, night in swaps.items():
         svg = svg.replace(light, night).replace(light.upper(), night)
     return svg
 
