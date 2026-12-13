@@ -1,12 +1,12 @@
 # How it works
 
-Why Barberfish draws what it draws: the estimators behind grade and ETA, how the palettes are tuned, and how each spreads over five to nine zones.
+Why Barberfish draws what it draws: the grade fit, the simplification behind the profile and the grade map, the ETA estimate, how the palettes are tuned, and how each spreads over five to nine zones.
 
 <div class="grid cards" markdown>
 
 -   :material-function-variant: **[Algorithms](../algorithms.md)**
 
-    The grade and ETA estimators explained.
+    The grade fit, how the profile and the grade map find stretches of steady grade, and the ETA estimate.
 
 -   :barberfish-section-palette: **[Color tuning](../color-tuning.md)**
 

@@ -1,13 +1,10 @@
 # Algorithms
 
-Most GPS bike computer manufacturers, Hammerhead included, don't publish the
-algorithms behind their built-in smoothing and ETA fields. Barberfish uses
-explicit, documented ones so the field's behaviour is something you can
-predict. This page holds the mechanisms behind the Grade field, the grade coloring shared by the elevation profile and the grade map, and ETA.
+Barberfish's fields run on documented algorithms, so what they show is something you can predict. Three carry most of the weight: the fit behind the Grade field, the simplification behind the elevation profile and the grade map, and the speed estimate behind ETA.
 
 ## Grade
 
-Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_least_squares) line fitted through the last 30 m of road, so it reads the same at any speed and stops moving when you do; an average over the last few seconds would instead jitter with every pedal stroke when short and smear the foot and crest of a climb when long. Before the first 30 m it shows "Searching…", and when you stop it holds the last reading in grey rather than going blank.
+Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_least_squares) line fitted through the last 30 m of road, so it reads the same at any speed and stops moving when you do. An average over the last few seconds would jitter with every pedal stroke when short, and smear the foot and crest of a climb when long. Before the first 30 m it shows "Searching…", and when you stop it holds the last reading in grey rather than going blank.
 
 <table>
   <tr>
@@ -24,22 +21,41 @@ Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_l
   </tr>
 </table>
 
-## Grade coloring
+## Simplification
 
-A route's elevation trace is a list of points a few metres apart, each a distance along the road and a height. Colored point by point, a rolling road flickers between colors and says nothing about the climb, so the elevation profile and the grade map color stretches instead. Two settings shape them, the same on the Profile field, the HUD strip and the grade map: Simplification decides where a stretch starts and ends, and Emphasis which stretches take a color.
+The elevation profile and the grade map color stretches of steady grade, found by dropping the points that barely shape the road. A route's elevation is a list of points a few metres apart, and colored point by point, a rolling road would flicker between colors.
 
-### Simplification
+<img src="figures/simplification.svg" alt="Top: an 800 m elevation trace, a flat run into a climb, with a shaded triangle at every point labelled with its area in square metres, from 12 to 108. Bottom: the same trace at Medium, reduced to five stretches filled by grade: 0 percent, 6, 1, 9 and 0.">
 
-The stretches are the trace with its least significant points dropped. The point whose removal moves the line least goes first, and removal continues until every remaining point marks a bump of at least a set size, its width along the road times its height: Off keeps every point, Mild drops sensor noise, Medium merges short wiggles, Max leaves blocks. The corner where flat turns to climb survives even at Max, because removing it would move the line a lot. This is [Visvalingam–Whyatt](https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm) simplification. Each stretch between two surviving points becomes one segment colored by its average grade, so the color shows the trend of the road rather than the number on the Grade field; on rolling terrain a gentle descent broken by short rises can average uphill and stay unfilled while the field reads negative. Lower Simplification narrows that gap, at the cost of a profile that changes color more often.
+Simplification drops the point that matters least first. Each point forms a triangle with its two neighbours, and the triangle's area, metres along the road times metres up, measures how far the line would move without that point. The smallest triangle goes, its neighbours are measured again, and this repeats until every triangle left reaches the level's floor: 25 m² at Mild, 60 at Medium, 120 at Max. Road noise makes triangles of a few dozen m² and goes first. The corner where the flat turns into the climb starts at 88 m² in the figure, and grows as the flat around it goes, so it survives even at Max. This is [Visvalingam–Whyatt](https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm) simplification.
 
-### Emphasis
+Each stretch left becomes one segment, colored by its average grade. The color shows the trend of the road rather than the number on the Grade field: on rolling terrain, a gentle descent broken by short rises can average uphill while the field reads negative. Lower Simplification narrows that gap, at the cost of a profile that changes color more often. Which grades take a color at all is [Emphasis](color-palettes.md#emphasis).
 
-Emphasis picks which segments take a color, by their grade. It is a handle on the palette bar, described with the [color palettes](color-palettes.md#emphasis).
+### Where it runs
 
-### One pipeline, three surfaces
+The same simplification runs wherever Barberfish draws a route's terrain, with a stopping rule to suit each place:
 
-The HUD strip, the Profile field and the grade map run the same segmentation and the same emphasis, so a color means the same grade on all three; the map takes its settings from the Profile field unless its Tuning is set to Independent. The same segments are the input to the next ETA, which prices each one by its gradient instead of coloring it.
+- The [Profile field and the HUD strip](elevation-profile.md#shaping-the-profile) stop at the level's floor, as above, and so does the terrain of [the way back to the route](grade-map.md#the-way-back-to-the-route).
+- The [Overview field](elevation-profile.md#the-overview-field) keeps a fixed number of points instead: 120 at Mild, 50 at Medium, 20 at Max. At the scale of a whole route a floor in m² only removes noise too small to see, while a point count makes a 40 km route and a 200 km one equally coarse.
+- The [grade map](grade-map.md) raises the floor as you zoom out, in step with the ground each pixel covers, so the band does not change color every few pixels.
+
+The Overview at Off, Medium and Max:
+
+<table>
+  <tr>
+    <th>Off</th>
+    <td align="center"><img src="screenshots/overview_off.jpg" alt="Overview field at double width with Simplification Off: every point of the route, position dot at 45 percent"></td>
+  </tr>
+  <tr>
+    <th>Medium</th>
+    <td align="center"><img src="screenshots/overview_medium.jpg" alt="Overview field at double width with Simplification Medium: the default trim, small wiggles gone, position dot at 45 percent"></td>
+  </tr>
+  <tr>
+    <th>Max</th>
+    <td align="center"><img src="screenshots/overview_max.jpg" alt="Overview field at double width with Simplification Max: only the broad shape left, position dot at 45 percent"></td>
+  </tr>
+</table>
 
 ## ETA
 
-An arrival estimate that carries the speed so far to the finish is fine on the flat and wrong on hills: a descent pulls the ETA in just before the climb pushes it out. The current field blends a 5-minute and a 1-hour [DEWMA](https://en.wikipedia.org/wiki/Exponential_smoothing#Double_exponential_smoothing) of speed with a configurable prior, so the estimate sharpens over the ride and one descent no longer swings it, but it still cannot see the climb ahead. On hilly terrain the ride so far says less about the road than the route's profile does. [Godot](https://github.com/jpweytjens/godot), the planned replacement, takes the [same segments](#grade-coloring) as the grade coloring and prices each by its gradient, so a climb ahead pushes the arrival out before you reach it.
+ETA divides the distance left by an estimate of your speed. The estimate blends two [exponentially weighted averages](https://en.wikipedia.org/wiki/Exponential_smoothing) of your riding, 30 % of one over the last 5 minutes and 70 % of one over the last hour. Both start at the Prior speed setting, so the arrival time makes sense from the first metre, and your own riding takes over as the ride goes on: one fast descent no longer swings it. The estimate looks back, not ahead. On hilly terrain a descent pulls the arrival time in just before the climb pushes it out again.
