@@ -14,7 +14,7 @@ The band edges come from how people ride, not from round numbers. The [GoldenChe
 
 Turbo is [Google's rainbow colormap](https://research.google/blog/turbo-an-improved-rainbow-colormap-for-visualization/), cut into ten bands so no two blur: deep blue on the steepest descents, green on the flat, red from 15 per cent. It has the most distinct hues of the three, and it is the other palette with a descent side.
 
-HSLuv, built in the [HSLuv](https://www.hsluv.org/) color space, is the strictest of the three. Its brightness steps evenly from a cool grey through green to reddish pink, so its bands differ in lightness as well as hue. That makes it the one palette that looks the same in Text and Fill, day and night. It has seven climb bands, spaced like Garmin's climb categories, and no descent side.
+HSLuv, built in the [HSLuv](https://www.hsluv.org/) color space, holds every band at one lightness and changes only the hue, from a cool grey through teal and green to reddish pink. That middle lightness reads on black and on white alike, which makes it the one palette that looks the same in Text and Fill, day and night. It has seven climb bands, spaced like Garmin's climb categories, and no descent side.
 
 ## Text mode
 
