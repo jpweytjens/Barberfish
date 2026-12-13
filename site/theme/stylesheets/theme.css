@@ -124,8 +124,9 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset img.bf-crop { width: calc(var(--px) * 1px * var(--bf-scale)); max-width: 100%;
   height: auto; border-radius: 8px; }
 /* A paragraph holding only a screenshot spans the column, not the 66ch measure, so a single
-   screenshot centres on the same axis as the grids. */
-.md-content__inner > p:has(> :is(.bf-zoom, .karoo):only-child) { text-align: center; max-width: none; }
+   screenshot centres on the same axis as the grids. A day/night pair counts as one screenshot. */
+.md-content__inner > p:has(> :is(.bf-zoom, .karoo)):not(:has(> :not(.bf-zoom, .karoo))) {
+  text-align: center; max-width: none; }
 .md-typeset .bf-zoom { display: inline-block; cursor: zoom-in; text-decoration: none; line-height: 0; }
 /* Opens at full size: a yellow expand badge in the corner, shown on hover and always on touch
    screens. */
