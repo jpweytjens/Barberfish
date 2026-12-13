@@ -112,3 +112,42 @@ fun <T> writeRender(
 ) {
     writeBitmap(renderSample(sample, config, design, mode.context(context)), name, mode, outDir)
 }
+
+// A K3 data page: the status bar above (0 to 60 px), the page bar below (784 to 800 px), and the
+// data area between them split into equal rows. Measured on the screencaps the fixtures in
+// androidTest/assets were cropped from.
+const val PAGE_WIDTH = 480
+const val PAGE_HEIGHT = 800
+private const val DATA_TOP = 60
+private const val DATA_BOTTOM = 784
+
+/** Top edge and height of row [index] on a page of [rows] equal rows. */
+fun pageRow(index: Int, rows: Int): Pair<Int, Int> {
+    val top = DATA_TOP + (DATA_BOTTOM - DATA_TOP) * index / rows
+    val bottom = DATA_TOP + (DATA_BOTTOM - DATA_TOP) * (index + 1) / rows
+    return top to bottom - top
+}
+
+/** A rendered cell and where it sits on the page. */
+class PlacedRender(val bitmap: Bitmap, val left: Int, val top: Int)
+
+/**
+ * A full 480x800 data page in [mode]: the mode's ground, the fixed status and page bars (the
+ * Karoo's own, cropped once from screencaps), and each Barberfish cell at its place. Nothing else
+ * is drawn, so the page shows only what the device draws.
+ */
+fun composePage(mode: RenderMode, cells: List<PlacedRender>): Bitmap {
+    val assets = InstrumentationRegistry.getInstrumentation().context.assets
+    fun asset(name: String) =
+        assets.open("${name}_${mode.suffix}.png").use {
+            android.graphics.BitmapFactory.decodeStream(it)
+        }
+    val page = Bitmap.createBitmap(PAGE_WIDTH, PAGE_HEIGHT, Bitmap.Config.ARGB_8888)
+    Canvas(page).apply {
+        drawColor(mode.ground)
+        for (cell in cells) drawBitmap(cell.bitmap, cell.left.toFloat(), cell.top.toFloat(), null)
+        drawBitmap(asset("status_bar"), 0f, 0f, null)
+        drawBitmap(asset("page_bar"), 0f, DATA_BOTTOM.toFloat(), null)
+    }
+    return page
+}
