@@ -12,6 +12,10 @@ The fit uses every sample in the window, not only its two ends. Below, 30 m up t
 
 Barometric elevation wanders a few tenths of a metre around the road, and the Karoo records it in steps of 0.2 m, so a slope from two samples depends on where those two happen to sit. Here the last one sits 0.6 m above the fit, and the two-point slope reads 16.9 per cent where the fit through all 13 reads 14.6.
 
+The fit makes the reading steadier, not truer, because a grade has no single true value: it depends on how far apart its heights are taken. Climb guides list the Paterberg at anywhere from 11.9 to 13.4 per cent on average and from 18.8 to 20.3 at its steepest, each measuring it from a different start and at a different spacing; maps of terrain show the same, their slopes gentler the coarser the map.[^scale] Over 30 m, a cobble or a step in the barometer does not swing the number, and the foot of a climb shows a few seconds after you reach it. The two-point slope and the fit both average the road's grade over those 30 m, the fit weighting the middle of the stretch more than its ends.
+
+The Karoo sends its readings by time, not by distance, so the faster you ride, the fewer land in the 30 m: the 13 above came at climbing pace, and a fast descent leaves only a few, which steady the number less.
+
 <table>
   <tr>
     <th></th>
@@ -71,3 +75,5 @@ The Overview at Off, Medium and Max:
 ## ETA
 
 ETA divides the distance left by an estimate of your speed. The estimate blends two [exponentially weighted averages](https://en.wikipedia.org/wiki/Exponential_smoothing) of your riding: one that follows the last few minutes, with a 5-minute time constant, and one that follows the last hour, weighted 30 and 70 per cent. Both start at the Prior speed setting, so the arrival time makes sense from the first metre, and your own riding takes over as the ride goes on: one fast descent no longer swings it. The estimate looks back, not ahead. On hilly terrain a descent pulls the arrival time in just before the climb pushes it out again.
+
+[^scale]: Zhang and Montgomery measured how the slopes computed from an elevation map change with the size of its grid: the coarser the grid, the gentler the slopes. W. Zhang and D. R. Montgomery, "[Digital elevation model grid size, landscape representation, and hydrologic simulations](https://doi.org/10.1029/93WR03553)", *Water Resources Research* 30 (1994), 1019–1028.
