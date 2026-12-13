@@ -82,6 +82,12 @@ Power Zone and HR Zone toggle between integer (`3`) and one-decimal float (`3.4`
 
 <table>
   <tr>
+    <td align="center">Power Zone, Integer</td>
+    <td align="center">Power Zone, Decimal</td>
+    <td align="center">Grade, Integer</td>
+    <td align="center">Grade, Decimal, no %</td>
+  </tr>
+  <tr>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_integer_night.jpg"><img src="screenshots/power_zone_integer_day.jpg" alt="Power Zone field reading 3"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_decimal_night.jpg"><img src="screenshots/power_zone_decimal_day.jpg" alt="Power Zone field reading 3.4"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_integer_percent_night.jpg"><img src="screenshots/grade_integer_percent_day.jpg" alt="Grade field reading 13%"></picture></td>

@@ -41,6 +41,12 @@ SETTINGS = re.compile(r"^\| Setting \| Effect \|\n\|[-| ]+\|\n((?:\|.*\|\n?)+)",
 SCREENSHOT = re.compile(
     r'<img src="((?:\.\./)?screenshots/)([\w-]+)\.jpg"[^>]*?alt="([^"]*)"[^>]*>'
 )
+# A day/night pair as GitHub shows it: the night shot for a dark scheme, the day shot otherwise.
+PICTURE = re.compile(
+    r'<picture><source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)">'
+    r'<img src="([^"]+)"([^>]*)></picture>'
+)
+MODE = re.compile(r'class="(bf-day|bf-night)"')
 SECTION = re.compile(r"^(?=## )", re.M)
 VERSION = re.compile(r"^## (\d+(?:\.\d+)*)")
 # A list straight after a line of text: GitHub renders it, Python-Markdown wants a blank line.
@@ -51,9 +57,16 @@ LIST_AFTER_TEXT = re.compile(
 
 def adapt(markdown: str) -> str:
     """GitHub-flavoured Markdown, adapted for Zensical."""
-    markdown = SCREENSHOT.sub(clip, markdown)
+    markdown = SCREENSHOT.sub(clip, PICTURE.sub(picture, markdown))
     markdown = SETTINGS.sub(settings_list, TABLE.sub(table_to_grid, markdown))
     return LIST_AFTER_TEXT.sub(r"\1\n\n\2", markdown)
+
+
+def picture(match: re.Match) -> str:
+    """A day/night pair as both shots, each tagged with its mode, so the site shows the one that
+    matches its own scheme, the header toggle included, and not only the system's."""
+    night, day, rest = match.groups()
+    return f'<img src="{day}" class="bf-day"{rest}><img src="{night}" class="bf-night"{rest}>'
 
 
 def clip(match: re.Match) -> str:
@@ -61,8 +74,9 @@ def clip(match: re.Match) -> str:
     folder, name, alt = match.groups()
     if not (REPO / "docs" / "screenshots" / f"{name}.mp4").exists():
         return match.group(0)
+    mode = MODE.search(match.group(0))
     return (
-        f'<span class="karoo"><video class="bf-clip" src="{folder}{name}.mp4"'
+        f'<span class="karoo{" " + mode.group(1) if mode else ""}"><video class="bf-clip" src="{folder}{name}.mp4"'
         f' poster="{folder}{name}_poster.jpg" muted playsinline preload="metadata"'
         f' aria-label="{alt}"></video></span>'
     )
