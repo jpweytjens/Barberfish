@@ -171,12 +171,8 @@ def coming_page(coming: str, beta: str) -> str:
     return f"# What's coming\n\n{intro}\n{coming}"
 
 
-def home(readme: str) -> str:
-    body = readme.split("## Highlights", 1)[1].split("## Credits", 1)[0]
-    body = body.replace("docs/", "").replace("(README.md)", "(how-to/index.md)")
-    body = re.sub(
-        r"\]\(app/[^)]*\)", "](https://github.com/jpweytjens/barberfish)", body
-    )
+def home() -> str:
+    """The home page: the hero, then home.md."""
     beta = latest_beta()
     beta_line = (
         f'<p class="bf-hero-beta">or try <a href="{BETA_APK}">Betafish {beta}</a>, '
@@ -190,9 +186,8 @@ def home(readme: str) -> str:
         .replace("{version}", latest_release())
         .replace("{beta}", beta_line)
     )
-    return (
-        "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n## Highlights" + adapt(body)
-    )
+    body = (SITE / "home.md").read_text()
+    return "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n" + adapt(body)
 
 
 def beta_aside(beta: str) -> str:
@@ -218,7 +213,7 @@ def main() -> None:
             shutil.copytree(src, OUT / src.name)
         elif src.suffix == ".md":
             (OUT / src.name).write_text(adapt(src.read_text()))
-    (OUT / "index.md").write_text(home((REPO / "README.md").read_text()))
+    (OUT / "index.md").write_text(home())
     released, coming = split_changelog(
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
     )
