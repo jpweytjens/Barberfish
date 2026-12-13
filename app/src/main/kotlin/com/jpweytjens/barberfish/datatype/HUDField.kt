@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.view.View
+import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
@@ -146,51 +147,15 @@ class HUDField(
                             log,
                             sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
                         )
-                    when {
-                        transitionLookahead != null && frame.hudEnabled -> {
-                            // The new profile shows at once, the pill on top of it.
-                            rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
-                            rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
-                            if (frame.bitmap != null) {
-                                rv.setImageViewBitmap(R.id.hud_elevation_sparkline, frame.bitmap)
-                                rv.setViewVisibility(R.id.hud_elevation_sparkline, View.VISIBLE)
-                            } else {
-                                rv.setViewVisibility(R.id.hud_elevation_sparkline, View.GONE)
-                            }
-                            rv.setImageViewBitmap(
-                                R.id.lookahead_pill,
-                                lookaheadPillBitmap(
-                                    context,
-                                    LookaheadPillSpec(
-                                        lookaheadText(transitionLookahead, hudState.profile),
-                                        frame.dotColor,
-                                        dm.density,
-                                    ),
-                                ),
-                            )
-                            rv.setViewVisibility(R.id.lookahead_pill, View.VISIBLE)
-                        }
-                        frame.counterText != null -> {
-                            rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
-                            rv.setViewVisibility(R.id.hud_elevation_sparkline, View.GONE)
-                            rv.setViewVisibility(R.id.hud_sparkline_transition, View.VISIBLE)
-                            rv.setViewVisibility(R.id.hud_transition_icon, View.GONE)
-                            rv.setViewVisibility(R.id.lookahead_pill, View.GONE)
-                            rv.setTextViewText(R.id.hud_transition_text, frame.counterText)
-                            rv.setTextColor(
-                                R.id.hud_transition_text,
-                                if (isNightMode) Color.WHITE else Color.BLACK,
-                            )
-                        }
-                        frame.bitmap != null -> {
-                            rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
-                            rv.setImageViewBitmap(R.id.hud_elevation_sparkline, frame.bitmap)
-                            rv.setViewVisibility(R.id.hud_elevation_sparkline, View.VISIBLE)
-                            rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
-                            rv.setViewVisibility(R.id.lookahead_pill, View.GONE)
-                        }
-                        else -> rv.setViewVisibility(R.id.hud_sparkline_container, View.GONE)
-                    }
+                    applyHudStrip(
+                        rv,
+                        frame,
+                        transitionLookahead,
+                        hudState,
+                        isNightMode,
+                        context,
+                        dm.density,
+                    )
                     if (!config.preview && frame.hudEnabled) {
                         val layoutRes =
                             if (hudState.columns == 4) R.layout.barberfish_hud_four
@@ -656,3 +621,65 @@ internal fun hudRenderInputs(
     ) { inputs, transitionLookahead ->
         inputs.copy(transitionLookahead = transitionLookahead)
     }
+
+/**
+ * Fills the HUD's strip area in [rv]: the profile with the lookahead pill over it while a tap's
+ * announcement shows, the "Climb n/total" counter before a climb reveals, the profile alone, or
+ * nothing. Shared by the live view and the doc renders, so both draw the same strip.
+ */
+@Suppress("LongParameterList")
+internal fun applyHudStrip(
+    rv: RemoteViews,
+    frame: SparklineFrame,
+    transitionLookahead: Int?,
+    hudState: HUDState,
+    isNightMode: Boolean,
+    context: Context,
+    density: Float,
+) {
+    when {
+        transitionLookahead != null && frame.hudEnabled -> {
+            // The new profile shows at once, the pill on top of it.
+            rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
+            rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
+            if (frame.bitmap != null) {
+                rv.setImageViewBitmap(R.id.hud_elevation_sparkline, frame.bitmap)
+                rv.setViewVisibility(R.id.hud_elevation_sparkline, View.VISIBLE)
+            } else {
+                rv.setViewVisibility(R.id.hud_elevation_sparkline, View.GONE)
+            }
+            rv.setImageViewBitmap(
+                R.id.lookahead_pill,
+                lookaheadPillBitmap(
+                    context,
+                    LookaheadPillSpec(
+                        lookaheadText(transitionLookahead, hudState.profile),
+                        frame.dotColor,
+                        density,
+                    ),
+                ),
+            )
+            rv.setViewVisibility(R.id.lookahead_pill, View.VISIBLE)
+        }
+        frame.counterText != null -> {
+            rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
+            rv.setViewVisibility(R.id.hud_elevation_sparkline, View.GONE)
+            rv.setViewVisibility(R.id.hud_sparkline_transition, View.VISIBLE)
+            rv.setViewVisibility(R.id.hud_transition_icon, View.GONE)
+            rv.setViewVisibility(R.id.lookahead_pill, View.GONE)
+            rv.setTextViewText(R.id.hud_transition_text, frame.counterText)
+            rv.setTextColor(
+                R.id.hud_transition_text,
+                if (isNightMode) Color.WHITE else Color.BLACK,
+            )
+        }
+        frame.bitmap != null -> {
+            rv.setViewVisibility(R.id.hud_sparkline_container, View.VISIBLE)
+            rv.setImageViewBitmap(R.id.hud_elevation_sparkline, frame.bitmap)
+            rv.setViewVisibility(R.id.hud_elevation_sparkline, View.VISIBLE)
+            rv.setViewVisibility(R.id.hud_sparkline_transition, View.GONE)
+            rv.setViewVisibility(R.id.lookahead_pill, View.GONE)
+        }
+        else -> rv.setViewVisibility(R.id.hud_sparkline_container, View.GONE)
+    }
+}
