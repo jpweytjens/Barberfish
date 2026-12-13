@@ -193,4 +193,6 @@ Target mode fades from red below the target through neutral to green above it, a
 | Target (30 km/h)      | ![](palettes/threshold-legend-target.svg)    |
 | Range (20 to 30 km/h) | ![](palettes/threshold-legend-range.svg)     |
 
+---
+
 The borrowed palettes come from where their makers show them: Karoo from the zone editor on a Karoo 3 (December 2026), Wahoo from [Wahoo's guide to zones](https://support.wahoofitness.com/hc/en-us/articles/14466728076178-HR-Power-and-Pace-zones-Wahoo-app), Wahoo (legacy) from the ELEMNT app as shown in a [TrainerRoad forum post](https://www.trainerroad.com/forum/t/wahoo-elemnt-bolt-v2-color/59095/168), and Zwift and Intervals.icu from [zwift.com](https://www.zwift.com/) and [intervals.icu](https://intervals.icu/). Barberfish and HSLuv are built rather than borrowed, as [how the colors are tuned](color-tuning.md#three-palettes-built-from-scratch) describes.
