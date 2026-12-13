@@ -279,3 +279,9 @@ body { font-family: var(--md-text-font-family); }
   border: 0; border-radius: 999px; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
 .bf-replay svg { width: 1.1em; height: 1.1em; fill: currentColor; }
 .karoo.bf-ended .bf-replay { display: inline-flex; }
+
+/* Changelog: each release set apart by space and a hairline, its day in grey after the number */
+.md-typeset h2[data-date] { margin-top: 3.2em; padding-top: 1.2em;
+  border-top: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset h2[data-date]::after { content: attr(data-date); margin-left: .7em;
+  font-size: .62em; font-weight: 450; letter-spacing: 0; color: var(--md-default-fg-color--light); }
