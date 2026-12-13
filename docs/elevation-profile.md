@@ -100,15 +100,15 @@ It carries two settings: Simplification, which trims the outline to its broad sh
 
 The HUD strip and the Profile field carry the same settings, kept separately per surface, each with a live preview in the Barberfish app.
 
-| Setting | Options | Effect |
-| --- | --- | --- |
-| Lookahead | 2 / 5 / 10 / 20 km or mi | Distance shown ahead of your position. Tapping the profile cycles it. |
-| Emphasis | Handles on the palette bar | Grade at which color starts; gentler grades stay unfilled. What a handle can reach depends on the palette ([Emphasis](algorithms.md#emphasis)). |
-| Simplification | Off / Mild / Medium / Max | Floor on the smallest bump the profile keeps ([Simplification](algorithms.md#simplification)). |
-| X-warp | Off / Mild / Medium / Max | Fisheye magnification around the dot: nearby road gets more pixels, distant road fewer. |
-| Y-zoom | Close / Normal / Wide | Zoom on elevation changes. Close amplifies minor bumps, Wide smooths them out. |
-| Climbs | On / Off | Blue outline on climbs detected by Karoo. |
-| POIs | On / Off | POI markers along the profile. |
-| Header | On / Off | Field name and icon above the profile. |
+| Setting | Effect |
+| --- | --- |
+| Lookahead | Road shown ahead: 2, 5, 10 or 20 km, or miles. Tapping the profile cycles it. |
+| Emphasis | Grade at which color starts; gentler grades stay unfilled. What a handle can reach depends on the palette ([Emphasis](algorithms.md#emphasis)). |
+| Simplification | Floor on the smallest bump the profile keeps, from Off to Max ([Simplification](algorithms.md#simplification)). |
+| X-warp | Fisheye magnification around the dot, from Off to Max: nearby road gets more pixels, distant road fewer. |
+| Y-zoom | Zoom on elevation changes. Close amplifies minor bumps, Wide smooths them out. |
+| Climbs | Blue outline on climbs detected by Karoo. |
+| POIs | POI markers along the profile. |
+| Header | Field name and icon above the profile. |
 
 In Climbs mode the window is pinned to the climb rather than your position, so Lookahead and X-warp have no effect there.
