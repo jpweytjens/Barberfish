@@ -163,7 +163,13 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
 .md-typeset .bf-title img.bf-hero-icon { height: 1.1em; width: auto; }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
-.bf-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.bf-actions { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: center; }
+/* The one button, then the next step as plain text with the cards' arrow */
+.md-typeset .bf-install { font-weight: 600; color: var(--md-default-fg-color); text-decoration: none; }
+.md-typeset .bf-install::after { content: "→"; display: inline-block; margin-left: .4em;
+  transition: transform .15s; }
+.md-typeset .bf-install:hover { color: var(--md-default-fg-color); }
+.md-typeset .bf-install:hover::after { transform: translateX(.25em); }
 .bf-hero-shots { display: grid; grid-template-columns: repeat(2, 13rem); gap: 1.2rem; }
 .bf-zones { height: 4px; border-radius: 2px; margin: 3rem 0 1rem;
   background: linear-gradient(90deg,
@@ -290,3 +296,20 @@ body { font-family: var(--md-text-font-family); }
 .bf-footer-about:hover { color: var(--md-accent-fg-color); }
 .bf-tagline { margin-top: -0.4em; font-style: italic; color: var(--md-default-fg-color--light); }
 .bf-tagline a { font-style: normal; white-space: nowrap; }
+
+/* The cleaning station: the hammerhead, a canvas of specks over it, and a sponge on the pointer. */
+.bf-stage { position: relative; max-width: 560px; margin: 1.5rem auto; cursor: none; touch-action: none;
+  user-select: none; overflow: hidden; }
+.bf-stage svg, .bf-stage canvas { display: block; width: 100%; height: auto; }
+.bf-stage canvas { position: absolute; inset: 0; }
+.bf-sponge { position: absolute; left: -26px; top: -18px; width: 52px; height: 36px; border-radius: 10px;
+  pointer-events: none; border: 3px solid #111; transform: translate(-200px, -200px);
+  background: radial-gradient(circle at 25% 35%, #d9b800 3px, transparent 4px),
+    radial-gradient(circle at 65% 30%, #d9b800 2px, transparent 3px),
+    radial-gradient(circle at 45% 70%, #d9b800 3px, transparent 4px),
+    radial-gradient(circle at 80% 65%, #d9b800 2px, transparent 3px), #ffe14d; }
+.bf-stage.clean svg { animation: bf-shine .8s ease-out; }
+@keyframes bf-shine { 50% { filter: brightness(1.15) drop-shadow(0 0 12px #9fd8ff); } }
+.bf-station-done { text-align: center; }
+.bf-station-done .md-button { margin-left: .5rem; }
+@media (prefers-reduced-motion: reduce) { .bf-stage.clean svg { animation: none; } }
