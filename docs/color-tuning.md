@@ -1,35 +1,45 @@
 # Color tuning
 
-Why the palettes look the way they do: how three of them are built for reading at speed, and how Text and Fill mode keep any palette legible on either Karoo theme. [Color palettes](color-palettes.md) shows every palette.
+Every palette is tuned for one job: telling neighboring grades and zones apart at a glance, at speed, on either Karoo theme. Three palettes are built for it from scratch, and Text and Fill mode keep the borrowed ones legible without changing their look. [Color palettes](color-palettes.md) shows every palette.
 
-## Perceptually uniform palettes
+## Three palettes built for reading at speed
 
-A grade palette is read at a glance, at speed, and what matters is that neighbouring bands look different: 8 and 11 per cent told apart by color before the number is read. Palettes made for a phone or a website often stack their steepest bands as ever darker reds, and two darks side by side read as one. Perceptual color spaces measure color by how it looks rather than how a screen mixes it, so equal steps in grade can get equally visible steps in color. Three of the [palettes](color-palettes.md) use that idea.
+What matters at speed is that neighboring bands look different: 8 and 11 per cent told apart by color before the number is read. Palettes made for a phone or a website often stack their steepest bands as ever darker reds, and two darks side by side read as one. Barberfish, Turbo and HSLuv avoid that by spacing their colors by how different they look, not by how a screen mixes them.
 
-HSLuv, built in the [HSLuv](https://www.hsluv.org/) space and the strictest of the four, steps its brightness evenly from a cool grey through green to reddish pink over seven climb bands spaced like Garmin's categories, with no descent side. Made to read on either theme, it is the one palette that renders the same in Text and Fill, day and night. As a zone palette it spreads its hues evenly over the zones a profile has, so its five HR zones and seven power zones share only their two ends.
+Barberfish starts from the Karoo's own grade colors: green, yellow, orange and red, then purple above 20 per cent. That is a hazard scale, the family of the [air quality index](https://www.airnow.gov/aqi/aqi-basics/) and weather radar, where purple means past the top. Barberfish evens out its steps, so each looks as different from the next as the last, and mutes the flat band, so color builds only as the road tilts.
 
-Turbo is [Google's rainbow colormap](https://research.google/blog/turbo-an-improved-rainbow-colormap-for-visualization/), tuned so no two steps blur: ten bands from deep blue at -9 per cent through green on the flat to red at 15 and beyond, close to Garmin's climb progression with a descent side added.
+The Karoo's scale stops at flat, so Barberfish adds blues for descents, from the cool end of [Peter Kovesi's](https://colorcet.com/) rainbow color maps, which are built so every step looks as large as the last. They deepen to navy on the steepest descents. Blue against the warm climbs also stays apart for riders with the most common color blindness, where green and red merge.
 
-Barberfish, the house palette, runs the hazard scale riders already read, green, yellow, orange and red to a dark purple above 20 per cent, in steps that are even in HSLuv. Its flat band is muted, so color builds only as the road tilts, and its descents turn blue at -2, -6 and -10 per cent, deepening to navy after [Peter Kovesi's](https://colorcet.com/) perceptual rainbows. Those descent thresholds mirror the climb side by time rather than by number: in the [GoldenCheetah OpenData](https://osf.io/6hfpz/) rides, -10 per cent takes the same share of downhill time as +8 does of uphill. It is not a true perceptual map. It borrows perceptual spacing where that sharpens a scale that still reads as cycling.
+The band edges come from how people ride, not from round numbers. The [GoldenCheetah OpenData](https://osf.io/6hfpz/) rides, outdoor rides from over 6,500 riders, show how much time is spent at each grade. Cutting bands at equal shares of that time would crowd them all between 2 and 6 per cent, where most climbing happens, and leave nothing for the steep road the colors are for. Instead each edge is about four times rarer than the one before: 5, 8 and 11 per cent going up, -6 and -10 going down. The 14 and 20 per cent edges lie past where the rides say much, and mark the walls.
 
-## Text mode: auto contrast-tuning
+Turbo is [Google's rainbow colormap](https://research.google/blog/turbo-an-improved-rainbow-colormap-for-visualization/), cut into ten bands so no two blur: deep blue on the steepest descents, green on the flat, red from 15 per cent. It has the most distinct hues of the three, and it is the other palette with a descent side.
 
-Some brand colors were never meant to be read as text: the navy Z2 of Wahoo (legacy) is
-nearly invisible on the dark ride screen, and colors made for dark
-backgrounds (yellows, light greens, pale grays) wash out in light mode.
-Barberfish shifts each affected color's lightness just far enough to pass as
-large bold text on the current theme and keeps the hue, so the palette still
-looks like the brand it came from. This contrast tuning is done per theme,
-with contrast measured by [APCA](https://apcacontrast.com/) and lightness
-shifted in [HSLuv](https://www.hsluv.org/).
+HSLuv, built in the [HSLuv](https://www.hsluv.org/) color space, is the strictest of the three. Its brightness steps evenly from a cool grey through green to reddish pink, so its bands differ in lightness as well as hue. That makes it the one palette that looks the same in Text and Fill, day and night. It has seven climb bands, spaced like Garmin's climb categories, and no descent side.
 
-One limitation: two shades that differ only in darkness can land on the
-same adjusted color. The steepest two bands of the Wahoo and Garmin grade
-palettes read as one in Text mode; Fill mode keeps them apart.
+## Text mode
 
-## Fill mode: auto-picked text color
+In Text mode a borrowed palette can look lighter or darker than on the device it came from. Some brand colors were never meant to be read as text: the navy Z2 of Wahoo (legacy) nearly disappears on the dark ride screen, and colors made for dark backgrounds, yellows, light greens and pale greys, wash out on the light one. Text mode shifts each of those just far enough to read as large bold text on the current theme, and keeps its hue, so the palette still looks like the brand it came from:
 
-Fill mode keeps every brand color exactly as designed, since the color fills
-the cell instead of forming the text. The value drawn on top picks black or
-white per cell, whichever reads better against that specific fill: white on
-Turbo's deep crimson, black on its lime.
+<table>
+  <tr>
+    <th></th>
+    <td align="center">Dark</td>
+    <td align="center">Light</td>
+  </tr>
+  <tr>
+    <th>Designed</th>
+    <td align="center"><img src="palettes/text-tuning-wahoo-legacy-dark-designed.svg" alt="Wahoo (legacy) power zones as text on black, as designed: the navy Z2 barely visible"></td>
+    <td align="center"><img src="palettes/text-tuning-wahoo-legacy-light-designed.svg" alt="Wahoo (legacy) power zones as text on white, as designed: the pale Z1 and the yellow Z5 washed out"></td>
+  </tr>
+  <tr>
+    <th>Tuned</th>
+    <td align="center"><img src="palettes/text-tuning-wahoo-legacy-dark-tuned.svg" alt="The same zones tuned for black: Z2 a lighter blue and Z7 a lighter red"></td>
+    <td align="center"><img src="palettes/text-tuning-wahoo-legacy-light-tuned.svg" alt="The same zones tuned for white: Z1 grey, Z4 a deeper green and Z5 olive"></td>
+  </tr>
+</table>
+
+Contrast is measured with [APCA](https://apcacontrast.com/), and lightness is shifted in [HSLuv](https://www.hsluv.org/), so the hue holds. Two shades that differ only in darkness can land on the same color: the steepest two bands of the Wahoo and Garmin grade palettes read as one in Text mode. Fill mode keeps them apart.
+
+## Fill mode
+
+Fill mode keeps every brand color exactly as designed, since the color fills the cell instead of forming the text. The value on top is black or white, whichever reads better on that fill: white on Turbo's deep crimson, black on its lime.

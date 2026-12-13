@@ -14,7 +14,7 @@ These are the Karoo's own choices, the same for power and HR. Five zones run min
 
 ![](palettes/palette-zones-barberfish.svg)
 
-Barberfish makes the Karoo's choices up to seven zones, with its own colors. Eight and nine zones take the first two descent blues of the [Barberfish grade palette](color-tuning.md#perceptually-uniform-palettes), so the zones stay a slice of that gradient.
+Barberfish makes the Karoo's choices up to seven zones, with its own colors. Eight and nine zones take the first two descent blues of the [Barberfish grade palette](color-tuning.md#three-palettes-built-for-reading-at-speed), so the zones stay a slice of that gradient.
 
 ## Wahoo
 
