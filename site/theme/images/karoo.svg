@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 40 735 1145">
-  <!-- Our own simplified drawing of a Karoo-style body: sides leaning out ~3 degrees toward the
-       foot, a flat top with tight corners, a narrowing foot, two buttons per side seated on the
-       slope. Tones step from edge to glass to suggest depth. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 33 723 1200">
+  <!-- Our own simplified drawing of a bike-computer body: a flat top with round corners, sides that
+       lean out in one continuous curve to the foot, a flat foot with cut corners and a mount plate,
+       two buttons per side seated on the curve. Tones step from edge to glass to suggest depth. -->
   <defs>
     <linearGradient id="edge" x1="0" x2="1">
       <stop offset="0" stop-color="#4a4a4f"/><stop offset=".08" stop-color="#2b2b2f"/>
@@ -14,21 +14,13 @@
       <rect width="6" height="10" fill="#2a2a2e"/><rect y="6" width="6" height="2" fill="#161618"/>
     </pattern>
   </defs>
-  <!-- side buttons, tilted to the side's lean and seated on it -->
-  <rect x="122" y="305" width="22" height="210" rx="6" fill="url(#ribs)" transform="rotate(2.95 133 410)"/>
-  <rect x="101" y="705" width="22" height="220" rx="6" fill="url(#ribs)" transform="rotate(2.95 112 815)"/>
-  <rect x="754" y="305" width="22" height="210" rx="6" fill="url(#ribs)" transform="rotate(-2.95 765 410)"/>
-  <rect x="775" y="705" width="22" height="220" rx="6" fill="url(#ribs)" transform="rotate(-2.95 786 815)"/>
-  <!-- shell -->
-  <path d="M146 190 C146 88 172 43 262 43 L628 43 C718 43 752 88 752 190
-           L797 1050 C795 1112 758 1172 696 1172 L202 1172 C140 1172 103 1112 101 1050 Z" fill="url(#edge)"/>
-  <!-- front face -->
-  <path d="M160 196 C160 102 184 57 266 57 L624 57 C706 57 738 102 738 196
-           L781 1050 C779 1104 746 1158 690 1158 L208 1158 C152 1158 119 1104 117 1050 Z" fill="url(#face)"/>
-  <!-- foot band -->
-  <path d="M121 1100 L777 1100 C766 1134 736 1158 690 1158 L208 1158 C162 1158 132 1134 121 1100 Z" fill="#202023"/>
-  <!-- glass edge around the screen -->
+  <rect x="120.3" y="308" width="20" height="205" rx="6" fill="url(#ribs)" transform="rotate(2.21 130.3 410.5)"/>
+  <rect x="758.7" y="308" width="20" height="205" rx="6" fill="url(#ribs)" transform="rotate(-2.21 768.7 410.5)"/>
+  <rect x="96.5" y="703" width="22" height="225" rx="6" fill="url(#ribs)" transform="rotate(3.77 107.5 815.5)"/>
+  <rect x="780.5" y="703" width="22" height="225" rx="6" fill="url(#ribs)" transform="rotate(-3.77 791.5 815.5)"/>
+  <path d="M147 140 C147 80 175 43 245 43 L654 43 C724 43 752 80 752 140 C755 480 781 830 800 1095 L801 1100 Q801 1115 793 1127 L738 1205 Q726 1223 704 1223 L195 1223 Q173 1223 161 1205 L106 1127 Q98 1115 99 1100 L99 1095 C118 830 144 480 147 140 Z" fill="url(#edge)"/>
+  <path d="M280 1223 L296 1194 L603 1194 L619 1223 Z" fill="#323237"/>
+  <path d="M160 145 C160 92 184 57 248 57 L651 57 C715 57 739 92 739 145 C741 480 753 800 760 1080 Q761 1140 705 1140 L194 1140 Q138 1140 139 1080 C146 800 158 480 160 145 Z" fill="url(#face)"/>
   <rect x="197" y="175" width="509" height="838" rx="26" fill="#0c0c0d"/>
-  <!-- camera dot -->
-  <circle cx="449" cy="116" r="9" fill="#151517"/>
+  <circle cx="450" cy="120" r="9" fill="#151517"/>
 </svg>
