@@ -288,3 +288,5 @@ body { font-family: var(--md-text-font-family); }
 .bf-footer-about { align-self: center; margin: 0 0.6rem; font-size: 0.7rem; font-weight: 600;
   color: var(--md-default-fg-color--light); }
 .bf-footer-about:hover { color: var(--md-accent-fg-color); }
+.bf-tagline { margin-top: -0.4em; font-style: italic; color: var(--md-default-fg-color--light); }
+.bf-tagline a { font-style: normal; white-space: nowrap; }
