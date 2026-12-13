@@ -30,7 +30,10 @@ Add Barberfish fields to a data page like any native field, [from your profile](
 
 Every field is set up in the Barberfish app on your Karoo, with live previews. Changes apply mid-ride.
 
-<figure class="narrow"><img src="../screenshots/hud_config.jpg" alt="HUD config with a 4-column live preview"><figcaption>The HUD config, with the Power column selected</figcaption></figure>
+<div class="shots shots-2">
+<figure><img src="../screenshots/config.jpg" alt="Main Barberfish config screen with its sections folded"><figcaption>Open Barberfish from the Karoo's apps: one section per kind of setting</figcaption></figure>
+<figure><img src="../screenshots/hud_config.jpg" alt="HUD config: the preview follows the column count and the elevation profile switch"><figcaption>The preview follows every tap: four columns, the profile off and on, back to three</figcaption></figure>
+</div>
 
 ## 5. Match your Karoo
 

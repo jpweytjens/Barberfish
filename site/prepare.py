@@ -24,6 +24,10 @@ CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
 SETTINGS = re.compile(
     r"^\| Setting \| Options \| Effect \|\n\|[-| ]+\|\n((?:\|.*\|\n?)+)", re.M
 )
+# A screenshot with an .mp4 of the same name beside it: the site plays the clip, GitHub keeps the still.
+SCREENSHOT = re.compile(
+    r'<img src="((?:\.\./)?screenshots/)([\w-]+)\.jpg"[^>]*?alt="([^"]*)"[^>]*>'
+)
 SECTION = re.compile(r"^(?=## )", re.M)
 VERSION = re.compile(r"^## (\d+(?:\.\d+)*)")
 # A list straight after a line of text: GitHub renders it, Python-Markdown wants a blank line.
@@ -34,8 +38,21 @@ LIST_AFTER_TEXT = re.compile(
 
 def adapt(markdown: str) -> str:
     """GitHub-flavoured Markdown, adapted for Zensical."""
+    markdown = SCREENSHOT.sub(clip, markdown)
     markdown = SETTINGS.sub(settings_list, TABLE.sub(table_to_grid, markdown))
     return LIST_AFTER_TEXT.sub(r"\1\n\n\2", markdown)
+
+
+def clip(match: re.Match) -> str:
+    """A screenshot with a recorded clip beside it, as that clip in the Karoo frame."""
+    folder, name, alt = match.groups()
+    if not (REPO / "docs" / "screenshots" / f"{name}.mp4").exists():
+        return match.group(0)
+    return (
+        f'<span class="karoo"><video class="bf-clip" src="{folder}{name}.mp4"'
+        f' poster="{folder}{name}_poster.jpg" muted playsinline preload="metadata"'
+        f' aria-label="{alt}"></video></span>'
+    )
 
 
 def settings_list(match: re.Match) -> str:
@@ -210,7 +227,9 @@ def main() -> None:
         (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
     shutil.copytree(SITE / "pages", OUT, dirs_exist_ok=True)
     start = OUT / "getting-started" / "index.md"
-    start.write_text(start.read_text().replace("{beta}", beta_aside(latest_beta())))
+    start.write_text(
+        adapt(start.read_text().replace("{beta}", beta_aside(latest_beta())))
+    )
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
     shutil.copy(
         REPO / "app/src/stable/res/drawable-xxhdpi/ic_logo_bar.png", OUT / "logo.png"

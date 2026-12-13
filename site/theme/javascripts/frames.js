@@ -33,6 +33,22 @@
     });
   }
 
-  if (typeof document$ !== "undefined") document$.subscribe(placeAll);
-  else document.addEventListener("DOMContentLoaded", placeAll);
+  // A clip plays once when most of it is in view and rests on its last frame; a tap replays it.
+  // With reduced motion asked for, it waits for the tap.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function wireClips() {
+    const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      seen.unobserve(entry.target);
+      entry.target.play();
+    }), { threshold: 0.6 });
+    document.querySelectorAll(".md-typeset video.bf-clip").forEach((video) => {
+      video.addEventListener("click", () => { video.currentTime = 0; video.play(); });
+      if (!still) seen.observe(video);
+    });
+  }
+
+  function start() { placeAll(); wireClips(); }
+  if (typeof document$ !== "undefined") document$.subscribe(start);
+  else document.addEventListener("DOMContentLoaded", start);
 })();

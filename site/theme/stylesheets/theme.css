@@ -196,7 +196,7 @@ body { font-family: var(--md-text-font-family); }
 .karoo { --w: calc(480px * var(--bf-scale) / .6707); position: relative; display: inline-block; width: var(--w);
   aspect-ratio: 735 / 1145; background: url("../images/karoo.svg") center / contain no-repeat;
   filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
-.md-typeset .karoo img, .bf-hero-shots .karoo img { position: absolute; display: block;
+.md-typeset .karoo :is(img, video), .bf-hero-shots .karoo img { position: absolute; display: block;
   left: 17.01%; top: 12.49%; width: 67.07%; max-width: none; height: auto;
   border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
 [data-md-color-scheme="slate"] .karoo { filter: none; }
@@ -229,3 +229,6 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .bf-pills span { padding: .05rem .6rem; border-radius: 999px; background: var(--md-default-bg-color);
   color: var(--md-default-fg-color); }
 .md-typeset .bf-pills i { padding: .05rem .6rem; font-style: normal; }
+
+/* Clips: play once when scrolled into view, rest on the last frame; a tap replays */
+.md-typeset .bf-clip { cursor: pointer; object-fit: cover; }
