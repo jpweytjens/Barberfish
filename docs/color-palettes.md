@@ -1,6 +1,6 @@
 # Color palettes
 
-Every field has a color mode: None, the default, Text, which colors the value, or Fill, which paints the cell and picks black or white for the value on top. Any palette stays legible in both modes on either Karoo theme; [how the colors are tuned](color-tuning.md) explains how.
+Every field has a color mode. None, the default, leaves the field as the Karoo draws it. Text colors the value, and Fill paints the cell and picks black or white for the value on top.
 
 <table>
   <tr>
@@ -15,9 +15,11 @@ Every field has a color mode: None, the default, Text, which colors the value, o
   </tr>
 </table>
 
-Each palette below is shown in three rows: Text mode on the light theme, Text mode on the dark theme, each with its colors tuned for that background, and Fill mode, which renders the same in either theme.
+Every palette is tuned to stay legible in both modes on either Karoo theme ([how the colors are tuned](color-tuning.md)), so each one below takes three rows: Text on the light theme and Text on the dark theme, each tuned for its background, then Fill, which looks the same on both.
 
 ## Zone palettes
+
+Power and heart-rate fields color by zone, shown here for the Karoo's default seven power zones and five HR zones:
 
 | Palette       | Power zones                          | HR zones                          |
 | ------------- | ------------------------------------ | --------------------------------- |
@@ -29,19 +31,13 @@ Each palette below is shown in three rows: Text mode on the light theme, Text mo
 | Intervals.icu | ![](palettes/palette-power-intervals.svg) | ![](palettes/palette-hr-intervals.svg) |
 | HSLuv         | ![](palettes/palette-power-hsluv.svg)     | ![](palettes/palette-hr-hsluv.svg)     |
 
-The table shows seven power zones and five HR zones, the Karoo's defaults. A profile
-with another number of zones still gets a color for every zone, and
-[Zone counts](zone-counts.md) charts each palette from five to nine.
+A profile with another number of zones still gets a color for every zone; [Zone counts](zone-counts.md) charts each palette from five to nine.
 
-Wahoo is the palette of the Wahoo app. Wahoo (legacy) is the palette of the older
-ELEMNT app.
-
-The Barberfish zone palette is its grade gradient sliced the way Karoo's is:
-the flat band is Zone 1 and the six climb bands are Zones 2 to 7, with HR taking
-the same five-zone subset. [How the colors are tuned](color-tuning.md#perceptually-uniform-palettes) describes how
-that gradient is built.
+The Barberfish zone palette is its grade gradient sliced the way Karoo's is: the flat band is Zone 1 and the six climb bands are Zones 2 to 7, with HR taking the same five-zone subset. [How the colors are tuned](color-tuning.md#perceptually-uniform-palettes) describes how that gradient is built.
 
 ## Grade palettes
+
+The Grade field, the elevation profile and the grade map share one grade palette, so a color means the same grade on all three:
 
 | Palette    | Grade bands |
 | ---------- | ----------- |
@@ -53,12 +49,9 @@ that gradient is built.
 | HSLuv | ![](palettes/palette-grade-hsluv.svg) |
 | Zwift | ![](palettes/palette-grade-zwift.svg) |
 
-Barberfish and Turbo color descents; the other palettes stop
-at flat. On those a descent takes no color anywhere: the Grade field shows
-its value plain, the elevation profile leaves the stretch unfilled, and the
-[grade map](grade-map.md#shared-climbing-settings) draws it in its neutral, the same as
-flat road. Barberfish's flat band also spans zero, where the others start their
-first band at 0. Both differences set what [Emphasis](#emphasis) can reach.
+The palettes differ in two ways. Barberfish and Turbo color descents, and the others stop at flat: on those a descent takes no color anywhere, so the Grade field shows its value plain, the elevation profile leaves the stretch unfilled, and the [grade map](grade-map.md#shared-climbing-settings) draws it in its neutral, the same as flat road. And Barberfish's flat band spans zero, where the others start their first band at 0.
+
+The first difference decides whether the far side of a summit reads at all:
 
 <table>
   <tr>
@@ -76,6 +69,10 @@ first band at 0. Both differences set what [Emphasis](#emphasis) can reach.
 ## Emphasis
 
 Emphasis picks the grades that take a color, so flat road stays quiet and the climbs stand out. It is a handle on the palette bar in the Profile card and the Grade Map card, snapped to the palette's bands: the climb handle colors its band and every steeper one, the descent handle its band and every steeper descent. Parking a handle at the end of the bar turns that side off.
+
+The two palette differences above set where the handles can go. A descent handle exists only on the palettes that color descents, Barberfish and Turbo. On Barberfish, whose flat band spans zero, the climb handle has one more stop, at the flat band's lower edge, where it meets the descent handle and puts every color of the palette on the road.
+
+The profile and the grade map treat the road left quiet differently: the profile leaves it unfilled, an outline over its silhouette, and the grade map draws it in [its neutral](grade-map.md#shared-climbing-settings). The bars below show both, for the Barberfish palette with its handles met and at its default, then for the Karoo palette, which has no descent side:
 
 <table>
   <tr>
@@ -98,19 +95,11 @@ Emphasis picks the grades that take a color, so flat road stays quiet and the cl
   </tr>
 </table>
 
-Road the handles leave quiet is the one difference between the rows. The profile leaves it unfilled, an outline over its silhouette; the grade map draws it in [its neutral](grade-map.md#shared-climbing-settings). With the handles met nothing stays quiet, so the first column is the same picture twice.
-
-What a handle can reach follows from the two palette differences above. A descent handle exists only on a palette that colors descents, Barberfish and Turbo. On Barberfish, whose flat band spans zero, the climb handle has one more stop, at the band's lower edge, which colors the flat band too and puts every color of the palette on the road.
-
 ## Threshold colors
 
-Threshold coloring ([Speed, average speed, and cadence](data-fields.md#thresholds))
-uses a fixed scale rather than the palettes above, continuous where zones are
-stepped. Target mode fades from red below the target through neutral to green
-above it, and the neutral matches the cell background, so an at-target field
-blends into its neighbors. Range mode is green inside the range and red
-outside, with orange warning bands at both ends. In Text mode the scale colors
-the value instead, contrast-tuned per theme like the palettes.
+Threshold coloring ([Speed, average speed, and cadence](data-fields.md#thresholds)) uses a fixed scale rather than the palettes above, continuous where zones are stepped. In Text mode the scale colors the value instead of the cell, contrast-tuned per theme like the palettes.
+
+Target mode fades from red below the target through neutral to green above it, and the neutral matches the cell background, so an at-target field blends into its neighbors. Range mode is green inside the range and red outside, with orange warning bands at both ends:
 
 | Mode                  | Scale                                        |
 | --------------------- | -------------------------------------------- |
@@ -118,6 +107,8 @@ the value instead, contrast-tuned per theme like the palettes.
 | Range (20 to 30 km/h) | ![](palettes/threshold-legend-range.svg)     |
 
 ## Where the colors come from
+
+Each borrowed palette is taken from where its maker shows it:
 
 | Palette       | Source                                                                 |
 | ------------- | ---------------------------------------------------------------------- |
