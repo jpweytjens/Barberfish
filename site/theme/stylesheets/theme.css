@@ -99,6 +99,17 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .grid.cards strong { text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; }
 .md-typeset .grid.cards p:last-child { color: var(--md-default-fg-color--light); }
 .md-typeset .grid.cards .twemoji { margin-right: .4em; }
+/* The whole card follows its title link: the link's ::after stretches over the card. On hover
+   the border turns ink and an arrow after the title steps right. */
+.md-typeset .grid.cards > ul > li { position: relative; transition: border-color .15s; }
+.md-typeset .grid.cards > ul > li strong a::after { content: ""; position: absolute; inset: 0;
+  border-radius: inherit; }
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid.cards > ul > li:focus-within { border-color: var(--md-default-fg-color); }
+.md-typeset .grid.cards > ul > li strong::after { content: "→"; display: inline-block; margin-left: .4em;
+  color: var(--md-default-fg-color--lighter); transition: transform .15s, color .15s; }
+.md-typeset .grid.cards > ul > li:hover strong::after { transform: translateX(.25em);
+  color: var(--md-default-fg-color); }
 
 /* Screenshot grids replacing the GitHub <table> layouts */
 /* One scale for every screenshot: --bf-scale CSS px per Karoo pixel, so a field cropped on its
