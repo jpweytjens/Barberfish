@@ -97,7 +97,8 @@ class HudShotsRenderTest {
         val elevation =
             visvalingamWhyatt(previewElevationFixture(), SparklineConfig().simplification.minAreaM2)
         val climbs = rvvClimbsFixture()
-        // Counter phase: the first position before the Muur where the strip shows the counter.
+        // Counter phase: the first position before the Oude Kwaremont where the strip shows the
+        // counter.
         val counterAt =
             (0..1100 step 10)
                 .map { it.toFloat() }
@@ -131,7 +132,8 @@ class HudShotsRenderTest {
                 SparklineFrame(null, 0f, 5, true, counterText = counterText),
                 outDir,
             )
-            // Profile phase: on the Muur, the window pinned from its foot to past its summit.
+            // Profile phase: on the Oude Kwaremont, the window pinned from its foot to past its
+            // summit.
             val window =
                 resolveClimbReveal(SparklineMode.CLIMBS, climbs, elevation, 2_500f).windowOverride
             val climbStrip =

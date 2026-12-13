@@ -187,7 +187,7 @@ class AllFieldPreviewsRenderTest {
 
         // Pinned Profile renders for docs: fixed positions on the RvV fixture so
         // recaptures never move the windows. 3 km in, the default 5 km lookahead
-        // frames the Muur and the second climb with their summit POIs.
+        // frames the Oude Kwaremont and the Paterberg with their summit POIs.
         val sparkline = types.filterIsInstance<ElevationSparklineField>().single()
         // Descents uncolored: the doc renders are about climbs, and on the ridden side a
         // compressed steep descent otherwise leaves a dimmed sliver of fill.
