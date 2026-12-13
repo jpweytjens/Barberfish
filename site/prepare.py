@@ -324,7 +324,7 @@ def main() -> None:
     if coming:
         (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
     shutil.copytree(SITE / "pages", OUT, dirs_exist_ok=True)
-    start = OUT / "getting-started" / "index.md"
+    start = OUT / "install" / "index.md"
     start.write_text(
         adapt(start.read_text().replace("{beta}", beta_aside(latest_beta())))
     )

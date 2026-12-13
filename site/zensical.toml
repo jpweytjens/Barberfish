@@ -10,7 +10,7 @@ extra_css = ["stylesheets/theme.css"]
 extra_javascript = ["javascripts/pond.js", "javascripts/frames.js"]
 nav = [
   { "Home" = "index.md" },
-  { "Getting started" = "getting-started/index.md" },
+  { "Install" = "install/index.md" },
   { "Features" = [
       "features/index.md",
       { "Color palettes" = "color-palettes.md" },

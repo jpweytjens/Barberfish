@@ -26,7 +26,7 @@ Setup, every field and the gallery are on [barber.fish](https://barber.fish).
 
 ## Installation
 
-On your phone, download the latest [barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk) and sideload it: on a Karoo 3 through the Hammerhead companion app, on a Karoo 2 from a computer. [Getting started](https://barber.fish/getting-started/) walks through it, up to a first Barberfish field on a ride page.
+On your phone, download the latest [barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk) and sideload it: on a Karoo 3 through the Hammerhead companion app, on a Karoo 2 from a computer. [Install](https://barber.fish/install/) walks through it, up to a first Barberfish field on a ride page.
 
 ## Compatibility
 
