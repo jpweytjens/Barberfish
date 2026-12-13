@@ -14,6 +14,8 @@ import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HUDDataType
 import com.jpweytjens.barberfish.datatype.RouteRemainingField
 import com.jpweytjens.barberfish.datatype.SparklineRender
+import com.jpweytjens.barberfish.datatype.TimeField
+import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.shared.GRADE_EDGE_OFF
 import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.HUDState
@@ -30,7 +32,9 @@ import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig
+import com.jpweytjens.barberfish.extension.RouteSimplification
 import com.jpweytjens.barberfish.extension.SparklineConfig
+import com.jpweytjens.barberfish.extension.TimeFormat
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
@@ -304,6 +308,53 @@ class AllFieldPreviewsRenderTest {
                 context,
                 outDir,
             )
+            // Overview Simplification for docs: the whole route at double width, one strip
+            // per level, so the strips share an x-axis and the trimming reads straight down.
+            val (wideWidth, wideHeight) =
+                sparklineImageSize(hudConfig, context, routeCfg.showHeader)
+            for (level in
+                listOf(
+                    RouteSimplification.NONE,
+                    RouteSimplification.MEDIUM,
+                    RouteSimplification.HEAVY,
+                )) {
+                val bitmap =
+                    checkNotNull(
+                        overviewPreviewBitmap(
+                            widthPx = wideWidth,
+                            heightPx = wideHeight,
+                            isNightMode = true,
+                            targetCount = level.targetCount,
+                        )
+                    ) {
+                        "overview ${level.label} render produced no bitmap"
+                    }
+                writePreviewPng(
+                    Sample(overviewField, SparklineRender(bitmap, routeCfg.showHeader)),
+                    "overview_${level.label.lowercase()}",
+                    hudConfig,
+                    design,
+                    context,
+                    statesDir,
+                )
+            }
+
+            // Duration formats for docs/data-fields.md: Elapsed Time under and over an
+            // hour, in each format.
+            val elapsed =
+                types.filterIsInstance<TimeField>().single { it.typeId == TimeKind.TOTAL.typeId }
+            for (format in TimeFormat.entries) {
+                for ((span, seconds) in listOf("short" to 1_425L, "long" to 5_025L)) {
+                    writePreviewPng(
+                        Sample(elapsed, TimeField.toFieldState(seconds, TimeKind.TOTAL, format)),
+                        "time_${format.label.lowercase()}_$span",
+                        cellConfig,
+                        design,
+                        context,
+                        statesDir,
+                    )
+                }
+            }
         } finally {
             runBlocking {
                 context.dataStore.edit {
