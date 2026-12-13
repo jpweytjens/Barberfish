@@ -100,8 +100,13 @@ def table_to_grid(match: re.Match) -> str:
 
 def fetch_tag(url: str) -> str:
     """The tag of the latest release at url; empty when GitHub is unreachable."""
+    # With a token, as in the deploy workflow, the API's per-IP limit for anonymous calls does
+    # not apply; shared CI runners can exhaust that limit.
+    token = os.environ.get("GITHUB_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
-        with urllib.request.urlopen(url, timeout=5) as response:
+        request = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(request, timeout=5) as response:
             return json.load(response)["tag_name"]
     except OSError:
         return ""
@@ -203,6 +208,10 @@ def beta_aside(beta: str) -> str:
 
 
 def main() -> None:
+    # Without the release the changelog would show unreleased sections as released; in CI, fail
+    # and keep the published site rather than deploy that.
+    if os.environ.get("CI") and not latest_release():
+        raise SystemExit("prepare.py: could not read the latest release from GitHub")
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
