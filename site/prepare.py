@@ -22,6 +22,7 @@ APP_ICONS = (
     "section_map",
     "section_grid",
     "section_bug_report",
+    "section_files",
     "section_palette",
     "grade",
 )

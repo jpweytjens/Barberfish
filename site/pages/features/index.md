@@ -28,6 +28,10 @@ One page per part of Barberfish, in the order of the config screen on your Karoo
 
     Mirror the Data Field Design settings the extension SDK cannot read.
 
+-   :barberfish-section-files: **[Offline maps](../offline-maps.md)**
+
+    The road through bends and the climbs on the way back, from the maps the Karoo navigates with.
+
 -   :barberfish-section-bug-report: **[Debug log](../debug-log.md)**
 
     What the log on your Karoo holds, and how to attach it to a bug report.
