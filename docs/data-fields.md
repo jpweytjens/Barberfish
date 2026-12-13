@@ -19,8 +19,8 @@ Every power and heart-rate field colors by zone, and Grade and the Profile color
     <td align="center">Garmin grade, Intervals.icu zones in Fill mode</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/palette_turbo_wahoo.jpg" alt="Map page on a switchback climb, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></td>
-    <td align="center"><img src="screenshots/palette_garmin_intervals.jpg" alt="Map page on a switchback climb, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_turbo_wahoo_night.jpg"><img src="screenshots/palette_turbo_wahoo_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_garmin_intervals_night.jpg"><img src="screenshots/palette_garmin_intervals_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></picture></td>
   </tr>
 </table>
 

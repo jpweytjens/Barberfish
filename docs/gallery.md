@@ -10,7 +10,7 @@ The [HUD](hud.md) and the [elevation profile](elevation-profile.md) each have a 
     <td align="center">HUD config with the Power column tapped to set its smoothing and zone color</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="screenshots/hud_sparkline.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></picture></td>
     <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_config_night.jpg"><img src="screenshots/hud_config_day.jpg" alt="HUD config screen with a 4-column preview, the Power column selected, and its data field, smoothing, and zone color options below"></picture></td>
   </tr>
 </table>
@@ -59,8 +59,8 @@ The grade palette and the power and HR palettes are picked separately, and each 
     <td align="center">Garmin grade, Intervals.icu zones in Fill mode</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/palette_turbo_wahoo.jpg" alt="Map page on a switchback climb, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></td>
-    <td align="center"><img src="screenshots/palette_garmin_intervals.jpg" alt="Map page on a switchback climb, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_turbo_wahoo_night.jpg"><img src="screenshots/palette_turbo_wahoo_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_garmin_intervals_night.jpg"><img src="screenshots/palette_garmin_intervals_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></picture></td>
   </tr>
 </table>
 
@@ -75,7 +75,7 @@ Light and dark mode are both supported, with [each palette tuned per theme](colo
   </tr>
   <tr>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/route_fields_night.jpg"><img src="screenshots/route_fields_day.jpg" alt="Light mode data page with the HUD, Overview, Ride Remaining, HR Zone and Grade"></picture></td>
-    <td align="center"><img src="screenshots/karoo_vs_barberfish.jpg" alt="Karoo native fields next to Barberfish equivalents on a 5-row data page"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/karoo_vs_barberfish_night.jpg"><img src="screenshots/karoo_vs_barberfish_day.jpg" alt="Karoo native fields next to Barberfish equivalents on a 5-row data page"></picture></td>
   </tr>
 </table>
 
