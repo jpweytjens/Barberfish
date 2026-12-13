@@ -45,7 +45,7 @@ Heart rate is shown for its default five:
 
 A profile with another number of zones still gets a color for every zone; [Zone counts](zone-counts.md) charts each palette from five to nine.
 
-The Barberfish zone palette is its grade gradient sliced the way Karoo's is: the flat band is Zone 1 and the six climb bands are Zones 2 to 7, with HR taking the same five-zone subset. [How the colors are tuned](color-tuning.md#three-palettes-built-for-reading-at-speed) describes how that gradient is built.
+The Barberfish zone palette is its grade gradient sliced the way Karoo's is: the flat band is Zone 1 and the six climb bands are Zones 2 to 7, with HR taking the same five-zone subset. [How the colors are tuned](color-tuning.md#three-palettes-built-from-scratch) describes how that gradient is built.
 
 ## Grade palettes
 
@@ -130,4 +130,4 @@ Each borrowed palette is taken from where its maker shows it:
 | Zwift         | The zone colors on [zwift.com](https://www.zwift.com/)                 |
 | Intervals.icu | The zone colors on [intervals.icu](https://intervals.icu/)             |
 
-Barberfish and HSLuv are built rather than borrowed, as [how the colors are tuned](color-tuning.md#three-palettes-built-for-reading-at-speed) describes.
+Barberfish and HSLuv are built rather than borrowed, as [how the colors are tuned](color-tuning.md#three-palettes-built-from-scratch) describes.
