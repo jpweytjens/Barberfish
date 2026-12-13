@@ -165,7 +165,8 @@ body { font-family: var(--md-text-font-family); }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
 .bf-actions { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: center; }
 /* The one button, then the next step as plain text with the cards' arrow */
-.md-typeset .bf-install { font-weight: 600; color: var(--md-default-fg-color); text-decoration: none; }
+.md-typeset .bf-install { font-size: .875em; font-weight: 600; color: var(--md-default-fg-color);
+  text-decoration: none; }
 .md-typeset .bf-install::after { content: "→"; display: inline-block; margin-left: .4em;
   transition: transform .15s; }
 .md-typeset .bf-install:hover { color: var(--md-default-fg-color); }
