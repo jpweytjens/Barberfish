@@ -32,8 +32,8 @@ Every field is set up in the Barberfish app on your Karoo, with live previews. C
 
 Tested back to firmware 1.618.2377.20 on Karoo 3 and 1.613.2351.12 on Karoo 2. Newer firmware is expected to keep working unless Hammerhead introduces breaking changes to the extension SDK.
 
-Theme, units, and zones follow your Karoo automatically; Karoo's Data Field Design settings do not. [Match Barberfish to your Karoo](matching-karoo.md) shows how to mirror them.
+## Privacy
 
-Barberfish asks for one permission, and only if you turn on Offline maps in the Karoo files section: access to photos and media, which is where the Karoo stores its offline maps. Barberfish reads the maps there to [follow the road](grade-map.md#following-the-road) through bends and, off the route, to grade the [way back](grade-map.md#the-way-back-to-the-route) on the grade map and show its terrain on the [Profile](elevation-profile.md#rerouting).
+Barberfish asks for one permission, and only when you turn on [Offline maps](offline-maps.md): access to photos and media, to read the maps the Karoo navigates with. It stores nothing there and changes nothing.
 
-Barberfish keeps a [debug log](debug-log.md) on your Karoo to help fix bugs. It is on by default and never leaves the Karoo unless you export it; turning it off deletes it.
+What Barberfish does keep is a [debug log](debug-log.md), on the Karoo, to help fix bugs. It never holds your location or routes, and it leaves the Karoo only when you export it; whether you share it is up to you.
