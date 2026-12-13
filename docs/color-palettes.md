@@ -19,17 +19,29 @@ Every palette is tuned to stay legible in both modes on either Karoo theme ([how
 
 ## Zone palettes
 
-Power and heart-rate fields color by zone, shown here for the Karoo's default seven power zones and five HR zones:
+Power and heart-rate fields color by zone. Power is shown for the Karoo's default seven zones:
 
-| Palette       | Power zones                          | HR zones                          |
-| ------------- | ------------------------------------ | --------------------------------- |
-| Karoo         | ![](palettes/palette-power-karoo.svg)     | ![](palettes/palette-hr-karoo.svg)     |
-| Barberfish    | ![](palettes/palette-power-barberfish.svg) | ![](palettes/palette-hr-barberfish.svg) |
-| Wahoo         | ![](palettes/palette-power-wahoo.svg)     | ![](palettes/palette-hr-wahoo.svg)     |
-| Wahoo (legacy)  | ![](palettes/palette-power-wahoo-legacy.svg) | ![](palettes/palette-hr-wahoo-legacy.svg) |
-| Zwift         | ![](palettes/palette-power-zwift.svg)     | ![](palettes/palette-hr-zwift.svg)     |
-| Intervals.icu | ![](palettes/palette-power-intervals.svg) | ![](palettes/palette-hr-intervals.svg) |
-| HSLuv         | ![](palettes/palette-power-hsluv.svg)     | ![](palettes/palette-hr-hsluv.svg)     |
+| Palette | Power zones |
+| --- | --- |
+| Karoo | ![](palettes/palette-power-karoo.svg) |
+| Barberfish | ![](palettes/palette-power-barberfish.svg) |
+| Wahoo | ![](palettes/palette-power-wahoo.svg) |
+| Wahoo (legacy) | ![](palettes/palette-power-wahoo-legacy.svg) |
+| Zwift | ![](palettes/palette-power-zwift.svg) |
+| Intervals.icu | ![](palettes/palette-power-intervals.svg) |
+| HSLuv | ![](palettes/palette-power-hsluv.svg) |
+
+Heart rate is shown for its default five:
+
+| Palette | HR zones |
+| --- | --- |
+| Karoo | ![](palettes/palette-hr-karoo.svg) |
+| Barberfish | ![](palettes/palette-hr-barberfish.svg) |
+| Wahoo | ![](palettes/palette-hr-wahoo.svg) |
+| Wahoo (legacy) | ![](palettes/palette-hr-wahoo-legacy.svg) |
+| Zwift | ![](palettes/palette-hr-zwift.svg) |
+| Intervals.icu | ![](palettes/palette-hr-intervals.svg) |
+| HSLuv | ![](palettes/palette-hr-hsluv.svg) |
 
 A profile with another number of zones still gets a color for every zone; [Zone counts](zone-counts.md) charts each palette from five to nine.
 
