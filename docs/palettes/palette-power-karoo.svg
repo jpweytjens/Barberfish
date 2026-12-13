@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="392" height="78" viewBox="0 0 392 78">
+<defs><clipPath id="rows"><rect x="0.0" y="0" width="392.0" height="78" rx="6" /></clipPath></defs>
+<g clip-path="url(#rows)">
 <rect x="0" y="0" width="56" height="26" fill="#FFFFFF" />
 <text x="28.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#4BBE8E" text-anchor="middle">Z1</text>
 <rect x="56" y="0" width="56" height="26" fill="#FFFFFF" />
@@ -41,4 +43,5 @@
 <text x="308.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z6</text>
 <rect x="336" y="52" width="56" height="26" fill="#B700A2" />
 <text x="364.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z7</text>
+</g>
 </svg>
