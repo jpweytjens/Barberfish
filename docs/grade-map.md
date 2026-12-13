@@ -37,12 +37,10 @@ An extension can only draw on top of the Karoo's route line, never in its place,
 
 ## Settings
 
+Enabled, Tuning, Emphasis and Simplification work as described above. Two settings are the map's own:
+
 | Setting | Effect |
 | --- | --- |
-| Enabled | Draw the band and chevrons over the route. Off shows the Karoo's own line. |
-| Tuning | Sync takes Emphasis and Simplification from the Profile field; Independent sets them here. |
-| Emphasis | Grade at which color starts; gentler road draws in the neutral ([Emphasis](algorithms.md#emphasis)). |
-| Simplification | Floor on the smallest bump the band keeps, from Off to Max ([Simplification](algorithms.md#simplification)). |
 | Width | Narrow is as thin as the Karoo's route line and draws no chevrons: just ahead of you, the Karoo's arrows stick out on both sides. Medium draws its own chevrons and covers most of the Karoo's arrows. Wide covers them fully, at the cost of a wider band. Zoomed out far enough that the Karoo stops drawing its larger arrows, Medium and Wide draw as Narrow, chevrons included. |
 | Chevron spacing | Bunch chevrons on the steepest road (Gradient), where the gradient shifts (Changes), or in between (Balanced). |
 
