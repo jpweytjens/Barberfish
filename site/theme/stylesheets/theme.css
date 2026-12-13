@@ -212,3 +212,15 @@ body { font-family: var(--md-text-font-family); }
   background-color: var(--md-default-fg-color--light) !important; }
 .md-typeset .admonition, .md-typeset details { background: var(--md-default-bg-color) !important;
   border-color: var(--md-default-fg-color--lightest) !important; box-shadow: none !important; }
+
+/* Settings: one block per setting, its choices as the app's segmented pills */
+.md-typeset .bf-setting { padding: .8rem 0; border-top: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset .bf-setting:last-child { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset .bf-setting > p { margin: .3rem 0 0; }
+.md-typeset .bf-setting-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
+.md-typeset .bf-pills { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px;
+  font-size: .75rem; color: var(--md-default-fg-color--light); background: var(--md-code-bg-color);
+  border-radius: 999px; align-items: center; }
+.md-typeset .bf-pills span { padding: .05rem .6rem; border-radius: 999px; background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color); }
+.md-typeset .bf-pills i { padding: .05rem .6rem; font-style: normal; }
