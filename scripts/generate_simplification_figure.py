@@ -6,7 +6,7 @@ outline alone, every point with the triangle it forms with its two neighbours,
 labelled with the triangle's area in m². The other rows fill every stretch in
 the Barberfish color of its average grade at three Simplification levels: Off,
 Mild and Max. Every stretch is labelled with its grade, in black or white by
-APCA against the band, or in the theme's ink where there is no band.
+APCA against the band, or in data ink where there is no band.
 
 The ride is resampled to one point every `SPACING_M` so each point can carry a
 label; a route on the Karoo has its points a few metres apart.
@@ -28,16 +28,17 @@ from __future__ import annotations
 import bisect
 import csv
 import re
-from pathlib import Path
 
-from palettes import _ALL_GRADE_BANDS, best_text_on_background
+import matplotlib.pyplot as plt
+from figure_style import DATA_INK, REPO, band, save_pair, setup
+from matplotlib.axes import Axes
+from matplotlib.patches import Polygon
+from palettes import best_text_on_background
 
-REPO = Path(__file__).resolve().parent.parent
 SETTINGS_KT = (
     REPO / "app/src/main/kotlin/com/jpweytjens/barberfish/extension/Settings.kt"
 )
 PATERBERG_CSV = REPO / "scripts/fixtures/paterberg.csv"
-OUTPUT = REPO / "docs/figures"
 
 Point = tuple[float, float]
 
@@ -45,16 +46,9 @@ Point = tuple[float, float]
 WINDOW_M = (300.0, 1200.0)
 SPACING_M = 50.0
 LEVELS = ["Off", "Mild", "Max"]
-
-# Ink for the line, dots and labels off the bands, per site theme.
-THEMES = {"day": "#000000", "night": "#FFFFFF"}
-WIDTH = 720
-ROW_H = 170
-PAD_X = 24
-PAD_TOP = 40
-PAD_BOTTOM = 4
-ELEVATION_RANGE = (22.0, 82.0)
-FONT = 'font-family="-apple-system, system-ui, sans-serif"'
+ELEVATION_RANGE = (14.0, 88.0)
+LABEL_SIZE = 8
+TITLE_SIZE = 9.5
 
 
 def paterberg() -> list[Point]:
@@ -104,100 +98,78 @@ def simplify(points: list[Point], min_area: float) -> list[Point]:
     return kept
 
 
-def grade_color(grade_percent: float) -> str:
-    """The Barberfish band color for a grade: the first band whose floor it reaches."""
-    return next(
-        color
-        for floor, color in _ALL_GRADE_BANDS["BARBERFISH_GRADE_BANDS"]
-        if grade_percent >= floor
-    )
+def grade_percent(a: Point, b: Point) -> float:
+    """The grade from `a` to `b`, rounded to the whole per cent it is labelled with."""
+    return round((b[1] - a[1]) / (b[0] - a[0]) * 100) + 0.0
 
 
-class Row:
-    """Maps distance and elevation to the pixels of one row of the figure."""
-
-    def __init__(self, points: list[Point], top: float) -> None:
-        self.start, self.end = points[0][0], points[-1][0]
-        self.top = top
-        self.floor = top + ROW_H - PAD_BOTTOM
-
-    def xy(self, point: Point) -> tuple[float, float]:
-        distance, elevation = point
-        x = PAD_X + (distance - self.start) / (self.end - self.start) * (
-            WIDTH - 2 * PAD_X
-        )
-        low, high = ELEVATION_RANGE
-        y = self.floor - (elevation - low) / (high - low) * (
-            self.floor - self.top - PAD_TOP
-        )
-        return x, y
-
-    def path(self, points: list[Point]) -> str:
-        return " ".join(f"{x:.1f},{y:.1f}" for x, y in map(self.xy, points))
-
-
-def text(
-    x: float, y: float, label: str, color: str, size: int, anchor: str = "middle"
-) -> str:
-    return (
-        f'<text x="{x:.1f}" y="{y:.1f}" fill="{color}" font-size="{size}" '
-        f'text-anchor="{anchor}" {FONT}>{label}</text>'
-    )
-
-
-def row(
-    points: list[Point], title: str, top: float, ink: str, *, colored: bool
-) -> list[str]:
-    """One row: grade bands (or none), the line through `points`, its dots and labels."""
-    grid = Row(points, top)
-    parts = [text(PAD_X, top + 18, title, ink, 13, anchor="start")]
+def profile(ax: Axes, points: list[Point], title: str, *, colored: bool) -> None:
+    """Grade bands (or none) under the line through `points`, its dots and labels."""
+    floor = ELEVATION_RANGE[0]
     for a, b in zip(points, points[1:]):
-        grade = round((b[1] - a[1]) / (b[0] - a[0]) * 100) + 0.0
-        (x1, y1), (x2, y2) = grid.xy(a), grid.xy(b)
-        label_color = ink
+        grade = grade_percent(a, b)
+        label_color = DATA_INK
         if colored:
-            band = grade_color(grade)
-            label_color = best_text_on_background(band)
-            parts.append(
-                f'<polygon points="{x1:.1f},{grid.floor} {x1:.1f},{y1:.1f} '
-                f'{x2:.1f},{y2:.1f} {x2:.1f},{grid.floor}" fill="{band}" stroke="{band}" '
-                f'stroke-width="0.6"/>'
+            fill = band("BARBERFISH", grade, "FILL")
+            label_color = best_text_on_background(fill)
+            ax.fill_between(
+                [a[0], b[0]],
+                [a[1], b[1]],
+                floor,
+                color=fill,
+                linewidth=0.6,
+                edgecolor=fill,
             )
-        parts.append(
-            text((x1 + x2) / 2, grid.floor - 6, f"{grade:.0f}%", label_color, 11)
+        ax.annotate(
+            f"{grade:.0f}%",
+            ((a[0] + b[0]) / 2, floor),
+            xytext=(0, 4),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=LABEL_SIZE,
+            color=label_color,
         )
-    parts.append(
-        f'<polyline points="{grid.path(points)}" fill="none" stroke="{ink}" stroke-width="2"/>'
-    )
-    parts += [
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{ink}"/>'
-        for x, y in map(grid.xy, points)
-    ]
-    return parts
+    distance, elevation = zip(*points)
+    ax.plot(distance, elevation, color=DATA_INK, linewidth=1.6, zorder=3)
+    ax.scatter(distance, elevation, s=12, color=DATA_INK, zorder=4)
+    ax.set_title(title, loc="left", fontsize=TITLE_SIZE, color=DATA_INK)
 
 
-def triangles(points: list[Point], top: float, ink: str) -> list[str]:
+def triangles(ax: Axes, points: list[Point]) -> None:
     """Every interior point's triangle with its neighbours, labelled with its area."""
-    grid = Row(points, top)
-    parts = []
     for i in range(1, len(points) - 1):
         triangle = points[i - 1 : i + 2]
-        x, y = grid.xy(points[i])
-        parts.append(
-            f'<polygon points="{grid.path(triangle)}" fill="{ink}" fill-opacity="0.3"/>'
+        ax.add_patch(
+            Polygon(triangle, closed=True, color=DATA_INK, alpha=0.3, linewidth=0)
         )
-        parts.append(text(x, y - 8, f"{triangle_area(*triangle):.0f}", ink, 11))
-    return parts
+        ax.annotate(
+            f"{triangle_area(*triangle):.0f}",
+            points[i],
+            xytext=(0, 5),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=LABEL_SIZE,
+            color=DATA_INK,
+        )
 
 
-def render(ink: str) -> str:
+def main() -> None:
+    setup()
     points = paterberg()
     floors = level_floors()
-    outline_title = (
-        "Every point and its triangle, labelled with the triangle's area in m²"
+    fig, axes = plt.subplots(
+        len(LEVELS) + 1, 1, figsize=(7.2, 7.0), sharex=True, sharey=True
     )
-    body = triangles(points, 0, ink) + row(points, outline_title, 0, ink, colored=False)
-    for index, level in enumerate(LEVELS, start=1):
+    triangles(axes[0], points)
+    profile(
+        axes[0],
+        points,
+        "Every point and its triangle, labelled with the triangle's area in m²",
+        colored=False,
+    )
+    for ax, level in zip(axes[1:], LEVELS):
         kept = simplify(points, floors[level])
         title = (
             "Off: every point kept"
@@ -205,17 +177,14 @@ def render(ink: str) -> str:
             else f"{level}: triangles under {floors[level]:.0f} m² dropped, "
             f"{len(kept)} points kept"
         )
-        body += row(kept, title, index * ROW_H, ink, colored=True)
-    height = (len(LEVELS) + 1) * ROW_H
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
-        f'viewBox="0 0 {WIDTH} {height}">\n' + "\n".join(body) + "\n</svg>\n"
-    )
+        profile(ax, kept, title, colored=True)
+    for ax in axes:
+        ax.set_xlim(points[0][0], points[-1][0])
+        ax.set_ylim(*ELEVATION_RANGE)
+        ax.axis("off")
+    fig.subplots_adjust(hspace=0.35)
+    save_pair(fig, "simplification")
 
 
 if __name__ == "__main__":
-    OUTPUT.mkdir(exist_ok=True)
-    for theme, ink in THEMES.items():
-        path = OUTPUT / f"simplification_{theme}.svg"
-        path.write_text(render(ink))
-        print(path)
+    main()
