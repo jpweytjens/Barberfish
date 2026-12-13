@@ -79,9 +79,22 @@ The heights come from the offline maps in steps of 2 m, so a short line can show
 
 The Overview field draws the entire route as a single outline with the same position dot: no grade coloring, no scrolling window, just where you are between start and finish. It answers a different question than the profile (how far along am I?) and pairs well with it on a long-ride page.
 
-<img src="screenshots/overview.jpg" alt="Overview field showing the whole route outline with the position dot partway along">
+It carries two settings: Simplification, which trims the outline to its broad shape, Medium by default, and the header toggle.
 
-It carries two settings: Simplification, which trims the outline to its broad shape, and the header toggle.
+<table>
+  <tr>
+    <th>Off</th>
+    <td align="center"><img src="screenshots/overview_off.jpg" alt="Overview field at double width with Simplification Off: every point of the route, position dot at 45 percent"></td>
+  </tr>
+  <tr>
+    <th>Medium</th>
+    <td align="center"><img src="screenshots/overview_medium.jpg" alt="Overview field at double width with Simplification Medium: the default trim, small wiggles gone, position dot at 45 percent"></td>
+  </tr>
+  <tr>
+    <th>Max</th>
+    <td align="center"><img src="screenshots/overview_max.jpg" alt="Overview field at double width with Simplification Max: only the broad shape left, position dot at 45 percent"></td>
+  </tr>
+</table>
 
 ## Shaping the profile
 
