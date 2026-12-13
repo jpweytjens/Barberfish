@@ -2,8 +2,8 @@
 Generate the figure that shows how the Grade field reads a slope.
 
 Thirty metres up the steep part of the Paterberg, as the Karoo recorded them,
-in its 0.2 m elevation steps, in data ink on muted axes. Two lines run
-through the samples: a dashed one in the Karoo's yellow from the first sample to the last,
+in its 0.2 m elevation steps, in data ink, like every label, on muted axes. Two lines run
+through the samples: a dashed one in the Karoo's magenta from the first sample to the last,
 the slope two points give, and the least squares fit through all of them, the
 slope the Grade field shows, in the Barberfish band color of its grade. Each
 line is labelled with its grade at its end.
@@ -52,8 +52,9 @@ DARK = {
 }
 
 
-# The Karoo's yellow, its 5 % grade band, marks the two-point line.
-KAROO_YELLOW_GRADE = 5.0
+# The Karoo's magenta, its steepest grade band, marks the two-point line: of the
+# Karoo's colors it reads best on white, and stays apart from the fit's band color.
+KAROO_MAGENTA_GRADE = 20.0
 
 
 def band(palette: str, grade_percent: float, ground: str) -> str:
@@ -87,7 +88,7 @@ def render() -> str:
     ax.plot(
         ends,
         elevation[[0, -1]],
-        color=band("KAROO", KAROO_YELLOW_GRADE, "LIGHT"),
+        color=band("KAROO", KAROO_MAGENTA_GRADE, "LIGHT"),
         linewidth=1.6,
         linestyle=(0, (4, 3)),
     )
@@ -104,9 +105,11 @@ def render() -> str:
             f"first to last {first_to_last * 100:.1f}%",
             f"least squares {slope * 100:.1f}%",
         ],
+        labelcolor=palettes.DATA_INK,
     )
-    vzs.xlabel(ax, "distance (m)")
-    vzs.ylabel(ax, "elevation (m)")
+    ax.tick_params(labelcolor=palettes.DATA_INK)
+    vzs.xlabel(ax, "distance (m)", color=palettes.DATA_INK)
+    vzs.ylabel(ax, "elevation (m)", color=palettes.DATA_INK)
 
     plt.rcParams["svg.hashsalt"] = "barberfish"
     svg = io.StringIO()
@@ -127,7 +130,7 @@ def dark(svg: str) -> str:
     grade = np.polyfit(distance, elevation, 1)[0] * 100
     swaps = DARK | {
         band(palette, value, "LIGHT").lower(): band(palette, value, "DARK")
-        for palette, value in [("BARBERFISH", grade), ("KAROO", KAROO_YELLOW_GRADE)]
+        for palette, value in [("BARBERFISH", grade), ("KAROO", KAROO_MAGENTA_GRADE)]
     }
     for light, night in swaps.items():
         svg = svg.replace(light, night).replace(light.upper(), night)
