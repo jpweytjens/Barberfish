@@ -25,7 +25,7 @@ Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_l
 
 The elevation profile and the grade map color stretches of steady grade, found by dropping the points that barely shape the road. A route's elevation is a list of points a few metres apart, and colored point by point, a rolling road would flicker between colors.
 
-The Paterberg, from a ride in the Flemish Ardennes: its outline with every point's triangle, then the stretches drawn at Off, Mild and Max.
+The Paterberg, the last cobbled climb of the Ronde van Vlaanderen, as ridden on a day out in the Flemish Ardennes: its outline with every point's triangle, then the stretches drawn at Off, Mild and Max.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="figures/simplification_night.svg"><img src="figures/simplification_day.svg" alt="The Paterberg drawn four times. First its outline, every point labelled with its triangle's area in square metres, from 5 to 109. Then the stretches filled by grade: Off with all 19 points, Mild with 11, and Max with 7, where the climb reads 11 and 15 percent."></picture>
 
