@@ -114,8 +114,13 @@ def table_to_grid(match: re.Match) -> str:
 
 def fetch_tag(url: str) -> str:
     """The tag of the latest release at url; empty when GitHub is unreachable."""
+    # With a token, as in the deploy workflow, the API's per-IP limit for anonymous calls does
+    # not apply; shared CI runners can exhaust that limit.
+    token = os.environ.get("GITHUB_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
-        with urllib.request.urlopen(url, timeout=5) as response:
+        request = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(request, timeout=5) as response:
             return json.load(response)["tag_name"]
     except OSError:
         return ""
@@ -185,12 +190,8 @@ def coming_page(coming: str, beta: str) -> str:
     return f"# What's coming\n\n{intro}\n{coming}"
 
 
-def home(readme: str) -> str:
-    body = readme.split("## Highlights", 1)[1].split("## Credits", 1)[0]
-    body = body.replace("docs/", "").replace("(README.md)", "(how-to/index.md)")
-    body = re.sub(
-        r"\]\(app/[^)]*\)", "](https://github.com/jpweytjens/barberfish)", body
-    )
+def home() -> str:
+    """The home page: the hero, then home.md."""
     beta = latest_beta()
     beta_line = (
         f'<p class="bf-hero-beta">or try <a href="{BETA_APK}">Betafish {beta}</a>, '
@@ -204,9 +205,8 @@ def home(readme: str) -> str:
         .replace("{version}", latest_release())
         .replace("{beta}", beta_line)
     )
-    return (
-        "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n## Highlights" + adapt(body)
-    )
+    body = (SITE / "home.md").read_text()
+    return "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n" + adapt(body)
 
 
 def beta_aside(beta: str) -> str:
@@ -264,6 +264,10 @@ def write_app_icons() -> None:
 
 
 def main() -> None:
+    # Without the release the changelog would show unreleased sections as released; in CI, fail
+    # and keep the published site rather than deploy that.
+    if os.environ.get("CI") and not latest_release():
+        raise SystemExit("prepare.py: could not read the latest release from GitHub")
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -274,7 +278,7 @@ def main() -> None:
             shutil.copytree(src, OUT / src.name)
         elif src.suffix == ".md":
             (OUT / src.name).write_text(adapt(src.read_text()))
-    (OUT / "index.md").write_text(home((REPO / "README.md").read_text()))
+    (OUT / "index.md").write_text(home())
     released, coming = split_changelog(
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
     )

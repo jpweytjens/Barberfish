@@ -33,18 +33,36 @@
     });
   }
 
-  // A clip plays once when most of it is in view and rests on its last frame; a tap replays it.
-  // With reduced motion asked for, it waits for the tap.
+  // A clip plays once when most of it is in view and rests on its last frame, with a Replay button
+  // over it. With reduced motion asked for, it waits for a tap on Play.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function wireClips() {
     const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       seen.unobserve(entry.target);
-      entry.target.play();
+      // A browser that refuses autoplay gets the Play button instead of a still.
+      entry.target.play().catch(() => {
+        const frame = entry.target.closest(".karoo");
+        frame.querySelector(".bf-replay").lastChild.textContent = "Play";
+        frame.classList.add("bf-ended");
+      });
     }), { threshold: 0.6 });
     document.querySelectorAll(".md-typeset video.bf-clip").forEach((video) => {
-      video.addEventListener("click", () => { video.currentTime = 0; video.play(); });
-      if (!still) seen.observe(video);
+      const frame = video.closest(".karoo");
+      if (frame.querySelector(".bf-replay")) return;
+      // Over the screen once the clip has ended, or before it starts when it waits for a tap.
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "bf-replay";
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>'
+        + (still ? "Play" : "Replay");
+      frame.appendChild(button);
+      const play = () => { frame.classList.remove("bf-ended"); video.currentTime = 0; video.play(); };
+      button.addEventListener("click", (event) => { event.preventDefault(); play(); button.lastChild.textContent = "Replay"; });
+      video.addEventListener("click", play);
+      video.addEventListener("ended", () => frame.classList.add("bf-ended"));
+      if (still) frame.classList.add("bf-ended");
+      else seen.observe(video);
     });
   }
 
