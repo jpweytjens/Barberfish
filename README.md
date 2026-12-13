@@ -47,7 +47,7 @@ New features reach [Betafish](https://github.com/jpweytjens/Betafish), the beta 
 
 ## Contributing
 
-Bug reports, feature requests and pull requests are welcome on [GitHub](https://github.com/jpweytjens/barberfish), especially on the grade map while it is in beta.
+Bug reports, feature requests and pull requests are welcome on [GitHub](https://github.com/jpweytjens/barberfish).
 
 ### For extension developers
 

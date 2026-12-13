@@ -15,7 +15,7 @@ The grade map colors your route by grade, as a wide band on the Karoo's map with
 
 Turn it on in the Grade Map card under Map in the Barberfish app. It draws on every route the Karoo navigates: a loaded route, a breadcrumb, and navigation to a pin or POI. Off the route, the line back gets a band too, in the map's rerouting red, or colored by grade with [Offline maps](offline-maps.md#the-way-back-to-the-route) on.
 
-The grade map is in beta, and reports of how it draws on your routes are welcome in [GitHub issues](https://github.com/jpweytjens/barberfish/issues).
+Reports of how the grade map draws on your routes are welcome in [GitHub issues](https://github.com/jpweytjens/barberfish/issues).
 
 ## Reading the band
 
