@@ -27,7 +27,7 @@ The fill uses the same [gradient palette](color-palettes.md) as the Grade field,
   </tr>
 </table>
 
-Each colored stretch is a simplified segment averaged over its length, so the color reflects the trend of the road rather than the number on the Grade field, and on rolling terrain the two can disagree ([how the coloring works](algorithms.md#grade-coloring)).
+Each colored stretch is a simplified segment averaged over its length, so the color reflects the trend of the road rather than the number on the Grade field, and on rolling terrain the two can disagree ([how the coloring works](algorithms.md#simplification)).
 
 Climbs detected by Karoo tint the outline blue, and points of interest on the route appear as markers at their distance down the road.
 

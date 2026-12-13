@@ -9,7 +9,7 @@
 - [Color palettes](color-palettes.md): every palette in both modes, and the threshold colors
 - [Color tuning](color-tuning.md): perceptual spacing, and the contrast tuning behind Text and Fill mode
 - [Zone counts](zone-counts.md): how each palette colors a profile with five to nine zones
-- [Algorithms](algorithms.md): the grade and ETA estimators explained
+- [Algorithms](algorithms.md): the grade fit, profile simplification, and the ETA estimate
 - [Gallery](gallery.md): screenshots, including the states a short ride might not show
 - [Match Barberfish to your Karoo](matching-karoo.md): mirror the settings the extension SDK cannot read
 - [Offline maps](offline-maps.md): the road through bends and the climbs on the way back, from the Karoo's own maps
