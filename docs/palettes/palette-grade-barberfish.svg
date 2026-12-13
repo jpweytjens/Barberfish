@@ -16,7 +16,7 @@
 <rect x="414.0" y="0" width="54.0" height="26" fill="#FFFFFF" />
 <text x="441.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#EB990C" text-anchor="middle">10</text>
 <rect x="468.0" y="0" width="54.0" height="26" fill="#FFFFFF" />
-<text x="495.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#EA6607" text-anchor="middle">13</text>
+<text x="495.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#ED6707" text-anchor="middle">13</text>
 <rect x="522.0" y="0" width="108.0" height="26" fill="#FFFFFF" />
 <text x="576.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#D7040A" text-anchor="middle">17</text>
 <rect x="630.0" y="0" width="90.0" height="26" fill="#FFFFFF" />
@@ -34,9 +34,9 @@
 <rect x="360.0" y="26" width="54.0" height="26" fill="#000000" />
 <text x="387.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F5E313" text-anchor="middle">7</text>
 <rect x="414.0" y="26" width="54.0" height="26" fill="#000000" />
-<text x="441.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#EC990C" text-anchor="middle">10</text>
+<text x="441.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FCA40E" text-anchor="middle">10</text>
 <rect x="468.0" y="26" width="54.0" height="26" fill="#000000" />
-<text x="495.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F26A08" text-anchor="middle">13</text>
+<text x="495.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F26A07" text-anchor="middle">13</text>
 <rect x="522.0" y="26" width="108.0" height="26" fill="#000000" />
 <text x="576.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FE5A5B" text-anchor="middle">17</text>
 <rect x="630.0" y="26" width="90.0" height="26" fill="#000000" />
@@ -53,9 +53,9 @@
 <text x="333.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">4</text>
 <rect x="360.0" y="52" width="54.0" height="26" fill="#F5E313" />
 <text x="387.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">7</text>
-<rect x="414.0" y="52" width="54.0" height="26" fill="#EC990C" />
+<rect x="414.0" y="52" width="54.0" height="26" fill="#FCA40E" />
 <text x="441.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">10</text>
-<rect x="468.0" y="52" width="54.0" height="26" fill="#EA6607" />
+<rect x="468.0" y="52" width="54.0" height="26" fill="#ED6707" />
 <text x="495.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">13</text>
 <rect x="522.0" y="52" width="108.0" height="26" fill="#D7040A" />
 <text x="576.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">17</text>
