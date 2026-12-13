@@ -79,7 +79,7 @@ The heights come from the offline maps in steps of 2 m, so a short line can show
 
 The Overview field draws the entire route as a single outline with the same position dot: no grade coloring, no scrolling window, just where you are between start and finish. It answers a different question than the profile (how far along am I?) and pairs well with it on a long-ride page.
 
-It carries two settings: Simplification, which trims the outline to its broad shape, Medium by default, and the header toggle.
+Its Simplification setting trims the outline to its broad shape, Medium by default.
 
 <table>
   <tr>
@@ -98,17 +98,13 @@ It carries two settings: Simplification, which trims the outline to its broad sh
 
 ## Shaping the profile
 
-The HUD strip and the Profile field carry the same settings, kept separately per surface, each with a live preview in the Barberfish app.
+The HUD strip and the Profile field carry the same settings, kept separately per surface. Besides Lookahead and the switches for the climb outline, the POI markers and the header, four of them change how the terrain is drawn:
 
 | Setting | Effect |
 | --- | --- |
-| Lookahead | Road shown ahead: 2, 5, 10 or 20 km, or miles. Tapping the profile cycles it. |
 | Emphasis | Grade at which color starts; gentler grades stay unfilled. What a handle can reach depends on the palette ([Emphasis](algorithms.md#emphasis)). |
 | Simplification | Floor on the smallest bump the profile keeps, from Off to Max ([Simplification](algorithms.md#simplification)). |
 | X-warp | Fisheye magnification around the dot, from Off to Max: nearby road gets more pixels, distant road fewer. |
 | Y-zoom | Zoom on elevation changes. Close amplifies minor bumps, Wide smooths them out. |
-| Climbs | Blue outline on climbs detected by Karoo. |
-| POIs | POI markers along the profile. |
-| Header | Field name and icon above the profile. |
 
 In Climbs mode the window is pinned to the climb rather than your position, so Lookahead and X-warp have no effect there.
