@@ -46,6 +46,30 @@ Climbs detected by Karoo tint the outline blue, and points of interest on the ro
 
 The strip shows a fixed window of road ahead: 2, 5, 10, or 20 km, or miles if your Karoo uses imperial units. Tapping the profile cycles through the four, on the HUD strip and the Profile field alike. The new view shows at once, with its distance in a pill over it for 2 s, in the colour of the position dot.
 
+A tap on the profile shows the new lookahead in a pill over it for a moment:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_lookahead_pill_night.jpg"><img src="screenshots/profile_lookahead_pill_day.jpg" alt="Profile field with a 10 km pill over the profile"></picture>
+
+[X-warp and Y-zoom](#shaping-the-profile) at their two ends, the warp on the window with the Paterberg ahead and the zoom on gentler road further on, where the bumps stay small enough for the zoom to matter:
+
+<table>
+  <tr>
+    <th></th>
+    <td align="center">Off / Close</td>
+    <td align="center">Max / Wide</td>
+  </tr>
+  <tr>
+    <th>X-warp</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_warp_off_night.jpg"><img src="screenshots/profile_warp_off_day.jpg" alt="Profile with no warp, the road spread evenly"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_warp_max_night.jpg"><img src="screenshots/profile_warp_max_day.jpg" alt="Profile at maximum warp, the road near the dot widened"></picture></td>
+  </tr>
+  <tr>
+    <th>Y-zoom</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_zoom_close_night.jpg"><img src="screenshots/profile_zoom_close_day.jpg" alt="Rolling road at Close, the bumps amplified"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_zoom_wide_night.jpg"><img src="screenshots/profile_zoom_wide_day.jpg" alt="The same road at Wide, nearly flat"></picture></td>
+  </tr>
+</table>
+
 ## The position dot
 
 For most of a ride the dot sits an eighth of the way in from the left and the road scrolls past it, so a short stretch behind you stays in view and the road in front gets the most pixels, with the terrain ahead compressing gently into the distance. Only the ends differ: the dot starts at the left edge with the whole window ahead and slides to its anchor over the first kilometres, and once less than one window of route remains the window pins to the finish and the dot travels on to the right edge.
@@ -108,27 +132,3 @@ The HUD strip and the Profile field carry the same settings, kept separately per
 | Y-zoom | Zoom on elevation changes. Close amplifies minor bumps, Wide smooths them out. |
 
 In Climbs mode the window is pinned to the climb rather than your position, so Lookahead and X-warp have no effect there.
-
-A tap on the profile shows the new lookahead in a pill over it for a moment:
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_lookahead_pill_night.jpg"><img src="screenshots/profile_lookahead_pill_day.jpg" alt="Profile field with a 10 km pill over the profile"></picture>
-
-X-warp and Y-zoom at their two ends, the warp on the window with the Muur ahead and the zoom on gentler road further on, where the bumps stay small enough for the zoom to matter:
-
-<table>
-  <tr>
-    <th></th>
-    <td align="center">Off / Close</td>
-    <td align="center">Max / Wide</td>
-  </tr>
-  <tr>
-    <th>X-warp</th>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_warp_off_night.jpg"><img src="screenshots/profile_warp_off_day.jpg" alt="Profile with no warp, the road spread evenly"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_warp_max_night.jpg"><img src="screenshots/profile_warp_max_day.jpg" alt="Profile at maximum warp, the road near the dot widened"></picture></td>
-  </tr>
-  <tr>
-    <th>Y-zoom</th>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_zoom_close_night.jpg"><img src="screenshots/profile_zoom_close_day.jpg" alt="Rolling road at Close, the bumps amplified"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_zoom_wide_night.jpg"><img src="screenshots/profile_zoom_wide_day.jpg" alt="The same road at Wide, nearly flat"></picture></td>
-  </tr>
-</table>
