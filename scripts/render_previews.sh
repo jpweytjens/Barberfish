@@ -19,7 +19,7 @@ A install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
 A shell rm -rf "$devicedir"
 A shell am instrument -w \
-    -e class com.jpweytjens.barberfish.AllFieldPreviewsRenderTest,com.jpweytjens.barberfish.FieldPreviewRenderSmokeTest \
+    -e class com.jpweytjens.barberfish.AllFieldPreviewsRenderTest,com.jpweytjens.barberfish.FieldPreviewRenderSmokeTest,com.jpweytjens.barberfish.FieldStatesRenderTest \
     com.jpweytjens.barberfish.test/androidx.test.runner.AndroidJUnitRunner
 
 rm -rf "$outdir"
