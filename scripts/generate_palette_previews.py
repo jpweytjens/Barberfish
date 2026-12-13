@@ -89,7 +89,7 @@ FONT_WEIGHT = 600
 
 GRADE_AXIS_MIN = -15.0
 GRADE_AXIS_MAX = 25.0
-GRADE_ROW_W = 720  # fixed content width so every grade row aligns across palettes
+GRADE_ROW_W = 560  # fixed content width so every grade row aligns across palettes
 TICK_H = 18
 CORNER_RADIUS = 6  # rounds the rows like the site rounds a cropped field
 
