@@ -17,12 +17,12 @@ The fill uses the same [gradient palette](color-palettes.md) as the Grade field,
 <table>
   <tr>
     <th></th>
-    <td align="center">Off</td>
+    <td align="center">Handles met</td>
     <td align="center">Default</td>
   </tr>
   <tr>
     <th>Emphasis</th>
-    <td align="center"><img src="screenshots/profile_emphasis_off.jpg" alt="Route-start window with Emphasis off: gentle rises are colored along with the steep sections"></td>
+    <td align="center"><img src="screenshots/profile_emphasis_off.jpg" alt="Route-start window with the Emphasis handles met: gentle rises are colored along with the steep sections"></td>
     <td align="center"><img src="screenshots/profile_emphasis_default.jpg" alt="The same window at the default Emphasis: gentle rises stay uncolored so the steep sections stand out"></td>
   </tr>
 </table>
@@ -34,13 +34,13 @@ Climbs detected by Karoo tint the outline blue, and points of interest on the ro
 <table>
   <tr>
     <th></th>
-    <td align="center">On</td>
     <td align="center">Off</td>
+    <td align="center">On</td>
   </tr>
   <tr>
     <th>POI markers</th>
-    <td align="center"><img src="screenshots/profile_poi.jpg" alt="Elevation profile with POI markers at the two climb summits"></td>
-    <td align="center"><img src="screenshots/profile_pois_off.jpg" alt="The same elevation profile without POI markers"></td>
+    <td align="center"><img src="screenshots/profile_pois_off.jpg" alt="Elevation profile without POI markers"></td>
+    <td align="center"><img src="screenshots/profile_poi.jpg" alt="The same elevation profile with POI markers at the two climb summits"></td>
   </tr>
 </table>
 
