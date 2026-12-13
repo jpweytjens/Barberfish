@@ -40,7 +40,7 @@ summary of the log, and buttons to view or download it. Its Report a bug
 link opens a bug report on GitHub with your Karoo and Barberfish version
 filled in; drag the downloaded log into the report.
 
-<img src="screenshots/debug_export_page.jpg" width="320" alt="The export page on a phone: the versions the log was written with, its time span, size and problems, Download log and View log buttons, a Report a bug button, the latest problems and a count per component">
+<p align="center"><img src="screenshots/debug_export_page.jpg" width="320" alt="The export page on a phone: the versions the log was written with, its time span, size and problems, Download log and View log buttons, a Report a bug button, the latest problems and a count per component"></p>
 
-GitHub issues are public, so anyone can read a log you attach to one.
+[GitHub issues](https://github.com/jpweytjens/barberfish/issues) are public, so anyone can read a log you attach to one.
 Open View log first if you want to check what it holds.
