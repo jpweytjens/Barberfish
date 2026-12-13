@@ -1,16 +1,20 @@
-# How-to
+# Features
 
-Each page covers one part of Barberfish and every setting it has.
+One page per part of Barberfish, in the order of the config screen on your Karoo.
 
 <div class="grid cards" markdown>
 
--   :barberfish-section-fields: **[Data fields](../data-fields.md)**
+-   :barberfish-section-palette: **[Color palettes](../color-palettes.md)**
 
-    Every field with its palette, threshold, format, and smoothing options.
+    Every zone and grade palette in Text and Fill mode, and the threshold colors.
 
 -   :barberfish-section-hud: **[HUD](../hud.md)**
 
     Three or four fields side by side on the map page, and how it narrows when a sensor is missing.
+
+-   :barberfish-section-fields: **[Data fields](../data-fields.md)**
+
+    What Barberfish adds to the Karoo's fields: color by zone or grade, thresholds, and time formats.
 
 -   :barberfish-grade: **[Elevation profile](../elevation-profile.md)**
 
@@ -22,7 +26,7 @@ Each page covers one part of Barberfish and every setting it has.
 
 -   :barberfish-section-grid: **[Match your Karoo](../matching-karoo.md)**
 
-    Mirror the settings the extension SDK cannot read.
+    Mirror the Data Field Design settings the extension SDK cannot read.
 
 -   :barberfish-section-bug-report: **[Debug log](../debug-log.md)**
 

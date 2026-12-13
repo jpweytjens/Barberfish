@@ -11,20 +11,20 @@ extra_javascript = ["javascripts/pond.js", "javascripts/frames.js"]
 nav = [
   { "Home" = "index.md" },
   { "Getting started" = "getting-started/index.md" },
-  { "How-to" = [
-      "how-to/index.md",
-      { "Data fields" = "data-fields.md" },
+  { "Features" = [
+      "features/index.md",
+      { "Color palettes" = "color-palettes.md" },
       { "HUD" = "hud.md" },
+      { "Data fields" = "data-fields.md" },
       { "Elevation profile" = "elevation-profile.md" },
       { "Grade map" = "grade-map.md" },
       { "Match your Karoo" = "matching-karoo.md" },
       { "Debug log" = "debug-log.md" },
   ] },
   { "Gallery" = "gallery.md" },
-  { "Explanation" = [
-      "explanation/index.md",
+  { "How it works" = [
+      "how-it-works/index.md",
       { "Algorithms" = "algorithms.md" },
-      { "Color palettes" = "color-palettes.md" },
       { "Zone counts" = "zone-counts.md" },
   ] },
   { "Changelog" = "changelog.md" },
