@@ -45,11 +45,28 @@ The source picker is what sets Speed apart: Fixed compares against the target yo
 
 Duration fields (time, ETA, daylight) use one of three formats, all unambiguous at any length:
 
-| Format   | Under an hour | Over an hour |
-| -------- | ------------- | ------------ |
-| Racing   | `23'45"`      | `1h23'45"`   |
-| Clock    | `0:23:45`     | `1:23:45`    |
-| Segments | `23m45s`      | `1h23m45s`   |
+<table>
+  <tr>
+    <th></th>
+    <td align="center">Under an hour</td>
+    <td align="center">Over an hour</td>
+  </tr>
+  <tr>
+    <th>Racing</th>
+    <td align="center"><img src="screenshots/time_racing_short.jpg" alt="Elapsed Time field reading 23'45&quot;"></td>
+    <td align="center"><img src="screenshots/time_racing_long.jpg" alt="Elapsed Time field reading 1h23'45&quot;"></td>
+  </tr>
+  <tr>
+    <th>Clock</th>
+    <td align="center"><img src="screenshots/time_clock_short.jpg" alt="Elapsed Time field reading 0:23:45"></td>
+    <td align="center"><img src="screenshots/time_clock_long.jpg" alt="Elapsed Time field reading 1:23:45"></td>
+  </tr>
+  <tr>
+    <th>Segments</th>
+    <td align="center"><img src="screenshots/time_segments_short.jpg" alt="Elapsed Time field reading 23m45s"></td>
+    <td align="center"><img src="screenshots/time_segments_long.jpg" alt="Elapsed Time field reading 1h23m45s"></td>
+  </tr>
+</table>
 
 Power Zone and HR Zone toggle between integer (`3`) and one-decimal float (`3.4`) display per field.
 
