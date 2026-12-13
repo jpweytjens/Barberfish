@@ -122,6 +122,15 @@ body { font-family: var(--md-text-font-family); }
   height: auto; border-radius: 8px; }
 .md-typeset p:has(> .bf-zoom:only-child) { text-align: center; }
 .md-typeset .bf-zoom { display: inline-block; cursor: zoom-in; text-decoration: none; line-height: 0; }
+/* Opens at full size: an expand badge in the corner, shown on hover and always on touch screens,
+   and the shot lifts a little. */
+.md-typeset .bf-zoom { position: relative; transition: transform .15s; }
+.md-typeset .bf-zoom::after { content: ""; position: absolute; top: .4rem; right: .4rem; z-index: 1;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%; opacity: 0; transition: opacity .15s;
+  background: rgba(27,45,45,.85) center / 1rem no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E"); }
+.md-typeset .bf-zoom:hover, .md-typeset .bf-zoom:focus-visible { transform: translateY(-2px); }
+.md-typeset .bf-zoom:hover::after, .md-typeset .bf-zoom:focus-visible::after { opacity: 1; }
+@media (hover: none) { .md-typeset .bf-zoom::after { opacity: .8; } }
 .md-typeset figure { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
 .md-typeset figure:has(.bf-zoom) { width: min-content; min-width: 9rem; align-items: center; }
 .md-typeset figcaption { font-size: .78rem; color: var(--md-default-fg-color--light);
