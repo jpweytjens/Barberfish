@@ -190,6 +190,27 @@ Threshold coloring ([Speed, average speed, and cadence](data-fields.md#threshold
 
 Target mode fades from red below the target through neutral to green above it, and the neutral matches the cell background, so an at-target field blends into its neighbors. Range mode is green inside the range and red outside, with orange warning bands at both ends:
 
+<table>
+  <tr>
+    <th></th>
+    <td align="center">Below</td>
+    <td align="center">Within</td>
+    <td align="center">Above</td>
+  </tr>
+  <tr>
+    <th>Target, 30 km/h</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_under_night.jpg"><img src="screenshots/threshold_target_under_day.jpg" alt="Speed field reading 25.0 in red"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_at_night.jpg"><img src="screenshots/threshold_target_at_day.jpg" alt="Speed field reading 30.4, close to neutral"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_over_night.jpg"><img src="screenshots/threshold_target_over_day.jpg" alt="Speed field reading 35.6 in green"></picture></td>
+  </tr>
+  <tr>
+    <th>Range, 25 to 32 km/h</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_below_night.jpg"><img src="screenshots/threshold_range_below_day.jpg" alt="Avg Speed Moving field reading 22.0 in red"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_inside_night.jpg"><img src="screenshots/threshold_range_inside_day.jpg" alt="Avg Speed Moving field reading 28.5 in green"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_above_night.jpg"><img src="screenshots/threshold_range_above_day.jpg" alt="Avg Speed Moving field reading 34.0 in red"></picture></td>
+  </tr>
+</table>
+
 | Mode                  | Scale                                        |
 | --------------------- | -------------------------------------------- |
 | Target (30 km/h)      | ![](palettes/threshold-legend-target.svg)    |
