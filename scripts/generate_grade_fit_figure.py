@@ -3,7 +3,7 @@ Generate the figure that shows how the Grade field reads a slope.
 
 Thirty metres up the steep part of the Paterberg, as the Karoo recorded them,
 in its 0.2 m elevation steps, in data ink on muted axes. Two lines run
-through the samples: a muted dashed one from the first sample to the last,
+through the samples: a dashed one in the Karoo's yellow from the first sample to the last,
 the slope two points give, and the least squares fit through all of them, the
 slope the Grade field shows, in the Barberfish band color of its grade. Each
 line is labelled with its grade at its end.
@@ -52,9 +52,13 @@ DARK = {
 }
 
 
-def band(grade_percent: float, ground: str) -> str:
-    """The Barberfish band color for a grade, in its variant readable on `ground`."""
-    bands = _ALL_GRADE_BANDS[f"BARBERFISH_GRADE_BANDS_READABLE_{ground}"]
+# The Karoo's yellow, its 5 % grade band, marks the two-point line.
+KAROO_YELLOW_GRADE = 5.0
+
+
+def band(palette: str, grade_percent: float, ground: str) -> str:
+    """A palette's band color for a grade, in its variant readable on `ground`."""
+    bands = _ALL_GRADE_BANDS[f"{palette}_GRADE_BANDS_READABLE_{ground}"]
     return next(color for floor, color in bands if grade_percent >= floor)
 
 
@@ -83,12 +87,15 @@ def render() -> str:
     ax.plot(
         ends,
         elevation[[0, -1]],
-        color=palettes.LINE_INK,
-        linewidth=1.2,
+        color=band("KAROO", KAROO_YELLOW_GRADE, "LIGHT"),
+        linewidth=1.6,
         linestyle=(0, (4, 3)),
     )
     ax.plot(
-        ends, intercept + slope * ends, color=band(slope * 100, "LIGHT"), linewidth=2
+        ends,
+        intercept + slope * ends,
+        color=band("BARBERFISH", slope * 100, "LIGHT"),
+        linewidth=2,
     )
     ax.scatter(distance, elevation, s=18, color=palettes.DATA_INK, zorder=3)
     vzs.line_labels(
@@ -118,7 +125,10 @@ def dark(svg: str) -> str:
     """The same figure with its inks and band color swapped for their dark-ground values."""
     distance, elevation = window()
     grade = np.polyfit(distance, elevation, 1)[0] * 100
-    swaps = DARK | {band(grade, "LIGHT").lower(): band(grade, "DARK")}
+    swaps = DARK | {
+        band(palette, value, "LIGHT").lower(): band(palette, value, "DARK")
+        for palette, value in [("BARBERFISH", grade), ("KAROO", KAROO_YELLOW_GRADE)]
+    }
     for light, night in swaps.items():
         svg = svg.replace(light, night).replace(light.upper(), night)
     return svg
