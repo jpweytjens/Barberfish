@@ -4,10 +4,12 @@ Every field has a color mode: None, the default, Text, which colors the value, o
 
 <table>
   <tr>
-    <td align="center">Text mode colors the value</td>
-    <td align="center">Fill mode colors the cell</td>
+    <th></th>
+    <td align="center">Text</td>
+    <td align="center">Fill</td>
   </tr>
   <tr>
+    <th>Color mode</th>
     <td align="center"><img src="screenshots/power_zone_text.jpg" alt="Power field in Text mode, zone-colored orange value on the dark cell background"></td>
     <td align="center"><img src="screenshots/power_zone_fill.jpg" alt="Power field in Fill mode, orange zone-colored cell with auto-picked white value"></td>
   </tr>
@@ -61,10 +63,12 @@ colors the flat band only where it spans zero.
 
 <table>
   <tr>
-    <td align="center">Turbo colors the descent past the summit</td>
-    <td align="center">Garmin leaves it unfilled</td>
+    <th></th>
+    <td align="center">Turbo</td>
+    <td align="center">Garmin</td>
   </tr>
   <tr>
+    <th>Descent</th>
     <td align="center"><img src="screenshots/palette_turbo_wahoo_profile.jpg" alt="HUD with an elevation profile over a summit, the climb in Turbo's yellows and reds and the descent beyond in blues and purple"></td>
     <td align="center"><img src="screenshots/palette_garmin_intervals_profile.jpg" alt="The same HUD layout in the Garmin palette, the climb colored and the descent beyond the summit left black"></td>
   </tr>
