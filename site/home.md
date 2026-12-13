@@ -26,7 +26,7 @@ The Barberfish grade palette colors descents as well as climbs, where most palet
 
 ## Configuration
 
-Every field is set up in the Barberfish app on your Karoo, with live previews. Changes apply mid-ride. [Getting started](getting-started/index.md) shows the preview at work.
+Every field is set up in the Barberfish app on your Karoo, with live previews. Changes apply mid-ride. [Install](install/index.md) shows the preview at work.
 
 ## Compatibility
 
