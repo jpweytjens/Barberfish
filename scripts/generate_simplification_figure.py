@@ -1,20 +1,22 @@
 """
 Generate the figure that shows how the elevation profile is simplified.
 
-The Paterberg from the Ronde van Vlaanderen fixture, a flat run, the climb and
-the start of the descent, is drawn once per Simplification level: Off, Mild
-and Max. Each row fills every stretch in the Barberfish color of its average
-grade, draws the points that are kept as a grey line with dots, and labels the
-triangle each kept point forms with its neighbours with its area in m². In the
-simplified rows, every dropped point leaves a light red triangle, drawn as it
-was at the moment its area was the smallest left and under the level's floor.
+The Paterberg, from a recorded ride, is drawn four times. The first row is the
+outline alone, every point with the triangle it forms with its two neighbours,
+labelled with the triangle's area in m². The other rows fill every stretch in
+the Barberfish color of its average grade at three Simplification levels: Off,
+Mild and Max. Every stretch is labelled with its grade, in black or white by
+APCA against the band, or in the theme's ink where there is no band.
+
+The ride is resampled to one point every `SPACING_M` so each point can carry a
+label; a route on the Karoo has its points a few metres apart.
 
 The simplification here repeats the one in `ElevationSparkline.kt` (smallest
 triangle first, neighbours measured again after each removal) for
-illustration; the Kotlin code is the authority. The fixture and the level
-floors are read from the Kotlin sources, the colors from `GradeBands.kt`.
+illustration; the Kotlin code is the authority. The level floors are read from
+`Settings.kt`, the colors from `GradeBands.kt`.
 
-Output lands in `docs/figures/simplification.svg`.
+Outputs land in `docs/figures/simplification_{day,night}.svg`.
 
 Usage
 -----
@@ -23,46 +25,58 @@ uv run scripts/generate_simplification_figure.py
 
 from __future__ import annotations
 
+import bisect
+import csv
 import re
 from pathlib import Path
 
-from palettes import _ALL_GRADE_BANDS
+from palettes import _ALL_GRADE_BANDS, best_text_on_background
 
 REPO = Path(__file__).resolve().parent.parent
-KOTLIN = REPO / "app/src/main/kotlin/com/jpweytjens/barberfish"
-SETTINGS_KT = KOTLIN / "extension/Settings.kt"
-ELEVATION_SPARKLINE_KT = KOTLIN / "datatype/shared/ElevationSparkline.kt"
-OUTPUT = REPO / "docs/figures/simplification.svg"
+SETTINGS_KT = (
+    REPO / "app/src/main/kotlin/com/jpweytjens/barberfish/extension/Settings.kt"
+)
+PATERBERG_CSV = REPO / "scripts/fixtures/paterberg.csv"
+OUTPUT = REPO / "docs/figures"
 
 Point = tuple[float, float]
 
-# The Paterberg in the fixture: flat run, foot, climb, summit, start of the descent.
-WINDOW_M = (6140.0, 7090.0)
+# Descent into the foot, the climb, the summit and the descent beyond.
+WINDOW_M = (300.0, 1200.0)
+SPACING_M = 50.0
 LEVELS = ["Off", "Mild", "Max"]
 
+# Ink for the line, dots and labels off the bands, per site theme.
+THEMES = {"day": "#000000", "night": "#FFFFFF"}
 WIDTH = 720
-ROW_H = 190
+ROW_H = 170
 PAD_X = 24
 PAD_TOP = 40
-PAD_BOTTOM = 8
-ELEVATION_RANGE = (28.0, 78.0)
-MIN_LABEL_WIDTH = 30
-# Mid grey reads on both the light and the dark theme.
-INK = "#888888"
-DROPPED = "#F28B82"
+PAD_BOTTOM = 4
+ELEVATION_RANGE = (22.0, 82.0)
 FONT = 'font-family="-apple-system, system-ui, sans-serif"'
 
 
-def fixture() -> list[Point]:
-    """The Paterberg stretch of `rvvElevationFixture`, as (distance, elevation) in m."""
-    source = ELEVATION_SPARKLINE_KT.read_text()
-    start = source.index("internal fun rvvElevationFixture")
-    body = source[start : source.index(")\n", source.index("listOf(", start))]
-    points = [
-        (float(d), float(e)) for d, e in re.findall(r"([\d.]+)f to ([\d.]+)f", body)
-    ]
+def paterberg() -> list[Point]:
+    """The Paterberg window, resampled every `SPACING_M`, as (distance, elevation) in m."""
+    with PATERBERG_CSV.open() as file:
+        rows = [
+            (float(r["distance_m"]), float(r["elevation_m"]))
+            for r in csv.DictReader(file)
+        ]
+    distances = [d for d, _ in rows]
+
+    def elevation_at(x: float) -> float:
+        j = bisect.bisect_left(distances, x)
+        (d0, e0), (d1, e1) = rows[j - 1], rows[j]
+        return e0 + (x - d0) / (d1 - d0) * (e1 - e0)
+
     low, high = WINDOW_M
-    return [(d, e) for d, e in points if low <= d <= high]
+    steps = int((high - low) / SPACING_M)
+    return [
+        (low + i * SPACING_M, elevation_at(low + i * SPACING_M))
+        for i in range(steps + 1)
+    ]
 
 
 def level_floors() -> dict[str, float]:
@@ -78,24 +92,16 @@ def triangle_area(a: Point, b: Point, c: Point) -> float:
     return 0.5 * abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]))
 
 
-def simplify(
-    points: list[Point], min_area: float
-) -> tuple[list[Point], list[tuple[Point, Point, Point]]]:
-    """Drop the smallest triangle until every remaining one is at least `min_area`.
-
-    Returns the kept points and, for every dropped point, its triangle at the moment
-    it was dropped.
-    """
+def simplify(points: list[Point], min_area: float) -> list[Point]:
+    """Drop the smallest triangle until every remaining one is at least `min_area`."""
     kept = list(points)
-    dropped = []
     while len(kept) > 2:
         areas = [triangle_area(*kept[i - 1 : i + 2]) for i in range(1, len(kept) - 1)]
         smallest = min(range(len(areas)), key=areas.__getitem__)
         if areas[smallest] >= min_area:
             break
-        dropped.append((kept[smallest], kept[smallest + 1], kept[smallest + 2]))
         del kept[smallest + 1]
-    return kept, dropped
+    return kept
 
 
 def grade_color(grade_percent: float) -> str:
@@ -126,72 +132,81 @@ class Row:
         )
         return x, y
 
-    def path(self, points: list[Point] | tuple[Point, ...]) -> str:
+    def path(self, points: list[Point]) -> str:
         return " ".join(f"{x:.1f},{y:.1f}" for x, y in map(self.xy, points))
 
 
-def row(points: list[Point], level: str, min_area: float, top: float) -> list[str]:
-    kept, dropped = simplify(points, min_area)
-    grid = Row(points, top)
-    title = (
-        "Off: every point, with the triangle it forms with its neighbours (m²)"
-        if level == "Off"
-        else f"{level}: triangles under {min_area:.0f} m² dropped"
+def text(
+    x: float, y: float, label: str, color: str, size: int, anchor: str = "middle"
+) -> str:
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" fill="{color}" font-size="{size}" '
+        f'text-anchor="{anchor}" {FONT}>{label}</text>'
     )
-    parts = [
-        f'<text x="{PAD_X}" y="{top + 18}" fill="{INK}" font-size="13" {FONT}>{title}</text>'
-    ]
 
-    for a, b in zip(kept, kept[1:]):
+
+def row(
+    points: list[Point], title: str, top: float, ink: str, *, colored: bool
+) -> list[str]:
+    """One row: grade bands (or none), the line through `points`, its dots and labels."""
+    grid = Row(points, top)
+    parts = [text(PAD_X, top + 18, title, ink, 13, anchor="start")]
+    for a, b in zip(points, points[1:]):
         grade = round((b[1] - a[1]) / (b[0] - a[0]) * 100) + 0.0
         (x1, y1), (x2, y2) = grid.xy(a), grid.xy(b)
-        parts.append(
-            f'<polygon points="{x1:.1f},{grid.floor} {x1:.1f},{y1:.1f} {x2:.1f},{y2:.1f} '
-            f'{x2:.1f},{grid.floor}" fill="{grade_color(grade)}"/>'
-        )
-        if x2 - x1 >= MIN_LABEL_WIDTH:
+        label_color = ink
+        if colored:
+            band = grade_color(grade)
+            label_color = best_text_on_background(band)
             parts.append(
-                f'<text x="{(x1 + x2) / 2:.1f}" y="{grid.floor - 6}" fill="#000000" '
-                f'font-size="11" text-anchor="middle" {FONT}>{grade:.0f}%</text>'
+                f'<polygon points="{x1:.1f},{grid.floor} {x1:.1f},{y1:.1f} '
+                f'{x2:.1f},{y2:.1f} {x2:.1f},{grid.floor}" fill="{band}" stroke="{band}" '
+                f'stroke-width="0.6"/>'
             )
-
-    for i in range(1, len(kept) - 1):
-        triangle = kept[i - 1 : i + 2]
-        x, y = grid.xy(kept[i])
         parts.append(
-            f'<polygon points="{grid.path(triangle)}" fill="{INK}" fill-opacity="0.2"/>'
+            text((x1 + x2) / 2, grid.floor - 6, f"{grade:.0f}%", label_color, 11)
         )
-        parts.append(
-            f'<text x="{x:.1f}" y="{y - 8:.1f}" fill="{INK}" font-size="11" '
-            f'text-anchor="middle" {FONT}>{triangle_area(*triangle):.0f}</text>'
-        )
-
     parts.append(
-        f'<polyline points="{grid.path(kept)}" fill="none" stroke="{INK}" stroke-width="2"/>'
+        f'<polyline points="{grid.path(points)}" fill="none" stroke="{ink}" stroke-width="2"/>'
     )
     parts += [
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{INK}"/>'
-        for x, y in map(grid.xy, kept)
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{ink}"/>'
+        for x, y in map(grid.xy, points)
     ]
-    for triangle in dropped:
-        x, y = grid.xy(triangle[1])
-        parts.append(
-            f'<polygon points="{grid.path(triangle)}" fill="{DROPPED}" fill-opacity="0.8" '
-            f'stroke="{DROPPED}" stroke-width="1"/>'
-        )
-        parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="{DROPPED}"/>')
     return parts
 
 
-def render() -> str:
-    points = fixture()
+def triangles(points: list[Point], top: float, ink: str) -> list[str]:
+    """Every interior point's triangle with its neighbours, labelled with its area."""
+    grid = Row(points, top)
+    parts = []
+    for i in range(1, len(points) - 1):
+        triangle = points[i - 1 : i + 2]
+        x, y = grid.xy(points[i])
+        parts.append(
+            f'<polygon points="{grid.path(triangle)}" fill="{ink}" fill-opacity="0.3"/>'
+        )
+        parts.append(text(x, y - 8, f"{triangle_area(*triangle):.0f}", ink, 11))
+    return parts
+
+
+def render(ink: str) -> str:
+    points = paterberg()
     floors = level_floors()
-    body = [
-        part
-        for index, level in enumerate(LEVELS)
-        for part in row(points, level, floors[level], index * ROW_H)
-    ]
-    height = len(LEVELS) * ROW_H
+    outline_title = (
+        "Every point and its triangle, labelled with the triangle's area in m²"
+    )
+    body = triangles(points, 0, ink) + row(points, outline_title, 0, ink, colored=False)
+    for index, level in enumerate(LEVELS, start=1):
+        kept = simplify(points, floors[level])
+        title = (
+            "Off: every point kept"
+            if level == "Off"
+            else f"{level}: triangles under {floors[level]:.0f} m² dropped, "
+            f"{len(kept)} points kept"
+        )
+        body += row(kept, title, index * ROW_H, ink, colored=True)
+    height = (len(LEVELS) + 1) * ROW_H
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
         f'viewBox="0 0 {WIDTH} {height}">\n' + "\n".join(body) + "\n</svg>\n"
@@ -199,6 +214,8 @@ def render() -> str:
 
 
 if __name__ == "__main__":
-    OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(render())
-    print(OUTPUT)
+    OUTPUT.mkdir(exist_ok=True)
+    for theme, ink in THEMES.items():
+        path = OUTPUT / f"simplification_{theme}.svg"
+        path.write_text(render(ink))
+        print(path)
