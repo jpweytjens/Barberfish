@@ -21,6 +21,9 @@ SKIP = {"superpowers", "architecture.md", "sdk-findings.md", "README.md"}
 TABLE = re.compile(r"<table>(.*?)</table>", re.S)
 ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
 CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
+SETTINGS = re.compile(
+    r"^\| Setting \| Options \| Effect \|\n\|[-| ]+\|\n((?:\|.*\|\n?)+)", re.M
+)
 SECTION = re.compile(r"^(?=## )", re.M)
 VERSION = re.compile(r"^## (\d+(?:\.\d+)*)")
 # A list straight after a line of text: GitHub renders it, Python-Markdown wants a blank line.
@@ -31,7 +34,36 @@ LIST_AFTER_TEXT = re.compile(
 
 def adapt(markdown: str) -> str:
     """GitHub-flavoured Markdown, adapted for Zensical."""
-    return LIST_AFTER_TEXT.sub(r"\1\n\n\2", TABLE.sub(table_to_grid, markdown))
+    markdown = SETTINGS.sub(settings_list, TABLE.sub(table_to_grid, markdown))
+    return LIST_AFTER_TEXT.sub(r"\1\n\n\2", markdown)
+
+
+def settings_list(match: re.Match) -> str:
+    """A Setting | Options | Effect table as one block per setting, its options as pills."""
+    blocks = []
+    for line in match.group(1).strip().splitlines():
+        setting, options, effect = (
+            c.strip() for c in line.strip().strip("|").split("|")
+        )
+        choices = options.split(" / ")
+        unit = ""
+        last = choices[-1].split(" ", 1)
+        if (
+            len(choices) > 1
+            and len(last) == 2
+            and all(c.isdigit() for c in choices[:-1] + last[:1])
+        ):
+            choices[-1], unit = last
+        pills = (
+            "".join(f"<span>{c}</span>" for c in choices) + (f" {unit}" if unit else "")
+            if len(choices) > 1
+            else f"<i>{options}</i>"
+        )
+        blocks.append(
+            f'<div class="bf-setting" markdown>\n<p class="bf-setting-head"><strong>{setting}</strong>'
+            f'<span class="bf-pills">{pills}</span></p>\n\n{effect}\n</div>'
+        )
+    return '<div class="bf-settings" markdown>\n' + "\n".join(blocks) + "\n</div>\n"
 
 
 def table_to_grid(match: re.Match) -> str:
