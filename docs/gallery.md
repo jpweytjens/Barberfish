@@ -85,19 +85,11 @@ Every option lives in the Barberfish app with live previews, and changes apply m
 
 <table>
   <tr>
-    <td align="center"><a href="data-fields.md">Data fields</a>, grouped by category</td>
+    <td align="center">The Barberfish app: one section per kind of setting</td>
     <td align="center"><a href="color-palettes.md">Palette</a> pickers with live previews</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/config_night.jpg"><img src="screenshots/config_day.jpg" alt="Main Barberfish config screen with its seven collapsed sections"></picture></td>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_config_night.jpg"><img src="screenshots/palette_config_day.jpg" alt="Palettes section with power, HR, and grade palette pickers and their previews"></picture></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="matching-karoo.md">Data field design</a>, set to match the Karoo's own</td>
-    <td align="center"><a href="data-fields.md#thresholds">Threshold</a> controls on the Speed field</td>
-  </tr>
-  <tr>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/design_barberfish_night.jpg"><img src="screenshots/design_barberfish_day.jpg" alt="Barberfish Data Field Design section with icons on and label size small"></picture></td>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_controls_night.jpg"><img src="screenshots/threshold_controls_day.jpg" alt="The Speed field's threshold controls: a source picker offering Fixed, Avg total and Avg moving, a target of 30 km/h, and under and over margins of 10 percent"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/app_config_night.jpg"><img src="screenshots/app_config_day.jpg" alt="The Barberfish app under its yellow header, with the Palettes, HUD, Data fields, Map and ETA sections folded"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/app_palettes_night.jpg"><img src="screenshots/app_palettes_day.jpg" alt="The Palettes section open, with the power and HR zone pickers and their previews in Text and Fill mode"></picture></td>
   </tr>
 </table>
