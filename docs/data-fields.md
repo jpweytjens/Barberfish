@@ -1,9 +1,8 @@
 # Data fields
 
-Every data field Barberfish provides, rendered as it appears on the Karoo:
-the single-cell fields first, then the 3- and 4-column HUD strips.
+Every data field Barberfish provides, as the Karoo draws it: the single-cell fields first, then the 3- and 4-column HUD strips.
 
-<img src="screenshots/all_fields.png" alt="Every Barberfish field rendered from its live preview, with the 3-column and 4-column HUD strips at the bottom">
+<p align="center"><img src="screenshots/all_fields.png" alt="Every Barberfish field rendered from its live preview, with the 3-column and 4-column HUD strips at the bottom"></p>
 
 Barberfish adds three things to the Karoo's own fields: [color by zone or grade](#color-by-zone-or-grade), [threshold colors](#thresholds) for speed and cadence, and [duration formats](#duration-formats) for every time field. Each is set per field in the Barberfish app, with a live preview, and applies mid-ride. The [HUD](hud.md) sets them per slot, and [Profile and Overview](elevation-profile.md) have a page of their own. The navigation fields take no options.
 
@@ -11,7 +10,7 @@ Power, Speed and Cadence also let you pick one of the Karoo's smoothing windows,
 
 ## Color by zone or grade
 
-Every power and heart-rate field colors by zone, and Grade and the Profile color by grade. The palette is yours to pick, from the Karoo's own to Barberfish's, Wahoo's or Zwift's, and the color mode sets where it goes: Text colors the value, Fill the cell. [Color palettes](color-palettes.md) shows every palette in both modes.
+Every power and heart-rate field colors by zone, and Grade and the Profile color by grade. The palette is yours to pick, from the Karoo's own to Barberfish's, Wahoo's or Zwift's, and the color mode sets where it goes: Text colors the value, Fill the cell. Power Zone and HR Zone show the zone whole (`3`) or with one decimal (`3.4`), set per field. [Color palettes](color-palettes.md) shows every palette in both modes; here are two combinations on the same switchback climb:
 
 <table>
   <tr>
@@ -65,8 +64,6 @@ Duration fields (time, ETA, daylight) use one of three formats, all unambiguous 
     <td align="center"><img src="screenshots/time_segments_long.jpg" alt="Elapsed Time field reading 1h23m45s"></td>
   </tr>
 </table>
-
-Power Zone and HR Zone toggle between integer (`3`) and one-decimal float (`3.4`) display per field.
 
 ## Average speed variants
 
