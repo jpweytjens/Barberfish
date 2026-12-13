@@ -1,5 +1,6 @@
 """Assemble the site's docs folder from the repo's Markdown, adapting the GitHub-only layout."""
 
+import datetime
 import functools
 import json
 import os
@@ -26,6 +27,9 @@ APP_ICONS = (
 )
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 RELEASES = "https://api.github.com/repos/jpweytjens/barberfish/releases/latest"
+RELEASE_LIST = (
+    "https://api.github.com/repos/jpweytjens/barberfish/releases?per_page=100"
+)
 BETA_RELEASES = "https://api.github.com/repos/jpweytjens/Betafish/releases/latest"
 BETA_APK = (
     "https://github.com/jpweytjens/Betafish/releases/latest/download/barberfish.apk"
@@ -118,8 +122,8 @@ def labelled_grid(table: str) -> str:
     )
 
 
-def fetch_tag(url: str) -> str:
-    """The tag of the latest release at url; empty when GitHub is unreachable."""
+def fetch_json(url: str):
+    """The JSON GitHub answers at url; None when GitHub is unreachable."""
     # With a token, as in the deploy workflow, the API's per-IP limit for anonymous calls does
     # not apply; shared CI runners can exhaust that limit.
     token = os.environ.get("GITHUB_TOKEN")
@@ -127,9 +131,36 @@ def fetch_tag(url: str) -> str:
     try:
         request = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(request, timeout=5) as response:
-            return json.load(response)["tag_name"]
+            return json.load(response)
     except OSError:
-        return ""
+        return None
+
+
+def fetch_tag(url: str) -> str:
+    """The tag of the latest release at url; empty when GitHub is unreachable."""
+    release = fetch_json(url)
+    return release["tag_name"] if release else ""
+
+
+@functools.cache
+def release_dates() -> dict[str, str]:
+    """Each published release's tag and the day it came out, as '4 Oct 2026'."""
+    dates = {}
+    for release in fetch_json(RELEASE_LIST) or []:
+        day = datetime.date.fromisoformat(release["published_at"][:10])
+        dates[release["tag_name"]] = f"{day.day} {day:%b %Y}"
+    return dates
+
+
+def dated(changelog: str) -> str:
+    """Version headings carry their release day as data-date, which the CSS draws after the
+    number; an attribute rather than text keeps the heading's anchor and the contents clean."""
+
+    def date(match: re.Match) -> str:
+        day = release_dates().get(match[2])
+        return f'{match[1]} {{data-date="{day}"}}' if day else match[1]
+
+    return re.sub(r"^(## (\d+(?:\.\d+)*).*)$", date, changelog, flags=re.M)
 
 
 @functools.cache
@@ -288,7 +319,7 @@ def main() -> None:
     released, coming = split_changelog(
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
     )
-    (OUT / "changelog.md").write_text(adapt(changelog_page(released, coming)))
+    (OUT / "changelog.md").write_text(adapt(changelog_page(dated(released), coming)))
     if coming:
         (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
     shutil.copytree(SITE / "pages", OUT, dirs_exist_ok=True)
