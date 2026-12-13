@@ -49,19 +49,25 @@ Speed, average speed, and cadence can color against a threshold. Speed compares 
   <tr>
     <th></th>
     <td align="center">Below</td>
+    <td align="center">Slightly below</td>
     <td align="center">Within</td>
+    <td align="center">Slightly above</td>
     <td align="center">Above</td>
   </tr>
   <tr>
     <th>Target, 30 km/h</th>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_under_night.jpg"><img src="screenshots/threshold_target_under_day.jpg" alt="Speed field reading 25.0 in red"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_slightly_under_night.jpg"><img src="screenshots/threshold_target_slightly_under_day.jpg" alt="Speed field reading 28.8, a dark red"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_at_night.jpg"><img src="screenshots/threshold_target_at_day.jpg" alt="Speed field reading 30.4, close to neutral"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_slightly_over_night.jpg"><img src="screenshots/threshold_target_slightly_over_day.jpg" alt="Speed field reading 31.2, a dark green"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_target_over_night.jpg"><img src="screenshots/threshold_target_over_day.jpg" alt="Speed field reading 35.6 in green"></picture></td>
   </tr>
   <tr>
     <th>Range, 25 to 32 km/h</th>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_below_night.jpg"><img src="screenshots/threshold_range_below_day.jpg" alt="Avg Speed Moving field reading 22.0 in red"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_slightly_below_night.jpg"><img src="screenshots/threshold_range_slightly_below_day.jpg" alt="Avg Speed Moving field reading 24.5 in orange"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_inside_night.jpg"><img src="screenshots/threshold_range_inside_day.jpg" alt="Avg Speed Moving field reading 28.5 in green"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_slightly_above_night.jpg"><img src="screenshots/threshold_range_slightly_above_day.jpg" alt="Avg Speed Moving field reading 32.5 in orange"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/threshold_range_above_night.jpg"><img src="screenshots/threshold_range_above_day.jpg" alt="Avg Speed Moving field reading 34.0 in red"></picture></td>
   </tr>
 </table>
