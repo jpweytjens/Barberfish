@@ -43,6 +43,7 @@ class FieldPreviewRenderSmokeTest {
             )
         val cases =
             listOf(
+                "power_zone_none" to ZoneColorMode.NONE,
                 "power_zone_text" to ZoneColorMode.TEXT,
                 "power_zone_fill" to ZoneColorMode.BACKGROUND,
             )
