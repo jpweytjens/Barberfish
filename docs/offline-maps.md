@@ -1,12 +1,12 @@
 # Offline maps
 
-With the Offline maps switch on, Barberfish reads the offline maps the Karoo navigates with, for two things: the [grade map](grade-map.md) follows the road through bends, and the line back to a route you left gets its terrain, on the grade map and on the [Profile](elevation-profile.md#rerouting). The switch is in the Karoo files section of the Barberfish app, and is off by default.
+Turn on OFFLINE MAPS in the Karoo files section of the Barberfish app, and Barberfish reads the offline maps the Karoo navigates with, for two things: the [grade map](grade-map.md) follows the road through bends, and the line back to a route you left gets its terrain, on the grade map and on the [Profile](elevation-profile.md#rerouting). The toggle is off by default.
 
 ## Access to photos and media
 
-Turning the switch on makes Android ask for access to photos and media. That is Android's name for the shared storage where the Karoo keeps its offline maps, and Barberfish reads the maps there and nothing else. It stores nothing there and changes nothing, and nothing it reads leaves the Karoo.
+Turning the toggle on makes Android ask for access to photos and media. That is Android's name for the shared storage where the Karoo keeps its offline maps, and Barberfish reads the maps there and nothing else. It stores nothing there and changes nothing, and nothing it reads leaves the Karoo.
 
-If you decline, the switch goes back to off, and the next tap asks again. If you decline and tell Android not to ask again, the switch stays on and the line under it says so: allow storage access for Barberfish in the Karoo's app settings, then come back to the section.
+If you decline, the toggle goes back to off, and the next tap asks again. If you decline and tell Android not to ask again, the toggle stays on and the line under it says so: allow storage access for Barberfish in the Karoo's app settings, then come back to the section.
 
 ## Following the road
 
@@ -16,6 +16,6 @@ The band starts on the straight lines and moves onto the road a few seconds late
 
 ## The way back to the route
 
-Off the route, the Karoo draws a line back to it but gives no heights for it. The offline maps hold them, so with the switch on that line is colored by grade on the [grade map](grade-map.md#the-way-back-to-the-route) and shows its climbs on the [Profile](elevation-profile.md#rerouting), until you rejoin. The heights come in steps of 2 m, so a short line can change color coarsely.
+Off the route, the Karoo draws a line back to it but gives no heights for it. The offline maps hold them, so with the toggle on that line is colored by grade on the [grade map](grade-map.md#the-way-back-to-the-route) and shows its climbs on the [Profile](elevation-profile.md#rerouting), until you rejoin. The heights come in steps of 2 m, so a short line can change color coarsely.
 
 Without a map for the area, or when the line cannot be matched to the road, the grade map draws the line solid red and the Profile holds your last position on the route.
