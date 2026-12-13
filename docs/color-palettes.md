@@ -5,11 +5,13 @@ Every field has a color mode. None, the default, leaves the field as the Karoo d
 <table>
   <tr>
     <th></th>
+    <td align="center">None</td>
     <td align="center">Text</td>
     <td align="center">Fill</td>
   </tr>
   <tr>
     <th>Color mode</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_none_night.jpg"><img src="screenshots/power_zone_none_day.jpg" alt="Power field in None mode, the value in the Karoo's plain ink"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_text_night.jpg"><img src="screenshots/power_zone_text_day.jpg" alt="Power field in Text mode, zone-colored orange value on the dark cell background"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_fill_night.jpg"><img src="screenshots/power_zone_fill_day.jpg" alt="Power field in Fill mode, orange zone-colored cell with auto-picked white value"></picture></td>
   </tr>
