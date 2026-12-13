@@ -258,7 +258,7 @@ body { font-family: var(--md-text-font-family); }
 
 /* Clips: play once when scrolled into view, rest on the last frame; a tap replays */
 .md-typeset .bf-clip { cursor: pointer; object-fit: cover; }
-.bf-replay { position: absolute; left: 50.5%; top: 48.4%; transform: translate(-50%, -50%);
+.bf-replay { position: absolute; left: 50.3%; top: 46.8%; transform: translate(-50%, -50%);
   display: none; align-items: center; gap: .4em; padding: .5rem 1rem; cursor: pointer;
   font: 600 .8rem/1 var(--md-text-font-family); color: #FFFFFF; background: rgba(27, 45, 45, .88);
   border: 0; border-radius: 999px; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
