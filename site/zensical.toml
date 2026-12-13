@@ -1,6 +1,6 @@
 [project]
 site_name = "Barberfish"
-site_url = "https://example.invalid/"
+site_url = "https://barber.fish/"
 docs_dir = "build/docs"
 site_dir = "build/site"
 repo_url = "https://github.com/jpweytjens/barberfish"
