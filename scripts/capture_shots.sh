@@ -34,7 +34,7 @@
 #   OUTDIR=docs/screenshots scripts/capture_shots.sh   # write straight to the committed dir
 #
 # Shots (increment 1, no ride needed):
-#   design_karoo add_field_picker
+#   design_karoo add_field_picker app_config
 # Shots (increment 2, share one discardable ride session):
 #   hud_sparkline palettes karoo_vs_barberfish grade_map hud_hr_missing
 # Each ride shot is a day/night pair, <name>_night.jpg and <name>_day.jpg, from one ride per theme.
@@ -386,6 +386,19 @@ shot_design_karoo() {
     restore_theme
 }
 
+shot_app_config() {
+    echo "app_config, app_palettes: the Barberfish app as the rider sees it, header and all"
+    save_theme
+    for MODE in day night; do
+        set_theme $MODE
+        config_open; settle 3; wake   # the first frames after a cold start are blank
+        cap_as app_config
+        tap chevron PALETTES; settle 3
+        cap_as app_palettes
+    done
+    restore_theme
+}
+
 shot_hud_sparkline() { # page 1: map + 3-col HUD + elevation profile strip (README/gallery hero)
     echo "hud_sparkline: map page, HUD 3-col Speed/HR/Power, sparkline on"
     session_start
@@ -518,7 +531,7 @@ shot_hud_hr_missing() { # page 1: the hero's HUD while the Karoo searches for HR
 }
 
 # ============================= main ==========================================
-ALL=(design_karoo add_field_picker hud_sparkline palettes karoo_vs_barberfish grade_map hud_hr_missing)
+ALL=(design_karoo add_field_picker app_config hud_sparkline palettes karoo_vs_barberfish grade_map hud_hr_missing)
 targets=("$@"); [[ ${#targets[@]} -eq 0 ]] && targets=("${ALL[@]}")
 
 require_device || { echo "no device" >&2; exit 1; }
