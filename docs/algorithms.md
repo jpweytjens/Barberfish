@@ -6,6 +6,12 @@ Barberfish's fields run on documented algorithms, so what they show is something
 
 Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_least_squares) line fitted through the last 30 m of road, so it reads the same at any speed and stops moving when you do. An average over the last few seconds would jitter with every pedal stroke when short, and smear the foot and crest of a climb when long. Before the first 30 m it shows "Searching…", and when you stop it holds the last reading in grey rather than going blank.
 
+The fit uses every sample in the window, not only its two ends. Below, 30 m up the steepest part of the Paterberg, as the Karoo recorded it:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="figures/grade_fit_night.svg"><img src="figures/grade_fit_day.svg" alt="Thirteen elevation samples over 30 m of the Paterberg, rising from 51 to 56 m. A dashed line from the first sample to the last reads 16.9 percent; the least squares line through all thirteen reads 14.6 percent."></picture>
+
+Barometric elevation wanders a few tenths of a metre around the road, and the Karoo records it in steps of 0.2 m, so a slope from two samples depends on where those two happen to sit. Here the last one sits 0.6 m above the fit, and the two-point slope reads 16.9 per cent where the fit through all 13 reads 14.6.
+
 <table>
   <tr>
     <th></th>
@@ -20,6 +26,8 @@ Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_l
     <td align="center"><img src="screenshots/grade_stale.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></td>
   </tr>
 </table>
+
+If the elevation changes while you stand still, from barometer drift at a light or a bike carried up a flight of steps, the road before the stop no longer joins the road after it. Grade drops it, and holds the last reading in grey for the next 30 m.
 
 ## Simplification
 
