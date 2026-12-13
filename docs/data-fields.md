@@ -25,14 +25,17 @@ Every power and heart-rate field colors by zone, and Grade and the Profile color
 
 <table>
   <tr>
-    <td align="center">Power Zone, Integer</td>
-    <td align="center">Power Zone, Decimal</td>
-    <td align="center">Grade, Integer</td>
-    <td align="center">Grade, Decimal, no %</td>
+    <th></th>
+    <td align="center">Integer</td>
+    <td align="center">Decimal</td>
   </tr>
   <tr>
+    <th>Power Zone</th>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_integer_night.jpg"><img src="screenshots/power_zone_integer_day.jpg" alt="Power Zone field reading 3"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_decimal_night.jpg"><img src="screenshots/power_zone_decimal_day.jpg" alt="Power Zone field reading 3.4"></picture></td>
+  </tr>
+  <tr>
+    <th>Grade</th>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_integer_percent_night.jpg"><img src="screenshots/grade_integer_percent_day.jpg" alt="Grade field reading 13%"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_decimal_bare_night.jpg"><img src="screenshots/grade_decimal_bare_day.jpg" alt="Grade field reading 13.0 without a percent sign"></picture></td>
   </tr>
