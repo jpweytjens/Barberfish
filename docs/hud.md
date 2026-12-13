@@ -10,7 +10,7 @@ On a data page the rows are shorter and the page has room of its own, so turn th
     <td align="center">On a data page, with Profile as a separate field</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="screenshots/hud_sparkline.jpg" alt="Map page with a 3-column HUD, the elevation profile strip below it, and the route drawn as a grade-colored band"></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile strip below it, and the route drawn as a grade-colored band"></picture></td>
     <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/barberfish_fields_night.jpg"><img src="screenshots/barberfish_fields_day.jpg" alt="Data page with a 3-column HUD at the top and the Profile field in the row below it"></picture></td>
   </tr>
 </table>
@@ -37,8 +37,8 @@ A slot whose sensor goes missing, a heart rate strap left at home or a power met
     <td align="center">A minute later, the HUD without it</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="screenshots/hud_hr_searching.jpg" alt="Map page with a 3-column HUD reading 19.7 speed, Searching under HR, and 113 power, the elevation profile strip below"></td>
-    <td align="center" valign="top"><img src="screenshots/hud_hr_hidden.jpg" alt="The same climb with a 2-column HUD of speed and 3s power, the heart rate column gone and the values drawn larger"></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_hr_searching_night.jpg"><img src="screenshots/hud_hr_searching_day.jpg" alt="Map page with a 3-column HUD reading 19.7 speed, Searching under HR, and 113 power, the elevation profile strip below"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_hr_hidden_night.jpg"><img src="screenshots/hud_hr_hidden_day.jpg" alt="The same climb with a 2-column HUD of speed and 3s power, the heart rate column gone and the values drawn larger"></picture></td>
   </tr>
 </table>
 

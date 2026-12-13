@@ -8,14 +8,14 @@ The grade map colors your route on the Karoo's map by grade, as a wide band with
     <td align="center">The same switchbacks with the grade map on</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/grade_map_off.jpg" alt="Karoo map page with the route drawn as a thin blue line with small direction chevrons up a series of switchbacks"></td>
-    <td align="center"><img src="screenshots/grade_map_on.jpg" alt="The same map with the route drawn as a wide band colored green, yellow, orange, and red by grade, with yellow direction chevrons on top"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_off_night.jpg"><img src="screenshots/grade_map_off_day.jpg" alt="Karoo map page with the route drawn as a thin blue line with small direction chevrons up a series of switchbacks"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_on_night.jpg"><img src="screenshots/grade_map_on_day.jpg" alt="The same map with the route drawn as a wide band colored green, yellow, orange, and red by grade, with yellow direction chevrons on top"></picture></td>
   </tr>
 </table>
 
 On the Molenberg below, the band is orange under the rider, yellow just past the crossing and green 200 m on: the steep part is the one under the wheels, and it eases soon.
 
-<img src="screenshots/hud_sparkline.jpg" alt="Map page on the Molenberg, the band orange under the rider, yellow past the next crossing and green beyond" width="320">
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page on the Molenberg, the band orange under the rider, yellow past the next crossing and green beyond" width="320"></picture>
 
 Turn it on in the Grade Map card under Map in the Barberfish app; it draws whenever you follow a route.
 

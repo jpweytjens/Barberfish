@@ -2,7 +2,7 @@
 
 The elevation profile shows the next 2 to 20 km or miles of your route side on: a strip of terrain colored by grade, with a dot where you are. Where the [grade map](grade-map.md) shows which bend a climb starts at, the profile shows how long it lasts and how high it goes, early enough to shift or eat before its foot.
 
-<img src="screenshots/hud_sparkline.jpg" alt="3-column HUD with the elevation profile strip over the map view">
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="3-column HUD with the elevation profile strip over the map view"></picture>
 
 The profile renders in three places, each with its own settings in the Barberfish app:
 
