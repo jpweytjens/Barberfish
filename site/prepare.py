@@ -36,9 +36,7 @@ TABLE = re.compile(r"<table>(.*?)</table>", re.S)
 ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
 CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
 LABELLED_CELL = re.compile(r"<(td|th)[^>]*>(.*?)</\1>", re.S)
-SETTINGS = re.compile(
-    r"^\| Setting \| Options \| Effect \|\n\|[-| ]+\|\n((?:\|.*\|\n?)+)", re.M
-)
+SETTINGS = re.compile(r"^\| Setting \| Effect \|\n\|[-| ]+\|\n((?:\|.*\|\n?)+)", re.M)
 # A screenshot with an .mp4 of the same name beside it: the site plays the clip, GitHub keeps the still.
 SCREENSHOT = re.compile(
     r'<img src="((?:\.\./)?screenshots/)([\w-]+)\.jpg"[^>]*?alt="([^"]*)"[^>]*>'
@@ -71,31 +69,17 @@ def clip(match: re.Match) -> str:
 
 
 def settings_list(match: re.Match) -> str:
-    """A Setting | Options | Effect table as one block per setting, its options as pills."""
-    blocks = []
-    for line in match.group(1).strip().splitlines():
-        setting, options, effect = (
-            c.strip() for c in line.strip().strip("|").split("|")
-        )
-        choices = options.split(" / ")
-        unit = ""
-        last = choices[-1].split(" ", 1)
-        if (
-            len(choices) > 1
-            and len(last) == 2
-            and all(c.isdigit() for c in choices[:-1] + last[:1])
-        ):
-            choices[-1], unit = last
-        pills = (
-            "".join(f"<span>{c}</span>" for c in choices) + (f" {unit}" if unit else "")
-            if len(choices) > 1
-            else f"<i>{options}</i>"
-        )
-        blocks.append(
-            f'<div class="bf-setting" markdown>\n<p class="bf-setting-head"><strong>{setting}</strong>'
-            f'<span class="bf-pills">{pills}</span></p>\n\n{effect}\n</div>'
-        )
-    return '<div class="bf-settings" markdown>\n' + "\n".join(blocks) + "\n</div>\n"
+    """A Setting | Effect table as a list: each setting's name beside what it does."""
+    rows = [
+        (c.strip() for c in line.strip().strip("|").split("|"))
+        for line in match.group(1).strip().splitlines()
+    ]
+    entries = [
+        f'<div class="bf-setting-name">{setting}</div>\n'
+        f'<div class="bf-setting-effect" markdown>\n{effect}\n</div>'
+        for setting, effect in rows
+    ]
+    return '<div class="bf-settings" markdown>\n' + "\n".join(entries) + "\n</div>\n"
 
 
 def table_to_grid(match: re.Match) -> str:
