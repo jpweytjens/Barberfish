@@ -6,11 +6,25 @@ import os
 import re
 import shutil
 import urllib.request
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 SITE = Path(__file__).parent
 REPO = SITE.parent
 OUT = SITE / "build" / "docs"
+ICONS = SITE / "build" / "icons" / "barberfish"
+DRAWABLES = REPO / "app/src/main/res/drawable"
+# The app's own icons, for the cards that point at its sections: `:barberfish-section-hud:`.
+APP_ICONS = (
+    "section_fields",
+    "section_hud",
+    "section_map",
+    "section_grid",
+    "section_bug_report",
+    "section_palette",
+    "grade",
+)
+ANDROID = "{http://schemas.android.com/apk/res/android}"
 RELEASES = "https://api.github.com/repos/jpweytjens/barberfish/releases/latest"
 BETA_RELEASES = "https://api.github.com/repos/jpweytjens/Betafish/releases/latest"
 BETA_APK = (
@@ -207,6 +221,48 @@ def beta_aside(beta: str) -> str:
     )
 
 
+def paint(color: str, prefix: str) -> str:
+    """An Android #RRGGBB or #AARRGGBB colour as currentColor with its alpha."""
+    alpha = int(color[1:3], 16) / 255 if len(color) == 9 else 1
+    if alpha == 0:
+        return f' {prefix}="none"'
+    opacity = f' {prefix}-opacity="{alpha:.2f}"' if alpha < 1 else ""
+    return f' {prefix}="currentColor"{opacity}'
+
+
+def vector_to_svg(element: ElementTree.Element) -> str:
+    """An Android vector drawable's groups and paths as SVG, painted in currentColor."""
+    attribute = lambda name, default=None: element.get(ANDROID + name, default)
+    inner = "".join(vector_to_svg(child) for child in element)
+    match element.tag:
+        case "vector":
+            box = f"0 0 {attribute('viewportWidth')} {attribute('viewportHeight')}"
+            return (
+                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}">{inner}</svg>'
+            )
+        case "group":
+            shift = f"{attribute('translateX', '0')} {attribute('translateY', '0')}"
+            return f'<g transform="translate({shift})">{inner}</g>'
+        case "path":
+            stroke = attribute("strokeColor")
+            strokes = (
+                paint(stroke, "stroke")
+                + f' stroke-width="{attribute("strokeWidth", "1")}"'
+                if stroke
+                else ""
+            )
+            fill = paint(attribute("fillColor", "#000000"), "fill")
+            return f'<path d="{attribute("pathData")}"{fill}{strokes}/>'
+    return inner
+
+
+def write_app_icons() -> None:
+    ICONS.mkdir(parents=True, exist_ok=True)
+    for name in APP_ICONS:
+        drawable = ElementTree.parse(DRAWABLES / f"ic_{name}.xml").getroot()
+        (ICONS / f"{name.replace('_', '-')}.svg").write_text(vector_to_svg(drawable))
+
+
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -231,6 +287,7 @@ def main() -> None:
         adapt(start.read_text().replace("{beta}", beta_aside(latest_beta())))
     )
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
+    write_app_icons()
     shutil.copy(
         REPO / "app/src/stable/res/drawable-xxhdpi/ic_logo_bar.png", OUT / "logo.png"
     )
