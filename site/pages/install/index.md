@@ -29,8 +29,6 @@ Barberfish fields go on a data page like any native field, [from your profile](h
 
 ![The Karoo's field picker with the Barberfish category open](../screenshots/add_field_picker.jpg)
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/all_fields_night.png"><img src="../screenshots/all_fields_day.png" alt="Every Barberfish field, rendered as it appears in the Karoo field picker"></picture>
-
 ## 3. Set it up
 
 Every field is set up in the Barberfish app on your Karoo, with live previews. Changes apply mid-ride.
