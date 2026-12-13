@@ -118,8 +118,8 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset figure.narrow img { max-width: 15rem; }
 
 /* Home: the zone stripe appears once, under the hero. With no sidebar on the home page,
-   the column is shifted by the sidebar's width so it starts where every other page's does. */
-@media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-left: 12.5rem; } }
+   the column keeps the narrower width of the other pages but is centred: half a sidebar each side. */
+@media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-inline: 6.25rem; } }
 .bf-hero { display: grid; grid-template-columns: minmax(0, 32rem) auto; gap: 3rem;
   align-items: center; justify-content: space-between; margin-top: 1rem; }
 @media (max-width: 60em) { .bf-hero { grid-template-columns: 1fr; } }
