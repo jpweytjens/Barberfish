@@ -192,7 +192,12 @@ goto_page_like() { # goto_page_like <reference jpg> <crop WxH+X+Y> <max RMSE> â€
     done
     echo "  ! page like $1 not found" >&2; return 1
 }
-MAP_PAGE=(docs/screenshots/hud_sparkline.jpg 90x280+18+405 0.5)   # the map buttons' column
+# A night capture of the map page with the hero's HUD, kept apart from the docs screenshots it
+# was taken from, so renaming those cannot break recognizing the page.
+MAP_PAGE_NIGHT=scripts/fixtures/pages/map_page_night.jpg
+# The map buttons' column: a map page matches at RMSE 0.13 in either theme, a white data page at
+# 0.33 to 0.36, a black one at 0.79 (K3, 2026-12-13). 0.5 let white data pages through.
+MAP_PAGE=("$MAP_PAGE_NIGHT" 90x280+18+405 0.22)
 map_page_like() { page_like "${MAP_PAGE[@]}"; }
 goto_map_page() { goto_page_like "${MAP_PAGE[@]}"; }
 
@@ -220,6 +225,8 @@ set_data_boundaries() { # set_data_boundaries on|off â€” the borders the Karoo d
 SAVED_NIGHT=""
 save_theme() { SAVED_NIGHT=$(A shell cmd uimode night | tr -d '\r'); }
 set_day()    { A shell cmd uimode night no  >/dev/null 2>&1; settle 1; }
+set_night()  { A shell cmd uimode night yes >/dev/null 2>&1; settle 1; }
+set_theme()  { if [[ $1 == night ]]; then set_night; else set_day; fi; }   # set_theme day|night
 restore_theme() {
     case "$SAVED_NIGHT" in
         *yes) A shell cmd uimode night yes >/dev/null 2>&1 ;;
