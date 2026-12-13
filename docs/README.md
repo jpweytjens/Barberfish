@@ -12,6 +12,7 @@
 - [Algorithms](algorithms.md): the grade and ETA estimators explained
 - [Gallery](gallery.md): screenshots, including the states a short ride might not show
 - [Match Barberfish to your Karoo](matching-karoo.md): mirror the settings the extension SDK cannot read
+- [Offline maps](offline-maps.md): the road through bends and the climbs on the way back, from the Karoo's own maps
 - [Debug log](debug-log.md): what the log on your Karoo holds, and how to attach it to a bug report
 
 ## For developers

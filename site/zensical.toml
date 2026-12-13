@@ -19,6 +19,7 @@ nav = [
       { "Elevation profile" = "elevation-profile.md" },
       { "Grade map" = "grade-map.md" },
       { "Match your Karoo" = "matching-karoo.md" },
+      { "Offline maps" = "offline-maps.md" },
       { "Debug log" = "debug-log.md" },
   ] },
   { "Gallery" = "gallery.md" },

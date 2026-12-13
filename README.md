@@ -30,7 +30,7 @@ On your phone, download the latest [barberfish.apk](https://github.com/jpweytjen
 
 ## Compatibility
 
-Tested back to firmware 1.618.2377.20 on Karoo 3 and 1.613.2351.12 on Karoo 2. Barberfish asks for one permission, access to photos and media, and only when you turn on Offline maps. Its [debug log](https://barber.fish/debug-log/) stays on the Karoo unless you export it.
+Tested back to firmware 1.618.2377.20 on Karoo 3 and 1.613.2351.12 on Karoo 2. Barberfish asks for one permission, access to photos and media, and only when you turn on [Offline maps](https://barber.fish/offline-maps/). Its [debug log](https://barber.fish/debug-log/) stays on the Karoo unless you export it.
 
 ## Beta builds
 
