@@ -34,7 +34,7 @@
 #   OUTDIR=docs/screenshots scripts/capture_shots.sh   # write straight to the committed dir
 #
 # Shots (increment 1, no ride needed):
-#   design_karoo
+#   design_karoo add_field_picker
 # Shots (increment 2, share one discardable ride session):
 #   hud_sparkline palettes climbs_counter climbs_profile barberfish_fields light_mode
 #   karoo_vs_barberfish grade_map hud_hr_missing
@@ -430,6 +430,25 @@ shot_palettes() { # page 1: the hud_sparkline layout under two non-house palette
     set_zone scripts/fixtures/zone/barberfish.json
 }
 
+shot_add_field_picker() { # editor: the Karoo's field picker with the Barberfish fields listed
+    # One shot: the profile editor stays light in night mode. The picker only opens; cancel
+    # leaves the page as it was, and editor_page's force-stop drops the editor next time.
+    echo "add_field_picker: Barberfish page in the profile editor, ADD FIELD, Barberfish category"
+    editor_page "Barberfish"
+    # By position: the page's live previews never idle, so a UI dump of the editor fails.
+    tap_xy $((W/2)) 735; settle 2     # ADD FIELD, bottom middle
+    scroll_to text "BARBERFISH"
+    # Drag the category header up to just under the sensor icons (slow, so it does not fling),
+    # then open it: its field list fills the screen below.
+    local y1
+    read -r _ y1 _ _ <<<"$(ui box text "BARBERFISH")"
+    A shell input swipe $((W/2)) "$y1" $((W/2)) 190 1500; settle 1.5
+    dump; tap text "BARBERFISH"; settle 1.5
+    cap add_field_picker
+    magick "$STAGE/add_field_picker.png" -quality 92 "$OUTDIR/add_field_picker.jpg"
+    echo "  -> $OUTDIR/add_field_picker.jpg"
+    tap_xy 40 735; settle 1     # the red cancel button, bottom left
+}
 shot_climbs_counter() { # editor: the HUD preview in CLIMBS mode, showing the climb counter
     echo "climbs_counter: Map Page in the profile editor, HUD climb counter"
     config_snapshot
@@ -574,7 +593,7 @@ shot_hud_hr_missing() { # page 1: the hero's HUD while the Karoo searches for HR
 }
 
 # ============================= main ==========================================
-ALL=(design_karoo hud_sparkline palettes climbs_counter climbs_profile barberfish_fields light_mode karoo_vs_barberfish grade_map hud_hr_missing)
+ALL=(design_karoo add_field_picker hud_sparkline palettes climbs_counter climbs_profile barberfish_fields light_mode karoo_vs_barberfish grade_map hud_hr_missing)
 targets=("$@"); [[ ${#targets[@]} -eq 0 ]] && targets=("${ALL[@]}")
 
 require_device || { echo "no device" >&2; exit 1; }
