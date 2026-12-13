@@ -47,7 +47,7 @@ Each stretch left becomes one segment, colored by its average grade, so the band
 
 The same simplification runs wherever Barberfish draws a route's terrain, with a stopping rule to suit each place:
 
-- The [Profile field and the HUD strip](elevation-profile.md#shaping-the-profile) stop at the level's floor, as above, and so does the terrain of [the way back to the route](grade-map.md#the-way-back-to-the-route).
+- The [Profile field and the HUD strip](elevation-profile.md#shaping-the-profile) stop at the level's floor, as above, and so does the terrain of [the way back to the route](offline-maps.md#the-way-back-to-the-route).
 - The [Overview field](elevation-profile.md#the-overview-field) keeps a fixed number of points instead: 120 at Mild, 50 at Medium, 20 at Max. At the scale of a whole route a floor in m² only removes noise too small to see, while a point count makes a 40 km route and a 200 km one equally coarse.
 - The [grade map](grade-map.md) raises the floor as you zoom out, in step with the ground each pixel covers, so the band does not change color every few pixels.
 

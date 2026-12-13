@@ -49,7 +49,7 @@ The Grade field, the elevation profile and the grade map share one grade palette
 | HSLuv | ![](palettes/palette-grade-hsluv.svg) |
 | Zwift | ![](palettes/palette-grade-zwift.svg) |
 
-The palettes differ in two ways. Barberfish and Turbo color descents, and the others stop at flat: on those a descent takes no color anywhere, so the Grade field shows its value plain, the elevation profile leaves the stretch unfilled, and the [grade map](grade-map.md#shared-climbing-settings) draws it in its neutral, the same as flat road. And Barberfish's flat band spans zero, where the others start their first band at 0.
+The palettes differ in two ways. Barberfish and Turbo color descents, and the others stop at flat: on those a descent takes no color anywhere, so the Grade field shows its value plain, the elevation profile leaves the stretch unfilled, and the [grade map](grade-map.md#reading-the-band) draws it in its neutral, the same as flat road. And Barberfish's flat band spans zero, where the others start their first band at 0.
 
 The first difference decides whether the far side of a summit reads at all:
 
@@ -72,7 +72,7 @@ Emphasis picks the grades that take a color, so flat road stays quiet and the cl
 
 The two palette differences above set where the handles can go. A descent handle exists only on the palettes that color descents, Barberfish and Turbo. On Barberfish, whose flat band spans zero, the climb handle has one more stop, at the flat band's lower edge, where it meets the descent handle and puts every color of the palette on the road.
 
-The profile and the grade map treat the road left quiet differently: the profile leaves it unfilled, an outline over its silhouette, and the grade map draws it in [its neutral](grade-map.md#shared-climbing-settings). The bars below show both, for the Barberfish palette with its handles met and at its default, then for the Karoo palette, which has no descent side:
+The profile and the grade map treat the road left quiet differently: the profile leaves it unfilled, an outline over its silhouette, and the grade map draws it in [its neutral](grade-map.md#reading-the-band). The bars below show both, for the Barberfish palette with its handles met and at its default, then for the Karoo palette, which has no descent side:
 
 <table>
   <tr>

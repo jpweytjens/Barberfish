@@ -16,6 +16,6 @@ The band starts on the straight lines and moves onto the road a few seconds late
 
 ## The way back to the route
 
-Off the route, the Karoo draws a line back to it but gives no heights for it. The offline maps hold them, so with the toggle on that line is colored by grade on the [grade map](grade-map.md#the-way-back-to-the-route) and shows its climbs on the [Profile](elevation-profile.md#rerouting), until you rejoin. The heights come in steps of 2 m, so a short line can change color coarsely.
+Off the route, the Karoo draws a line back to it but gives no heights for it. The offline maps hold them, so with the toggle on that line is colored by grade on the [grade map](grade-map.md) and shows its climbs on the [Profile](elevation-profile.md#rerouting), until you rejoin. The heights come in steps of 2 m, so a short line can change color coarsely.
 
 Without a map for the area, or when the line cannot be matched to the road, the grade map draws the line solid red and the Profile holds your last position on the route.

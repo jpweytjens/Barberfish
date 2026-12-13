@@ -1,6 +1,6 @@
 # Grade map
 
-The grade map colors your route on the Karoo's map by grade, as a wide band with chevrons on top for direction. The elevation profile tells you how long a climb lasts; the map tells you where it starts. At a glance you see whether the road kicks up behind the next corner, and whether the hairpin ahead is steep or just a bend.
+The grade map colors your route by grade, as a wide band on the Karoo's map with chevrons for direction. The profile tells you how long a climb lasts; the map tells you where it starts: behind the next corner, or halfway up the hairpins.
 
 <table>
   <tr>
@@ -13,41 +13,29 @@ The grade map colors your route on the Karoo's map by grade, as a wide band with
   </tr>
 </table>
 
-On the Molenberg below, the band is orange under the rider, yellow just past the crossing and green 200 m on: the steep part is the one under the wheels, and it eases soon.
+Turn it on in the Grade Map card under Map in the Barberfish app. It draws on every route the Karoo navigates: a loaded route, a breadcrumb, and navigation to a pin or POI. Off the route, the line back gets a band too, in the map's rerouting red, or colored by grade with [Offline maps](offline-maps.md#the-way-back-to-the-route) on.
+
+The grade map is in beta, and reports of how it draws on your routes are welcome in [GitHub issues](https://github.com/jpweytjens/barberfish/issues).
+
+## Reading the band
+
+On the Molenberg it reads at a glance: orange under the wheels, green 200 m on. Steep now, over soon.
 
 <img src="screenshots/hud_sparkline.jpg" alt="Map page on the Molenberg, the band orange under the rider, yellow past the next crossing and green beyond" width="320">
 
-Turn it on in the Grade Map card under Map in the Barberfish app; it draws whenever you follow a route.
+The colors come from the [grade palette](color-palettes.md#grade-palettes) the Grade field and the Profile use, so a color means the same grade on all three. Road gentler than the [Emphasis](color-palettes.md#emphasis) handles still gets a band, in a neutral: the flat band's muted green on Barberfish, grey on the other palettes. Left to the Karoo's own line it would be ambiguous, since that line is yellow and so is a moderate climb in nearly every palette. On a palette that [does not color descents](color-palettes.md#grade-palettes), descents draw in the neutral too.
 
-The grade map is in beta. Reports of how it draws on your routes are welcome in [GitHub issues](https://github.com/jpweytjens/barberfish/issues).
-
-## Shared climbing settings
-
-The grade map, the Grade field and the elevation profile all draw from one [grade palette](color-palettes.md#grade-palettes), so a color means the same grade on all three. The map also takes its [Emphasis](color-palettes.md#emphasis) and [Simplification](algorithms.md#simplification) from the Profile field, and keeps them in step as you change them there. To tune the map on its own, set its Tuning to Independent.
-
-Road gentler than the Emphasis handles still gets a band, in a neutral: the flat band's muted green on Barberfish, grey on the other palettes. Left to the Karoo's own line it would be ambiguous, since that line is yellow and so is a moderate climb in nearly every palette. On a palette that [does not color descents](color-palettes.md#grade-palettes), descents draw in the neutral too. The [Emphasis examples](color-palettes.md#emphasis) show both neutrals on the palette bar.
-
-## The direction you ride
-
-Karoo's Climber marks a detected climb in blue whichever way you ride it. The grade map colors the road for the direction you are about to ride it, and road already ridden keeps its colors but loses its chevrons. On an out-and-back, a climb you descend on the way out shows descent colors; once it drops out of view, it switches to climb colors before you come back to it.
-
-## How it is drawn
-
-An extension can only draw on top of the Karoo's route line, never in its place, so the band has to cover it. The Width setting chooses whether the band only matches the line or also covers the Karoo's arrows. When you leave the route, the Karoo's path back gets a band too ([the way back](#the-way-back-to-the-route)). The map adds the band piece by piece, so when a route starts, and after a zoom on a long one, the Karoo's line can show through for a second or two.
+The colors are for the direction you are about to ride. Karoo's Climber marks a detected climb in blue whichever way you ride it; on an out-and-back, the grade map shows a climb you descend on the way out in descent colors, and switches it to climb colors once it drops out of view, before you come back to it. Road already ridden keeps its colors but loses its chevrons.
 
 ## Settings
 
-Enabled, Tuning, [Emphasis](color-palettes.md#emphasis) and Simplification work as described above. Two settings are the map's own:
+The map shares its palette, Emphasis and [Simplification](algorithms.md#simplification) with the Profile field, and keeps them in step as you change them there. Set Tuning to Independent to tune the map on its own.
+
+The Karoo's route line carries its own chevrons, and the band can only go over them, never under ([drawing on the map](map-drawing.md)). So the band either covers them and draws its own chevrons, or matches the line and lets the Karoo's chevrons show either side. Width picks which, and Chevron spacing places the band's own:
 
 | Setting | Effect |
 | --- | --- |
-| Width | Narrow is as thin as the Karoo's route line and draws no chevrons: just ahead of you, the Karoo's arrows stick out on both sides. Medium draws its own chevrons and covers most of the Karoo's arrows. Wide covers them fully, at the cost of a wider band. Zoomed out far enough that the Karoo stops drawing its larger arrows, Medium and Wide draw as Narrow, chevrons included. |
+| Width | Narrow matches the route line and keeps the Karoo's chevrons. Medium covers most of them and draws its own, Wide covers them fully. Zoomed far out, Medium and Wide draw as Narrow. |
 | Chevron spacing | Bunch chevrons on the steepest road (Gradient), where the gradient shifts (Changes), or in between (Balanced). |
 
-With [Offline maps](offline-maps.md) on, the band follows the road through bends instead of cutting them.
-
-## The way back to the route
-
-Off the route, the Karoo hands over a line back to it, and the grade map draws a band on that line too, in the map's rerouting red. With [Offline maps](offline-maps.md) on and a map downloaded for the area, that band is colored by grade like the route, drawn along the road, and edged in red at every width, Narrow included. The grade map itself can be off for this: the [Profile](elevation-profile.md#rerouting) shows the same line.
-
-The heights come from the offline maps in steps of 2 m, so on a short line the colors can change coarsely. Without a downloaded map the band stays solid red. It does too when the switch is off, access is not granted, the line cannot be matched to the road, or the Karoo does not support the switch. The band clears when you rejoin.
+When a route starts, and after a zoom on a long one, the Karoo's line can show through for a second or two while the band is drawn.
