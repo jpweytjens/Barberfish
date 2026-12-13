@@ -25,7 +25,7 @@ From the download to a first Barberfish field on a ride page, in about ten minut
 {beta}
 ## 2. Add a field to a data page
 
-Barberfish fields go on a data page like any native field, [from your profile](https://support.hammerhead.io/hc/en-us/articles/25601814671259-Karoo-OS-Customising-Profiles). They are listed under Extensions.
+Barberfish fields go on a data page like any native field, [from your profile](https://support.hammerhead.io/hc/en-us/articles/25601814671259-Karoo-OS-Customising-Profiles). They are listed under Barberfish, at the bottom of the list.
 
 ![The Karoo's field picker with the Barberfish category open](../screenshots/add_field_picker.jpg)
 
