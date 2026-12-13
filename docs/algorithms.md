@@ -33,9 +33,9 @@ If the elevation changes while you stand still, from barometer drift at a light 
 
 The elevation profile and the grade map color stretches of steady grade, found by dropping the points that barely shape the road. A route's elevation is a list of points a few metres apart, and colored point by point, a rolling road would flicker between colors.
 
-The Paterberg, the last cobbled climb of the Ronde van Vlaanderen, as ridden on a day out in the Flemish Ardennes: its outline with every point's triangle, then the stretches drawn at Off, Mild and Max.
+The Paterberg, the last cobbled climb of the Ronde van Vlaanderen, as ridden on a day out in the Flemish Ardennes: its outline with every point's triangle, the foot close up and stretched in height, then the stretches drawn at Off, Mild and Max.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="figures/simplification_night.svg"><img src="figures/simplification_day.svg" alt="The Paterberg drawn four times. First its outline, every point labelled with its triangle's area in square metres, from 5 to 109. Then the stretches filled by grade: Off with all 19 points, Mild with 11, and Max with 7, where the climb reads 11 and 15 percent."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="figures/simplification_night.svg"><img src="figures/simplification_day.svg" alt="The Paterberg drawn four times. First its outline, every point labelled with its triangle's area in square metres, from 5 to 109. Below it, the foot close up and stretched in height: the 105 square metre triangle where the road turns up is a clear wedge, its neighbours of 29, 24 and 30 thin slivers. Then the stretches filled by grade: Off with all 19 points, Mild with 11, and Max with 7, where the climb reads 11 and 15 percent."></picture>
 
 Simplification drops the point that matters least first. Each point forms a triangle with its two neighbours, and the triangle's area, metres along the road times metres up, measures how far the line would move without that point. The smallest triangle goes, its neighbours are measured again, and this repeats until every triangle left reaches the level's floor: 25 m² at Mild, 60 at Medium, 120 at Max. This is [Visvalingam–Whyatt](https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm) simplification.
 
