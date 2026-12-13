@@ -285,3 +285,6 @@ body { font-family: var(--md-text-font-family); }
   border-top: 1px solid var(--md-default-fg-color--lightest); }
 .md-typeset h2[data-date]::after { content: attr(data-date); margin-left: .7em;
   font-size: .62em; font-weight: 450; letter-spacing: 0; color: var(--md-default-fg-color--light); }
+.bf-footer-about { align-self: center; margin: 0 0.6rem; font-size: 0.7rem; font-weight: 600;
+  color: var(--md-default-fg-color--light); }
+.bf-footer-about:hover { color: var(--md-accent-fg-color); }
