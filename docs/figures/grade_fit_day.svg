@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="437.158248pt" height="232.644pt" viewBox="0 0 437.158248 232.644" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="427.918551pt" height="232.644pt" viewBox="0 0 427.918551 232.644" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -21,8 +21,8 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 232.644 
-L 437.158248 232.644 
-L 437.158248 0 
+L 427.918551 232.644 
+L 427.918551 0 
 L 0 0 
 L 0 232.644 
 z
@@ -47,12 +47,12 @@ L 0 3.5
 " style="stroke: #999999; stroke-width: 0.7"/>
       </defs>
       <g>
-       <use xlink:href="#m29a39ecce5" x="40.843622" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
+       <use xlink:href="#m29a39ecce5" x="40.403636" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
       </g>
      </g>
      <g id="text_1">
       <!-- 0 -->
-      <g style="fill: #333333" transform="translate(37.843622 209.244) scale(0.1 -0.1)">
+      <g style="fill: #333333" transform="translate(37.403636 209.244) scale(0.1 -0.1)">
        <defs>
         <path id="IBMPlexSans-38" d="M 1920 -77 
 C 2989 -77 3456 774 3456 2234 
@@ -77,12 +77,12 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m29a39ecce5" x="140.122415" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
+       <use xlink:href="#m29a39ecce5" x="136.699476" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
       </g>
      </g>
      <g id="text_2">
       <!-- 10 -->
-      <g style="fill: #333333" transform="translate(134.122415 209.244) scale(0.1 -0.1)">
+      <g style="fill: #333333" transform="translate(130.699476 209.244) scale(0.1 -0.1)">
        <defs>
         <path id="IBMPlexSans-3b" d="M 3501 0 
 L 3501 474 
@@ -108,12 +108,12 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m29a39ecce5" x="239.401207" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
+       <use xlink:href="#m29a39ecce5" x="232.995316" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
       </g>
      </g>
      <g id="text_3">
       <!-- 20 -->
-      <g style="fill: #333333" transform="translate(233.401207 209.244) scale(0.1 -0.1)">
+      <g style="fill: #333333" transform="translate(226.995316 209.244) scale(0.1 -0.1)">
        <defs>
         <path id="IBMPlexSans-3c" d="M 3411 474 
 L 1062 474 
@@ -141,12 +141,12 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m29a39ecce5" x="338.68" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
+       <use xlink:href="#m29a39ecce5" x="329.291156" y="194.444" style="fill: #999999; stroke: #999999; stroke-width: 0.7"/>
       </g>
      </g>
      <g id="text_4">
       <!-- 30 -->
-      <g style="fill: #333333" transform="translate(332.68 209.244) scale(0.1 -0.1)">
+      <g style="fill: #333333" transform="translate(323.291156 209.244) scale(0.1 -0.1)">
        <defs>
         <path id="IBMPlexSans-3d" d="M 1184 2573 
 L 1184 2106 
@@ -179,7 +179,7 @@ z
     </g>
     <g id="text_5">
      <!-- distance (m) -->
-     <g style="fill: #333333" transform="translate(288.800312 223.244) scale(0.1 -0.1)">
+     <g style="fill: #333333" transform="translate(279.411468 223.244) scale(0.1 -0.1)">
       <defs>
        <path id="IBMPlexSans-5" d="M 2656 0 
 L 3168 0 
@@ -551,13 +551,13 @@ z
     </g>
    </g>
    <g id="line2d_11">
-    <path d="M 40.843622 186.38 
-L 333.71606 25.1 
+    <path d="M 40.403636 186.38 
+L 324.476364 25.1 
 " clip-path="url(#p1672156a77)" style="fill: none; stroke-dasharray: 6.4,4.8; stroke-dashoffset: 0; stroke: #999999; stroke-width: 1.6"/>
    </g>
    <g id="line2d_12">
-    <path d="M 40.843622 183.474312 
-L 333.71606 44.351016 
+    <path d="M 40.403636 183.474312 
+L 324.476364 44.351016 
 " clip-path="url(#p1672156a77)" style="fill: none; stroke: #d7040a; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
@@ -566,8 +566,8 @@ L 26.2 25.1
 " style="fill: none; stroke: #999999; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
-    <path d="M 40.843622 194.444 
-L 338.68 194.444 
+    <path d="M 40.403636 194.444 
+L 329.291156 194.444 
 " style="fill: none; stroke: #999999; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="PathCollection_1">
@@ -585,24 +585,24 @@ z
 " style="stroke: #333333"/>
     </defs>
     <g clip-path="url(#p1672156a77)">
-     <use xlink:href="#m6d5f6e8687" x="40.843622" y="186.38" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="56.728229" y="173.4776" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="71.620048" y="167.0264" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="93.461382" y="154.124" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="128.208959" y="141.2216" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="139.129627" y="134.7704" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="162.956537" y="121.868" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="223.5166" y="108.9656" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="236.422844" y="96.0632" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="260.249754" y="83.1608" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="296.982907" y="70.2584" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="308.896362" y="57.356" style="fill: #333333; stroke: #333333"/>
-     <use xlink:href="#m6d5f6e8687" x="333.71606" y="25.1" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="40.403636" y="186.38" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="55.810971" y="173.4776" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="70.255347" y="167.0264" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="91.440431" y="154.124" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="125.143975" y="141.2216" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="135.736518" y="134.7704" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="158.847519" y="121.868" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="217.587982" y="108.9656" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="230.106441" y="96.0632" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="253.217442" y="83.1608" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="288.846903" y="70.2584" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="300.402404" y="57.356" style="fill: #333333; stroke: #333333"/>
+     <use xlink:href="#m6d5f6e8687" x="324.476364" y="25.1" style="fill: #333333; stroke: #333333"/>
     </g>
    </g>
    <g id="text_12">
     <!-- first to last 16.9% -->
-    <g style="fill: #999999" transform="translate(337.71606 28.739844) scale(0.1 -0.1)">
+    <g style="fill: #999999" transform="translate(328.476364 28.739844) scale(0.1 -0.1)">
      <defs>
       <path id="IBMPlexSans-dc" d="M 723 0 
 L 1235 0 
@@ -757,7 +757,7 @@ z
    </g>
    <g id="text_13">
     <!-- least squares 14.6% -->
-    <g style="fill: #d7040a" transform="translate(337.71606 47.051016) scale(0.1 -0.1)">
+    <g style="fill: #d7040a" transform="translate(328.476364 47.051016) scale(0.1 -0.1)">
      <defs>
       <path id="IBMPlexSans-14" d="M 2656 -1280 
 L 3168 -1280 
