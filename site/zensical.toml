@@ -26,6 +26,7 @@ nav = [
   { "How it works" = [
       "how-it-works/index.md",
       { "Algorithms" = "algorithms.md" },
+      { "Drawing on the map" = "map-drawing.md" },
       { "Color tuning" = "color-tuning.md" },
       { "Zone counts" = "zone-counts.md" },
   ] },
