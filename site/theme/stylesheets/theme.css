@@ -212,13 +212,18 @@ body { font-family: var(--md-text-font-family); }
 .bf-pond .bf-fish { pointer-events: auto; }
 
 /* Karoo body around full screens: our own SVG drawing, the screencap set into its screen.
-   Screen rectangle in the drawing's units: x 205..698, y 183..1005 of a 735 x 1145 view. */
-.karoo { --w: calc(480px * var(--bf-scale) / .6707); position: relative; display: inline-block; width: var(--w);
-  aspect-ratio: 735 / 1145; background: url("../images/karoo.svg") center / contain no-repeat;
+   Screen rectangle in the drawing's units: x 205..698, y 183..1005 of a 723 x 1200 view
+   starting at 88, 33. */
+.karoo { --w: calc(480px * var(--bf-scale) / .6819); position: relative; display: inline-block; width: var(--w);
+  aspect-ratio: 723 / 1200; background: url("../images/karoo.svg") center / contain no-repeat;
   filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
 .md-typeset .karoo :is(img, video), .bf-hero-shots .karoo img { position: absolute; display: block;
-  left: 17.01%; top: 12.49%; width: 67.07%; max-width: none; height: auto;
+  left: 16.18%; top: 12.5%; width: 68.19%; max-width: none; height: auto;
   border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
+/* Our fish on the chin, grey like a print in the plastic: x 410..490, y 1036..1116 in the drawing. */
+.karoo::before { content: ""; position: absolute; left: 44.54%; top: 83.58%; width: 11.07%;
+  aspect-ratio: 1; background: url("../logo.png") center / contain no-repeat;
+  filter: grayscale(1); opacity: .45; }
 [data-md-color-scheme="slate"] .karoo { filter: none; }
 .bf-hero-shots { grid-template-columns: repeat(2, 12rem); align-items: center; }
 .bf-hero-shots .karoo { --w: 12rem; }
