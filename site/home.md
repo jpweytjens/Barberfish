@@ -30,7 +30,7 @@ Every field is set up in the Barberfish app on your Karoo, with live previews. C
 
 ## Compatibility
 
-Tested back to firmware 1.618.2377.20 on Karoo 3 and 1.613.2351.12 on Karoo 2. Newer firmware is expected to keep working unless Hammerhead introduces breaking changes to the extension SDK.
+Tested back to firmware [1.618.2377.20](https://shop.sram.com/blogs/change-logs/karoo-software-build-version-1-618-2377) (March 2026) on Karoo 3 and [1.613.2351.12](https://shop.sram.com/blogs/change-logs/karoo-software-build-version-1-613-2351) (February 2026) on Karoo 2. Newer firmware is expected to keep working unless Hammerhead introduces breaking changes to the extension SDK.
 
 ## Privacy
 
