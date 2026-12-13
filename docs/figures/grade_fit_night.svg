@@ -638,7 +638,7 @@ z
    <g id="line2d_11">
     <path d="M 41.568622 186.279609 
 L 334.44106 24.999609 
-" clip-path="url(#pedeeeeecf9)" style="fill: none; stroke-dasharray: 4.8,3.6; stroke-dashoffset: 0; stroke: #a4a4a4; stroke-width: 1.2"/>
+" clip-path="url(#pedeeeeecf9)" style="fill: none; stroke-dasharray: 6.4,4.8; stroke-dashoffset: 0; stroke: #FFF500; stroke-width: 1.6"/>
    </g>
    <g id="line2d_12">
     <path d="M 41.568622 183.373922 
@@ -687,7 +687,7 @@ z
    </g>
    <g id="text_12">
     <!-- first to last 16.9% -->
-    <g style="fill: #a4a4a4" transform="translate(338.44106 28.727734) scale(0.1 -0.1)">
+    <g style="fill: #FFF500" transform="translate(338.44106 28.727734) scale(0.1 -0.1)">
      <defs>
       <path id="DejaVuSans-13af" d="M 3431 3500 
 L 3431 0 
