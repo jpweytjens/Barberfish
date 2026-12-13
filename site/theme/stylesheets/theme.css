@@ -231,7 +231,7 @@ body { font-family: var(--md-text-font-family); }
 @media screen and (min-width: 76.25em) { .md-sidebar { top: 3rem; padding-top: 1.2rem; } }
 
 /* Phone and tablet drawer: wide enough to read at a glance, with a strip of page left to tap
-   closed; the current page in the Download button's yellow, the repo card below the pages, and
+   closed; the current page on a grey pill, the repo card below the pages, and
    an × on the title row, which the theme already makes a close target. */
 @media screen and (max-width: 76.234375em) {
   :root { --bf-drawer: min(85vw, 20rem); }
@@ -247,8 +247,8 @@ body { font-family: var(--md-text-font-family); }
     -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
     mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E"); }
   .md-nav--primary .md-nav__link--active, .md-nav--primary .md-nav__link--active:hover {
-    color: #1B2D2D !important; background: #FBE401 !important; border-radius: .2rem;
-    box-shadow: 0 0 0 .3rem #FBE401; }
+    background: var(--md-default-fg-color--lightest) !important; border-radius: .2rem;
+    box-shadow: 0 0 0 .3rem var(--md-default-fg-color--lightest); }
 }
 
 /* Footer bar is the water; the fin pokes above its edge */
