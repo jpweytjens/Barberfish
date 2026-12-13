@@ -1,6 +1,6 @@
 // Sets every screenshot to one scale: full Karoo screens (480x800, 3:5) go in a drawn Karoo body,
-// other captures get their pixel width as --px for the CSS scale. Outside the hero, each opens
-// at full size on click.
+// other captures get their pixel width as --px for the CSS scale. Framed screens outside the hero
+// open at full size on click; a crop of a single field is small enough as it is.
 (function () {
   const SCREEN = 480 / 800;
 
@@ -14,8 +14,8 @@
       img.classList.add("bf-crop");
       img.style.setProperty("--px", img.naturalWidth);
     }
-    // The hero keeps its own size and is not a link.
-    const outer = img.closest(".bf-hero") ? inner : document.createElement("a");
+    // The hero keeps its own size and is not a link, nor is a crop.
+    const outer = img.closest(".bf-hero") || inner === img ? inner : document.createElement("a");
     if (outer !== inner) {
       outer.className = "bf-zoom";
       outer.href = img.src;
