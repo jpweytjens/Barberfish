@@ -22,6 +22,7 @@ Fields:
 Zone colors:
 - Up to nine power or HR zones, the most a Karoo profile holds, are colored. Karoo, Barberfish and HSLuv have a color of their own for each zone, and HSLuv's five HR zones shift a little as a result
 - New Wahoo palette with the colors of the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you had chosen it
+- Barberfish's orange is a little lighter, so its colors darken in even steps from yellow to red
 
 Grade map and Overview:
 - Both now follow a route to a dropped pin or POI, as the HUD profile already did

@@ -111,8 +111,8 @@ internal val barberfishZoneColors =
         Color(0xFF5CC066), // flat green
         Color(0xFFB2D40F), // yellow-green
         Color(0xFFF5E313), // yellow
-        Color(0xFFEC990C), // orange
-        Color(0xFFEA6607), // red-orange
+        Color(0xFFFCA40E), // orange
+        Color(0xFFED6707), // red-orange
         Color(0xFFD7040A), // red
         Color(0xFF7404A8), // purple
     )
@@ -365,8 +365,8 @@ internal val barberfishZoneColorsReadableDark =
         Color(0xFF5CC066), // flat green
         Color(0xFFB2D40F), // yellow-green
         Color(0xFFF5E313), // yellow
-        Color(0xFFEC990C), // orange
-        Color(0xFFF26A08), // red-orange, was #EA6607
+        Color(0xFFFCA40E), // orange
+        Color(0xFFF26A07), // red-orange, was #ED6707
         Color(0xFFFE5A5B), // red, was #D7040A
         Color(0xFFC06FFE), // purple, was #7404A8
     )
@@ -450,8 +450,8 @@ internal val barberfishZoneColorsReadableLight =
         Color(0xFF5CBF66), // flat green, was #5CC066
         Color(0xFF9AB70B), // yellow-green, was #B2D40F
         Color(0xFFBCAD0C), // yellow, was #F5E313
-        Color(0xFFEB990C), // orange, was #EC990C
-        Color(0xFFEA6607), // red-orange
+        Color(0xFFEB990C), // orange, was #FCA40E
+        Color(0xFFED6707), // red-orange
         Color(0xFFD7040A), // red
         Color(0xFF7404A8), // purple
     )

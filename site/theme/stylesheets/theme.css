@@ -7,7 +7,7 @@
 
 :root {
   --bf-z1: #5CBF66; --bf-z2: #9AB70B; --bf-z3: #BCAD0C; --bf-z4: #EB990C;
-  --bf-z5: #EA6607; --bf-z6: #D7040A; --bf-z7: #7404A8;
+  --bf-z5: #ED6707; --bf-z6: #D7040A; --bf-z7: #7404A8;
   --bf-radius: 8px;
   --bf-measure: 66ch;
   --md-text-font: "IBM Plex Sans";
@@ -28,8 +28,8 @@
 }
 
 [data-md-color-scheme="slate"] {
-  --bf-z1: #5CC066; --bf-z2: #B2D40F; --bf-z3: #F5E313; --bf-z4: #EC990C;
-  --bf-z5: #F26A08; --bf-z6: #FE5A5B; --bf-z7: #C06FFE;
+  --bf-z1: #5CC066; --bf-z2: #B2D40F; --bf-z3: #F5E313; --bf-z4: #FCA40E;
+  --bf-z5: #F26A07; --bf-z6: #FE5A5B; --bf-z7: #C06FFE;
   --md-default-bg-color: #000000;              /* Karoo dark field background */
   --md-default-fg-color: #EDEDED;              /* Lc 98 */
   --md-default-fg-color--light: #A8ACAE;       /* Lc 63 */

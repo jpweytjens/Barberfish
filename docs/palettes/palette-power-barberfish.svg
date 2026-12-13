@@ -10,7 +10,7 @@
 <rect x="168" y="0" width="56" height="26" fill="#FFFFFF" />
 <text x="196.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#EB990C" text-anchor="middle">Z4</text>
 <rect x="224" y="0" width="56" height="26" fill="#FFFFFF" />
-<text x="252.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#EA6607" text-anchor="middle">Z5</text>
+<text x="252.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#ED6707" text-anchor="middle">Z5</text>
 <rect x="280" y="0" width="56" height="26" fill="#FFFFFF" />
 <text x="308.0" y="17.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#D7040A" text-anchor="middle">Z6</text>
 <rect x="336" y="0" width="56" height="26" fill="#FFFFFF" />
@@ -22,9 +22,9 @@
 <rect x="112" y="26" width="56" height="26" fill="#000000" />
 <text x="140.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F5E313" text-anchor="middle">Z3</text>
 <rect x="168" y="26" width="56" height="26" fill="#000000" />
-<text x="196.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#EC990C" text-anchor="middle">Z4</text>
+<text x="196.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FCA40E" text-anchor="middle">Z4</text>
 <rect x="224" y="26" width="56" height="26" fill="#000000" />
-<text x="252.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F26A08" text-anchor="middle">Z5</text>
+<text x="252.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#F26A07" text-anchor="middle">Z5</text>
 <rect x="280" y="26" width="56" height="26" fill="#000000" />
 <text x="308.0" y="43.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FE5A5B" text-anchor="middle">Z6</text>
 <rect x="336" y="26" width="56" height="26" fill="#000000" />
@@ -35,9 +35,9 @@
 <text x="84.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">Z2</text>
 <rect x="112" y="52" width="56" height="26" fill="#F5E313" />
 <text x="140.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">Z3</text>
-<rect x="168" y="52" width="56" height="26" fill="#EC990C" />
+<rect x="168" y="52" width="56" height="26" fill="#FCA40E" />
 <text x="196.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#000000" text-anchor="middle">Z4</text>
-<rect x="224" y="52" width="56" height="26" fill="#EA6607" />
+<rect x="224" y="52" width="56" height="26" fill="#ED6707" />
 <text x="252.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z5</text>
 <rect x="280" y="52" width="56" height="26" fill="#D7040A" />
 <text x="308.0" y="69.0" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Z6</text>
