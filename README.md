@@ -56,3 +56,5 @@ Bug reports, feature requests and pull requests are welcome on [GitHub](https://
 ## License
 
 Released under the [Apache License 2.0](LICENSE). The app also packages Valhalla and valhalla-mobile, under the MIT License; their notices are in [THIRD_PARTY_NOTICES.txt](app/src/main/assets/THIRD_PARTY_NOTICES.txt).
+
+Hammerhead and Karoo are trademarks of SRAM, LLC. Barberfish is an independent project, not made, endorsed or supported by Hammerhead or SRAM.
