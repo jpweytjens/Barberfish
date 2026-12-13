@@ -192,7 +192,6 @@ class AllFieldPreviewsRenderTest {
         // Descents uncolored: the doc renders are about climbs, and on the ridden side a
         // compressed steep descent otherwise leaves a dimmed sliver of fill.
         val sparkCfg = SparklineConfig(descentEdge = -GRADE_EDGE_OFF)
-        val (spWidth, spHeight) = sparklineImageSize(cellConfig, context, sparkCfg.showHeader)
         val elevPoints =
             visvalingamWhyatt(previewElevationFixture(), sparkCfg.simplification.minAreaM2)
         val sparkEdges = sparkCfg.gradeEdges(gradePalette)
@@ -204,7 +203,9 @@ class AllFieldPreviewsRenderTest {
             zoom: ElevationZoom = sparkCfg.yZoom,
             lookaheadKm: Int = sparkCfg.lookahead,
             pillText: String? = null,
+            config: ViewConfig = cellConfig,
         ): Sample<SparklineRender> {
+            val (spWidth, spHeight) = sparklineImageSize(config, context, sparkCfg.showHeader)
             val (spBitmap, _) =
                 renderElevationSparkline(
                     elevationPoints = elevPoints,
@@ -322,6 +323,31 @@ class AllFieldPreviewsRenderTest {
             context,
             outDir,
         )
+        fun overviewRender(config: ViewConfig): Sample<SparklineRender> {
+            val (width, height) = sparklineImageSize(config, context, routeCfg.showHeader)
+            val bitmap =
+                checkNotNull(
+                    overviewPreviewBitmap(
+                        widthPx = width,
+                        heightPx = height,
+                        isNightMode = mode.isNight,
+                        targetCount = routeCfg.simplification.targetCount,
+                    )
+                ) {
+                    "overview render produced no bitmap"
+                }
+            return Sample(overviewField, SparklineRender(bitmap, routeCfg.showHeader))
+        }
+        writePages(
+            samples,
+            design,
+            context,
+            statesDir,
+            mode,
+            { config -> profileRender(3_000f, false, config = config) },
+            ::overviewRender,
+        )
+
         // Overview Simplification for docs: the whole route at double width, one strip
         // per level, so the strips share an x-axis and the trimming reads straight down.
         val (wideWidth, wideHeight) = sparklineImageSize(hudConfig, context, routeCfg.showHeader)
@@ -370,6 +396,79 @@ class AllFieldPreviewsRenderTest {
         }
     }
 
+    /**
+     * The two data pages the docs show whole, composed from these renders under the fixed status
+     * and page bars: page 2 of the Barberfish profile (HUD, Profile, Grade and Elapsed Time, the
+     * two average speeds, Overview and Ride Remaining; 5 rows) and the route page (HUD, Overview
+     * and Ride Remaining, HR Zone and Grade, Moving and Elapsed Time; 4 rows).
+     */
+    @Suppress("LongParameterList")
+    private fun writePages(
+        samples: List<Sample<*>>,
+        design: DataFieldDesignConfig,
+        context: Context,
+        outDir: File,
+        mode: RenderMode,
+        profile: (ViewConfig) -> Sample<SparklineRender>,
+        overview: (ViewConfig) -> Sample<SparklineRender>,
+    ) {
+        val byType = samples.associateBy { it.type.typeId }
+        fun sample(typeId: String) = checkNotNull(byType[typeId]) { "no sample for $typeId" }
+        // Value sizes the Karoo sends per layout: 1-col 104 px at 5 rows, 130 px at 4; 2-col 88 px at 5 rows (Small), 94 at 4.
+        fun cellAt(rows: Int, row: Int, column: Int?): Triple<ViewConfig, Int, Int> {
+            val (top, height) = pageRow(row, rows)
+            val full = column == null
+            val textSize =
+                when {
+                    full && rows == 5 -> 55
+                    full -> 69
+                    rows == 5 -> 47
+                    else -> 50
+                }
+            val config =
+                cellConfig.copy(
+                    gridSize = (if (full) 60 else 30) to 60 / rows,
+                    viewSize = (if (full) PAGE_WIDTH else PAGE_WIDTH / 2) to height,
+                    textSize = textSize,
+                )
+            return Triple(config, column?.let { it * PAGE_WIDTH / 2 } ?: 0, top)
+        }
+        fun <T> place(s: Sample<T>, rows: Int, row: Int, column: Int?): PlacedRender {
+            val (config, left, top) = cellAt(rows, row, column)
+            return PlacedRender(renderSample(s, config, design, context), left, top)
+        }
+        fun profileAt(rows: Int, row: Int): PlacedRender {
+            return place(profile(cellAt(rows, row, null).first), rows, row, null)
+        }
+        fun overviewAt(rows: Int, row: Int, column: Int): PlacedRender =
+            place(overview(cellAt(rows, row, column).first), rows, row, column)
+        val hud = sample(HUD_TYPE).withHudColumns(3)
+
+        val barberfishFields =
+            listOf(
+                place(hud, 5, 0, null),
+                profileAt(5, 1),
+                place(sample("grade"), 5, 2, 0),
+                place(sample("time-elapsed"), 5, 2, 1),
+                place(sample("avg-speed-moving"), 5, 3, 0),
+                place(sample("avg-speed-total"), 5, 3, 1),
+                overviewAt(5, 4, 0),
+                place(sample("remaining-effort"), 5, 4, 1),
+            )
+        val routeFields =
+            listOf(
+                place(hud, 4, 0, null),
+                overviewAt(4, 1, 0),
+                place(sample("remaining-effort"), 4, 1, 1),
+                place(sample("hr-zone"), 4, 2, 0),
+                place(sample("grade"), 4, 2, 1),
+                place(sample("time-moving"), 4, 3, 0),
+                place(sample("time-elapsed"), 4, 3, 1),
+            )
+        writeBitmap(composePage(mode, barberfishFields), "barberfish_fields", mode, outDir)
+        writeBitmap(composePage(mode, routeFields), "route_fields", mode, outDir)
+    }
+
     private fun <T> writePreviewPng(
         sample: Sample<T>,
         name: String,
@@ -404,4 +503,8 @@ class AllFieldPreviewsRenderTest {
             type,
             withTimeout(20_000) { type.previewFlow(context, config).drop(drops).first() },
         )
+
+    private companion object {
+        const val HUD_TYPE = "three-column"
+    }
 }
