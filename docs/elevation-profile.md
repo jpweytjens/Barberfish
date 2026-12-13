@@ -16,10 +16,12 @@ The fill uses the same [gradient palette](color-palettes.md) as the Grade field,
 
 <table>
   <tr>
-    <td align="center">Emphasis off colors every gentle rise</td>
-    <td align="center">The default one-band skip keeps them quiet</td>
+    <th></th>
+    <td align="center">Off</td>
+    <td align="center">Default</td>
   </tr>
   <tr>
+    <th>Emphasis</th>
     <td align="center"><img src="screenshots/profile_emphasis_off.jpg" alt="Route-start window with Emphasis off: gentle rises are colored along with the steep sections"></td>
     <td align="center"><img src="screenshots/profile_emphasis_default.jpg" alt="The same window at the default Emphasis: gentle rises stay uncolored so the steep sections stand out"></td>
   </tr>
@@ -31,10 +33,12 @@ Climbs detected by Karoo tint the outline blue, and points of interest on the ro
 
 <table>
   <tr>
-    <td align="center">POI markers on</td>
-    <td align="center">POI markers off</td>
+    <th></th>
+    <td align="center">On</td>
+    <td align="center">Off</td>
   </tr>
   <tr>
+    <th>POI markers</th>
     <td align="center"><img src="screenshots/profile_poi.jpg" alt="Elevation profile with POI markers at the two climb summits"></td>
     <td align="center"><img src="screenshots/profile_pois_off.jpg" alt="The same elevation profile without POI markers"></td>
   </tr>
@@ -48,11 +52,13 @@ For most of a ride the dot sits an eighth of the way in from the left and the ro
 
 <table>
   <tr>
-    <td align="center">Route start: everything ahead</td>
-    <td align="center">Mid-ride: anchored an eighth in</td>
-    <td align="center">Final kilometers: closing out</td>
+    <th></th>
+    <td align="center">Start</td>
+    <td align="center">Mid-ride</td>
+    <td align="center">Finish</td>
   </tr>
   <tr>
+    <th>Position dot</th>
     <td align="center"><img src="screenshots/profile_dot_start.jpg" alt="Position dot at the far left edge at the route start"></td>
     <td align="center"><img src="screenshots/profile_dot_anchor.jpg" alt="Position dot anchored about an eighth of the way in mid-ride"></td>
     <td align="center"><img src="screenshots/profile_dot_finish.jpg" alt="Position dot traversing toward the right edge near the route end"></td>

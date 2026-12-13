@@ -11,11 +11,13 @@ Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_l
 
 <table>
   <tr>
-    <td align="center">Searching during the first 30 m</td>
-    <td align="center">Fill colored by the gradient palette</td>
-    <td align="center">Grey hold when you stop</td>
+    <th></th>
+    <td align="center">First 30 m</td>
+    <td align="center">Riding</td>
+    <td align="center">Stopped</td>
   </tr>
   <tr>
+    <th>Grade</th>
     <td align="center"><img src="screenshots/grade_searching.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></td>
     <td align="center"><img src="screenshots/grade_color.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></td>
     <td align="center"><img src="screenshots/grade_stale.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></td>
@@ -36,19 +38,19 @@ Every segment now has a grade, and Emphasis sets the grade at which color starts
 
 <table>
   <tr>
-    <td></td>
-    <td align="center">Handles met at the flat band: every band takes a color</td>
-    <td align="center">The default: the flat band between the handles stays quiet</td>
-    <td align="center">Karoo colors no descents, so its bar has a climb handle only</td>
+    <th></th>
+    <td align="center">Handles met</td>
+    <td align="center">Default</td>
+    <td align="center">Karoo palette</td>
   </tr>
   <tr>
-    <td>Profile</td>
+    <th>Profile</th>
     <td align="center"><img src="screenshots/emphasis_all.jpg" alt="Barberfish palette bar with both handles at -2 percent, so every band from the flat band up and every descent band is colored"></td>
     <td align="center"><img src="screenshots/emphasis_default.jpg" alt="Barberfish palette bar with the climb handle at 2 percent and the descent handle at -2 percent, the flat band between them an empty outline"></td>
     <td align="center"><img src="screenshots/emphasis_climbs.jpg" alt="Karoo palette bar starting at 0 percent with a single climb handle at 5 percent, the stretch below it an empty outline, and no descent side"></td>
   </tr>
   <tr>
-    <td>Grade map</td>
+    <th>Grade map</th>
     <td align="center"><img src="screenshots/emphasis_map_all.jpg" alt="The same Barberfish bar as the Grade Map card shows it: every band colored, so no neutral appears"></td>
     <td align="center"><img src="screenshots/emphasis_map_default.jpg" alt="Barberfish bar as the Grade Map card shows it: the flat band between the handles painted in the map's muted green neutral"></td>
     <td align="center"><img src="screenshots/emphasis_map_climbs.jpg" alt="Karoo bar as the Grade Map card shows it: the stretch from 0 to 5 percent painted grey"></td>
