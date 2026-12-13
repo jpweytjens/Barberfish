@@ -29,4 +29,4 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 ignore = ["E731", "E741"]
 
 [tool.uv.sources]
-vanzelfsprekend = { git = "https://github.com/jpweytjens/vanzelfsprekend" }
+vanzelfsprekend = { git = "https://github.com/jpweytjens/vanzelfsprekend", rev = "b7f4cc3f68c0c6095ddc914044b86ea9ee6a117a" }

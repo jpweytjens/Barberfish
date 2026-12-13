@@ -57,7 +57,7 @@ def main() -> None:
     fit_color = band("BARBERFISH", slope * 100, "LIGHT")
 
     fig, ax = plt.subplots(figsize=(5.6, 3.2))
-    vzs.apply(ax, frame=(("nice", "loose"), "nice"), offset=(0, None))
+    vzs.apply(ax, frame=(("inside", "loose"), "inside"), offset=(0, None))
     ax.plot(
         ends,
         elevation[[0, -1]],
