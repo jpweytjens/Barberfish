@@ -7,7 +7,7 @@ The [HUD](hud.md) and the [elevation profile](elevation-profile.md) each have a 
 <table>
   <tr>
     <td align="center">Elevation profile below a 3-column HUD on the map view</td>
-    <td align="center">HUD config with the Power column tapped to set its smoothing and zone color</td>
+    <td align="center">HUD config: the preview follows every setting</td>
   </tr>
   <tr>
     <td align="center" valign="top"><img src="screenshots/hud_sparkline.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></td>
