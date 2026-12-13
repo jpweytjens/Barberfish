@@ -85,6 +85,16 @@ nudge_to_top() { # bring the matched element near the top of the viewport
     scroll_up; settle
 }
 
+# ---- Barberfish config screen ------------------------------------------------
+config_open() { # config_open — the config screen from a fixed start: at the top, every section closed
+    # A cold start is the only reliable reset: a running instance keeps its scroll and open sections.
+    # Force-stopping mid-ride would blank the ride's Barberfish fields, so refuse then.
+    if ride_running; then echo "  ! a ride is running; end it before config_open" >&2; return 1; fi
+    A shell am force-stop com.jpweytjens.barberfish >/dev/null 2>&1
+    A shell am start -n com.jpweytjens.barberfish/.screens.MainActivity >/dev/null 2>&1
+    settle 3; wake
+}
+
 # ---- debug broadcast helpers (debug APK only) -------------------------------
 PKG=com.jpweytjens.barberfish
 bcast() { # bcast <ReceiverClass> <ACTION> [extra args...]
