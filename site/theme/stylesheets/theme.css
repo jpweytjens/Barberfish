@@ -161,7 +161,7 @@ body { font-family: var(--md-text-font-family); }
 @media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-inline: 6.25rem; } }
 .bf-hero { display: grid; grid-template-columns: minmax(0, 32rem) auto; gap: 3rem;
   align-items: center; justify-content: space-between; margin-top: 1rem; }
-@media (max-width: 60em) { .bf-hero { grid-template-columns: 1fr; } }
+@media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); } }
 .md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
 .md-typeset .bf-title img.bf-hero-icon { height: 1.1em; width: auto; }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
@@ -253,8 +253,9 @@ body { font-family: var(--md-text-font-family); }
   aspect-ratio: 1; background: url("../logo.png") center / contain no-repeat;
   filter: grayscale(1); opacity: .45; }
 [data-md-color-scheme="slate"] .karoo { filter: none; }
-.bf-hero-shots { grid-template-columns: repeat(2, 12rem); align-items: center; }
-.bf-hero-shots .karoo { --w: 12rem; }
+/* Two 12rem frames, narrower together on a phone screen. */
+.bf-hero-shots { grid-template-columns: repeat(2, minmax(0, 12rem)); align-items: center; }
+.bf-hero-shots .karoo { --w: 100%; }
 
 /* Betafish: shown only while a beta is ahead of stable. The beta fish marks it; no colour. */
 .md-typeset .bf-beta { display: flex; align-items: center; gap: .6em; margin: -.4em 0 1.2em;
