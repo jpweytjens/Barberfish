@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400">
+<text x="24" y="16" fill="#888888" font-size="13" font-family="-apple-system, system-ui, sans-serif">Every point, with the triangle it forms with its neighbours (m²)</text>
+<polygon points="24.0,172.1 66.0,168.7 108.0,172.6" fill="#888888" fill-opacity="0.3"/>
+<text x="66.0" y="160.7" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">37</text>
+<polygon points="66.0,168.7 108.0,172.6 150.0,169.2" fill="#888888" fill-opacity="0.3"/>
+<text x="108.0" y="164.6" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">37</text>
+<polygon points="108.0,172.6 150.0,169.2 192.0,172.6" fill="#888888" fill-opacity="0.3"/>
+<text x="150.0" y="161.2" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">35</text>
+<polygon points="150.0,169.2 192.0,172.6 234.0,169.7" fill="#888888" fill-opacity="0.3"/>
+<text x="192.0" y="164.6" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">32</text>
+<polygon points="192.0,172.6 234.0,169.7 276.0,171.1" fill="#888888" fill-opacity="0.3"/>
+<text x="234.0" y="161.7" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">23</text>
+<polygon points="234.0,169.7 276.0,171.1 318.0,155.4" fill="#888888" fill-opacity="0.3"/>
+<text x="276.0" y="163.1" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">88</text>
+<polygon points="276.0,171.1 318.0,155.4 360.0,142.0" fill="#EA6607" fill-opacity="0.6"/>
+<text x="318.0" y="147.4" fill="#EA6607" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">12</text>
+<polygon points="318.0,155.4 360.0,142.0 402.0,125.3" fill="#888888" fill-opacity="0.3"/>
+<text x="360.0" y="134.0" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">17</text>
+<polygon points="360.0,142.0 402.0,125.3 444.0,111.9" fill="#888888" fill-opacity="0.3"/>
+<text x="402.0" y="117.3" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">18</text>
+<polygon points="402.0,125.3 444.0,111.9 486.0,110.0" fill="#888888" fill-opacity="0.3"/>
+<text x="444.0" y="103.9" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">57</text>
+<polygon points="444.0,111.9 486.0,110.0 528.0,86.8" fill="#888888" fill-opacity="0.3"/>
+<text x="486.0" y="102.0" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">107</text>
+<polygon points="486.0,110.0 528.0,86.8 570.0,66.1" fill="#888888" fill-opacity="0.3"/>
+<text x="528.0" y="78.8" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">12</text>
+<polygon points="528.0,86.8 570.0,66.1 612.0,42.9" fill="#888888" fill-opacity="0.3"/>
+<text x="570.0" y="58.1" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">13</text>
+<polygon points="570.0,66.1 612.0,42.9 654.0,40.9" fill="#888888" fill-opacity="0.3"/>
+<text x="612.0" y="34.9" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">108</text>
+<polygon points="612.0,42.9 654.0,40.9 696.0,43.9" fill="#888888" fill-opacity="0.3"/>
+<text x="654.0" y="32.9" fill="#888888" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">25</text>
+<polyline points="24.0,172.1 66.0,168.7 108.0,172.6 150.0,169.2 192.0,172.6 234.0,169.7 276.0,171.1 318.0,155.4 360.0,142.0 402.0,125.3 444.0,111.9 486.0,110.0 528.0,86.8 570.0,66.1 612.0,42.9 654.0,40.9 696.0,43.9" fill="none" stroke="#888888" stroke-width="2"/>
+<circle cx="24.0" cy="172.1" r="3" fill="#888888"/>
+<circle cx="66.0" cy="168.7" r="3" fill="#888888"/>
+<circle cx="108.0" cy="172.6" r="3" fill="#888888"/>
+<circle cx="150.0" cy="169.2" r="3" fill="#888888"/>
+<circle cx="192.0" cy="172.6" r="3" fill="#888888"/>
+<circle cx="234.0" cy="169.7" r="3" fill="#888888"/>
+<circle cx="276.0" cy="171.1" r="3" fill="#888888"/>
+<circle cx="318.0" cy="155.4" r="3" fill="#888888"/>
+<circle cx="360.0" cy="142.0" r="3" fill="#888888"/>
+<circle cx="402.0" cy="125.3" r="3" fill="#888888"/>
+<circle cx="444.0" cy="111.9" r="3" fill="#888888"/>
+<circle cx="486.0" cy="110.0" r="3" fill="#888888"/>
+<circle cx="528.0" cy="86.8" r="3" fill="#888888"/>
+<circle cx="570.0" cy="66.1" r="3" fill="#888888"/>
+<circle cx="612.0" cy="42.9" r="3" fill="#888888"/>
+<circle cx="654.0" cy="40.9" r="3" fill="#888888"/>
+<circle cx="696.0" cy="43.9" r="3" fill="#888888"/>
+<text x="24" y="216" fill="#888888" font-size="13" font-family="-apple-system, system-ui, sans-serif">Medium: triangles under 60 m² dropped</text>
+<polygon points="24.0,382 24.0,372.1 276.0,371.1 276.0,382" fill="#5CC066"/>
+<text x="150.0" y="376" fill="#000000" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">0%</text>
+<polygon points="276.0,382 276.0,371.1 444.0,311.9 444.0,382" fill="#F5E313"/>
+<text x="360.0" y="376" fill="#000000" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">6%</text>
+<polygon points="444.0,382 444.0,311.9 486.0,310.0 486.0,382" fill="#5CC066"/>
+<text x="465.0" y="376" fill="#000000" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">1%</text>
+<polygon points="486.0,382 486.0,310.0 612.0,242.9 612.0,382" fill="#EC990C"/>
+<text x="549.0" y="376" fill="#000000" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">9%</text>
+<polygon points="612.0,382 612.0,242.9 696.0,243.9 696.0,382" fill="#5CC066"/>
+<text x="654.0" y="376" fill="#000000" font-size="11" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">0%</text>
+<polyline points="24.0,372.1 66.0,368.7 108.0,372.6 150.0,369.2 192.0,372.6 234.0,369.7 276.0,371.1 318.0,355.4 360.0,342.0 402.0,325.3 444.0,311.9 486.0,310.0 528.0,286.8 570.0,266.1 612.0,242.9 654.0,240.9 696.0,243.9" fill="none" stroke="#888888" stroke-width="1.5" stroke-dasharray="3 3"/>
+</svg>
