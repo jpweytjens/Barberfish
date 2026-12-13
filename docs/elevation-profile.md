@@ -12,7 +12,7 @@ The profile renders in three places, each with its own settings in the Barberfis
 
 ## Reading it
 
-The fill uses the same [gradient palette](color-palettes.md) as the Grade field, so steepness reads as color before the shape registers. The gentlest grades stay uncolored, which keeps flat roads quiet and makes the climbs stand out; how much stays quiet is the Emphasis setting.
+The fill uses the same [gradient palette](color-palettes.md) as the Grade field, so steepness reads as color before the shape registers. The gentlest grades stay uncolored, which keeps flat roads quiet and makes the climbs stand out; how much stays quiet is the [Emphasis](color-palettes.md#emphasis) setting.
 
 <table>
   <tr>
@@ -102,7 +102,7 @@ The HUD strip and the Profile field carry the same settings, kept separately per
 
 | Setting | Effect |
 | --- | --- |
-| Emphasis | Grade at which color starts; gentler grades stay unfilled. What a handle can reach depends on the palette ([Emphasis](algorithms.md#emphasis)). |
+| Emphasis | Grade at which color starts; gentler grades stay unfilled. What a handle can reach depends on the palette ([Emphasis](color-palettes.md#emphasis)). |
 | Simplification | Floor on the smallest bump the profile keeps, from Off to Max ([Simplification](algorithms.md#simplification)). |
 | X-warp | Fisheye magnification around the dot, from Off to Max: nearby road gets more pixels, distant road fewer. |
 | Y-zoom | Zoom on elevation changes. Close amplifies minor bumps, Wide smooths them out. |
