@@ -172,9 +172,11 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .bf-install:hover::after { transform: translateX(.25em); }
 .bf-hero-shots { display: grid; grid-template-columns: repeat(2, 13rem); gap: 1.2rem; }
 .bf-zones { height: 4px; border-radius: 2px; margin: 3rem 0 1rem;
-  background: linear-gradient(90deg,
-    var(--bf-z1) 0 14.28%, var(--bf-z2) 0 28.57%, var(--bf-z3) 0 42.85%,
-    var(--bf-z4) 0 57.14%, var(--bf-z5) 0 71.42%, var(--bf-z6) 0 85.71%, var(--bf-z7) 0); }
+  /* The seven power zones blended, each colour at the middle of its band; Oklab keeps the
+     blends between hues clear where sRGB would grey them */
+  background: linear-gradient(90deg in oklab,
+    var(--bf-z1) 7.14%, var(--bf-z2) 21.43%, var(--bf-z3) 35.71%, var(--bf-z4) 50%,
+    var(--bf-z5) 64.29%, var(--bf-z6) 78.57%, var(--bf-z7) 92.86%); }
 
 /* The pond: a fin above the footer's waterline. Tap it. */
 .bf-pond { overflow: visible; cursor: pointer;
