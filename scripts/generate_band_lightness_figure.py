@@ -60,7 +60,10 @@ def main() -> None:
         ax.scatter([0, 0], [0, 100], alpha=0)
         ax.set_title(name, loc="right", color=TEXT_INK)
     vzs.small_multiples(
-        axes.flat, xlabel="band (0 is flat)", ylabel="lightness (HSLuv L)"
+        axes.flat,
+        frame=("inside", "flexible"),
+        xlabel="band (0 is flat)",
+        ylabel="lightness (HSLuv L)",
     )
     save_pair(fig, "band_lightness")
 
