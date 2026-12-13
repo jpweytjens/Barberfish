@@ -35,7 +35,7 @@
         {% include "partials/javascripts/palette.html" %}
       {% endif %}
       {% if config.repo_url %}
-        <a href="{{ config.repo_url }}" class="bf-github" title="{{ lang.t('source') }}">
+        <a href="{{ config.repo_url }}" class="bf-github" title="{{ lang.t('source') }}" target="_blank" rel="noopener">
           {% include ".icons/octicons/mark-github-16.svg" %}<span>GitHub</span>
         </a>
       {% endif %}
