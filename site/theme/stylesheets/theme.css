@@ -138,6 +138,19 @@ body { font-family: var(--md-text-font-family); }
   text-align: left; max-width: none; margin: 0; font-style: normal; }
 .md-typeset figure.narrow img { max-width: 15rem; }
 
+/* Single-field crops as small multiples: aligned to the text, each row named once on its left,
+   only what differs over each shot. Close under the paragraph it illustrates, air below. */
+.md-typeset .bf-grid { display: grid; grid-template-columns: max-content repeat(var(--columns), minmax(0, max-content));
+  gap: .25rem 1rem; align-items: end; margin: -.2rem 0 1.8rem; }
+.md-typeset .bf-grid .bf-row { align-self: center; padding-right: .4rem; font-size: .68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; color: var(--md-default-fg-color--light); }
+.md-typeset .bf-grid .bf-column { font-size: .78rem; color: var(--md-default-fg-color--light); }
+.md-typeset .bf-grid .bf-shot { line-height: 0; min-width: 0; }
+@media (max-width: 30em) {
+  .md-typeset .bf-grid { grid-template-columns: repeat(var(--columns), minmax(0, max-content)); }
+  .md-typeset .bf-grid .bf-row { grid-column: 1 / -1; }
+  .md-typeset .bf-grid .bf-row:empty { display: none; } }
+
 /* Home: the zone stripe appears once, under the hero. With no sidebar on the home page,
    the column keeps the narrower width of the other pages but is centred: half a sidebar each side. */
 @media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-inline: 6.25rem; } }

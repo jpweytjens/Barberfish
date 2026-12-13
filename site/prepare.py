@@ -35,6 +35,7 @@ SKIP = {"superpowers", "architecture.md", "README.md"}
 TABLE = re.compile(r"<table>(.*?)</table>", re.S)
 ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
 CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
+LABELLED_CELL = re.compile(r"<(td|th)[^>]*>(.*?)</\1>", re.S)
 SETTINGS = re.compile(
     r"^\| Setting \| Options \| Effect \|\n\|[-| ]+\|\n((?:\|.*\|\n?)+)", re.M
 )
@@ -102,6 +103,8 @@ def table_to_grid(match: re.Match) -> str:
     rows = [CELL.findall(r) for r in ROW.findall(match.group(1))]
     if not any("<img" in c for r in rows for c in r):
         return match.group(0)
+    if "<th" in match.group(1):
+        return labelled_grid(match.group(1))
     figures = [
         f"<figure>{image.strip()}<figcaption>{caption.strip()}</figcaption></figure>"
         for captions, images in zip(rows[0::2], rows[1::2])
@@ -109,6 +112,25 @@ def table_to_grid(match: re.Match) -> str:
     ]
     return (
         f'<div class="shots shots-{len(rows[0])}">\n' + "\n".join(figures) + "\n</div>"
+    )
+
+
+def labelled_grid(table: str) -> str:
+    """A table whose rows are named by a `<th>`, as a grid: short column labels over the
+    screenshots, each row's name on its left."""
+    rows = [LABELLED_CELL.findall(r) for r in ROW.findall(table)]
+    kind = lambda tag, content: (
+        "bf-row" if tag == "th" else "bf-shot" if "<img" in content else "bf-column"
+    )
+    cells = [
+        f'<div class="{kind(tag, content)}">{content.strip()}</div>'
+        for row in rows
+        for tag, content in row
+    ]
+    return (
+        f'<div class="bf-grid" style="--columns: {len(rows[0]) - 1}">\n'
+        + "\n".join(cells)
+        + "\n</div>"
     )
 
 
