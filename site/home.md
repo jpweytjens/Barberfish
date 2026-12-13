@@ -16,7 +16,7 @@ The [gallery](gallery.md) shows more of Barberfish on the Karoo.
 
 39 fields, from power and heart rate to navigation, ETA, and daylight. The [data fields](data-fields.md) page shows what Barberfish adds to them.
 
-![Every Barberfish field, rendered as it appears in the Karoo field picker](screenshots/all_fields.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/all_fields_night.png"><img src="screenshots/all_fields_day.png" alt="Every Barberfish field, rendered as it appears in the Karoo field picker"></picture>
 
 ## Color palettes
 

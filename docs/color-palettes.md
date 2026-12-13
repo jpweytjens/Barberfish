@@ -10,8 +10,8 @@ Every field has a color mode. None, the default, leaves the field as the Karoo d
   </tr>
   <tr>
     <th>Color mode</th>
-    <td align="center"><img src="screenshots/power_zone_text.jpg" alt="Power field in Text mode, zone-colored orange value on the dark cell background"></td>
-    <td align="center"><img src="screenshots/power_zone_fill.jpg" alt="Power field in Fill mode, orange zone-colored cell with auto-picked white value"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_text_night.jpg"><img src="screenshots/power_zone_text_day.jpg" alt="Power field in Text mode, zone-colored orange value on the dark cell background"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/power_zone_fill_night.jpg"><img src="screenshots/power_zone_fill_day.jpg" alt="Power field in Fill mode, orange zone-colored cell with auto-picked white value"></picture></td>
   </tr>
 </table>
 
@@ -148,8 +148,8 @@ The first difference decides whether the far side of a summit reads at all:
   </tr>
   <tr>
     <th>Descent</th>
-    <td align="center"><img src="screenshots/palette_turbo_wahoo_profile.jpg" alt="HUD with an elevation profile over a summit, the climb in Turbo's yellows and reds and the descent beyond in blues and purple"></td>
-    <td align="center"><img src="screenshots/palette_garmin_intervals_profile.jpg" alt="The same HUD layout in the Garmin palette, the climb colored and the descent beyond the summit left black"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_turbo_wahoo_profile_night.jpg"><img src="screenshots/palette_turbo_wahoo_profile_day.jpg" alt="HUD with an elevation profile over a summit, the climb in Turbo's yellows and reds and the descent beyond in blues and purple"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_garmin_intervals_profile_night.jpg"><img src="screenshots/palette_garmin_intervals_profile_day.jpg" alt="The same HUD layout in the Garmin palette, the climb colored and the descent beyond the summit left black"></picture></td>
   </tr>
 </table>
 
@@ -170,15 +170,15 @@ The profile and the grade map treat the road left quiet differently: the profile
   </tr>
   <tr>
     <th>Profile</th>
-    <td align="center"><img src="screenshots/emphasis_all.jpg" alt="Barberfish palette bar with both handles at -2 percent, so every band from the flat band up and every descent band is colored"></td>
-    <td align="center"><img src="screenshots/emphasis_default.jpg" alt="Barberfish palette bar with the climb handle at 2 percent and the descent handle at -2 percent, the flat band between them an empty outline"></td>
-    <td align="center"><img src="screenshots/emphasis_climbs.jpg" alt="Karoo palette bar starting at 0 percent with a single climb handle at 5 percent, the stretch below it an empty outline, and no descent side"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/emphasis_all_night.jpg"><img src="screenshots/emphasis_all_day.jpg" alt="Barberfish palette bar with both handles at -2 percent, so every band from the flat band up and every descent band is colored"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/emphasis_default_night.jpg"><img src="screenshots/emphasis_default_day.jpg" alt="Barberfish palette bar with the climb handle at 2 percent and the descent handle at -2 percent, the flat band between them an empty outline"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/emphasis_climbs_night.jpg"><img src="screenshots/emphasis_climbs_day.jpg" alt="Karoo palette bar starting at 0 percent with a single climb handle at 5 percent, the stretch below it an empty outline, and no descent side"></picture></td>
   </tr>
   <tr>
     <th>Grade map</th>
-    <td align="center"><img src="screenshots/emphasis_map_all.jpg" alt="The same Barberfish bar as the Grade Map card shows it: every band colored, so no neutral appears"></td>
-    <td align="center"><img src="screenshots/emphasis_map_default.jpg" alt="Barberfish bar as the Grade Map card shows it: the flat band between the handles painted in the map's muted green neutral"></td>
-    <td align="center"><img src="screenshots/emphasis_map_climbs.jpg" alt="Karoo bar as the Grade Map card shows it: the stretch from 0 to 5 percent painted grey"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/emphasis_map_all_night.jpg"><img src="screenshots/emphasis_map_all_day.jpg" alt="The same Barberfish bar as the Grade Map card shows it: every band colored, so no neutral appears"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/emphasis_map_default_night.jpg"><img src="screenshots/emphasis_map_default_day.jpg" alt="Barberfish bar as the Grade Map card shows it: the flat band between the handles painted in the map's muted green neutral"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/emphasis_map_climbs_night.jpg"><img src="screenshots/emphasis_map_climbs_day.jpg" alt="Karoo bar as the Grade Map card shows it: the stretch from 0 to 5 percent painted grey"></picture></td>
   </tr>
 </table>
 

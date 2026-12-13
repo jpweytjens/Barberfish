@@ -3,7 +3,8 @@
 #
 # hud_config: the HUD card's live preview answering four taps, 3 -> 4 columns, profile
 # Off, On, back to 3. The taps undo each other, so the HUD ends as it started; the script
-# expects it to start on 3 columns with the profile On.
+# expects it to start on 3 columns with the profile On. Recorded once per Karoo theme, as
+# hud_config_day.mp4 and hud_config_night.mp4: the config chrome stays light, the preview follows.
 #
 # Usage:
 #   scripts/record_clips.sh                          # stage to screencaps/clips/
@@ -28,6 +29,7 @@ encode() {
 }
 
 # --- hud_config ------------------------------------------------------------------
+record_hud_config() { # record_hud_config <mode>
 config_open
 tap chevron HUD
 settle 2
@@ -36,7 +38,9 @@ scroll_to text "ELEVATION PROFILE"
 # content by its own length, so it puts the column heading at y 139 from wherever it is.
 dump
 y=$(ui box text "NUMBER OF COLUMNS" | awk '{print $2}')
-A shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H / 2 - y + 139)) 1500
+# Drag the heading itself, a plain label: a drag that starts on a switch (mid-screen holds the
+# per-profile HUD switch) moves nothing, and one at the screen edge is the back gesture.
+A shell input swipe $((W / 2)) "$y" $((W / 2)) 139 1500
 settle 2
 dump
 echo "  column heading at y $(ui box text "NUMBER OF COLUMNS" | awk '{print $2}') (aim 139)"
@@ -53,6 +57,10 @@ settle 2.2; tap_xy $three
 wait $rec
 settle 1
 A pull /sdcard/clip.mp4 "$STAGE/hud_config.mp4" >/dev/null
-encode "$STAGE/hud_config.mp4" hud_config
+encode "$STAGE/hud_config.mp4" "hud_config_$1"
+}
 
+save_theme
+for mode in day night; do set_theme $mode; record_hud_config $mode; done
+restore_theme
 rm -rf "$STAGE"

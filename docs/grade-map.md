@@ -8,8 +8,8 @@ The grade map colors your route by grade, as a wide band on the Karoo's map with
     <td align="center">The same switchbacks with the grade map on</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/grade_map_off.jpg" alt="Karoo map page with the route drawn as a thin blue line with small direction chevrons up a series of switchbacks"></td>
-    <td align="center"><img src="screenshots/grade_map_on.jpg" alt="The same map with the route drawn as a wide band colored green, yellow, orange, and red by grade, with yellow direction chevrons on top"></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_off_night.jpg"><img src="screenshots/grade_map_off_day.jpg" alt="Karoo map page with the route drawn as a thin blue line with small direction chevrons up a series of switchbacks"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_on_night.jpg"><img src="screenshots/grade_map_on_day.jpg" alt="The same map with the route drawn as a wide band colored green, yellow, orange, and red by grade, with yellow direction chevrons on top"></picture></td>
   </tr>
 </table>
 
@@ -21,7 +21,7 @@ The grade map is in beta, and reports of how it draws on your routes are welcome
 
 On the Molenberg it reads at a glance: orange under the wheels, green 200 m on. Steep now, over soon.
 
-<img src="screenshots/hud_sparkline.jpg" alt="Map page on the Molenberg, the band orange under the rider, yellow past the next crossing and green beyond" width="320">
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page on the Molenberg, the band orange under the rider, yellow past the next crossing and green beyond" width="320"></picture>
 
 The colors come from the [grade palette](color-palettes.md#grade-palettes) the Grade field and the Profile use, so a color means the same grade on all three. Road gentler than the [Emphasis](color-palettes.md#emphasis) handles still gets a band, in a neutral: the flat band's muted green on Barberfish, grey on the other palettes. Left to the Karoo's own line it would be ambiguous, since that line is yellow and so is a moderate climb in nearly every palette. On a palette that [does not color descents](color-palettes.md#grade-palettes), descents draw in the neutral too.
 

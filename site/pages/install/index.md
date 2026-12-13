@@ -29,15 +29,15 @@ Barberfish fields go on a data page like any native field, [from your profile](h
 
 ![The Karoo's field picker with the Barberfish category open](../screenshots/add_field_picker.jpg)
 
-![Every Barberfish field, rendered as it appears in the Karoo field picker](../screenshots/all_fields.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/all_fields_night.png"><img src="../screenshots/all_fields_day.png" alt="Every Barberfish field, rendered as it appears in the Karoo field picker"></picture>
 
 ## 3. Set it up
 
 Every field is set up in the Barberfish app on your Karoo, with live previews. Changes apply mid-ride.
 
 <div class="shots shots-2">
-<figure><img src="../screenshots/config.jpg" alt="Main Barberfish config screen with its sections folded"><figcaption>Open Barberfish from the Karoo's apps: one section per kind of setting</figcaption></figure>
-<figure><img src="../screenshots/hud_config.jpg" alt="HUD config: the preview follows the column count and the elevation profile switch"><figcaption>The preview follows every tap: four columns, the profile off and on, back to three</figcaption></figure>
+<figure><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/config_night.jpg"><img src="../screenshots/config_day.jpg" alt="Main Barberfish config screen with its sections folded"></picture><figcaption>Open Barberfish from the Karoo's apps: one section per kind of setting</figcaption></figure>
+<figure><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/hud_config_night.jpg"><img src="../screenshots/hud_config_day.jpg" alt="HUD config: the preview follows the column count and the elevation profile switch"></picture><figcaption>The preview follows every tap: four columns, the profile off and on, back to three</figcaption></figure>
 </div>
 
 ## 4. Match your Karoo

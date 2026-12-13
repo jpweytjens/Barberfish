@@ -308,3 +308,5 @@ body { font-family: var(--md-text-font-family); }
 [data-md-color-scheme="slate"] .bf-hero-icon, [data-md-color-scheme="slate"] .bf-home img {
   filter: drop-shadow(1px 0 0 #9aa5a5) drop-shadow(-1px 0 0 #9aa5a5)
     drop-shadow(0 1px 0 #9aa5a5) drop-shadow(0 -1px 0 #9aa5a5); }
+/* Day/night screenshot pairs (prepare.py): show the shot of the site's own scheme. */
+[data-md-color-scheme="default"] .bf-night, [data-md-color-scheme="slate"] .bf-day { display: none !important; }
