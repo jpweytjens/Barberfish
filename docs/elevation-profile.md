@@ -8,7 +8,7 @@ The profile renders in three places, each with its own settings in the Barberfis
 
 - The HUD strip, drawn below the 3- or 4-column [HUD](hud.md). Its mode is Off, Climbs, or On: On shows the profile whenever a route is loaded or you are riding to a destination, and Climbs keeps it hidden until a climb nears, then [frames that climb foot to summit](gallery.md#climbs-mode).
 - The Profile field, the same lookahead profile as a standalone data field on any page layout.
-- The [Overview field](#the-overview-field), the whole route at once.
+- The [Overview field](#the-overview-field), the whole route as a plain outline with your position on it: no grade colors, no climbs or POIs, just how far along you are.
 
 ## Reading it
 
