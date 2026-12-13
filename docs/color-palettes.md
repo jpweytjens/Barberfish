@@ -21,27 +21,77 @@ Every palette is tuned to stay legible in both modes on either Karoo theme ([how
 
 Power and heart-rate fields color by zone. Power is shown for the Karoo's default seven zones:
 
-| Palette | Power zones |
-| --- | --- |
-| Karoo | ![](palettes/palette-power-karoo.svg) |
-| Barberfish | ![](palettes/palette-power-barberfish.svg) |
-| Wahoo | ![](palettes/palette-power-wahoo.svg) |
-| Wahoo (legacy) | ![](palettes/palette-power-wahoo-legacy.svg) |
-| Zwift | ![](palettes/palette-power-zwift.svg) |
-| Intervals.icu | ![](palettes/palette-power-intervals.svg) |
-| HSLuv | ![](palettes/palette-power-hsluv.svg) |
+<table>
+  <tr>
+    <th></th>
+    <td>Power zones</td>
+  </tr>
+  <tr>
+    <th>Karoo</th>
+    <td><img src="palettes/palette-power-karoo.svg" alt="Karoo power zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Barberfish</th>
+    <td><img src="palettes/palette-power-barberfish.svg" alt="Barberfish power zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Wahoo</th>
+    <td><img src="palettes/palette-power-wahoo.svg" alt="Wahoo power zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Wahoo (legacy)</th>
+    <td><img src="palettes/palette-power-wahoo-legacy.svg" alt="Wahoo (legacy) power zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Zwift</th>
+    <td><img src="palettes/palette-power-zwift.svg" alt="Zwift power zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Intervals.icu</th>
+    <td><img src="palettes/palette-power-intervals.svg" alt="Intervals.icu power zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>HSLuv</th>
+    <td><img src="palettes/palette-power-hsluv.svg" alt="HSLuv power zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+</table>
 
 Heart rate is shown for its default five:
 
-| Palette | HR zones |
-| --- | --- |
-| Karoo | ![](palettes/palette-hr-karoo.svg) |
-| Barberfish | ![](palettes/palette-hr-barberfish.svg) |
-| Wahoo | ![](palettes/palette-hr-wahoo.svg) |
-| Wahoo (legacy) | ![](palettes/palette-hr-wahoo-legacy.svg) |
-| Zwift | ![](palettes/palette-hr-zwift.svg) |
-| Intervals.icu | ![](palettes/palette-hr-intervals.svg) |
-| HSLuv | ![](palettes/palette-hr-hsluv.svg) |
+<table>
+  <tr>
+    <th></th>
+    <td>HR zones</td>
+  </tr>
+  <tr>
+    <th>Karoo</th>
+    <td><img src="palettes/palette-hr-karoo.svg" alt="Karoo heart-rate zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Barberfish</th>
+    <td><img src="palettes/palette-hr-barberfish.svg" alt="Barberfish heart-rate zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Wahoo</th>
+    <td><img src="palettes/palette-hr-wahoo.svg" alt="Wahoo heart-rate zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Wahoo (legacy)</th>
+    <td><img src="palettes/palette-hr-wahoo-legacy.svg" alt="Wahoo (legacy) heart-rate zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Zwift</th>
+    <td><img src="palettes/palette-hr-zwift.svg" alt="Zwift heart-rate zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Intervals.icu</th>
+    <td><img src="palettes/palette-hr-intervals.svg" alt="Intervals.icu heart-rate zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>HSLuv</th>
+    <td><img src="palettes/palette-hr-hsluv.svg" alt="HSLuv heart-rate zones: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+</table>
 
 A profile with another number of zones still gets a color for every zone; [Zone counts](zone-counts.md) charts each palette from five to nine.
 
@@ -51,15 +101,40 @@ The Barberfish zone palette is its grade gradient sliced the way Karoo's is: the
 
 The Grade field, the elevation profile and the grade map share one grade palette, so a color means the same grade on all three:
 
-| Palette    | Grade bands |
-| ---------- | ----------- |
-| Karoo | ![](palettes/palette-grade-karoo.svg) |
-| Barberfish | ![](palettes/palette-grade-barberfish.svg) |
-| Turbo | ![](palettes/palette-grade-turbo.svg) |
-| Wahoo | ![](palettes/palette-grade-wahoo.svg) |
-| Garmin | ![](palettes/palette-grade-garmin.svg) |
-| HSLuv | ![](palettes/palette-grade-hsluv.svg) |
-| Zwift | ![](palettes/palette-grade-zwift.svg) |
+<table>
+  <tr>
+    <th></th>
+    <td>Grade bands</td>
+  </tr>
+  <tr>
+    <th>Karoo</th>
+    <td><img src="palettes/palette-grade-karoo.svg" alt="Karoo grade bands: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Barberfish</th>
+    <td><img src="palettes/palette-grade-barberfish.svg" alt="Barberfish grade bands: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Turbo</th>
+    <td><img src="palettes/palette-grade-turbo.svg" alt="Turbo grade bands: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Wahoo</th>
+    <td><img src="palettes/palette-grade-wahoo.svg" alt="Wahoo grade bands: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Garmin</th>
+    <td><img src="palettes/palette-grade-garmin.svg" alt="Garmin grade bands: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>HSLuv</th>
+    <td><img src="palettes/palette-grade-hsluv.svg" alt="HSLuv grade bands: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+  <tr>
+    <th>Zwift</th>
+    <td><img src="palettes/palette-grade-zwift.svg" alt="Zwift grade bands: as text on the light theme, as text on the dark theme, and as Fill"></td>
+  </tr>
+</table>
 
 The palettes differ in two ways. Barberfish and Turbo color descents, and the others stop at flat: on those a descent takes no color anywhere, so the Grade field shows its value plain, the elevation profile leaves the stretch unfilled, and the [grade map](grade-map.md#reading-the-band) draws it in its neutral, the same as flat road. And Barberfish's flat band spans zero, where the others start their first band at 0.
 
