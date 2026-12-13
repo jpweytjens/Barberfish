@@ -6,8 +6,10 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "hsluv>=5.0.4",
+    "matplotlib>=3.11.2",
     "numpy>=2.4.4",
     "pillow>=12.2.0",
+    "vanzelfsprekend",
 ]
 
 [dependency-groups]
@@ -25,3 +27,6 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 # E741: `l` is the conventional lightness name in the HSL/HSLuv code.
 # E731: a named lambda is fine at this script scale.
 ignore = ["E731", "E741"]
+
+[tool.uv.sources]
+vanzelfsprekend = { git = "https://github.com/jpweytjens/vanzelfsprekend" }
