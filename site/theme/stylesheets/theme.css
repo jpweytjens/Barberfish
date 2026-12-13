@@ -227,7 +227,7 @@ body { font-family: var(--md-text-font-family); }
 .md-main__inner { margin-top: .6rem; }
 .md-content__inner { padding-top: .2rem; }
 .md-typeset h1 { margin-top: .4em; margin-bottom: .8em; }
-.md-sidebar { top: 3rem; padding-top: 1.2rem; }
+@media screen and (min-width: 76.25em) { .md-sidebar { top: 3rem; padding-top: 1.2rem; } }
 
 /* Footer bar is the water; the fin pokes above its edge */
 .md-footer-meta { position: relative; background: var(--md-default-fg-color--lightest); overflow: visible; }
