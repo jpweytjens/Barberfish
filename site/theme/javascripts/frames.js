@@ -21,6 +21,9 @@
       outer.href = img.src;
       outer.target = "_blank";
     }
+    // One shot of a day/night pair: its frame hides with it in the other scheme.
+    const mode = ["bf-day", "bf-night"].find((c) => img.classList.contains(c));
+    if (mode) outer.classList.add(mode);
     img.replaceWith(outer);
     if (inner !== img) inner.appendChild(img);
     if (outer !== inner) outer.appendChild(inner);
