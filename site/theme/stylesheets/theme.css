@@ -316,3 +316,9 @@ body { font-family: var(--md-text-font-family); }
 .bf-station-done { text-align: center; }
 .bf-station-done .md-button { margin-left: .5rem; }
 @media (prefers-reduced-motion: reduce) { .bf-stage.clean svg { animation: none; } }
+
+/* Dark mode: the logo's dark fin and outline vanish on black; a hairline of light grey traces
+   the fish's edge, as a sticker would on a dark frame */
+[data-md-color-scheme="slate"] .bf-hero-icon, [data-md-color-scheme="slate"] .bf-home img {
+  filter: drop-shadow(1px 0 0 #9aa5a5) drop-shadow(-1px 0 0 #9aa5a5)
+    drop-shadow(0 1px 0 #9aa5a5) drop-shadow(0 -1px 0 #9aa5a5); }
