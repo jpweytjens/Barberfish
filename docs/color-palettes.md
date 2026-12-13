@@ -58,9 +58,7 @@ at flat. On those a descent takes no color anywhere: the Grade field shows
 its value plain, the elevation profile leaves the stretch unfilled, and the
 [grade map](grade-map.md#shared-climbing-settings) draws it in its neutral, the same as
 flat road. Barberfish's flat band also spans zero, where the others start their
-first band at 0. Both differences set what [Emphasis](algorithms.md#emphasis)
-can reach: a descent handle only where descents are colored, and a stop that
-colors the flat band only where it spans zero.
+first band at 0. Both differences set what [Emphasis](#emphasis) can reach.
 
 <table>
   <tr>
@@ -74,6 +72,35 @@ colors the flat band only where it spans zero.
     <td align="center"><img src="screenshots/palette_garmin_intervals_profile.jpg" alt="The same HUD layout in the Garmin palette, the climb colored and the descent beyond the summit left black"></td>
   </tr>
 </table>
+
+## Emphasis
+
+Emphasis picks the grades that take a color, so flat road stays quiet and the climbs stand out. It is a handle on the palette bar in the Profile card and the Grade Map card, snapped to the palette's bands: the climb handle colors its band and every steeper one, the descent handle its band and every steeper descent. Parking a handle at the end of the bar turns that side off.
+
+<table>
+  <tr>
+    <th></th>
+    <td align="center">Handles met</td>
+    <td align="center">Default</td>
+    <td align="center">Karoo palette</td>
+  </tr>
+  <tr>
+    <th>Profile</th>
+    <td align="center"><img src="screenshots/emphasis_all.jpg" alt="Barberfish palette bar with both handles at -2 percent, so every band from the flat band up and every descent band is colored"></td>
+    <td align="center"><img src="screenshots/emphasis_default.jpg" alt="Barberfish palette bar with the climb handle at 2 percent and the descent handle at -2 percent, the flat band between them an empty outline"></td>
+    <td align="center"><img src="screenshots/emphasis_climbs.jpg" alt="Karoo palette bar starting at 0 percent with a single climb handle at 5 percent, the stretch below it an empty outline, and no descent side"></td>
+  </tr>
+  <tr>
+    <th>Grade map</th>
+    <td align="center"><img src="screenshots/emphasis_map_all.jpg" alt="The same Barberfish bar as the Grade Map card shows it: every band colored, so no neutral appears"></td>
+    <td align="center"><img src="screenshots/emphasis_map_default.jpg" alt="Barberfish bar as the Grade Map card shows it: the flat band between the handles painted in the map's muted green neutral"></td>
+    <td align="center"><img src="screenshots/emphasis_map_climbs.jpg" alt="Karoo bar as the Grade Map card shows it: the stretch from 0 to 5 percent painted grey"></td>
+  </tr>
+</table>
+
+Road the handles leave quiet is the one difference between the rows. The profile leaves it unfilled, an outline over its silhouette; the grade map draws it in [its neutral](grade-map.md#shared-climbing-settings). With the handles met nothing stays quiet, so the first column is the same picture twice.
+
+What a handle can reach follows from the two palette differences above. A descent handle exists only on a palette that colors descents, Barberfish and Turbo. On Barberfish, whose flat band spans zero, the climb handle has one more stop, at the band's lower edge, which colors the flat band too and puts every color of the palette on the road.
 
 ## Threshold colors
 

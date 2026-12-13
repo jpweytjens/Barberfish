@@ -23,9 +23,9 @@ The grade map is in beta. Reports of how it draws on your routes are welcome in 
 
 ## Shared climbing settings
 
-The grade map, the Grade field and the elevation profile all draw from one [grade palette](color-palettes.md#grade-palettes), so a color means the same grade on all three. The map also takes its [Emphasis and Simplification](algorithms.md#grade-coloring) from the Profile field, and keeps them in step as you change them there. To tune the map on its own, set its Tuning to Independent.
+The grade map, the Grade field and the elevation profile all draw from one [grade palette](color-palettes.md#grade-palettes), so a color means the same grade on all three. The map also takes its [Emphasis](color-palettes.md#emphasis) and [Simplification](algorithms.md#simplification) from the Profile field, and keeps them in step as you change them there. To tune the map on its own, set its Tuning to Independent.
 
-Road gentler than the Emphasis handles still gets a band, in a neutral: the flat band's muted green on Barberfish, grey on the other palettes. Left to the Karoo's own line it would be ambiguous, since that line is yellow and so is a moderate climb in nearly every palette. On a palette that [does not color descents](color-palettes.md#grade-palettes), descents draw in the neutral too. The [Emphasis examples](algorithms.md#emphasis) show both neutrals on the palette bar.
+Road gentler than the Emphasis handles still gets a band, in a neutral: the flat band's muted green on Barberfish, grey on the other palettes. Left to the Karoo's own line it would be ambiguous, since that line is yellow and so is a moderate climb in nearly every palette. On a palette that [does not color descents](color-palettes.md#grade-palettes), descents draw in the neutral too. The [Emphasis examples](color-palettes.md#emphasis) show both neutrals on the palette bar.
 
 ## The direction you ride
 
@@ -37,7 +37,7 @@ An extension can only draw on top of the Karoo's route line, never in its place,
 
 ## Settings
 
-Enabled, Tuning, Emphasis and Simplification work as described above. Two settings are the map's own:
+Enabled, Tuning, [Emphasis](color-palettes.md#emphasis) and Simplification work as described above. Two settings are the map's own:
 
 | Setting | Effect |
 | --- | --- |
