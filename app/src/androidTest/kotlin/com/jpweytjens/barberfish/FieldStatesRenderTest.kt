@@ -86,11 +86,15 @@ class FieldStatesRenderTest {
         val grade = types.filterIsInstance<GradeField>().single()
         val effort = types.filterIsInstance<EffortField>().single()
 
-        // Speed against a fixed 30 km/h target with the default ±10 % band: under, at, over.
+        // Speed against a fixed 30 km/h target with the default ±10 % band: under, slightly under,
+        // at,
+        // slightly over, over.
         val target =
             listOf(
                 "threshold_target_under" to 25.0,
+                "threshold_target_slightly_under" to 28.8,
                 "threshold_target_at" to 30.4,
+                "threshold_target_slightly_over" to 31.2,
                 "threshold_target_over" to 35.6,
             )
         val speedStates = target.map { (name, kph) ->
@@ -103,7 +107,8 @@ class FieldStatesRenderTest {
                 )
         }
 
-        // Avg Speed in Range mode, 25 to 32 km/h: below, inside, above.
+        // Avg Speed in Range mode, 25 to 32 km/h: below, slightly below, inside, slightly above,
+        // above.
         val rangeCfg =
             AvgSpeedFieldConfig(
                 threshold =
@@ -116,7 +121,9 @@ class FieldStatesRenderTest {
         val rangeStates =
             listOf(
                     "threshold_range_below" to 22.0,
+                    "threshold_range_slightly_below" to 24.5,
                     "threshold_range_inside" to 28.5,
+                    "threshold_range_slightly_above" to 32.5,
                     "threshold_range_above" to 34.0,
                 )
                 .map { (name, kph) ->
