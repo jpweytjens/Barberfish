@@ -91,10 +91,20 @@ GRADE_AXIS_MIN = -15.0
 GRADE_AXIS_MAX = 25.0
 GRADE_ROW_W = 720  # fixed content width so every grade row aligns across palettes
 TICK_H = 18
+CORNER_RADIUS = 6  # rounds the rows like the site rounds a cropped field
 
 
 def _esc(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _rounded(x: float, y: float, width: float, height: float, body: str) -> str:
+    """`body` clipped to a rounded rectangle, the corners of the palette rows."""
+    return (
+        f'<defs><clipPath id="rows"><rect x="{x:.1f}" y="{y}" width="{width:.1f}" '
+        f'height="{height}" rx="{CORNER_RADIUS}" /></clipPath></defs>\n'
+        f'<g clip-path="url(#rows)">\n{body}\n</g>'
+    )
 
 
 def _cell_width_for(labels: list[str]) -> int:
@@ -165,7 +175,14 @@ def render_palette_svg(
         f'width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}">'
     )
-    return f"{header}\n{row1}\n{row2}\n{row3}\n</svg>\n"
+    rows = _rounded(
+        H_PADDING,
+        V_PADDING,
+        n * cell_w,
+        3 * CELL_H + 2 * ROW_GAP,
+        f"{row1}\n{row2}\n{row3}",
+    )
+    return f"{header}\n{rows}\n</svg>\n"
 
 
 def _grade_x(grade: float) -> float:
@@ -268,7 +285,11 @@ def render_grade_palette_svg(
         f'<svg xmlns="http://www.w3.org/2000/svg" '
         f'width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
     )
-    return header + "\n" + "\n".join(rows) + "\n" + "\n".join(ticks) + "\n</svg>\n"
+    left, right = _grade_x(cells[0][0]), _grade_x(cells[-1][1])
+    rounded = _rounded(
+        left, row1_y, right - left, 3 * CELL_H + 2 * ROW_GAP, "\n".join(rows)
+    )
+    return header + "\n" + rounded + "\n" + "\n".join(ticks) + "\n</svg>\n"
 
 
 # ---------------------------------------------------------------------------
