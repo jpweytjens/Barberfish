@@ -20,7 +20,7 @@ The [gallery](gallery.md) shows more of Barberfish on the Karoo.
 
 ## Color palettes
 
-The Barberfish grade palette colors descents as well as climbs, where most palettes stop at flat, in [even perceptual steps](color-palettes.md#perceptually-uniform-palettes). The [palettes page](color-palettes.md) has the full set, including palettes matching other bike computers and training apps, each kept legible in both themes.
+The Barberfish grade palette colors descents as well as climbs, where most palettes stop at flat, in [even perceptual steps](color-tuning.md#perceptually-uniform-palettes). The [palettes page](color-palettes.md) has the full set, including palettes matching other bike computers and training apps, each kept legible in both themes.
 
 ![Barberfish grade palette in both themes and fill mode](palettes/palette-grade-barberfish.svg)
 
