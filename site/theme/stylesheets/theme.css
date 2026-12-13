@@ -260,17 +260,16 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .admonition, .md-typeset details { background: var(--md-default-bg-color) !important;
   border-color: var(--md-default-fg-color--lightest) !important; box-shadow: none !important; }
 
-/* Settings: one block per setting, its choices as the app's segmented pills */
-.md-typeset .bf-setting { padding: .8rem 0; border-top: 1px solid var(--md-default-fg-color--lightest); }
-.md-typeset .bf-setting:last-child { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
-.md-typeset .bf-setting > p { margin: .3rem 0 0; }
-.md-typeset .bf-setting-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
-.md-typeset .bf-pills { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px;
-  font-size: .75rem; color: var(--md-default-fg-color--light); background: var(--md-code-bg-color);
-  border-radius: 999px; align-items: center; }
-.md-typeset .bf-pills span { padding: .05rem .6rem; border-radius: 999px; background: var(--md-default-bg-color);
-  color: var(--md-default-fg-color); }
-.md-typeset .bf-pills i { padding: .05rem .6rem; font-style: normal; }
+/* Settings: each name beside what it does, in the label style of the screenshot grids;
+   no rules, no option pills (the config screen shows the choices). */
+.md-typeset .bf-settings { display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  gap: .6rem 1.2rem; margin: 1rem 0 1.6rem; }
+.md-typeset .bf-setting-name { padding-top: .2rem; font-size: .68rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .08em; font-stretch: 85%; color: var(--md-default-fg-color--light); }
+.md-typeset .bf-setting-effect > p { margin: 0; }
+@media (max-width: 30em) {
+  .md-typeset .bf-settings { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .md-typeset .bf-setting-effect { margin-bottom: .6rem; } }
 
 /* Clips: play once when scrolled into view, rest on the last frame; a tap replays */
 .md-typeset .bf-clip { cursor: pointer; object-fit: cover; }
