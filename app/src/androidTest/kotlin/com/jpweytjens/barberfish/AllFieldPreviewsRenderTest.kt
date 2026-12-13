@@ -25,10 +25,12 @@ import com.jpweytjens.barberfish.datatype.shared.rvvPoisFixture
 import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.ElevationZoom
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig
 import com.jpweytjens.barberfish.extension.RouteSimplification
 import com.jpweytjens.barberfish.extension.SparklineConfig
+import com.jpweytjens.barberfish.extension.SparklineWarp
 import com.jpweytjens.barberfish.extension.TimeFormat
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
@@ -198,6 +200,10 @@ class AllFieldPreviewsRenderTest {
             positionM: Float,
             showPois: Boolean,
             climbEdge: Double? = sparkEdges.first,
+            warp: SparklineWarp = sparkCfg.warp,
+            zoom: ElevationZoom = sparkCfg.yZoom,
+            lookaheadKm: Int = sparkCfg.lookahead,
+            pillText: String? = null,
         ): Sample<SparklineRender> {
             val (spBitmap, _) =
                 renderElevationSparkline(
@@ -208,19 +214,22 @@ class AllFieldPreviewsRenderTest {
                     density = context.resources.displayMetrics.density,
                     palette = gradePalette,
                     readable = false,
-                    lookaheadM = sparkCfg.lookahead * 1000f,
+                    lookaheadM = lookaheadKm * 1000f,
                     climbEdge = climbEdge,
                     descentEdge = sparkEdges.second,
-                    minElevRangeM = sparkCfg.yZoom.minRangeM,
-                    logWarpK = sparkCfg.warp.k,
-                    positionFraction = sparkCfg.warp.positionFraction,
+                    minElevRangeM = zoom.minRangeM,
+                    logWarpK = warp.k,
+                    positionFraction = warp.positionFraction,
                     climbRanges = rvvClimbsFixture(),
                     showClimbs = sparkCfg.showClimbs,
                     poiDistances = rvvPoisFixture(),
                     showPois = showPois,
                     isNightMode = mode.isNight,
                 )
-            return Sample(sparkline, SparklineRender(spBitmap, sparkCfg.showHeader))
+            return Sample(
+                sparkline,
+                SparklineRender(spBitmap, sparkCfg.showHeader, pillText = pillText),
+            )
         }
         // Dot-lifecycle renders for docs/elevation-profile.md: route start (dot at
         // the left edge), mid-ride anchor, and inside the final lookahead window
@@ -257,6 +266,21 @@ class AllFieldPreviewsRenderTest {
             context,
             statesDir,
         )
+        // Shaping renders for docs/elevation-profile.md, with POIs off. The x-warp and the pill
+        // sit on the window 3 km in; the y-zoom on the gentler one 10 km in, where the climbs
+        // stay under the floors it sets. The pill shows as after a tap that set 10 km.
+        val shapingRenders =
+            listOf(
+                "profile_warp_off" to profileRender(3_000f, false, warp = SparklineWarp.NONE),
+                "profile_warp_max" to profileRender(3_000f, false, warp = SparklineWarp.HEAVY),
+                "profile_zoom_close" to profileRender(10_000f, false, zoom = ElevationZoom.CLOSE),
+                "profile_zoom_wide" to profileRender(10_000f, false, zoom = ElevationZoom.WIDE),
+                "profile_lookahead_pill" to
+                    profileRender(3_000f, false, lookaheadKm = 10, pillText = "10 km"),
+            )
+        for ((name, render) in shapingRenders) {
+            writePreviewPng(render, name, cellConfig, design, context, statesDir)
+        }
         // The grid tile sampled from previewFlow lands wherever the clock-driven
         // sweep happens to be; overwrite it with the pinned render so the
         // all-fields overview shows the same bands on every recapture. POIs off:
