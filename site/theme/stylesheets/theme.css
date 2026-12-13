@@ -120,7 +120,9 @@ body { font-family: var(--md-text-font-family); }
   gap: 1.2rem 1.5rem; margin: 1.5rem 0; }
 .md-typeset img.bf-crop { width: calc(var(--px) * 1px * var(--bf-scale)); max-width: 100%;
   height: auto; border-radius: 8px; }
-.md-typeset p:has(> .bf-zoom:only-child) { text-align: center; }
+/* A paragraph holding only a screenshot spans the column, not the 66ch measure, so a single
+   screenshot centres on the same axis as the grids. */
+.md-content__inner > p:has(> :is(.bf-zoom, .karoo):only-child) { text-align: center; max-width: none; }
 .md-typeset .bf-zoom { display: inline-block; cursor: zoom-in; text-decoration: none; line-height: 0; }
 /* Opens at full size: a yellow expand badge in the corner, shown on hover and always on touch
    screens. */
@@ -256,3 +258,9 @@ body { font-family: var(--md-text-font-family); }
 
 /* Clips: play once when scrolled into view, rest on the last frame; a tap replays */
 .md-typeset .bf-clip { cursor: pointer; object-fit: cover; }
+.bf-replay { position: absolute; left: 50.5%; top: 48.4%; transform: translate(-50%, -50%);
+  display: none; align-items: center; gap: .4em; padding: .5rem 1rem; cursor: pointer;
+  font: 600 .8rem/1 var(--md-text-font-family); color: #FFFFFF; background: rgba(27, 45, 45, .88);
+  border: 0; border-radius: 999px; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+.bf-replay svg { width: 1.1em; height: 1.1em; fill: currentColor; }
+.karoo.bf-ended .bf-replay { display: inline-flex; }
