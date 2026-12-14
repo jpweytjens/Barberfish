@@ -8,7 +8,6 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
-import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
@@ -72,10 +71,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HUDField(
-    private val karooSystem: KarooSystemService,
-    private val moving: Flow<MovingTimeAndDistance?>,
-) : HUDDataType("barberfish", TYPE_ID) {
+class HUDField(private val karooSystem: KarooSystemService) : HUDDataType("barberfish", TYPE_ID) {
 
     @OptIn(FlowPreview::class)
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
@@ -249,7 +245,6 @@ class HUDField(
                     karooSystem,
                     SpeedFieldConfig(slot.speedSmoothing, slot.speedThreshold, slot.colorMode),
                     profile,
-                    moving,
                 )
             HUDSlotField.HR ->
                 karooSystem.streamDataFlow(DataType.Type.HEART_RATE).map {
@@ -410,12 +405,11 @@ class HUDField(
                     AvgSpeedFieldConfig(slot.avgSpeedThreshold, slot.colorMode),
                     profile,
                     slot.field.includePaused,
-                    moving,
                 )
             is HUDSlotField.Time ->
                 if (slot.field.kind == TimeKind.LAST_LAP) {
                     combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind, moving),
+                        TimeField.secondsFlow(karooSystem, slot.field.kind),
                         karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER).map {
                             lapNumberFrom(it)
                         },
@@ -428,7 +422,7 @@ class HUDField(
                     }
                 } else {
                     combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind, moving),
+                        TimeField.secondsFlow(karooSystem, slot.field.kind),
                         context.streamTimeConfig(),
                         TimeField.liveIconFlow(karooSystem, slot.field.kind),
                     ) { seconds, cfg, liveIcon ->
@@ -445,7 +439,6 @@ class HUDField(
                             slot.field.kind,
                             etaCfg,
                             timeCfg.format,
-                            moving,
                         )
                     }
         }.catch { e ->

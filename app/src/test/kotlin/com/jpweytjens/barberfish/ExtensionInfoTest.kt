@@ -6,7 +6,6 @@ import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import io.hammerhead.karooext.KarooSystemService
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,9 +32,7 @@ class ExtensionInfoTest {
                 .map { dataTypes.item(it).attributes.getNamedItem("typeId").nodeValue }
                 .toSet()
         val registeredTypeIds =
-            barberfishDataTypes(KarooSystemService(app), MutableStateFlow(null))
-                .map { it.typeId }
-                .toSet()
+            barberfishDataTypes(KarooSystemService(app)).map { it.typeId }.toSet()
         assertEquals(registeredTypeIds, xmlTypeIds)
     }
 }
