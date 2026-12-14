@@ -15,8 +15,11 @@ import kotlinx.coroutines.launch
  * `NotAvailable` again only 120 s later. Without this memory a dropped column would come back as
  * "Searching…" for those 2 minutes each time. A remembered field's "Searching…" is marked
  * [FieldState.noSensor], so the HUD keeps dropping it; any other state clears the memory. The
- * memory is shared by every HUD view and cleared when the ride ends ([resetOnRideEnd]). A reset
- * that comes too often costs one 2-minute "Searching…", so the reset errs on the side of firing.
+ * memory is shared by every HUD view. It is cleared each time a live HUD view sees the ride state
+ * `Idle` ([resetOnRideEnd]): when the ride ends, and also whenever a HUD view opens before a ride
+ * starts. Nothing clears it while no HUD view is open, so a ride that ends off the HUD page carries
+ * its memory into the next ride until a HUD view opens while `Idle`. A reset that comes too often
+ * costs one 2-minute "Searching…", so the reset errs on the side of firing.
  */
 class SensorRatchet {
     private val missing = ConcurrentHashMap.newKeySet<HUDSlotField>()
@@ -42,7 +45,8 @@ fun Flow<FieldState>.ratchet(field: HUDSlotField, ratchet: SensorRatchet): Flow<
 }
 
 /**
- * This flow, clearing [ratchet] each time [rideStates] reports the ride ended ([RideState.Idle]).
+ * This flow, clearing [ratchet] each time [rideStates] reports [RideState.Idle]: the ride ended, or
+ * none has started yet.
  */
 fun <T> Flow<T>.resetOnRideEnd(rideStates: Flow<RideState>, ratchet: SensorRatchet): Flow<T> =
     channelFlow {
