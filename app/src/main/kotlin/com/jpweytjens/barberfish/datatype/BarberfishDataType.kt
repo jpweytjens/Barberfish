@@ -1,13 +1,13 @@
 package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
-import android.content.res.Configuration
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
@@ -66,10 +66,7 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
         scope.launch {
             val flow =
                 if (config.preview) previewFlow(context, config) else liveFlow(context, config)
-            val isNightMode = {
-                (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                    Configuration.UI_MODE_NIGHT_YES
-            }
+            val isNightMode = context::isNightMode
             val placeholder = placeholder(context, isNightMode())
             val inputs = renderInputs(flow, context.streamDataFieldDesignConfig(), isNightMode)
             // Before drawing: the SDK drops an update that comes too soon, and the last one of a

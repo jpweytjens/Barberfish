@@ -4,6 +4,7 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
 import android.util.Log
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.extension.streamActiveRideProfile
 import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamUserProfile
@@ -70,9 +71,7 @@ fun karooContext(
     return KarooContext(
         locale = locale.toLanguageTag(),
         decimalSeparator = DecimalFormatSymbols.getInstance(locale).decimalSeparator,
-        night =
-            (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES,
+        night = configuration.isNightMode(),
         units = user.preferredUnit.distance.name.lowercase(),
         powerZones = user.powerZones.size,
         hrZones = user.heartRateZones.size,

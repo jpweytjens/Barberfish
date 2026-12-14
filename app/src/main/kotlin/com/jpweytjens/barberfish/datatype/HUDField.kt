@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color
 import android.view.View
 import com.jpweytjens.barberfish.R
@@ -13,6 +12,7 @@ import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
 import com.jpweytjens.barberfish.datatype.shared.lookaheadText
@@ -85,10 +85,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
         }
         logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
-        val isNightMode = {
-            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-        }
+        val isNightMode = context::isNightMode
         val placeholder = placeholder(context, isNightMode())
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }

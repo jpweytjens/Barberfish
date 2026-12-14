@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype.shared
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.extension.ElevationSimplification
@@ -140,9 +139,7 @@ internal fun sparklineBitmapFlow(
             val sparkCfg = inputs.sparkCfg
             val globalPois = inputs.globalPois
             val lookaheadM = (sparkCfg.lookahead * distanceUnitM(inputs.profile)).toFloat()
-            val isNightMode =
-                (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                    Configuration.UI_MODE_NIGHT_YES
+            val isNightMode = context.isNightMode()
 
             // Climbs, POIs and the off-route freeze stay with a loaded route; nav-to-pin draws its
             // profile and position only.
