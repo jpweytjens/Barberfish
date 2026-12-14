@@ -25,7 +25,7 @@ Zone colors:
 - Barberfish's orange is a little lighter, for even steps from yellow to red
 
 Grade map:
-- Follows the road through bends and hairpins with Offline maps on, in the new Karoo files section. Android asks for access to photos and media, where the Karoo keeps its maps
+- Follows the road through bends and hairpins with Offline maps on, in the new Karoo files section. Android asks for access to photos and media, where the Karoo keeps its maps. Thanks to timklge for the idea.
 - Off route, the way back is colored by grade, and the Profile and HUD strip show its terrain. Needs Offline maps
 - New Width setting: Narrow, Medium (the old width) or Wide. Thanks to alessandrovalenti, u/mitja_bonca and u/mimimimimi2 for the request.
 - The grade map and Overview follow navigation to a pin or POI
