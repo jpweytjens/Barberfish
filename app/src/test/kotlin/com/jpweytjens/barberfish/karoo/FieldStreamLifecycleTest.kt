@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * app stops it, so the fake's live consumer count is the observable.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 class FieldStreamLifecycleTest {
     @get:Rule val karoo = FakeKarooRule()
 
@@ -53,7 +53,7 @@ class FieldStreamLifecycleTest {
         val before = karoo.system.consumerCount
         val view = host.startView("power", FIELD_CONFIG)
         karoo.system.setDataPoint(dataPoint(DataType.Type.POWER, DataType.Field.POWER to 200.0))
-        view.awaitFrame(15_000)
+        view.awaitDrawnFrame(15_000)
         assertTrue(
             "the power field should hold a sensor consumer while open",
             karoo.system.consumerCount > before,
@@ -74,7 +74,7 @@ class FieldStreamLifecycleTest {
                 DataType.Field.ASCENT_REMAINING to 300.0,
             )
         )
-        view.awaitFrame(15_000)
+        view.awaitDrawnFrame(15_000)
         assertTrue(karoo.system.consumerCount > before)
 
         host.stopView(view)
@@ -99,7 +99,7 @@ class FieldStreamLifecycleTest {
         karoo.system.setStreamState(DataType.Type.POWER, StreamState.NotAvailable)
         val before = karoo.system.consumerCount
         val view = host.startView("power", FIELD_CONFIG)
-        view.awaitFrame(15_000)
+        view.awaitDrawnFrame(15_000)
         assertTrue(karoo.system.consumerCount > before)
 
         host.stopView(view)

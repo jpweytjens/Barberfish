@@ -5,25 +5,28 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.view.View
 import android.widget.ImageView
+import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.datastore.preferences.core.edit
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.RouteFixtures
 import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.dataStore
 import com.jpweytjens.barberfish.extension.saveGradeMapConfig
 import com.jpweytjens.barberfish.extension.saveKarooFilesConfig
-import com.jpweytjens.barberfish.extension.saveMovingState
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.MapRecorder
 import fi.nikosavola.karooext.testing.ViewRecorder
+import fi.nikosavola.karooext.testing.ViewUpdate
 import fi.nikosavola.karooext.testing.decodePolyline
 import fi.nikosavola.karooext.testing.inflate
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
+import fi.nikosavola.karooext.testing.robolectric.RobolectricPump
 import io.hammerhead.karooext.models.ActiveRideProfile
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType
@@ -35,6 +38,7 @@ import io.hammerhead.karooext.models.ShowPolyline
 import io.hammerhead.karooext.models.ShowSymbols
 import io.hammerhead.karooext.models.Symbol
 import io.hammerhead.karooext.models.ViewConfig
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
 
 private const val CASING_SUFFIX = "-casing"
@@ -80,11 +84,24 @@ internal fun View.headerVisible(): Boolean =
     findViewById<View>(R.id.field_header).visibility == View.VISIBLE
 
 /** Starts a view and inflates its first frame, the way the ride app draws one placed field. */
+/**
+ * The first drawn frame of a numeric field or the HUD. Both send an empty placeholder frame first,
+ * to cover the Karoo's own text, and draw their first state in the frame after it. The test clock
+ * stands still until moved, so it is moved past the SDK's 900 ms floor between two updates, as a
+ * device's clock would be by the time the first state is sent.
+ */
+internal fun ViewRecorder.awaitDrawnFrame(timeoutMs: Long): RemoteViews {
+    awaitFrame(timeoutMs)
+    RobolectricPump.advanceBy(VIEW_UPDATE_INTERVAL_MS.milliseconds)
+    val placeholder = items.indexOfFirst { it is ViewUpdate.Frame }
+    return awaitFrame(timeoutMs, after = placeholder + 1)
+}
+
 internal fun FakeKarooHost.renderField(
     context: Context,
     typeId: String,
     config: ViewConfig = FIELD_CONFIG,
-): View = startView(typeId, config).awaitFrame(15_000).inflate(context, config)
+): View = startView(typeId, config).awaitDrawnFrame(15_000).inflate(context, config)
 
 /**
  * Waits for an open view to draw a frame that satisfies [expected] and returns it inflated. A
@@ -99,18 +116,17 @@ internal fun ViewRecorder.awaitRendered(
 
 /**
  * Starts the extension and waits for the consumers it holds for its whole life: one ride profile
- * consumer for profile discovery, three ride state and two ride profile consumers for the moving
- * time and distance tracking, and one of each for the debug log's Karoo context. Discovery and the
- * Karoo context register after connecting and the tracking after loading its stored state, in any
- * order, so a consumer count taken before all eight land would never come back down.
+ * consumer for profile discovery, and one of each for the debug log's Karoo context. Both register
+ * after connecting, in either order, so a consumer count taken before all three land would never
+ * come back down.
  */
 internal fun FakeKarooRule.startBarberfish(): FakeKarooHost {
     val host = host<BarberfishExtension>()
     awaitValue {
         val params = system.consumerParams
         true.takeIf {
-            params.count { it is RideState.Params } == 4 &&
-                params.count { it is ActiveRideProfile.Params } == 4
+            params.count { it is RideState.Params } == 1 &&
+                params.count { it is ActiveRideProfile.Params } == 2
         }
     }
     return host
@@ -128,15 +144,9 @@ internal fun FakeKarooRule.awaitTrue(condition: () -> Boolean) = awaitValue {
     true.takeIf { condition() }
 }
 
-/**
- * The extension keeps process-wide DataStores, for the settings and for the ride state, which
- * Robolectric reuses across tests.
- */
+/** The extension keeps one process-wide DataStore, which Robolectric reuses across tests. */
 internal fun clearBarberfishSettings(context: Context) {
-    runBlocking {
-        context.dataStore.edit { it.clear() }
-        context.saveMovingState(null)
-    }
+    runBlocking { context.dataStore.edit { it.clear() } }
 }
 
 /** Routes run east along the equator, so longitude maps straight to metres from the start. */

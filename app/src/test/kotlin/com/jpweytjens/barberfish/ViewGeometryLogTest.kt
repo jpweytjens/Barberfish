@@ -10,6 +10,7 @@ import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
+import com.jpweytjens.barberfish.karoo.awaitDrawnFrame
 import com.jpweytjens.barberfish.karoo.awaitRendered
 import com.jpweytjens.barberfish.karoo.awaitTrue
 import com.jpweytjens.barberfish.karoo.clearBarberfishSettings
@@ -36,7 +37,7 @@ import timber.log.Timber
 
 /** Each field's size in the log: the cell it started in, and the value size it draws at. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ViewGeometryLogTest {
     @get:Rule val karoo = FakeKarooRule()
@@ -86,6 +87,7 @@ class ViewGeometryLogTest {
             ZoneColorMode.TEXT,
             sizeConfig,
             preview = false,
+            opaque = false,
             context = app,
             onValueSize = sizes::record,
         )
@@ -118,7 +120,7 @@ class ViewGeometryLogTest {
 
         distance(1_000.0)
         var shown = views.map { (config, view) ->
-            view.awaitFrame(15_000)
+            view.awaitDrawnFrame(15_000)
             view.awaitRendered(karoo, config) { it.fieldValueVisible() }.fieldValue()
         }
         // Each view renders again at its own size, so a memory they shared would alternate.

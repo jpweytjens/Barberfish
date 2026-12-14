@@ -74,7 +74,7 @@ import org.robolectric.shadows.ShadowBuild
  * with what the renderer draws for the expected view.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SparklineRejoinTest {
     @get:Rule val karoo = FakeKarooRule()
@@ -197,7 +197,7 @@ class SparklineRejoinTest {
         karoo.system.setDataPoint(
             DataPoint(DataType.Type.DISTANCE, mapOf(DataType.Field.DISTANCE to 1_500.0))
         )
-        return host.startView("three-column", TALL_FIELD_CONFIG).also { it.awaitFrame(20_000) }
+        return host.startView("three-column", TALL_FIELD_CONFIG).also { it.awaitDrawnFrame(20_000) }
     }
 
     private fun ViewRecorder.hud(): View = frames.last().inflate(karoo.app, TALL_FIELD_CONFIG)
