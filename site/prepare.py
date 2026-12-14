@@ -67,9 +67,9 @@ LIST_AFTER_TEXT = re.compile(
 )
 
 
-def adapt(markdown: str) -> str:
+def adapt(markdown: str, page: str = "index.md") -> str:
     """GitHub-flavoured Markdown, adapted for Zensical."""
-    markdown = SCREENSHOT.sub(clip, PICTURE.sub(picture, markdown))
+    markdown = SCREENSHOT.sub(lambda m: clip(m, page), PICTURE.sub(picture, markdown))
     markdown = MODE_TEXT.sub(
         lambda m: (
             f'<span class="bf-day">{m[1]}</span>'
@@ -90,15 +90,19 @@ def picture(match: re.Match) -> str:
     return f'<img src="{day}" class="bf-day"{rest}><img src="{night}" class="bf-night"{night_rest}>'
 
 
-def clip(match: re.Match) -> str:
-    """A screenshot with a recorded clip beside it, as that clip in the Karoo frame."""
+def clip(match: re.Match, page: str) -> str:
+    """A screenshot with a recorded clip beside it, as that clip in the Karoo frame.
+
+    Zensical serves `hud.md` as `hud/index.html` and rewrites the video's `src` to match, but
+    not its `poster`: the poster climbs the extra folder here."""
     folder, name, alt = match.groups()
+    up = "" if page == "index.md" else "../"
     if not (REPO / "docs" / "screenshots" / f"{name}.mp4").exists():
         return match.group(0)
     mode = MODE.search(match.group(0))
     return (
         f'<span class="karoo{" " + mode.group(1) if mode else ""}"><video class="bf-clip" src="{folder}{name}.mp4"'
-        f' poster="{folder}{name}_poster.jpg" muted playsinline preload="metadata"'
+        f' poster="{up}{folder}{name}_poster.jpg" muted playsinline preload="metadata"'
         f' aria-label="{alt}"></video></span>'
     )
 
@@ -354,9 +358,13 @@ def main() -> None:
     released, coming = split_changelog(
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
     )
-    (OUT / "changelog.md").write_text(adapt(changelog_page(dated(released), coming)))
+    (OUT / "changelog.md").write_text(
+        adapt(changelog_page(dated(released), coming), "changelog.md")
+    )
     if coming:
-        (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
+        (OUT / "coming.md").write_text(
+            adapt(coming_page(coming, latest_beta()), "coming.md")
+        )
     for src in (SITE / "pages").rglob("*.md"):
         page = (
             src.read_text()
@@ -366,7 +374,7 @@ def main() -> None:
         (OUT / src.relative_to(SITE / "pages")).parent.mkdir(
             parents=True, exist_ok=True
         )
-        (OUT / src.relative_to(SITE / "pages")).write_text(adapt(page))
+        (OUT / src.relative_to(SITE / "pages")).write_text(adapt(page, src.name))
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
     write_app_icons()
     shutil.copy(
