@@ -1,4 +1,5 @@
-"""Assemble the site's docs folder from the repo's Markdown, adapting the GitHub-only layout."""
+"""Assemble the site's docs folder from its pages and the repo's images, adapting the pages'
+GitHub-style layout (day/night <picture> pairs, image tables)."""
 
 import datetime
 import functools
@@ -35,7 +36,8 @@ BETA_RELEASES = "https://api.github.com/repos/jpweytjens/Betafish/releases/lates
 BETA_APK = (
     "https://github.com/jpweytjens/Betafish/releases/latest/download/barberfish.apk"
 )
-SKIP = {"superpowers", "architecture.md", "README.md"}
+# The images the pages show, kept in docs/ where the capture and render scripts write them.
+IMAGES = ("figures", "palettes", "screenshots")
 
 TABLE = re.compile(r"<table>(.*?)</table>", re.S)
 ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
@@ -338,13 +340,8 @@ def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    for src in (REPO / "docs").iterdir():
-        if src.name in SKIP:
-            continue
-        if src.is_dir():
-            shutil.copytree(src, OUT / src.name)
-        elif src.suffix == ".md":
-            (OUT / src.name).write_text(adapt(src.read_text()))
+    for name in IMAGES:
+        shutil.copytree(REPO / "docs" / name, OUT / name)
     (OUT / "index.md").write_text(home())
     released, coming = split_changelog(
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
@@ -352,11 +349,12 @@ def main() -> None:
     (OUT / "changelog.md").write_text(adapt(changelog_page(dated(released), coming)))
     if coming:
         (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
-    shutil.copytree(SITE / "pages", OUT, dirs_exist_ok=True)
-    start = OUT / "install" / "index.md"
-    start.write_text(
-        adapt(start.read_text().replace("{beta}", beta_aside(latest_beta())))
-    )
+    for src in (SITE / "pages").rglob("*.md"):
+        page = src.read_text().replace("{beta}", beta_aside(latest_beta()))
+        (OUT / src.relative_to(SITE / "pages")).parent.mkdir(
+            parents=True, exist_ok=True
+        )
+        (OUT / src.relative_to(SITE / "pages")).write_text(adapt(page))
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
     write_app_icons()
     shutil.copy(

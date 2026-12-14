@@ -162,7 +162,7 @@ class AllFieldPreviewsRenderTest {
         )
 
         // Doc renders: the three Grade statuses as single-cell crops for
-        // docs/algorithms.md, written to a subdir so the contact-sheet grid
+        // site/pages/algorithms.md, written to a subdir so the contact-sheet grid
         // skips them. Fill mode matches the captions there. "Searching…" is
         // not part of the preview cycle, so build the states directly.
         val grade = types.filterIsInstance<GradeField>().single()
@@ -182,7 +182,7 @@ class AllFieldPreviewsRenderTest {
             writePreviewPng(Sample(grade, state), name, cellConfig, design, context, statesDir)
         }
 
-        // Threshold coloring in docs/data-fields.md is shown as single fields below,
+        // Threshold coloring in site/pages/data-fields.md is shown as single fields below,
         // within and above a threshold, rendered by FieldStatesRenderTest.
 
         // Pinned Profile renders for docs: fixed positions on the RvV fixture so
@@ -232,7 +232,7 @@ class AllFieldPreviewsRenderTest {
                 SparklineRender(spBitmap, sparkCfg.showHeader, pillText = pillText),
             )
         }
-        // Dot-lifecycle renders for docs/elevation-profile.md: route start (dot at
+        // Dot-lifecycle renders for site/pages/elevation-profile.md: route start (dot at
         // the left edge), mid-ride anchor, and inside the final lookahead window
         // (window pinned to the route end, dot traversing). profile_pois_off pairs
         // with profile_poi. Fixture spans 97.1..20 000 m.
@@ -267,7 +267,8 @@ class AllFieldPreviewsRenderTest {
             context,
             statesDir,
         )
-        // Shaping renders for docs/elevation-profile.md, with POIs off. The x-warp and the pill
+        // Shaping renders for site/pages/elevation-profile.md, with POIs off. The x-warp and the
+        // pill
         // sit on the window 3 km in; the y-zoom on the gentler one 10 km in, where the climbs
         // stay under the floors it sets. The pills show as after a tap that set 2 km and 10 km.
         val shapingRenders =
@@ -380,7 +381,7 @@ class AllFieldPreviewsRenderTest {
             )
         }
 
-        // Duration formats for docs/data-fields.md: Elapsed Time under and over an
+        // Duration formats for site/pages/data-fields.md: Elapsed Time under and over an
         // hour, in each format.
         val elapsed =
             types.filterIsInstance<TimeField>().single { it.typeId == TimeKind.TOTAL.typeId }

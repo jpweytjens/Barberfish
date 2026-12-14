@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render the debug log's export page, the one a phone opens from the code on the Karoo, from a
-# made-up log, and screenshot it at phone width for docs/debug-log.md.
+# made-up log, and screenshot it at phone width for site/pages/debug-log.md.
 #
 # Usage:
 #   scripts/render_export_page.sh                          # stage to screencaps/

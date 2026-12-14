@@ -48,7 +48,7 @@ for mode in day night; do
         "screencaps/preview_contact_sheet_$mode.png"
     echo "contact sheet: screencaps/preview_contact_sheet_$mode.png"
 
-    # Unlabeled variant for docs/data-fields.md: the field headers already name each tile, so
+    # Unlabeled variant for site/pages/data-fields.md: the field headers already name each tile, so
     # the typeId filename labels are developer noise there. -font is needed even without labels:
     # montage errors out when no default font is configured, and set -e would abort the script.
     montage -font "$FONT" -background $bg -geometry +8+8 -tile 4x \
