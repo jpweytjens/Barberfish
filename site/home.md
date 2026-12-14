@@ -9,7 +9,7 @@
 - Zone and grade coloring as colored text or a filled cell, with [palettes from other bike computers and training apps](color-palettes.md).
 - [Threshold coloring](data-fields.md#thresholds) for speed, average speed, and cadence, against a fixed target, a min/max range, or your own running average.
 
-The [gallery](gallery.md) shows more of Barberfish on the Karoo.
+The [gallery](gallery.md) shows more of Barberfish on the Karoo, and [Feedback and beta](feedback.md) is where to send ideas and try new features early.
 
 ## Data fields
 

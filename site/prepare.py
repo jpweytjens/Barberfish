@@ -290,6 +290,15 @@ def beta_aside(beta: str) -> str:
     )
 
 
+def beta_now(beta: str) -> str:
+    """The Betafish line on the feedback page, while a beta is ahead of stable."""
+    if not beta:
+        return ""
+    return betafish(
+        f'Betafish {beta} is out now. <a href="../coming/">What\'s coming</a>'
+    )
+
+
 def paint(color: str, prefix: str) -> str:
     """An Android #RRGGBB or #AARRGGBB colour as currentColor with its alpha."""
     alpha = int(color[1:3], 16) / 255 if len(color) == 9 else 1
@@ -350,7 +359,11 @@ def main() -> None:
     if coming:
         (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
     for src in (SITE / "pages").rglob("*.md"):
-        page = src.read_text().replace("{beta}", beta_aside(latest_beta()))
+        page = (
+            src.read_text()
+            .replace("{beta}", beta_aside(latest_beta()))
+            .replace("{beta_now}", beta_now(latest_beta() if coming else ""))
+        )
         (OUT / src.relative_to(SITE / "pages")).parent.mkdir(
             parents=True, exist_ok=True
         )
