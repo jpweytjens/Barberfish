@@ -36,7 +36,10 @@
 # Shots (increment 1, no ride needed):
 #   design_karoo add_field_picker app_config
 # Shots (increment 2, share one discardable ride session):
-#   hud_sparkline palettes karoo_vs_barberfish grade_map hud_hr_missing
+#   hud_sparkline palettes karoo_vs_barberfish grade_map_width grade_map hud_hr_missing
+# Surveys, for picking a shot's replay second: a map frame every 20 s to screencaps/survey/
+#   survey_hairpins survey_summit survey_descent
+#   MODES=day scripts/capture_shots.sh survey_summit   # one theme only
 # Each ride shot is a day/night pair, <name>_night.jpg and <name>_day.jpg, from one ride per theme.
 set -Eeuo pipefail
 # Most helpers discard adb's output, so an unhandled failure would end the run without a word.
@@ -250,7 +253,8 @@ frame_heading() { # scroll TEXT heading into the upper viewport; echo its y1.
 # The ride shots share one discardable ride: snapshot the user's HUD, start the
 # replay + ride, load the route once (RIDE REMAINING / OVERVIEW / PROFILE / climbs
 # all need it), capture, then end+discard and restore the HUD.
-RIDE_SHOTS=(hud_sparkline palettes karoo_vs_barberfish grade_map hud_hr_missing)
+RIDE_SHOTS=(hud_sparkline palettes karoo_vs_barberfish grade_map_width grade_map hud_hr_missing
+    survey_hairpins survey_summit survey_descent)
 SESSION_UP=0   # the config snapshot is taken, so session_end has something to restore
 RIDE_UP=0      # our ride is running, so session_end has a ride to end
 config_snapshot() { # snapshot the config the shots change, so session_end can restore it
@@ -258,19 +262,43 @@ config_snapshot() { # snapshot the config the shots change, so session_end can r
     get_hud "$STAGE/hud_saved.json"
     get_zone "$STAGE/zone_saved.json"
     config_get field_sparkline "$STAGE/profile_saved.json"
+    config_get grade_map "$STAGE/grade_map_saved.json"
     SESSION_UP=1
     set_zone scripts/fixtures/zone/barberfish.json   # house palettes unless a shot sets others
 }
-# Two kinds of ride session, each a replay from its start with the matching route loaded once the
-# ride runs. Tranquilo: the whole ride. Hero: 11 km of the 3 May ride from 95 s before the foot of
-# the Molenberg (scripts/fixtures/molenberg.fit, pushed to the K3's Download folder), with the
-# route made from the same points (molenberg.gpx). A ride started partway along a route stays a
-# free ride (K3, 2026-12-13), so the hero gets a route of its own that starts where its ride does.
+# Ride sessions, each a replay from its start with the matching route loaded once the ride runs.
+# Tranquilo: the whole ride. The others are short stretches cut by scripts/fixtures/trim_fit.py,
+# each with a route made from the same points: a ride started partway along a route stays a free
+# ride (K3, 2026-12-13), so a stretch needs a route of its own that starts where its ride does.
+# Hero: 11 km of the 3 May ride from 95 s before the foot of the Molenberg. Hairpins, summit and
+# descent: three stretches of the Tranquilo climb, so the map shows only that road, with no grey
+# lines from skimming the whole route and no reroute. Their recordings are personal ride data,
+# kept out of git: cut them locally (km ranges in shot order: 5.7-8.7, 10.2-12.8, 14.2-15.8) and
+# sync each route to the Karoo under its file name.
 TRANQUILO_FIT=FitFiles/20acea00-daca-4f4c-8173-8426237929d8.fit
-HERO_FIT=Download/molenberg.fit
-HERO_ROUTE=Molenberg   # one word: the route search finds nothing for a name with spaces
 SESSION_KIND=tranquilo
-session_kind() { if [[ $1 == hud_sparkline ]]; then echo hero; else echo tranquilo; fi; }
+SESSION_KINDS=(tranquilo hero hairpins summit descent)
+stretch_fixture() { # stretch_fixture <kind> — the local recording a short session pushes
+    case "$1" in
+        hero) echo scripts/fixtures/molenberg.fit ;;
+        *) echo "scripts/fixtures/tranquilo_$1.fit" ;;
+    esac
+}
+stretch_route() { # stretch_route <kind> — one word: the route search finds nothing for a name with spaces
+    case "$1" in
+        hero) echo Molenberg ;;
+        *) echo "tranquilo_$1" ;;
+    esac
+}
+session_kind() {
+    case "$1" in
+        hud_sparkline) echo hero ;;
+        grade_map | grade_map_width | survey_hairpins) echo hairpins ;;
+        palettes | survey_summit) echo summit ;;
+        survey_descent) echo descent ;;
+        *) echo tranquilo ;;
+    esac
+}
 session_start() {
     (( RIDE_UP )) && return 0
     if ride_running; then
@@ -282,22 +310,22 @@ session_start() {
     A shell am force-stop io.hammerhead.rideapp >/dev/null 2>&1
     A shell input keyevent KEYCODE_HOME; settle 5
     replay_cmd PAUSE >/dev/null
-    if [[ $SESSION_KIND == hero ]]; then
-        A push scripts/fixtures/molenberg.fit "/sdcard/$HERO_FIT" >/dev/null
-        replay_cmd LOAD --es file "$HERO_FIT" >/dev/null
-    else
-        replay_cmd LOAD --es file "$TRANQUILO_FIT" >/dev/null
-    fi
-    settle 2
-    if [[ $SESSION_KIND == hero ]]; then
-        # The shot comes 95 s into this replay: play only once the ride follows the route.
-        ride_start; RIDE_UP=1
-        ride_load_route "$HERO_ROUTE"
-        replay_cmd PLAY >/dev/null
-    else
+    if [[ $SESSION_KIND == tranquilo ]]; then
+        replay_cmd LOAD --es file "$TRANQUILO_FIT" >/dev/null; settle 2
         replay_cmd PLAY >/dev/null; settle 2
         ride_start; RIDE_UP=1
         ride_load_route Tranquilo
+    else
+        local fixture remote
+        fixture=$(stretch_fixture "$SESSION_KIND")
+        [[ -f $fixture ]] || { echo "  ! $fixture missing: cut it with trim_fit.py" >&2; return 1; }
+        remote="Download/$(basename "$fixture")"
+        A push "$fixture" "/sdcard/$remote" >/dev/null
+        replay_cmd LOAD --es file "$remote" >/dev/null; settle 2
+        # A stretch's shots come early in its replay: play only once the ride follows the route.
+        ride_start; RIDE_UP=1
+        ride_load_route "$(stretch_route "$SESSION_KIND")"
+        replay_cmd PLAY >/dev/null
     fi
     check_sensors
 }
@@ -309,6 +337,7 @@ session_end() { # restore the config first: it is the part a half-finished run m
     [[ -f "$STAGE/zone_saved.json" ]] && set_zone "$STAGE/zone_saved.json"
     [[ -f "$STAGE/time_saved.json" ]] && config_set time "$STAGE/time_saved.json"
     [[ -f "$STAGE/profile_saved.json" ]] && set_profile "$STAGE/profile_saved.json"
+    [[ -f "$STAGE/grade_map_saved.json" ]] && config_set grade_map "$STAGE/grade_map_saved.json"
     (( RIDE_UP )) || return 0
     RIDE_UP=0
     ride_front
@@ -406,29 +435,55 @@ shot_hud_sparkline() { # page 1: map + 3-col HUD + elevation profile strip (READ
     place_hero; cap_as hud_sparkline
 }
 HERO_AT_S=95   # the replay second shot (molenberg.fit): just past the crossing at the foot of the Molenberg
-place_hero() { # the map page once the replay reaches HERO_AT_S; no seek, which would lose the route
+place_hero() { place_at "$HERO_AT_S"; }
+place_at() { # place_at <s> — the map page once the replay reaches <s>; no seek, which would lose the route
     goto_map_page
     local t
-    for (( t=0; t<180; t++ )); do (( $(replay_elapsed) >= HERO_AT_S )) && return 0; settle 1; done
-    echo "  ! replay never reached ${HERO_AT_S}s" >&2; return 1
+    if (( $(replay_elapsed) > $1 + 5 )); then
+        echo "  ! replay already past ${1}s: run this shot before the later ones" >&2; return 1
+    fi
+    for (( t=0; t<900; t++ )); do (( $(replay_elapsed) >= $1 )) && return 0; settle 1; done
+    echo "  ! replay never reached ${1}s" >&2; return 1
 }
+survey() { # survey <kind> — the map page every 20 s through a stretch, for picking a shot's second
+    local dir="screencaps/survey" s=0 end
+    mkdir -p "$dir"
+    end=$(( $(stretch_seconds "$1") ))
+    s=$(( ($(replay_elapsed) / 20 + 1) * 20 ))   # the first mark still ahead once the ride is up
+    goto_map_page
+    while (( s <= end )); do
+        # A gap in the recording (a stop) makes the replay jump: skip the marks it jumped over.
+        while (( $(replay_elapsed) > s + 5 && s <= end )); do s=$(( s + 20 )); done
+        place_at "$s" || return 1
+        cap "survey"; magick "$STAGE/survey.png" -quality 85 "$dir/${1}_${MODE}_$(printf %03d "$s").jpg"
+        s=$(( s + 20 ))
+    done
+    echo "  -> $dir/${1}_${MODE}_*.jpg"
+}
+stretch_seconds() { case "$1" in hairpins) echo 754 ;; summit) echo 663 ;; descent) echo 198 ;; esac; }
+shot_survey_hairpins() { session_start; survey hairpins; }
+shot_survey_summit() { session_start; survey summit; }
+shot_survey_descent() { session_start; survey descent; }
 
+PALETTES_AT_S=400   # summit replay second (survey_summit, K3, 2026-12-14): the last ramp in orange
+                    # and red, the descent past the top beyond it, where Turbo colours and Garmin does not
 shot_palettes() { # page 1: the hud_sparkline layout under two non-house palette pairs
-    echo "palettes: hud_sparkline layout on the switchbacks, Turbo + Wahoo (Text), Garmin + Intervals.icu (Fill)"
+    echo "palettes: hud_sparkline layout below the summit, Turbo + Wahoo (Text), Garmin + Intervals.icu (Fill)"
     session_start
-    local pair hud zone name
+    local pair hud zone at="$PALETTES_AT_S"
     for pair in "hud_sparkline turbo_wahoo" "hud_sparkline_fill garmin_intervals"; do
         read -r hud zone <<<"$pair"
-        name="palette_$zone"
+        # Set while playing, then hold: a config change restarts the fields, and a paused replay
+        # would leave them reading No data. The second pair stands a few seconds of road later.
         set_hud "scripts/fixtures/hud/$hud.json"
         set_zone "scripts/fixtures/zone/$zone.json"
-        place_switchbacks; cap_as "$name"
+        if (( at )); then place_at "$at" || return 1; fi
+        settle 3; replay_cmd PAUSE >/dev/null; settle 2
+        cap_as "palette_$zone"
+        replay_cmd PLAY >/dev/null
+        at=0   # the second pair shoots as soon as its configs are in
     done
     set_zone scripts/fixtures/zone/barberfish.json
-}
-place_switchbacks() { # switchbacks on the climb, so the band fills the map ahead
-    replay_seek 0.20; settle 20
-    goto_map_page; settle_drawer
 }
 
 shot_add_field_picker() { # editor: the Karoo's field picker with the Barberfish fields listed
@@ -465,20 +520,45 @@ place_page() { # place_page <n> — the hero's spot on the big climb, where powe
     goto_page "$1"; settle_drawer
 }
 
-shot_grade_map() { # page 1: the same map view with the grade map on, then off (grade map page hero pair)
-    echo "grade_map: map page, grade map on then off"
+# Hairpins replay seconds, picked from survey_hairpins (K3, 2026-12-13). The width trio comes first:
+# a session runs its shots in order, and the replay cannot go back.
+GRADE_MAP_WIDTH_AT_S=160   # hairpins just ahead, green into orange into red, a chevron on every leg
+GRADE_MAP_AT_S=440         # a red zigzag of hairpins straight ahead, clear of the POI banner at 480 s
+shot_grade_map_width() { # page 1: one moment at Narrow, Medium and Wide (grade map settings)
+    echo "grade_map_width: map page on the hairpins, the band at each width"
     session_start
     set_hud scripts/fixtures/hud/hud_sparkline.json
+    place_at "$GRADE_MAP_WIDTH_AT_S" || return 1
+    local width
+    for width in NARROW MEDIUM WIDE; do
+        # A config change restarts the fields, and a paused replay sends nothing to refill them:
+        # the HUD would read No data. Change the width while playing, then hold, so the three
+        # shots stand about 3 s of road apart.
+        set_grade_map_width "$width"; settle 3
+        replay_cmd PAUSE >/dev/null; settle 2
+        cap_as "grade_map_$(tr '[:upper:]' '[:lower:]' <<<"$width")"
+        replay_cmd PLAY >/dev/null
+    done
+    config_set grade_map "$STAGE/grade_map_saved.json"
+}
+set_grade_map_width() { # set_grade_map_width NARROW|MEDIUM|WIDE — the rider's own map config at that width
+    python3 -I -c 'import json, sys; c = json.load(open(sys.argv[1])); c["width"] = sys.argv[2]; json.dump(c, open(sys.argv[3], "w"))' \
+        "$STAGE/grade_map_saved.json" "$1" "$STAGE/grade_map_width.json"
+    config_set grade_map "$STAGE/grade_map_width.json"
+}
+shot_grade_map() { # page 1: the same map view with the grade map on, then off (grade map page hero pair)
+    echo "grade_map: map page on the hairpins, grade map on then off"
+    session_start
+    set_hud scripts/fixtures/hud/hud_sparkline.json
+    place_at "$GRADE_MAP_AT_S" || return 1
+    replay_cmd PAUSE >/dev/null; settle 2   # hold the moment: on and off show the same road
     # Assumes the map's extension effects are on at entry (the puzzle toggle is a flip, its state
     # cannot be read).
-    place_grade_map; cap_as grade_map_on
+    cap_as grade_map_on
     map_extensions_toggle; settle 3
-    place_grade_map; cap_as grade_map_off
+    cap_as grade_map_off
     map_extensions_toggle; settle 3    # leave the map as found
-}
-place_grade_map() { # around the 10 km mark, where the route climbs
-    replay_seek 0.246; settle 20
-    goto_page 1; settle_drawer
+    replay_cmd PLAY >/dev/null
 }
 
 # The replay's HR sensor, stepped through its tap cycle (streaming, searching, missing) on the
@@ -531,7 +611,8 @@ shot_hud_hr_missing() { # page 1: the hero's HUD while the Karoo searches for HR
 }
 
 # ============================= main ==========================================
-ALL=(design_karoo add_field_picker app_config hud_sparkline palettes karoo_vs_barberfish grade_map hud_hr_missing)
+ALL=(design_karoo add_field_picker app_config hud_sparkline palettes karoo_vs_barberfish grade_map_width grade_map
+    hud_hr_missing)
 targets=("$@"); [[ ${#targets[@]} -eq 0 ]] && targets=("${ALL[@]}")
 
 require_device || { echo "no device" >&2; exit 1; }
@@ -545,9 +626,9 @@ run_shot() {
 for s in "${targets[@]}"; do needs_session "$s" || run_shot "$s"; done
 if needs_session "${targets[@]}"; then
     save_theme
-    for MODE in night day; do
+    for MODE in ${MODES:-night day}; do
         set_theme $MODE
-        for SESSION_KIND in tranquilo hero; do
+        for SESSION_KIND in "${SESSION_KINDS[@]}"; do
             todo=()
             for s in "${targets[@]}"; do
                 needs_session "$s" && [[ $(session_kind "$s") == "$SESSION_KIND" ]] && todo+=("$s")
