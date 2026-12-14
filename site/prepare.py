@@ -52,10 +52,11 @@ PICTURE = re.compile(
     r'<img src="([^"]+)"([^>]*)></picture>'
 )
 MODE = re.compile(r'class="(bf-day|bf-night)"')
-# Text that names the theme beside a day/night pair. GitHub can switch only images, so the docs
-# name the light theme, the one its default shot shows; the site names the theme on screen.
-LIGHT_MODE = "Light mode"
-LIGHT_MODE_TEXT = re.compile(rf"(?<=>){LIGHT_MODE}(?=[^<]*<)")
+# Text that names the theme of a pair's shot. GitHub can switch only images, so the docs name the
+# theme of the shot it shows by default, the <img> one; the site names the shot on screen.
+OTHER_MODE = {"Light mode": "Dark mode", "Dark mode": "Light mode"}
+MODE_TEXT = re.compile(r"(?<=>)(Light mode|Dark mode)(?=[^<]*<)")
+MODE_ALT = re.compile(r'alt="(Light mode|Dark mode)')
 SECTION = re.compile(r"^(?=## )", re.M)
 VERSION = re.compile(r"^## (\d+(?:\.\d+)*)")
 # A list straight after a line of text: GitHub renders it, Python-Markdown wants a blank line.
@@ -67,8 +68,11 @@ LIST_AFTER_TEXT = re.compile(
 def adapt(markdown: str) -> str:
     """GitHub-flavoured Markdown, adapted for Zensical."""
     markdown = SCREENSHOT.sub(clip, PICTURE.sub(picture, markdown))
-    markdown = LIGHT_MODE_TEXT.sub(
-        f'<span class="bf-day">{LIGHT_MODE}</span><span class="bf-night">Dark mode</span>',
+    markdown = MODE_TEXT.sub(
+        lambda m: (
+            f'<span class="bf-day">{m[1]}</span>'
+            f'<span class="bf-night">{OTHER_MODE[m[1]]}</span>'
+        ),
         markdown,
     )
     markdown = SETTINGS.sub(settings_list, TABLE.sub(table_to_grid, markdown))
@@ -77,9 +81,11 @@ def adapt(markdown: str) -> str:
 
 def picture(match: re.Match) -> str:
     """A day/night pair as both shots, each tagged with its mode, so the site shows the one that
-    matches its own scheme, the header toggle included, and not only the system's."""
+    matches its own scheme, the header toggle included, and not only the system's. As on GitHub,
+    the <img> shot is the light scheme's: a pair written the other way round shows the opposite
+    theme's shot."""
     night, day, rest = match.groups()
-    night_rest = rest.replace(f'alt="{LIGHT_MODE}', 'alt="Dark mode')
+    night_rest = MODE_ALT.sub(lambda m: f'alt="{OTHER_MODE[m[1]]}', rest)
     return f'<img src="{day}" class="bf-day"{rest}><img src="{night}" class="bf-night"{night_rest}>'
 
 

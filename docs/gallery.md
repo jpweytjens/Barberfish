@@ -66,15 +66,15 @@ The grade palette and the power and HR palettes are picked separately, and each 
 
 ## Themes and the native comparison
 
-Light and dark mode are both supported, with [each palette tuned per theme](color-palettes.md).
+Light and dark mode are both supported, with [each palette tuned per theme](color-palettes.md). The first shot shows the theme you are not using.
 
 <table>
   <tr>
-    <td align="center">Light mode with the HUD and route fields</td>
+    <td align="center">Dark mode with the HUD and route fields</td>
     <td align="center">Karoo native fields beside their Barberfish counterparts</td>
   </tr>
   <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/route_fields_night.jpg"><img src="screenshots/route_fields_day.jpg" alt="Light mode data page with the HUD, Overview, Ride Remaining, HR Zone and Grade"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/route_fields_day.jpg"><img src="screenshots/route_fields_night.jpg" alt="Dark mode data page with the HUD, Overview, Ride Remaining, HR Zone and Grade"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/karoo_vs_barberfish_night.jpg"><img src="screenshots/karoo_vs_barberfish_day.jpg" alt="Karoo native fields next to Barberfish equivalents on a 5-row data page"></picture></td>
   </tr>
 </table>
