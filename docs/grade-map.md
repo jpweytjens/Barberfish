@@ -33,6 +33,19 @@ The map shares its palette, Emphasis and [Simplification](algorithms.md#simplifi
 
 The Karoo's route line carries its own chevrons, and the band can only go over them, never under ([drawing on the map](map-drawing.md)). So the band either covers them and draws its own chevrons, or matches the line and lets the Karoo's chevrons show either side. Width picks which, and Chevron spacing places the band's own:
 
+<table>
+  <tr>
+    <td align="center">Narrow</td>
+    <td align="center">Medium</td>
+    <td align="center">Wide</td>
+  </tr>
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_narrow_night.jpg"><img src="screenshots/grade_map_narrow_day.jpg" alt="Hairpins on the Tranquilo climb with the band as thin as the route line, the Karoo's small yellow chevrons along it"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_medium_night.jpg"><img src="screenshots/grade_map_medium_day.jpg" alt="The same hairpins with a wider band and its own yellow chevrons"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_wide_night.jpg"><img src="screenshots/grade_map_wide_day.jpg" alt="The same hairpins with the widest band, its chevrons covering the map's own arrows"></picture></td>
+  </tr>
+</table>
+
 | Setting | Effect |
 | --- | --- |
 | Width | Narrow matches the route line and keeps the Karoo's chevrons. Medium covers most of them and draws its own, Wide covers them fully. Zoomed far out, Medium and Wide draw as Narrow. |
