@@ -10,8 +10,10 @@ import com.jpweytjens.barberfish.extension.saveHRZoneFieldConfig
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
+import fi.nikosavola.karooext.testing.robolectric.RobolectricPump
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,9 +28,12 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * A zone field's colour and display mode are decided at render time, so two configs over the same
  * reading draw different pixels. Pixels are compared, so the renderer needs native graphics.
+ *
+ * The SDK drops a frame within 900 ms of the last, read from System.currentTimeMillis, so its clock
+ * is virtualized and advanced where a test expects a second frame.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ZoneColorRenderingTest {
     @get:Rule val karoo = FakeKarooRule()
@@ -42,6 +47,7 @@ class ZoneColorRenderingTest {
         karoo.system.setDataPoint(
             DataPoint(DataType.Type.HR_ZONE, mapOf(DataType.Field.HR_ZONE to 3.0))
         )
+        RobolectricPump.advanceBy(1.seconds)
         host = karoo.host<BarberfishExtension>()
     }
 
