@@ -15,7 +15,6 @@ enum class LogComponent(val key: String) {
     GRADE("grade"),
     GRADEMAP("grademap"),
     KAROO("karoo"),
-    RIDE("ride"),
     ROUTE("route");
 
     companion object {
