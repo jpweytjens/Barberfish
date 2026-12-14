@@ -1,0 +1,9 @@
+{#- The credit line on the left; About on the right, where the footer keeps its links. -#}
+<div class="md-copyright">
+  {% if config.copyright %}
+    <div class="md-copyright__highlight">
+      {{ config.copyright }}
+    </div>
+  {% endif %}
+</div>
+<a class="bf-footer-about" href="{{ 'about/' | url }}">About</a>

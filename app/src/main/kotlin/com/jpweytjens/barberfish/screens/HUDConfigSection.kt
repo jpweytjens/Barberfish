@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
@@ -294,6 +295,9 @@ internal fun profileTag(
         )
         .joinToString(" · ")
 
+/** Half the tag's 14 sp line, by which it hangs below the field's bottom border. */
+private val PROFILE_TAG_HALF_HEIGHT = 7.dp
+
 /** The Shared entry's tag. Only Shared carries a count, so it stays distinct from any profile. */
 internal fun sharedTag(count: Int): String = if (count == 1) "1 profile" else "$count profiles"
 
@@ -315,24 +319,37 @@ internal fun HUDProfilePicker(
     fun nameOf(id: String) = discovered[id] ?: id.take(ORPHAN_ID_CHARS)
     val sharedLabel = sharedTag(sharedProfileCount(discovered, overrides))
     var expanded by remember { mutableStateOf(false) }
+    val tag = selectedId?.let { profileTag(it, overrides, activeId) } ?: sharedLabel
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = selectedId?.let(::nameOf) ?: "Shared",
-            onValueChange = {},
-            readOnly = true,
-            label = { Text("Profile") },
-            singleLine = true,
-            // The tag sits under the field, not beside the name, so a long name keeps its width.
-            supportingText =
-                (selectedId?.let { profileTag(it, overrides, activeId) } ?: sharedLabel)
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { tag -> { Text(tag, fontSize = 12.sp, color = Grey500) } },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier =
-                Modifier.testTag("bf:hud:profile-picker")
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-        )
+        // The tag sits in the bottom border, across from the label in the top one, not beside the
+        // name, so a long name keeps its width. The bottom padding leaves room for its lower half.
+        Box(Modifier.fillMaxWidth().padding(bottom = PROFILE_TAG_HALF_HEIGHT)) {
+            OutlinedTextField(
+                value = selectedId?.let(::nameOf) ?: "Shared",
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Profile") },
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+                modifier =
+                    Modifier.testTag("bf:hud:profile-picker")
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                        .fillMaxWidth(),
+            )
+            if (tag.isNotEmpty()) {
+                Text(
+                    tag,
+                    fontSize = 12.sp,
+                    lineHeight = 14.sp,
+                    color = Grey500,
+                    modifier =
+                        Modifier.align(Alignment.BottomEnd)
+                            .offset(x = (-12).dp, y = PROFILE_TAG_HALF_HEIGHT)
+                            .background(Color.White)
+                            .padding(horizontal = 4.dp),
+                )
+            }
+        }
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ProfileMenuItem("Shared", sharedLabel) {
                 onSelect(null)

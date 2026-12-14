@@ -22,6 +22,7 @@ Profile:
 Zone colors:
 - Up to nine power and HR zones are colored, the most a Karoo profile holds. HSLuv's five HR zones shift a little. Thanks to bartTC for the report and the fix.
 - New Wahoo palette from the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you chose it
+- Barberfish's orange is a little lighter, for even steps from yellow to red
 
 Grade map:
 - Follows the road through bends and hairpins with Offline maps on, in the new Karoo files section. Android asks for access to photos and media, where the Karoo keeps its maps

@@ -51,3 +51,9 @@ docs/superpowers/
 scripts/output/
 # Brainstorming visual-companion mockups (local only)
 .superpowers/
+
+# Ride stretches cut by scripts/fixtures/trim_fit.py: personal ride data, kept on the device only
+scripts/fixtures/tranquilo_*.fit
+scripts/fixtures/tranquilo_*.gpx
+scripts/fixtures/molenberg.fit
+scripts/fixtures/molenberg.gpx
