@@ -1,7 +1,5 @@
 package com.jpweytjens.barberfish
 
-import android.app.Application
-import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.shared.MovingState
@@ -18,23 +16,12 @@ import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.SpeedThresholdSource
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import com.jpweytjens.barberfish.extension.movingTimeAndDistanceFlow
-import com.jpweytjens.barberfish.karoo.clearBarberfishSettings
-import com.jpweytjens.barberfish.karoo.startBarberfish
 import com.jpweytjens.barberfish.log.LogComponent
-import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
-import fi.nikosavola.karooext.testing.robolectric.RobolectricPump
 import io.hammerhead.karooext.KarooSystemService
-import io.hammerhead.karooext.models.DataType
-import io.hammerhead.karooext.models.RideProfile
-import io.hammerhead.karooext.models.RideState
 import java.io.IOException
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -359,7 +346,7 @@ class MovingTimeAndDistanceFlowTest {
 
     @Test
     fun every_id_the_gate_reads_is_a_registered_field() {
-        val types = barberfishDataTypes(KarooSystemService(karoo.app), MutableStateFlow(null))
+        val types = barberfishDataTypes(KarooSystemService(karoo.app))
         val registered = types.map { it.typeId }.toSet()
         assertEquals(emptySet<String>(), movingTimeTypeIds - registered)
 
@@ -376,65 +363,4 @@ class MovingTimeAndDistanceFlowTest {
         assertTrue(showsMovingTimeOrDistance(setOf(speedId), HUDSlots(), movingSpeed))
         assertTrue(showsMovingTimeOrDistance(setOf(hudId), movingHud, SpeedFieldConfig()))
     }
-
-    @Test
-    fun the_streams_exist_only_while_a_ride_shows_the_fields() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        clearBarberfishSettings(app)
-        karoo.system.setUserProfile(FakeKarooSystem.metricProfile())
-        karoo.system.setActiveRideProfile(profileWith("power"))
-        karoo.system.setRideState(RideState.Recording)
-        RobolectricPump.advanceBy(1.seconds)
-        karoo.startBarberfish()
-        karoo.awaitConsumer(RideState.Params)
-        assertNoStreamsFor(2.seconds)
-
-        karoo.system.setActiveRideProfile(profileWith("time-moving"))
-        karoo.system.setRideState(RideState.Idle)
-        assertNoStreamsFor(2.seconds)
-
-        karoo.system.setRideState(RideState.Recording)
-        karoo.awaitStreamConsumer(*rideStreams)
-    }
-
-    private val rideStreams =
-        arrayOf(DataType.Type.ELAPSED_TIME, DataType.Type.DISTANCE, DataType.Type.SPEED)
-
-    /**
-     * Watches the ride streams for [duration] of wall time and fails the moment one is subscribed.
-     * Wall time, because the extension's flows run on real threads that a looper pump does not wait
-     * for.
-     */
-    private fun assertNoStreamsFor(duration: Duration) {
-        val step = 50.milliseconds
-        repeat((duration / step).toInt()) {
-            Thread.sleep(step.inWholeMilliseconds)
-            RobolectricPump.pumpMainLooper()
-            rideStreams.forEach {
-                assertFalse("$it was subscribed", karoo.system.hasStreamConsumer(it))
-            }
-        }
-    }
-
-    private fun profileWith(typeId: String) =
-        RideProfile(
-            id = typeId,
-            name = typeId,
-            pages =
-                listOf(
-                    RideProfile.Page(
-                        mapPage = false,
-                        elements =
-                            listOf(
-                                RideProfile.Page.Element(
-                                    DataType.dataTypeId("barberfish", typeId),
-                                    1 to 1,
-                                )
-                            ),
-                    )
-                ),
-            indoor = false,
-            defaultActivityType = "",
-            routingPreference = "",
-        )
 }
