@@ -1,12 +1,14 @@
 package com.jpweytjens.barberfish.datatype.shared
 
 import com.jpweytjens.barberfish.extension.HUDSlotField
+import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.models.RideState
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 /**
  * Remembers which HUD slot fields showed "No sensor" this ride, so their columns stay dropped.
@@ -27,7 +29,13 @@ class SensorRatchet {
     fun apply(field: HUDSlotField, state: FieldState): FieldState =
         when (state.kind()) {
             FieldStateKind.NO_SENSOR -> state.also { missing.add(field) }
-            FieldStateKind.SEARCHING -> if (field in missing) state.copy(noSensor = true) else state
+            FieldStateKind.SEARCHING ->
+                if (field in missing) {
+                    Timber.tag(LogComponent.FIELD.key).i("ratchet field=$field held")
+                    state.copy(noSensor = true)
+                } else {
+                    state
+                }
             else -> state.also { missing.remove(field) }
         }
 
