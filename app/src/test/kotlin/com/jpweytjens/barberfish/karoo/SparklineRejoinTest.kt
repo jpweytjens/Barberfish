@@ -74,7 +74,7 @@ import org.robolectric.shadows.ShadowBuild
  * with what the renderer draws for the expected view.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SparklineRejoinTest {
     @get:Rule val karoo = FakeKarooRule()

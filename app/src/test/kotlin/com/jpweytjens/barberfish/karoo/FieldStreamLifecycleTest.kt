@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * app stops it, so the fake's live consumer count is the observable.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 class FieldStreamLifecycleTest {
     @get:Rule val karoo = FakeKarooRule()
 

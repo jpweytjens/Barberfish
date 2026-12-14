@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
  * virtualized and advanced between updates.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 class LiveFieldStatesTest {
     @get:Rule val karoo = FakeKarooRule()
 

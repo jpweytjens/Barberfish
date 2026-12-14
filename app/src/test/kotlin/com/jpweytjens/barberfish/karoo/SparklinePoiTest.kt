@@ -40,7 +40,7 @@ import timber.log.Timber
  * virtualized and advanced before each change.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SparklinePoiTest {
     @get:Rule val karoo = FakeKarooRule()

@@ -35,7 +35,7 @@ import org.robolectric.annotation.Config
  * while a route or destination gives it an elevation profile to draw.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 class HudFieldTest {
     @get:Rule val karoo = FakeKarooRule()
 

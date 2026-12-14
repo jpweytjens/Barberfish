@@ -37,7 +37,7 @@ import timber.log.Timber
 
 /** Each field's size in the log: the cell it started in, and the value size it draws at. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ViewGeometryLogTest {
     @get:Rule val karoo = FakeKarooRule()

@@ -34,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
  * is virtualized and advanced where a test expects a second frame.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ViewFieldsTest {
     @get:Rule val karoo = FakeKarooRule()

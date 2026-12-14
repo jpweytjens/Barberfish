@@ -42,7 +42,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /** The graphical sparkline fields draw a route profile and honour their own header setting. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SparklineFieldTest {
     @get:Rule val karoo = FakeKarooRule()
