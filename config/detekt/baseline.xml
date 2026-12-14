@@ -18,7 +18,7 @@
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun HUDConfigSection</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDFieldTypeDropdown</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDSlotFieldCard</ID>
-    <ID>CyclomaticComplexMethod:HUDField.kt:HUDField$@OptIn(FlowPreview::class) override fun startView</ID>
+    <ID>CyclomaticComplexMethod:HUDField.kt:HUDField$@OptIn(FlowPreview::class) override fun views: Flow&lt;RemoteViews&gt;</ID>
     <ID>CyclomaticComplexMethod:HUDField.kt:HUDField$private fun slotFlow: Flow&lt;FieldState&gt;</ID>
     <ID>CyclomaticComplexMethod:HUDField.kt:HUDField.Companion$fun previewStates: List&lt;HUDState&gt;</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:MainActivity$@OptIn(ExperimentalComposeUiApi::class) @Composable private fun ConfigScreen</ID>
@@ -45,7 +45,7 @@
     <ID>LongMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun HUDConfigSection</ID>
     <ID>LongMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDFieldTypeDropdown</ID>
     <ID>LongMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDSlotFieldCard</ID>
-    <ID>LongMethod:HUDField.kt:HUDField$@OptIn(FlowPreview::class) override fun startView</ID>
+    <ID>LongMethod:HUDField.kt:HUDField$@OptIn(FlowPreview::class) override fun views: Flow&lt;RemoteViews&gt;</ID>
     <ID>LongMethod:HUDField.kt:HUDField$private fun slotFlow: Flow&lt;FieldState&gt;</ID>
     <ID>LongMethod:HUDField.kt:HUDField.Companion$fun slot: List&lt;FieldState&gt;</ID>
     <ID>LongMethod:MainActivity.kt:@Composable internal fun &lt;T&gt; SmoothingSlider</ID>

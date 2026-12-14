@@ -42,7 +42,7 @@ import org.robolectric.annotation.GraphicsMode
  * only the colour can differ.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HudSlotColourTest {
     @get:Rule val karoo = FakeKarooRule()

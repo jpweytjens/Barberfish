@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
+import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -85,5 +86,33 @@ class ThrottleLatestTest {
         val gaps = out.zipWithNext { a, b -> b.first - a.first }
         assertTrue("$gaps", gaps.all { it >= VIEW_UPDATE_INTERVAL_MS })
         assertEquals("19", out.last().second)
+    }
+
+    /** As [sent], behind a placeholder: null stands for the placeholder. */
+    private suspend fun TestScope.sentAfterPlaceholder(
+        inputs: Flow<String>
+    ): List<Pair<Long, String?>> =
+        inputs
+            .withPlaceholder(VIEW_UPDATE_INTERVAL_MS) { currentTime }
+            .map { currentTime to it }
+            .toList()
+
+    @Test
+    fun the_placeholder_goes_out_at_once_and_the_first_state_a_second_later() = runTest {
+        // A numeric field whose first state is ready 10 ms after the view starts: sending it then
+        // would come too soon after the placeholder, and the SDK would drop it.
+        assertEquals(
+            listOf(0L to null, 1000L to "6.5"),
+            sentAfterPlaceholder(timed(10L to "6.5")),
+        )
+    }
+
+    @Test
+    fun a_first_state_later_than_a_second_goes_out_when_it_comes() = runTest {
+        // The HUD: its first state takes about 2.3 s.
+        assertEquals(
+            listOf(0L to null, 2300L to "6.5"),
+            sentAfterPlaceholder(timed(2300L to "6.5")),
+        )
     }
 }
