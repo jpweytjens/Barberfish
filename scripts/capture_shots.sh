@@ -437,7 +437,32 @@ shot_hud_sparkline() { # page 1: map + 3-col HUD + elevation profile strip (READ
     echo "hud_sparkline: map page, HUD 3-col Speed/HR/Power, sparkline on"
     session_start
     set_hud scripts/fixtures/hud/hud_sparkline.json
-    place_hero; cap_as hud_sparkline
+    if [[ -n ${MATCH_TO:-} && $MATCH_TO != "$MODE" ]]; then
+        place_at $(( HERO_AT_S - 3 )) || return 1
+        cap_matching hud_sparkline "$OUTDIR/hud_sparkline_$MATCH_TO.jpg"
+    else
+        place_hero; cap_as hud_sparkline
+    fi
+}
+# MATCH_TO=<day|night>: retake a map shot to show the same second of road as that theme's shot
+# already in OUTDIR, so the pair does not flicker when the site switches theme. The map draws the
+# same in both themes, so the map area can be compared pixel for pixel; the numbers come from the
+# same second of the recording once the map agrees. The ride clock may still differ by a second:
+# it counts from the ride's start, and the replay starts a few variable seconds after it.
+cap_matching() { # cap_matching <name> <reference jpg> — burst of frames, keep the closest map
+    local i d best="" best_d=9 map=480x500+0+290
+    magick "$2" -crop "$map" +repage "$STAGE/match_ref.png"
+    for (( i=0; i<8; i++ )); do
+        cap "burst_$i"
+        magick "$STAGE/burst_$i.png" -crop "$map" +repage "$STAGE/match_now.png"
+        d=$(magick compare -metric RMSE "$STAGE/match_now.png" "$STAGE/match_ref.png" null: 2>&1 \
+            | sed 's/.*(\(.*\))/\1/' || true)
+        echo "  ... frame $i at $(replay_elapsed)s: map RMSE $d"
+        if awk -v d="$d" -v b="$best_d" 'BEGIN{exit !(d < b)}'; then best_d=$d; best=$i; fi
+        settle 1
+    done
+    magick "$STAGE/burst_$best.png" -quality 92 "$OUTDIR/${1}_$MODE.jpg"
+    echo "  -> $OUTDIR/${1}_$MODE.jpg (frame $best, map RMSE $best_d)"
 }
 HERO_AT_S=95   # the replay second shot (molenberg.fit): just past the crossing at the foot of the Molenberg
 place_hero() { place_at "$HERO_AT_S"; }
