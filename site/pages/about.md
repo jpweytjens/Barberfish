@@ -6,12 +6,12 @@ Barberfish the extension aims for the same deal with your Karoo. The Karoo does 
 
 ## Credits
 
-Barberfish is built on [karoo-ext](https://github.com/hammerheadnav/karoo-ext), Hammerhead's public SDK for Karoo extensions. The grade map follows the road with [Valhalla](https://github.com/valhalla/valhalla) and [valhalla-mobile](https://github.com/Rallista/valhalla-mobile), over road data from OpenStreetMap.
+Barberfish is built on [karoo-ext](https://github.com/hammerheadnav/karoo-ext), Hammerhead's public SDK for Karoo extensions, and started from their [karoo-ext-template](https://github.com/hammerheadnav/karoo-ext-template). The grade map follows the road with [Valhalla](https://github.com/valhalla/valhalla) and [valhalla-mobile](https://github.com/Rallista/valhalla-mobile), over road data from OpenStreetMap.
 
 Barberfish matches the Karoo's look with Hammerhead's [Visual Data Field System](https://www.figma.com/design/Adr23SlulPNE2RBu1VI28C/%3CH%3E-Visual-Data-Field-System?node-id=1-64&p=f) design guide, and its elevation profile is an [Edward Tufte](https://www.edwardtufte.com/) sparkline. [awesome-karoo](https://github.com/timklge/awesome-karoo) lists the other Karoo extensions worth a look. Thanks to the riders on [Reddit](https://www.reddit.com/r/Karoo/) and the [Hammerhead forums](https://support.hammerhead.io/hc/en-us/community/topics) for their feedback and ideas.
 
 ## License
 
-Barberfish is an independent open-source project, released under the [Apache License 2.0](https://github.com/jpweytjens/barberfish/blob/master/LICENSE), as is karoo-ext. Valhalla and valhalla-mobile are packaged with the app under the MIT License; their notices are in [THIRD_PARTY_NOTICES.txt](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/assets/THIRD_PARTY_NOTICES.txt). Map data in the screenshots and the road data the grade map follows © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Barberfish is an independent open-source project, released under the [Apache License 2.0](https://github.com/jpweytjens/barberfish/blob/master/LICENSE), as is karoo-ext. Valhalla, valhalla-mobile and QR Code generator are packaged with the app under the MIT License, and NanoHTTPD under the BSD 3-Clause License; their notices are in [THIRD_PARTY_NOTICES.txt](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/assets/THIRD_PARTY_NOTICES.txt). Map data in the screenshots and the road data the grade map follows © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 [Hammerhead](https://www.hammerhead.io) and Karoo are trademarks of [SRAM, LLC](https://www.sram.com). Barberfish is not made, endorsed or supported by Hammerhead or SRAM. The device around the screenshots is an illustration of a Karoo drawn for this site, not Hammerhead artwork.
