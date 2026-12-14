@@ -82,10 +82,9 @@ def adapt(markdown: str) -> str:
 
 
 def picture(match: re.Match) -> str:
-    """A day/night pair as both shots, each tagged with its mode, so the site shows the one that
-    matches its own scheme, the header toggle included, and not only the system's. As on GitHub,
-    the <img> shot is the light scheme's: a pair written the other way round shows the opposite
-    theme's shot."""
+    """A day/night pair as both shots, each tagged with its mode; the stylesheet picks which one
+    each scheme shows, the header toggle included, and not only the system's. The <img> shot is
+    the day one, as GitHub reads it: a pair written the other way round swaps the two."""
     night, day, rest = match.groups()
     night_rest = MODE_ALT.sub(lambda m: f'alt="{OTHER_MODE[m[1]]}', rest)
     return f'<img src="{day}" class="bf-day"{rest}><img src="{night}" class="bf-night"{night_rest}>'
