@@ -159,7 +159,11 @@ tasks.register("generateManifest") {
             "developer" to "github.com/jpweytjens",
             "description" to "Barberfish keeps Hammerheads sharp, on your handlebars and in the ocean. Native-feeling data field enhancements for the Hammerhead Karoo.",
             "releaseNotes" to (System.getenv("RELEASE_NOTES") ?: ""),
-            "tags" to listOf("performance")
+            "tags" to listOf("performance"),
+            // The extension manager's gallery: the two hero shots of the docs, served from master.
+            "screenshotUrls" to listOf("hud_sparkline_day.jpg", "barberfish_fields_day.jpg").map {
+                "https://raw.githubusercontent.com/jpweytjens/barberfish/master/docs/screenshots/$it"
+            }
         )
 
         val gson = groovy.json.JsonBuilder(manifest).toPrettyString()
