@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype.shared
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -174,9 +173,7 @@ fun overviewBitmapFlow(
         context.streamRouteRemainingConfig(),
         sweepFlow,
     ) { followed, distState, routeConfig, sweep ->
-        val isNight =
-            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
+        val isNight = context.isNightMode()
         val encoded = followed?.elevationPolyline.orEmpty()
         if (encoded.isBlank() && !isPreview) return@combine null
 

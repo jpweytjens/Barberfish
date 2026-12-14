@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -26,6 +25,7 @@ import com.jpweytjens.barberfish.datatype.shared.headerBitmap
 import com.jpweytjens.barberfish.datatype.shared.headerHeightPx
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.headerReservedHeightPx
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.renderTwoRowValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.toColorConfig
@@ -80,9 +80,7 @@ fun barberfishFieldRemoteViews(
     val dm = context.resources.displayMetrics
     val paddingHPx = (sizeConfig.paddingH.value * dm.density).toInt()
     val displayLabel = field.label.replace("\n", " ")
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = field.color.toColorConfig(colorMode, isNightMode, field.liveIcon)
     val rv =
         makeFieldRemoteViews(
@@ -147,9 +145,7 @@ fun applySparklineHeaderChrome(
 ) {
     val dm = context.resources.displayMetrics
     val density = dm.density
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = FieldColor.Default.toColorConfig(ZoneColorMode.NONE, isNightMode)
     val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
     val cellWidthPx =
@@ -188,9 +184,7 @@ fun applySparklineNoRoute(rv: RemoteViews, noRoute: Boolean, config: ViewConfig,
     val dm = context.resources.displayMetrics
     val density = dm.density
     val sizeConfig = config.toViewSizeConfig()
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = FieldColor.StreamState.toColorConfig(ZoneColorMode.NONE, isNightMode)
     val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
     val cellWidthPx =
