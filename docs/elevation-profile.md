@@ -48,7 +48,18 @@ The strip shows a fixed window of road ahead: 2, 5, 10, or 20 km, or miles if yo
 
 A tap on the profile shows the new lookahead in a pill over it for a moment:
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_lookahead_pill_night.jpg"><img src="screenshots/profile_lookahead_pill_day.jpg" alt="Profile field with a 10 km pill over the profile"></picture>
+<table>
+  <tr>
+    <th></th>
+    <td align="center">2 km</td>
+    <td align="center">10 km</td>
+  </tr>
+  <tr>
+    <th>Lookahead pill</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_lookahead_pill_2km_night.jpg"><img src="screenshots/profile_lookahead_pill_2km_day.jpg" alt="Profile field showing the next 2 km, a 2 km pill over it"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/profile_lookahead_pill_10km_night.jpg"><img src="screenshots/profile_lookahead_pill_10km_day.jpg" alt="Profile field showing the next 10 km, a 10 km pill over it"></picture></td>
+  </tr>
+</table>
 
 [X-warp and Y-zoom](#shaping-the-profile) at their two ends, the warp on the window with the Paterberg ahead and the zoom on gentler road further on, where the bumps stay small enough for the zoom to matter:
 

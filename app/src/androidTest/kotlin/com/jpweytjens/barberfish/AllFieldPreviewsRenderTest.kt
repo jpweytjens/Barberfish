@@ -269,14 +269,16 @@ class AllFieldPreviewsRenderTest {
         )
         // Shaping renders for docs/elevation-profile.md, with POIs off. The x-warp and the pill
         // sit on the window 3 km in; the y-zoom on the gentler one 10 km in, where the climbs
-        // stay under the floors it sets. The pill shows as after a tap that set 10 km.
+        // stay under the floors it sets. The pills show as after a tap that set 2 km and 10 km.
         val shapingRenders =
             listOf(
                 "profile_warp_off" to profileRender(3_000f, false, warp = SparklineWarp.NONE),
                 "profile_warp_max" to profileRender(3_000f, false, warp = SparklineWarp.HEAVY),
                 "profile_zoom_close" to profileRender(10_000f, false, zoom = ElevationZoom.CLOSE),
                 "profile_zoom_wide" to profileRender(10_000f, false, zoom = ElevationZoom.WIDE),
-                "profile_lookahead_pill" to
+                "profile_lookahead_pill_2km" to
+                    profileRender(3_000f, false, lookaheadKm = 2, pillText = "2 km"),
+                "profile_lookahead_pill_10km" to
                     profileRender(3_000f, false, lookaheadKm = 10, pillText = "10 km"),
             )
         for ((name, render) in shapingRenders) {
