@@ -40,6 +40,9 @@ Debug log:
 - The new Report a bug section exports it to your phone over Wi-Fi and opens a bug report with your Karoo and version filled in. GitHub issues are public, and so is an attached log
 - On by default. Turning it off deletes the log
 
+Updates:
+- A notice on the Karoo tells you when a new version is out, and opens its page in the extension store
+
 Settings:
 - Climbing is now Map, and holds the Grade Map card. The Profile card moved to Data fields
 
