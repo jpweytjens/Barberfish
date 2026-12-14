@@ -22,6 +22,7 @@ Profile:
 Zone colors:
 - Up to nine power and HR zones are colored, the most a Karoo profile holds. HSLuv's five HR zones shift a little. Thanks to bartTC for the report and the fix.
 - New Wahoo palette from the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you chose it
+- Karoo, Wahoo (legacy), Zwift and Intervals.icu use their exact colors, where they were close estimates. The Karoo grade colors follow
 - Barberfish's orange is a little lighter, for even steps from yellow to red
 
 Grade map:
