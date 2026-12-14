@@ -2,7 +2,7 @@
 
 ## What Barberfish adds
 
-- A 3- or 4-column HUD [groups any fields side by side](hud.md), with zone coloring, smoothing, and formatting set per slot.
+- A 3- or 4-column HUD [groups any fields side by side](hud.md), with zone coloring, smoothing, and formatting set per slot. Each Karoo profile can have [a HUD of its own](hud.md#a-hud-per-profile), and HUD (compact) fits the same HUD in a shorter row.
 - With a route loaded, the [elevation profile](elevation-profile.md) shows the terrain ahead or, in Climbs mode, [frames each climb foot to summit](gallery.md#climbs-mode).
 - [Overview](elevation-profile.md#the-overview-field) draws the whole route with a dot for where you are, and Ride Remaining stacks the distance and climbing left.
 - The grade map [colors the route on the map page by grade](grade-map.md), with direction chevrons on top.
