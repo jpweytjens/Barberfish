@@ -99,18 +99,17 @@ internal fun ViewRecorder.awaitRendered(
 
 /**
  * Starts the extension and waits for the consumers it holds for its whole life: one ride profile
- * consumer for profile discovery, three ride state and two ride profile consumers for the moving
- * time and distance tracking, and one of each for the debug log's Karoo context. Discovery and the
- * Karoo context register after connecting and the tracking after loading its stored state, in any
- * order, so a consumer count taken before all eight land would never come back down.
+ * consumer for profile discovery, and one of each for the debug log's Karoo context. Both register
+ * after connecting, in either order, so a consumer count taken before all three land would never
+ * come back down.
  */
 internal fun FakeKarooRule.startBarberfish(): FakeKarooHost {
     val host = host<BarberfishExtension>()
     awaitValue {
         val params = system.consumerParams
         true.takeIf {
-            params.count { it is RideState.Params } == 4 &&
-                params.count { it is ActiveRideProfile.Params } == 4
+            params.count { it is RideState.Params } == 1 &&
+                params.count { it is ActiveRideProfile.Params } == 2
         }
     }
     return host
