@@ -31,7 +31,7 @@ nav = [
       { "Zone counts" = "zone-counts.md" },
   ] },
   { "Changelog" = "changelog.md" },
-  { "Feedback and beta" = "feedback.md" },
+  { "Feedback" = "feedback.md" },
 ]
 
 [project.extra]
