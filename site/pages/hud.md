@@ -47,3 +47,18 @@ A slot whose sensor goes missing, a heart rate strap left at home or a power met
 ## The profile strip
 
 The strip runs in one of three modes. On shows the profile whenever a route is loaded or you are riding to a destination. Climbs keeps it hidden until a climb nears, then [frames that climb foot to summit](gallery.md#climbs-mode). Off leaves the HUD as numbers only. Tapping the strip cycles 2, 5, 10, or 20 km (or miles) of lookahead for the HUD on screen, so a custom profile keeps its own, and its other settings are those of the Profile field ([shaping the profile](elevation-profile.md#shaping-the-profile)), kept separately. The new distance shows in a pill over the profile for 2 s.
+
+With the strip off, pick HUD (compact): the same HUD in the shorter row the Karoo gives its own fields. The numbers keep their size, and the map gets the room the HUD would leave empty.
+
+<table>
+  <tr>
+    <th></th>
+    <td align="center">HUD</td>
+    <td align="center">HUD (compact)</td>
+  </tr>
+  <tr>
+    <th>Strip off</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_strip_off_night.jpg"><img src="screenshots/hud_strip_off_day.jpg" alt="A 3-column HUD with the strip off: speed, HR and 3s power in a 216 px row"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_compact_strip_off_night.jpg"><img src="screenshots/hud_compact_strip_off_day.jpg" alt="The same HUD as HUD (compact): the same numbers in a 192 px row"></picture></td>
+  </tr>
+</table>
