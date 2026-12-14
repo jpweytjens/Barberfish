@@ -25,6 +25,8 @@ A slot holds power, heart rate, speed, cadence, grade, distance, time, or ETA, i
 
 A gravel bike with a power meter and a mountain bike without one want different HUDs, so each Karoo profile can have its own. Every profile starts on the shared HUD, the one these settings have always set. To change a profile's HUD, pick it under Profile at the top of the HUD settings and switch it from Shared to Custom. It starts as a copy of the shared HUD, and from then on its columns, slots and profile strip are its own. On a ride you get the HUD of the profile you started it in.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/app_hud_profile_night.jpg"><img src="screenshots/app_hud_profile_day.jpg" alt="The HUD settings in the Barberfish app, the Profile picker at the top set to Shared, with 4 profiles found"></picture>
+
 Barberfish learns your profiles as the Karoo selects them, so a fresh install lists none. Swipe once through the profiles on the Karoo home screen and they all appear. A profile switched back to Shared keeps its custom HUD for when it goes back to Custom. A profile deleted on the Karoo stays in the list, since Barberfish never hears that it is gone.
 
 ## Missing sensors
