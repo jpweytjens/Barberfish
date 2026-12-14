@@ -36,9 +36,9 @@
 # Shots (increment 1, no ride needed):
 #   design_karoo add_field_picker app_config
 # Shots (increment 2, share one discardable ride session):
-#   hud_sparkline palettes karoo_vs_barberfish grade_map_width grade_map hud_hr_missing
+#   hud_sparkline hud_hr_missing barberfish_fields palettes karoo_vs_barberfish grade_map_width grade_map
 # Surveys, for picking a shot's replay second: a map frame every 20 s to screencaps/survey/
-#   survey_hairpins survey_summit survey_descent
+#   survey_hairpins survey_summit survey_descent survey_rolling
 #   MODES=day scripts/capture_shots.sh survey_summit   # one theme only
 # Each ride shot is a day/night pair, <name>_night.jpg and <name>_day.jpg, from one ride per theme.
 set -Eeuo pipefail
@@ -253,8 +253,8 @@ frame_heading() { # scroll TEXT heading into the upper viewport; echo its y1.
 # The ride shots share one discardable ride: snapshot the user's HUD, start the
 # replay + ride, load the route once (RIDE REMAINING / OVERVIEW / PROFILE / climbs
 # all need it), capture, then end+discard and restore the HUD.
-RIDE_SHOTS=(hud_sparkline palettes karoo_vs_barberfish grade_map_width grade_map hud_hr_missing
-    survey_hairpins survey_summit survey_descent)
+RIDE_SHOTS=(hud_sparkline hud_hr_missing barberfish_fields palettes karoo_vs_barberfish grade_map_width grade_map
+    survey_hairpins survey_summit survey_descent survey_rolling)
 SESSION_UP=0   # the config snapshot is taken, so session_end has something to restore
 RIDE_UP=0      # our ride is running, so session_end has a ride to end
 config_snapshot() { # snapshot the config the shots change, so session_end can restore it
@@ -277,7 +277,7 @@ config_snapshot() { # snapshot the config the shots change, so session_end can r
 # sync each route to the Karoo under its file name.
 TRANQUILO_FIT=FitFiles/20acea00-daca-4f4c-8173-8426237929d8.fit
 SESSION_KIND=tranquilo
-SESSION_KINDS=(tranquilo hero hairpins summit descent)
+SESSION_KINDS=(tranquilo hero rolling hairpins summit descent)
 stretch_fixture() { # stretch_fixture <kind> — the local recording a short session pushes
     case "$1" in
         hero) echo scripts/fixtures/molenberg.fit ;;
@@ -292,7 +292,8 @@ stretch_route() { # stretch_route <kind> — one word: the route search finds no
 }
 session_kind() {
     case "$1" in
-        hud_sparkline) echo hero ;;
+        hud_sparkline | hud_hr_missing) echo hero ;;
+        barberfish_fields | survey_rolling) echo rolling ;;
         grade_map | grade_map_width | survey_hairpins) echo hairpins ;;
         palettes | survey_summit) echo summit ;;
         survey_descent) echo descent ;;
@@ -464,10 +465,11 @@ survey() { # survey <kind> — the map page every 20 s through a stretch, for pi
     done
     echo "  -> $dir/${1}_${MODE}_*.jpg"
 }
-stretch_seconds() { case "$1" in hairpins) echo 754 ;; summit) echo 663 ;; descent) echo 198 ;; esac; }
+stretch_seconds() { case "$1" in hairpins) echo 754 ;; summit) echo 663 ;; descent) echo 198 ;; rolling) echo 750 ;; esac; }
 shot_survey_hairpins() { session_start; survey hairpins; }
 shot_survey_summit() { session_start; survey summit; }
 shot_survey_descent() { session_start; survey descent; }
+shot_survey_rolling() { session_start; survey rolling; }
 
 PALETTES_AT_S=400   # summit replay second (survey_summit, K3, 2026-12-14): the last ramp in orange
                     # and red, the descent past the top beyond it, where Turbo colours and Garmin does not
@@ -512,6 +514,26 @@ shot_add_field_picker() { # editor: the Karoo's field picker with the Barberfish
 
 
 
+
+FIELDS_AT_S=240   # rolling replay second (K3, 2026-12-14): about km 20, with the descent's
+                  # last 5 km ahead, mostly blue, flat stretches left plain and two short rises
+shot_barberfish_fields() { # page 2: full data page (HUD row + profile + fields), the second hero
+    echo "barberfish_fields: data page 2 on the rolling descent"
+    session_start
+    set_hud scripts/fixtures/hud/barberfish_fields.json
+    config_get time "$STAGE/time_saved.json"
+    config_set time scripts/fixtures/time_racing.json
+    # The replay drives GPS, not the barometer, so live Grade would read 0.0 %: pin a descent.
+    pin_grade scripts/fixtures/grade_pin_descent.json
+    place_at "$FIELDS_AT_S" || return 1
+    # Pause the ride for a minute so moving time falls behind elapsed time and the two average
+    # speeds separate; with no stop they read the same. Pausing the replay app instead does not
+    # pause the ride (K3, 2026-09-22).
+    press_button bottom_right; settle 60; press_button bottom_right; settle 3
+    goto_page 2; settle_drawer
+    cap_as barberfish_fields
+    unpin_grade
+}
 
 shot_karoo_vs_barberfish() { # page 3: native vs Barberfish paired single fields (no HUD row)
     echo "karoo_vs_barberfish: data page 3"
@@ -584,11 +606,14 @@ replay_hr() { # replay_hr streaming|searching|missing
 }
 to_ride() { dump; if ui has text "To ride" >/dev/null 2>&1; then tap text "To ride"; settle 3; fi; ride_front; }
 
+HR_MISSING_AT_S=200   # Molenberg replay second, at the earliest; the search and the drop take minutes
 shot_hud_hr_missing() { # page 1: the hero's HUD while the Karoo searches for HR, then without it
     echo "hud_hr_missing: map page, HR searching in its own column, then the 2-column HUD"
     session_start
     set_hud scripts/fixtures/hud/hud_sparkline.json
-    replay_seek 0.236; settle 20
+    # Any moment from here on will do: the replay jumps the stops in the recording, and one
+    # after the hero's second can carry it past this mark before the shot starts.
+    (( $(replay_elapsed) >= HR_MISSING_AT_S )) || place_at "$HR_MISSING_AT_S"
     # A sensor that goes missing is searched for first, keeping its column; the Karoo gives up
     # after a while, reports it not available, and the column drops. It retries a few minutes
     # later and the column returns as searching (K3, 2026-09-25).
@@ -615,8 +640,8 @@ shot_hud_hr_missing() { # page 1: the hero's HUD while the Karoo searches for HR
 }
 
 # ============================= main ==========================================
-ALL=(design_karoo add_field_picker app_config hud_sparkline palettes karoo_vs_barberfish grade_map_width grade_map
-    hud_hr_missing)
+ALL=(design_karoo add_field_picker app_config hud_sparkline hud_hr_missing barberfish_fields palettes
+    karoo_vs_barberfish grade_map_width grade_map)
 targets=("$@"); [[ ${#targets[@]} -eq 0 ]] && targets=("${ALL[@]}")
 
 require_device || { echo "no device" >&2; exit 1; }

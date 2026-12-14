@@ -447,17 +447,6 @@ class AllFieldPreviewsRenderTest {
             place(overview(cellAt(rows, row, column).first), rows, row, column)
         val hud = sample(HUD_TYPE).withHudColumns(3)
 
-        val barberfishFields =
-            listOf(
-                place(hud, 5, 0, null),
-                profileAt(5, 1),
-                place(sample("grade"), 5, 2, 0),
-                place(sample("time-elapsed"), 5, 2, 1),
-                place(sample("avg-speed-moving"), 5, 3, 0),
-                place(sample("avg-speed-total"), 5, 3, 1),
-                overviewAt(5, 4, 0),
-                place(sample("remaining-effort"), 5, 4, 1),
-            )
         val routeFields =
             listOf(
                 place(hud, 4, 0, null),
@@ -468,7 +457,6 @@ class AllFieldPreviewsRenderTest {
                 place(sample("time-moving"), 4, 3, 0),
                 place(sample("time-elapsed"), 4, 3, 1),
             )
-        writeBitmap(composePage(mode, barberfishFields), "barberfish_fields", mode, outDir)
         writeBitmap(composePage(mode, routeFields), "route_fields", mode, outDir)
     }
 
