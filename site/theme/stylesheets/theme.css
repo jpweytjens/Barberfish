@@ -2,7 +2,8 @@
 
 /* Barberfish theme. Colour only where it informs: links are OceanBlue because they can be
    followed, screenshots and palettes carry their own colour, everything else is ink on paper.
-   Page backgrounds match the Karoo's field backgrounds, so screencaps sit flush in either theme.
+   Page backgrounds match the Karoo's field backgrounds, and each scheme shows the screencaps of
+   the other Karoo theme, so a screen keeps its edge against the page.
    Two weights: 450 to read, 600 to mark structure. APCA Lc noted per text/background pair. */
 
 :root {
@@ -330,5 +331,6 @@ body { font-family: var(--md-text-font-family); }
 [data-md-color-scheme="slate"] .bf-hero-icon, [data-md-color-scheme="slate"] .bf-home img {
   filter: drop-shadow(1px 0 0 #9aa5a5) drop-shadow(-1px 0 0 #9aa5a5)
     drop-shadow(0 1px 0 #9aa5a5) drop-shadow(0 -1px 0 #9aa5a5); }
-/* Day/night screenshot pairs (prepare.py): show the shot of the site's own scheme. */
-[data-md-color-scheme="default"] .bf-night, [data-md-color-scheme="slate"] .bf-day { display: none !important; }
+/* Day/night screenshot pairs (prepare.py): show the shot of the other theme, night on the light
+   page and day on the dark one. Text naming a shot's theme carries the same classes, so it follows. */
+[data-md-color-scheme="default"] .bf-day, [data-md-color-scheme="slate"] .bf-night { display: none !important; }
