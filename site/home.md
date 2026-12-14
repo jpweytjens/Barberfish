@@ -8,7 +8,6 @@
 - The grade map [colors the route on the map page by grade](grade-map.md), with direction chevrons on top.
 - Zone and grade coloring as colored text or a filled cell, with [palettes from other bike computers and training apps](color-palettes.md).
 - [Threshold coloring](data-fields.md#thresholds) for speed, average speed, and cadence, against a fixed target, a min/max range, or your own running average.
-- Grade is [fitted to the road rather than the clock](algorithms.md#grade): steady at any speed, and unmoved by a stop, a pause at a light, or barometer drift while you wait.
 
 The [gallery](gallery.md) shows more of Barberfish on the Karoo.
 
