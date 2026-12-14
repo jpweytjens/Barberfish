@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -63,24 +64,26 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
         val scope = CoroutineScope(Dispatchers.IO + Job())
         emitter.setCancellable { scope.cancel() }
         val log = ViewLog(typeId)
-        scope.launch {
-            val flow =
-                if (config.preview) previewFlow(context, config) else liveFlow(context, config)
-            val isNightMode = context::isNightMode
-            val placeholder = placeholder(context, isNightMode())
-            val inputs = renderInputs(flow, context.streamDataFieldDesignConfig(), isNightMode)
-            // Before drawing: the SDK drops an update that comes too soon, and the last one of a
-            // burst must not be the one dropped.
-            val paced: Flow<Pair<T, DataFieldDesignConfig>?> =
-                if (placeholder == null) inputs.throttleLatest(VIEW_UPDATE_INTERVAL_MS)
-                else inputs.withPlaceholder(VIEW_UPDATE_INTERVAL_MS)
-            paced.collect { pair ->
-                val rv =
-                    pair?.let { (state, design) ->
-                        renderState(state, design, config, context, log)
-                    } ?: placeholder
-                rv?.let(emitter::updateView)
-            }
+        scope.launch { views(context, config, log).collect(emitter::updateView) }
+    }
+
+    /**
+     * The views this field shows, one after the other: its [placeholder] at once, if it has one,
+     * then each state [renderState] draws. [log] is the view's own memory of what it last logged.
+     */
+    open fun views(context: Context, config: ViewConfig, log: ViewLog): Flow<RemoteViews> {
+        val flow = if (config.preview) previewFlow(context, config) else liveFlow(context, config)
+        val isNightMode = context::isNightMode
+        val placeholder = placeholder(context, isNightMode())
+        val inputs = renderInputs(flow, context.streamDataFieldDesignConfig(), isNightMode)
+        // Before drawing: the SDK drops an update that comes too soon, and the last one of a
+        // burst must not be the one dropped.
+        val paced: Flow<Pair<T, DataFieldDesignConfig>?> =
+            if (placeholder == null) inputs.throttleLatest(VIEW_UPDATE_INTERVAL_MS)
+            else inputs.withPlaceholder(VIEW_UPDATE_INTERVAL_MS)
+        return paced.mapNotNull { pair ->
+            pair?.let { (state, design) -> renderState(state, design, config, context, log) }
+                ?: placeholder
         }
     }
 }
