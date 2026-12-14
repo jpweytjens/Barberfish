@@ -94,4 +94,4 @@ Bug reports, feature requests and pull requests are welcome on [GitHub](https://
 
 ## License
 
-Released under the [Apache License 2.0](LICENSE). The app also packages Valhalla and valhalla-mobile, under the MIT License; their notices are in [THIRD_PARTY_NOTICES.txt](app/src/main/assets/THIRD_PARTY_NOTICES.txt).
+Released under the [Apache License 2.0](LICENSE). The app also packages Valhalla, valhalla-mobile and QR Code generator, under the MIT License, and NanoHTTPD, under the BSD 3-Clause License; their notices are in [THIRD_PARTY_NOTICES.txt](app/src/main/assets/THIRD_PARTY_NOTICES.txt).
