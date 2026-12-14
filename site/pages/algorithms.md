@@ -1,37 +1,6 @@
 # Algorithms
 
-Barberfish's fields run on documented algorithms, so what they show is something you can predict. Three carry most of the weight: the fit behind the Grade field, the simplification behind the elevation profile and the grade map, and the speed estimate behind ETA.
-
-## Grade
-
-Grade is the slope of a [least squares](https://en.wikipedia.org/wiki/Ordinary_least_squares) line fitted through the last 30 m of road, so it reads the same at any speed and stops moving when you do. An average over the last few seconds would jitter with every pedal stroke when short, and smear the foot and crest of a climb when long. Before the first 30 m it shows "Searching…", and when you stop it holds the last reading in grey rather than going blank.
-
-The fit uses every sample in the window, not only its two ends. Below, 30 m up the steepest part of the Paterberg, as the Karoo recorded it:
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="figures/grade_fit_night.svg"><img src="figures/grade_fit_day.svg" alt="Thirteen elevation samples over 30 m of the Paterberg, rising from 51 to 56 m. A dashed line from the first sample to the last reads 16.9 percent; the least squares line through all thirteen reads 14.6 percent."></picture>
-
-Barometric elevation wanders a few tenths of a metre around the road, and the Karoo records it in steps of 0.2 m, so a slope from two samples depends on where those two happen to sit. Here the last one sits 0.6 m above the fit, and the two-point slope reads 16.9 per cent where the fit through all 13 reads 14.6.
-
-The fit makes the reading steadier, not truer, because a grade has no single true value: it depends on how far apart its heights are taken. Climb guides list the Paterberg at anywhere from 11.9 to 13.4 per cent on average and from 18.8 to 20.3 at its steepest, each measuring it from a different start and at a different spacing; maps of terrain show the same, their slopes gentler the coarser the map.[^scale] Over 30 m, a cobble or a step in the barometer does not swing the number, and the foot of a climb shows a few seconds after you reach it. The two-point slope and the fit both average the road's grade over those 30 m, the fit weighting the middle of the stretch more than its ends. With no true grade to check against, the fit is the best guess the readings allow: of all straight lines through the 30 m, it is the one closest to every reading, so each one counts and none decides alone.
-
-The Karoo sends its readings by time, not by distance, so the faster you ride, the fewer land in the 30 m: the 13 above came at climbing pace, and a fast descent leaves only a few, which steady the number less. A slow climb has the opposite problem: crawling up a wall, the 30 m could hold more readings than the fit has room for, which in an early version stopped the Grade field and froze the HUD for the rest of the ride. Grade now keeps at most one reading per half metre of road, which at riding speed is every reading with a new distance, and skips readings while you stand still.
-
-<table>
-  <tr>
-    <th></th>
-    <td align="center">First 30 m</td>
-    <td align="center">Riding</td>
-    <td align="center">Stopped</td>
-  </tr>
-  <tr>
-    <th>Grade</th>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_searching_night.jpg"><img src="screenshots/grade_searching_day.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_color_night.jpg"><img src="screenshots/grade_color_day.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_stale_night.jpg"><img src="screenshots/grade_stale_day.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></picture></td>
-  </tr>
-</table>
-
-If the elevation changes while you stand still, from barometer drift at a light or a bike carried up a flight of steps, the road before the stop no longer joins the road after it. Grade drops it, and holds the last reading in grey for the next 30 m.
+Barberfish's fields run on documented algorithms, so what they show is something you can reason about. Three carry most of the weight: the simplification behind the elevation profile and the grade map, the fit behind the Grade field, and the speed estimate behind ETA. The simplification works on the whole route at once. Grade and ETA are worked out as you ride, from the road already behind you, so like anything worked out that way, each trades how quickly it follows a change against how steady it reads. Every choice is laid out here and in the [source code](https://github.com/jpweytjens/Barberfish), and questions about any of them, or ideas for better ones, are welcome on [GitHub](https://github.com/jpweytjens/Barberfish/issues).
 
 ## Simplification
 
@@ -72,8 +41,37 @@ The Overview at Off, Medium and Max:
   </tr>
 </table>
 
+## Grade
+
+Grade is the slope of the last 30 m of road, so it reads the same at any speed and stops moving when you do. Like any grade worked out as you ride, it can only use road already behind you, so it trails the road, and the 30 m is where Barberfish settles the trade between catching up and holding steady. Ride from flat onto a climb and Grade shows half the new grade 15 m in, and all of it after 30 m: about 5 s on a climb at 10 km/h, under 2 s at 30 km/h. A shorter stretch would catch up sooner and jump with every cobble; a longer one would smear the foot and the crest of a climb.
+
+The slope is a [least squares](https://en.wikipedia.org/wiki/Ordinary_least_squares) line through every reading in those 30 m, not only the first and the last. Below, 30 m up the steepest part of the Paterberg, as the Karoo recorded it:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="figures/grade_fit_night.svg"><img src="figures/grade_fit_day.svg" alt="Thirteen elevation samples over 30 m of the Paterberg, rising from 51 to 56 m. A dashed line from the first sample to the last reads 16.9 percent; the least squares line through all thirteen reads 14.6 percent."></picture>
+
+The Karoo records elevation in steps of 0.2 m, and the barometer wanders a few tenths of a metre around the road, so a slope from two readings depends on where those two happen to sit. Here the last one sits 0.6 m above the line, and the two-point slope reads 16.9 per cent where the line through all 13 reads 14.6. Readings come once a second, so a fast descent leaves only a few in the 30 m, which steady the number less.
+
+The line makes the reading steadier, not truer. A grade has no single true value: it depends on how far apart its heights are taken, which is why climb guides disagree on the Paterberg by a point and a half.[^scale]
+
+<table>
+  <tr>
+    <th></th>
+    <td align="center">First 30 m</td>
+    <td align="center">Riding</td>
+    <td align="center">Stopped</td>
+  </tr>
+  <tr>
+    <th>Grade</th>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_searching_night.jpg"><img src="screenshots/grade_searching_day.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_color_night.jpg"><img src="screenshots/grade_color_day.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_stale_night.jpg"><img src="screenshots/grade_stale_day.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></picture></td>
+  </tr>
+</table>
+
+Grade shows "Searching…" until it has 30 m of road, and holds its last reading in grey while you stand still. If the elevation changes during a stop, from barometer drift at a light or a bike carried up a flight of steps, the road before the stop no longer joins the road after it: Grade drops it and stays grey for the next 30 m.
+
 ## ETA
 
 ETA divides the distance left by an estimate of your speed. The estimate blends two [exponentially weighted averages](https://en.wikipedia.org/wiki/Exponential_smoothing) of your riding: one that follows the last few minutes, with a 5-minute time constant, and one that follows the last hour, weighted 30 and 70 per cent. Both start at the Prior speed setting, so the arrival time makes sense from the first metre, and your own riding takes over as the ride goes on: one fast descent no longer swings it. The estimate looks back, not ahead. On hilly terrain a descent pulls the arrival time in just before the climb pushes it out again.
 
-[^scale]: Zhang and Montgomery measured how the slopes computed from an elevation map change with the size of its grid: the coarser the grid, the gentler the slopes. W. Zhang and D. R. Montgomery, "[Digital elevation model grid size, landscape representation, and hydrologic simulations](https://doi.org/10.1029/93WR03553)", *Water Resources Research* 30 (1994), 1019–1028.
+[^scale]: Climb guides list the Paterberg at 11.9 to 13.4 per cent on average and 18.8 to 20.3 at its steepest, each measuring from a different start and at a different spacing. Maps of terrain show the same: Zhang and Montgomery measured how the slopes computed from an elevation map change with the size of its grid, the coarser the grid, the gentler the slopes. W. Zhang and D. R. Montgomery, "[Digital elevation model grid size, landscape representation, and hydrologic simulations](https://doi.org/10.1029/93WR03553)", *Water Resources Research* 30 (1994), 1019–1028.
