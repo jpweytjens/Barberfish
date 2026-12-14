@@ -11,7 +11,11 @@ From the download to a first Barberfish field on a ride page, in about ten minut
     1. On your phone, long-press [barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk) and share it to the Companion app.
     2. On the Karoo, tap Install.
 
-    The Karoo updates Barberfish itself from then on. Hammerhead's [sideloading guide](https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading) covers the Companion side.
+    Hammerhead's [sideloading guide](https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading) covers the Companion side.
+
+    When a new version is out, the Karoo shows a Barberfish notice. Tap Update to open its page in the extension store, and install from there.
+
+    ![A Barberfish notice in the Karoo's notifications: Version 5.0 is available, update in the extension store](../screenshots/update_banner.jpg)
 
 === "Karoo 2"
 
@@ -20,7 +24,7 @@ From the download to a first Barberfish field on a ride page, in about ten minut
     1. Download [barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk) to the computer and connect the Karoo.
     2. Run `adb install -r ~/Downloads/barberfish.apk`, with the path to your download. The terminal answers Success.
 
-    The Karoo updates Barberfish itself from then on, in its extension manager.
+    New versions then show up as updates in the Karoo's extension manager.
 
 {beta}
 ## 2. Add a field to a data page
