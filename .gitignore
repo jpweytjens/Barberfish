@@ -51,3 +51,7 @@ docs/superpowers/
 scripts/output/
 # Brainstorming visual-companion mockups (local only)
 .superpowers/
+
+# Recorded rides and routes are personal data; a fixture meant to be public needs git add -f
+*.fit
+*.gpx

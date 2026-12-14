@@ -12,8 +12,6 @@ import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
-import java.io.FileOutputStream
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -30,7 +28,7 @@ class FieldPreviewRenderSmokeTest {
     @Test
     fun rendersFieldPreviewPngs() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
+        val baseContext = instrumentation.targetContext
         val widthPx = 240
         val heightPx = 160
         val sizeConfig = ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
@@ -45,12 +43,16 @@ class FieldPreviewRenderSmokeTest {
             )
         val cases =
             listOf(
+                "power_zone_none" to ZoneColorMode.NONE,
                 "power_zone_text" to ZoneColorMode.TEXT,
                 "power_zone_fill" to ZoneColorMode.BACKGROUND,
             )
 
-        val outDir = File(context.getExternalFilesDir(null), "previews").apply { mkdirs() }
-        for ((name, colorMode) in cases) {
+        // Written beside the doc state renders, one per Karoo theme.
+        val outDir =
+            File(baseContext.getExternalFilesDir(null), "previews/states").apply { mkdirs() }
+        for (mode in RenderMode.entries) for ((name, colorMode) in cases) {
+            val context = mode.context(baseContext)
             var bitmap: Bitmap? = null
             instrumentation.runOnMainSync {
                 val rv =
@@ -65,15 +67,7 @@ class FieldPreviewRenderSmokeTest {
                     )
                 bitmap = remoteViewsToBitmap(rv, widthPx, heightPx, context)
             }
-            val rendered = bitmap ?: error("render produced no bitmap for $name")
-
-            val pixels = IntArray(widthPx * heightPx)
-            rendered.getPixels(pixels, 0, widthPx, 0, 0, widthPx, heightPx)
-            assertTrue("$name rendered fully transparent", pixels.any { it != 0 })
-
-            FileOutputStream(File(outDir, "$name.png")).use {
-                rendered.compress(Bitmap.CompressFormat.PNG, 100, it)
-            }
+            writeBitmap(bitmap ?: error("render produced no bitmap for $name"), name, mode, outDir)
         }
     }
 }

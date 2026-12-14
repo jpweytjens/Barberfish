@@ -754,19 +754,19 @@ internal fun previewElevationFixture(): List<Pair<Float, Float>> = rvvElevationF
  */
 internal fun rvvClimbsFixture(): List<Pair<Float, Float>> =
     listOf(
-        1100f to 4340f, // Muur — climb begins at the ~10 m trough, peaks at ~112 m
-        6300f to 6875f, // second climb — foot at the ~33 m dip, peaks at ~73 m
+        1100f to 4340f, // Oude Kwaremont — climb begins at the ~10 m trough, peaks at ~112 m
+        6300f to 6875f, // Paterberg — foot at the ~33 m dip, peaks at ~73 m
     )
 
 /**
  * Mock POI distances for [rvvElevationFixture] — used in debug/preview to verify POI marker
- * rendering without needing a live route. Includes a marker at the top of the Muur climb plus a
+ * rendering without needing a live route. Includes a marker at the top of the Oude Kwaremont plus a
  * couple of others so we can see clustering and spacing behaviour.
  */
 internal fun rvvPoisFixture(): List<Float> =
     listOf(
-        4340f, // top of the Muur (highest point in the fixture)
-        6875f, // top of the second climb
+        4340f, // top of the Oude Kwaremont (highest point in the fixture)
+        6875f, // top of the Paterberg
         14000f, // mid-route plateau
     )
 

@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -36,14 +38,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.datatype.shared.Grey200
 import com.jpweytjens.barberfish.datatype.shared.OceanBlue
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.mapNeutral
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -58,7 +58,6 @@ import com.jpweytjens.barberfish.screens.CollapsibleSection
 import com.jpweytjens.barberfish.screens.ConfigSection
 import com.jpweytjens.barberfish.screens.DataFieldDesignSectionContent
 import com.jpweytjens.barberfish.screens.GradeBandSlider
-import com.jpweytjens.barberfish.screens.GradeMapCard
 import com.jpweytjens.barberfish.screens.HUDConfigSection
 import com.jpweytjens.barberfish.screens.LocalDataFieldDesign
 import com.jpweytjens.barberfish.screens.LocalScreenshotMode
@@ -71,6 +70,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 
 /**
  * Renders the config-screen shots as isolated compositions and writes one PNG per shot to the app's
@@ -80,9 +80,13 @@ import org.junit.runner.RunWith
  *
  * Drive via `scripts/render_config_shots.sh` (manual `am instrument` flow — never
  * `connectedDebugAndroidTest`, which uninstalls the app and wipes DataStore).
+ *
+ * Every shot runs once per Karoo theme ([RenderMode]) and is written as `<name>_<mode>.png`. The
+ * config screen itself is light in both, as on the device (the app and the Karoo OS have no dark
+ * config screen); only the previews inside the cards follow the theme.
  */
-@RunWith(AndroidJUnit4::class)
-class ConfigShotsRenderTest {
+@RunWith(Parameterized::class)
+class ConfigShotsRenderTest(private val mode: RenderMode) {
 
     @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -113,6 +117,18 @@ class ConfigShotsRenderTest {
 
     private fun zones(vararg maxes: Int) = maxes.map { UserProfile.Zone(min = 0, max = it) }
 
+    // The same rider on imperial units, for the one metric-vs-imperial comparison in the docs.
+    private val imperialProfile =
+        shotProfile.copy(
+            preferredUnit =
+                UserProfile.PreferredUnit(
+                    distance = UserProfile.PreferredUnit.UnitType.IMPERIAL,
+                    elevation = UserProfile.PreferredUnit.UnitType.IMPERIAL,
+                    temperature = UserProfile.PreferredUnit.UnitType.IMPERIAL,
+                    weight = UserProfile.PreferredUnit.UnitType.IMPERIAL,
+                )
+        )
+
     // The house palettes, for every shot that doesn't set out to show another one.
     private val houseZones =
         ZoneConfig(
@@ -135,11 +151,16 @@ class ConfigShotsRenderTest {
             WindowCompat.getInsetsController(window, window.decorView)
                 .hide(WindowInsetsCompat.Type.statusBars())
         }
+        val modeContext = mode.context(composeRule.activity)
         composeRule.setContent {
             MaterialTheme(
                 colorScheme = lightColorScheme(primary = OceanBlue, onPrimary = Color.White)
             ) {
+                // The previews read the theme through isSystemInDarkTheme() (LocalConfiguration)
+                // and render their RemoteViews from LocalContext; the chrome stays light.
                 CompositionLocalProvider(
+                    LocalConfiguration provides modeContext.resources.configuration,
+                    LocalContext provides modeContext,
                     LocalScreenshotMode provides true,
                     LocalDataFieldDesign provides DataFieldDesignConfig(),
                 ) {
@@ -237,7 +258,7 @@ class ConfigShotsRenderTest {
     private fun writePng(name: String, bitmap: Bitmap) {
         val outDir =
             File(composeRule.activity.getExternalFilesDir(null), "config_shots").apply { mkdirs() }
-        FileOutputStream(File(outDir, "$name.png")).use {
+        FileOutputStream(File(outDir, "${name}_${mode.suffix}.png")).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
@@ -308,27 +329,6 @@ class ConfigShotsRenderTest {
             }
         }
         captureTall("hud_config", scrollState)
-    }
-
-    @Test
-    fun gradeMapConfig() {
-        // Own tuning rather than the default sync with the profile, so the shot shows every
-        // control the card has. Taller than the K3 screen, so paged and stitched like the palettes.
-        val scrollState = ScrollState(0)
-        setShotContent(scrollable = true, scrollState = scrollState) {
-            var gradeMapConfig by remember {
-                mutableStateOf(GradeMapConfig(syncWithSparkline = false))
-            }
-            GradeMapCard(
-                config = gradeMapConfig,
-                sparklineConfig = SparklineConfig(),
-                gradePalette = GradePalette.BARBERFISH,
-                selected = true,
-                onSelect = {},
-                onUpdate = { gradeMapConfig = it },
-            )
-        }
-        captureTall("grade_map_config", scrollState)
     }
 
     // The Emphasis bar on its own, one shot per setting the algorithms page contrasts, in two
@@ -463,7 +463,25 @@ class ConfigShotsRenderTest {
         capture("threshold_controls")
     }
 
-    private companion object {
-        const val SHOT_TAG = "bf:shot"
+    // The same controls on imperial units: the one metric-vs-imperial comparison in the docs.
+    // 48.28 km/h reads as 30.0 mph, so the pair shows the same target in both units.
+    @Test
+    fun thresholdControlsImperial() {
+        setShotContent {
+            SpeedThresholdControls(
+                config = SpeedThresholdConfig(thresholdKph = 48.28),
+                profile = imperialProfile,
+                onConfigChange = {},
+            )
+        }
+        capture("threshold_controls_imperial")
+    }
+
+    companion object {
+        private const val SHOT_TAG = "bf:shot"
+
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun modes(): List<RenderMode> = RenderMode.entries
     }
 }
