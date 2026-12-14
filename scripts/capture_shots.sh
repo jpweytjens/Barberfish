@@ -38,7 +38,7 @@
 # Shots (increment 2, share one discardable ride session):
 #   hud_sparkline hud_hr_missing barberfish_fields palettes karoo_vs_barberfish grade_map_width grade_map
 # Surveys, for picking a shot's replay second: a map frame every 20 s to screencaps/survey/
-#   survey_hairpins survey_summit survey_descent survey_rolling
+#   survey_hairpins survey_summit survey_rolling
 #   MODES=day scripts/capture_shots.sh survey_summit   # one theme only
 # Each ride shot is a day/night pair, <name>_night.jpg and <name>_day.jpg, from one ride per theme.
 set -Eeuo pipefail
@@ -254,7 +254,7 @@ frame_heading() { # scroll TEXT heading into the upper viewport; echo its y1.
 # replay + ride, load the route once (RIDE REMAINING / OVERVIEW / PROFILE / climbs
 # all need it), capture, then end+discard and restore the HUD.
 RIDE_SHOTS=(hud_sparkline hud_hr_missing barberfish_fields palettes karoo_vs_barberfish grade_map_width grade_map
-    survey_hairpins survey_summit survey_descent survey_rolling)
+    survey_hairpins survey_summit survey_rolling)
 SESSION_UP=0   # the config snapshot is taken, so session_end has something to restore
 RIDE_UP=0      # our ride is running, so session_end has a ride to end
 config_snapshot() { # snapshot the config the shots change, so session_end can restore it
@@ -271,13 +271,13 @@ config_snapshot() { # snapshot the config the shots change, so session_end can r
 # each with a route made from the same points: a ride started partway along a route stays a free
 # ride (K3, 2026-12-13), so a stretch needs a route of its own that starts where its ride does.
 # Hero: 11 km of a ride from 95 s before the foot of the Molenberg. Hairpins, summit and
-# descent: three stretches of the Tranquilo climb, so the map shows only that road, with no grey
+# rolling: three stretches of the Tranquilo ride, so the map shows only that road, with no grey
 # lines from skimming the whole route and no reroute. Their recordings are personal ride data,
-# kept out of git: cut them locally (km ranges in shot order: 5.7-8.7, 10.2-12.8, 14.2-15.8) and
-# sync each route to the Karoo under its file name.
+# kept out of git: cut them locally (km ranges: hairpins 5.7-8.7, summit 10.2-12.8, rolling
+# 18-25) and sync each route to the Karoo under its file name.
 TRANQUILO_FIT=FitFiles/tranquilo_full.fit
 SESSION_KIND=tranquilo
-SESSION_KINDS=(tranquilo hero rolling hairpins summit descent)
+SESSION_KINDS=(tranquilo hero rolling hairpins summit)
 stretch_fixture() { # stretch_fixture <kind> — the local recording a short session pushes
     case "$1" in
         hero) echo scripts/fixtures/molenberg.fit ;;
@@ -296,7 +296,6 @@ session_kind() {
         barberfish_fields | survey_rolling) echo rolling ;;
         grade_map | grade_map_width | survey_hairpins) echo hairpins ;;
         palettes | survey_summit) echo summit ;;
-        survey_descent) echo descent ;;
         *) echo tranquilo ;;
     esac
 }
@@ -490,10 +489,9 @@ survey() { # survey <kind> — the map page every 20 s through a stretch, for pi
     done
     echo "  -> $dir/${1}_${MODE}_*.jpg"
 }
-stretch_seconds() { case "$1" in hairpins) echo 754 ;; summit) echo 663 ;; descent) echo 198 ;; rolling) echo 750 ;; esac; }
+stretch_seconds() { case "$1" in hairpins) echo 754 ;; summit) echo 663 ;; rolling) echo 750 ;; esac; }
 shot_survey_hairpins() { session_start; survey hairpins; }
 shot_survey_summit() { session_start; survey summit; }
-shot_survey_descent() { session_start; survey descent; }
 shot_survey_rolling() { session_start; survey rolling; }
 
 PALETTES_AT_S=400   # summit replay second (survey_summit, K3, 2026-12-14): the last ramp in orange
