@@ -23,7 +23,6 @@ import com.jpweytjens.barberfish.karoo.TALL_FIELD_CONFIG
 import com.jpweytjens.barberfish.log.LogComponent
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import io.hammerhead.karooext.KarooSystemService
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -80,7 +79,7 @@ class FieldStateKindTest {
 
     @Test
     fun a_field_logs_each_change_of_kind_and_never_its_value() {
-        val field = SpeedField(karooSystem, MutableStateFlow(null))
+        val field = SpeedField(karooSystem)
         val log = ViewLog(field.typeId)
         for (state in listOf(value("12.3"), value("12.4"), FieldState.searching(), value("12.5"))) {
             field.renderState(state, DataFieldDesignConfig(), FIELD_CONFIG, app, log)
@@ -96,7 +95,7 @@ class FieldStateKindTest {
 
     @Test
     fun a_hud_logs_each_slot_on_its_own() {
-        val hud = HUDField(karooSystem, MutableStateFlow(null), HUDField.TYPE_ID)
+        val hud = HUDField(karooSystem, HUDField.TYPE_ID)
         fun state(second: FieldState) =
             HUDState(
                 columns = 4,
@@ -121,7 +120,7 @@ class FieldStateKindTest {
 
     @Test
     fun a_hud_names_the_field_each_slot_shows() {
-        val hud = HUDField(karooSystem, MutableStateFlow(null), HUDField.TYPE_ID)
+        val hud = HUDField(karooSystem, HUDField.TYPE_ID)
         fun state(second: HUDSlotField) =
             HUDState(
                 columns = 3,
@@ -183,7 +182,7 @@ class FieldStateKindTest {
                 HUDSlotField.AvgSpeed(includePaused = true),
                 HUDSlotField.AvgSpeed(includePaused = false),
             ) + TimeKind.entries.map(HUDSlotField::Time) + ETAKind.entries.map(HUDSlotField::ETA)
-        val typeIds = barberfishDataTypes(karooSystem, MutableStateFlow(null)).map { it.typeId }
+        val typeIds = barberfishDataTypes(karooSystem).map { it.typeId }
         for (field in fields) assertTrue("$field is ${field.typeId}", field.typeId in typeIds)
         assertEquals(fields.size, fields.map { it.typeId }.toSet().size)
     }
