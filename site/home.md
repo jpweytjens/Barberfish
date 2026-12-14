@@ -1,6 +1,6 @@
 <!-- The site's home page below the hero. prepare.py adds the hero and adapts the Markdown. -->
 
-## Highlights
+## What Barberfish adds
 
 - A 3- or 4-column HUD [groups any fields side by side](hud.md), with zone coloring, smoothing, and formatting set per slot.
 - With a route loaded, the [elevation profile](elevation-profile.md) shows the terrain ahead or, in Climbs mode, [frames each climb foot to summit](gallery.md#climbs-mode).
