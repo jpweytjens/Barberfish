@@ -161,7 +161,7 @@ tasks.register("generateManifest") {
             "releaseNotes" to (System.getenv("RELEASE_NOTES") ?: ""),
             "tags" to listOf("performance"),
             // The extension manager's gallery: the two hero shots of the docs, served from master.
-            "screenshotUrls" to listOf("hud_sparkline_day.jpg", "barberfish_fields_day.jpg").map {
+            "screenshotUrls" to listOf("hud_sparkline_night.jpg", "barberfish_fields_night.jpg").map {
                 "https://raw.githubusercontent.com/jpweytjens/barberfish/master/docs/screenshots/$it"
             }
         )
