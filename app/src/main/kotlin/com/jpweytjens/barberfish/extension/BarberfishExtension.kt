@@ -126,7 +126,8 @@ private const val CHEVRON_LOOKAHEAD_PX = 800.0
 // Top-level so the instrumented preview-render harness can iterate every field.
 fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        HUDField(karooSystem),
+        HUDField(karooSystem, HUDField.TYPE_ID),
+        HUDField(karooSystem, HUDField.COMPACT_TYPE_ID),
         // Power
         PowerField(karooSystem),
         AvgPowerField(karooSystem),

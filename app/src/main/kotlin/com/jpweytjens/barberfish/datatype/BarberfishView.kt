@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -20,11 +19,13 @@ import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HeaderSpec
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerBitmap
 import com.jpweytjens.barberfish.datatype.shared.headerHeightPx
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.headerReservedHeightPx
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.renderTwoRowValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.toColorConfig
@@ -72,15 +73,14 @@ fun barberfishFieldRemoteViews(
     colorMode: ZoneColorMode,
     sizeConfig: ViewSizeConfig,
     preview: Boolean,
+    opaque: Boolean,
     context: Context,
     onValueSize: ((sp: Int) -> Unit)? = null,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val paddingHPx = (sizeConfig.paddingH.value * dm.density).toInt()
     val displayLabel = field.label.replace("\n", " ")
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = field.color.toColorConfig(colorMode, isNightMode, field.liveIcon)
     val rv =
         makeFieldRemoteViews(
@@ -94,11 +94,11 @@ fun barberfishFieldRemoteViews(
             onValueSize,
         )
 
-    // Background colour (zone / threshold / grade coloring in BACKGROUND mode)
+    // Background colour (zone / threshold / grade coloring in BACKGROUND mode), else the fill
     rv.setInt(
         R.id.field_root,
         "setBackgroundColor",
-        colors.background?.toArgb() ?: android.graphics.Color.TRANSPARENT,
+        fieldFillArgb(colors.background, isNightMode, opaque),
     )
 
     // Corner radius for config-screen preview (API 31+ / Karoo 3 is API 33)
@@ -145,9 +145,7 @@ fun applySparklineHeaderChrome(
 ) {
     val dm = context.resources.displayMetrics
     val density = dm.density
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = FieldColor.Default.toColorConfig(ZoneColorMode.NONE, isNightMode)
     val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
     val cellWidthPx =
@@ -186,9 +184,7 @@ fun applySparklineNoRoute(rv: RemoteViews, noRoute: Boolean, config: ViewConfig,
     val dm = context.resources.displayMetrics
     val density = dm.density
     val sizeConfig = config.toViewSizeConfig()
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = FieldColor.StreamState.toColorConfig(ZoneColorMode.NONE, isNightMode)
     val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
     val cellWidthPx =
