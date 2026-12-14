@@ -77,6 +77,7 @@ New features reach [Betafish](https://github.com/jpweytjens/Betafish), the beta 
 ## Credits
 
 - [karoo-ext](https://github.com/hammerheadnav/karoo-ext): the official Hammerhead SDK for building Karoo extensions
+- [karoo-ext-template](https://github.com/hammerheadnav/karoo-ext-template): the Hammerhead template Barberfish started from
 - [awesome-karoo](https://github.com/timklge/awesome-karoo): a curated list of Karoo extensions and resources
 - [Hammerhead Visual Data Field System](https://www.figma.com/design/Adr23SlulPNE2RBu1VI28C/%3CH%3E-Visual-Data-Field-System?node-id=1-64&p=f): the Figma design guide used to match the native Karoo look and feel
 - [Edward Tufte](https://www.edwardtufte.com/): the sparkline behind the elevation profile
@@ -93,4 +94,4 @@ Bug reports, feature requests and pull requests are welcome on [GitHub](https://
 
 ## License
 
-Released under the [Apache License 2.0](LICENSE). The app also packages Valhalla and valhalla-mobile, under the MIT License; their notices are in [THIRD_PARTY_NOTICES.txt](app/src/main/assets/THIRD_PARTY_NOTICES.txt).
+Released under the [Apache License 2.0](LICENSE). The app also packages valhalla-mobile with Valhalla and the libraries compiled into it, NanoHTTPD, QR Code generator, and icons from Material Symbols, each under its own licence; their notices are in [THIRD_PARTY_NOTICES.txt](app/src/main/assets/THIRD_PARTY_NOTICES.txt).
