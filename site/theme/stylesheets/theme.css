@@ -271,10 +271,6 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .karoo :is(img, video), .bf-hero-shots .karoo img { position: absolute; display: block;
   left: 16.18%; top: 12.5%; width: 68.19%; max-width: none; height: auto;
   border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
-/* Our fish on the chin, grey like a print in the plastic: x 410..490, y 1036..1116 in the drawing. */
-.karoo::before { content: ""; position: absolute; left: 44.54%; top: 83.58%; width: 11.07%;
-  aspect-ratio: 1; background: url("../logo.png") center / contain no-repeat;
-  filter: grayscale(1); opacity: .45; }
 [data-md-color-scheme="slate"] .karoo { filter: none; }
 /* Two 12rem frames, narrower together on a phone screen. */
 .bf-hero-shots { grid-template-columns: repeat(2, minmax(0, 12rem)); align-items: center; }
