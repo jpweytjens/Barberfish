@@ -9,6 +9,7 @@ import com.jpweytjens.barberfish.datatype.BarberfishBase
 import com.jpweytjens.barberfish.datatype.ElevationSparklineField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HUDDataType
+import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.RouteRemainingField
 import com.jpweytjens.barberfish.datatype.SparklineRender
 import com.jpweytjens.barberfish.datatype.TimeField
@@ -46,7 +47,6 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -118,7 +118,10 @@ class AllFieldPreviewsRenderTest {
         statesDir: File,
     ) {
         val design = DataFieldDesignConfig()
-        val types = barberfishDataTypes(karooSystem, MutableStateFlow(null))
+        // The compact HUD draws as the HUD does at the same size; only the Karoo gives it a
+        // shorter row. One HUD render covers both.
+        val types =
+            barberfishDataTypes(karooSystem).filterNot { it.typeId == HUDField.COMPACT_TYPE_ID }
         // Preview flows cycle through the shared PreviewRide fixture at 1 Hz.
         // Sampling every field at the same cycle position keeps the sheet
         // coherent: index 4 is the ride's steep climb, so power, HR, cadence,

@@ -28,6 +28,6 @@ Bug reports, feature requests and pull requests are welcome. Extension developer
 
 ## License
 
-[Apache License 2.0](LICENSE). The grade map packages [Valhalla](https://github.com/valhalla/valhalla) and [valhalla-mobile](https://github.com/Rallista/valhalla-mobile) under the MIT License, with their [notices](app/src/main/assets/THIRD_PARTY_NOTICES.txt).
+[Apache License 2.0](LICENSE). The app also packages valhalla-mobile with Valhalla and the libraries compiled into it, NanoHTTPD, QR Code generator, and icons from Material Symbols, each under its own licence; their notices are in [THIRD_PARTY_NOTICES.txt](app/src/main/assets/THIRD_PARTY_NOTICES.txt).
 
 Hammerhead and Karoo are trademarks of SRAM, LLC. Barberfish is an independent project, not made, endorsed or supported by Hammerhead or SRAM. Other product names, such as those behind the color palettes, are trademarks of their owners, who have no part in Barberfish either.

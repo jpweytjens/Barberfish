@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.transform
 
@@ -50,6 +51,19 @@ internal fun <T> Flow<T>.throttleLatest(
         emit(it)
         delay(intervalMs - (clock() - sentAt))
     }
+
+/**
+ * [this] behind a placeholder: null, standing for the placeholder view, goes out at once, so a
+ * field covers the Karoo's own text before its first state is ready. The states follow on the same
+ * [throttleLatest], so the first of them never comes too soon after the placeholder to be shown.
+ */
+internal fun <T : Any> Flow<T>.withPlaceholder(
+    intervalMs: Long,
+    clock: () -> Long = SystemClock::elapsedRealtime,
+): Flow<T?> {
+    val states: Flow<T?> = this
+    return states.onStart { emit(null) }.throttleLatest(intervalMs, clock)
+}
 
 fun <T> cyclePreview(states: List<T>): Flow<T> = flow {
     var i = 0

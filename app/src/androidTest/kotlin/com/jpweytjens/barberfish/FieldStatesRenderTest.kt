@@ -30,7 +30,6 @@ import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
 import java.io.File
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -76,7 +75,7 @@ class FieldStatesRenderTest {
     @Test
     fun rendersFieldStatePngs() {
         val baseContext = InstrumentationRegistry.getInstrumentation().targetContext
-        val types = barberfishDataTypes(KarooSystemService(baseContext), MutableStateFlow(null))
+        val types = barberfishDataTypes(KarooSystemService(baseContext))
         val speed = types.filterIsInstance<SpeedField>().single()
         val avgMoving =
             types.filterIsInstance<AvgSpeedField>().single {

@@ -4,6 +4,8 @@
     <string name="header_probe" translatable="false">M</string>
     <string name="hud_name">HUD</string>
     <string name="hud_description">Heads-up display with speed, HR, and power in three columns with zone coloring</string>
+    <string name="hud_compact_name">HUD (compact)</string>
+    <string name="hud_compact_description">Heads-up display in a compact row, with the same slots as the HUD</string>
     <string name="power_name">Power</string>
     <string name="power_description">Current power output with smoothing and zone coloring</string>
     <string name="hr_name">Heart Rate</string>
@@ -17,7 +19,7 @@
     <string name="time_elapsed_name">Elapsed Time</string>
     <string name="time_elapsed_description">Total elapsed time</string>
     <string name="time_moving_name">Moving Time</string>
-    <string name="time_moving_description">Time recording with speed or distance measured</string>
+    <string name="time_moving_description">Time spent moving (elapsed minus paused)</string>
     <string name="time_paused_name">Paused Time</string>
     <string name="time_paused_description">Total paused time</string>
     <string name="remaining_ride_time_name">Remaining Ride Time</string>

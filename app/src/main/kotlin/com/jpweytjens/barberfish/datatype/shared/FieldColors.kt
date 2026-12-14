@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.datatype.shared
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import kotlin.math.sqrt
@@ -244,3 +245,16 @@ internal fun FieldColor.toColorConfig(
         background = bg,
     )
 }
+
+/**
+ * The background of a field's root: its zone [background] when it has one, else, for an [opaque]
+ * view, the page background (black at night, white by day). The Karoo draws its own text under a
+ * non-graphical field, and only an opaque view hides it. Config-screen previews stay transparent.
+ */
+internal fun fieldFillArgb(background: Color?, isNightMode: Boolean, opaque: Boolean): Int =
+    when {
+        background != null -> background.toArgb()
+        !opaque -> Color.Transparent.toArgb()
+        isNightMode -> Color.Black.toArgb()
+        else -> Color.White.toArgb()
+    }

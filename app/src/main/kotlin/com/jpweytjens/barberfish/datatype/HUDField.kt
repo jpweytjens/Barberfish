@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
@@ -9,17 +8,19 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
-import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
+import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
 import com.jpweytjens.barberfish.datatype.shared.lookaheadText
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
 import com.jpweytjens.barberfish.datatype.shared.whileOn
+import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
@@ -51,17 +52,11 @@ import com.jpweytjens.barberfish.extension.streamTimeConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.streamZoneConfig
 import io.hammerhead.karooext.KarooSystemService
-import io.hammerhead.karooext.internal.ViewEmitter
 import io.hammerhead.karooext.models.DataType
-import io.hammerhead.karooext.models.UpdateGraphicConfig
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -69,109 +64,97 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HUDField(
-    private val karooSystem: KarooSystemService,
-    private val moving: Flow<MovingTimeAndDistance?>,
-) : HUDDataType("barberfish", TYPE_ID) {
+class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
+    HUDDataType("barberfish", typeId) {
 
     @OptIn(FlowPreview::class)
-    override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
-        if (config.gridSize.second < 18) {
-            super.startView(context, config, emitter)
-            return
-        }
-        logViewStarted(typeId, config, context)
-        emitter.onNext(UpdateGraphicConfig(showHeader = false))
-        val scope = CoroutineScope(Dispatchers.IO + Job())
-        emitter.setCancellable { scope.cancel() }
-        val log = ViewLog(typeId)
-        scope.launch {
-            val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
-            val dm = context.resources.displayMetrics
-            // Fixed-height overlay strip, independent of cell size. Read from the dimen the
-            // layouts size the strip with, so the reservation and the strip round alike.
-            val sparklineHeightPx =
-                context.resources.getDimensionPixelSize(R.dimen.hud_sparkline_height)
-            // Off: no route, distance or POI streams behind the strip, only the empty frame.
-            val stripConfigFlow =
-                context.streamActiveHUDConfig().map { it.strip }.distinctUntilChanged()
-            val sparklineFlow =
-                stripConfigFlow.whileOn(
-                    { it.hudMode != SparklineMode.OFF },
-                    off = SparklineFrame.OFF,
-                ) {
-                    sparklineBitmapFlow(
-                        karooSystem,
-                        context,
-                        configFlow = stripConfigFlow,
-                        widthPx = dm.widthPixels,
-                        heightPx = sparklineHeightPx,
-                        isPreview = config.preview,
-                    )
-                }
-            val transitionFlow: Flow<Int?> =
-                lookaheadAnnouncements(
-                    SparklineTapReceiver.hudTapSignal,
-                    System::currentTimeMillis,
+    override fun views(context: Context, config: ViewConfig, log: ViewLog): Flow<RemoteViews> {
+        if (config.gridSize.second < 18) return super.views(context, config, log)
+        val isNightMode = context::isNightMode
+        val placeholder = placeholder(context, isNightMode())
+        val hudStateFlow = if (config.preview) previewFlow(context) else liveFlow(context)
+        val dm = context.resources.displayMetrics
+        // Fixed-height overlay strip, independent of cell size. Read from the dimen the
+        // layouts size the strip with, so the reservation and the strip round alike.
+        val sparklineHeightPx =
+            context.resources.getDimensionPixelSize(R.dimen.hud_sparkline_height)
+        // Off: no route, distance or POI streams behind the strip, only the empty frame.
+        val stripConfigFlow =
+            context.streamActiveHUDConfig().map { it.strip }.distinctUntilChanged()
+        val sparklineFlow =
+            stripConfigFlow.whileOn(
+                { it.hudMode != SparklineMode.OFF },
+                off = SparklineFrame.OFF,
+            ) {
+                sparklineBitmapFlow(
+                    karooSystem,
+                    context,
+                    configFlow = stripConfigFlow,
+                    widthPx = dm.widthPixels,
+                    heightPx = sparklineHeightPx,
+                    isPreview = config.preview,
                 )
-            hudRenderInputs(
-                    hudStateFlow,
-                    sparklineFlow,
-                    context.streamDataFieldDesignConfig(),
-                    transitionFlow,
-                ) {
-                    (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                        Configuration.UI_MODE_NIGHT_YES
-                }
-                .map { inputs ->
-                    val hudState = inputs.hudState
-                    val frame = inputs.frame
-                    val design = inputs.design
-                    val transitionLookahead = inputs.transitionLookahead
-                    val isNightMode = inputs.isNightMode
-                    val showSparklineArea =
-                        frame.hudEnabled &&
-                            (frame.bitmap != null ||
-                                transitionLookahead != null ||
-                                frame.counterText != null)
-                    val rv =
-                        buildHudRemoteViews(
-                            hudState,
-                            design,
-                            config,
-                            context,
-                            log,
-                            sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
-                        )
-                    applyHudStrip(
-                        rv,
-                        frame,
-                        transitionLookahead,
+            }
+        val transitionFlow: Flow<Int?> =
+            lookaheadAnnouncements(
+                SparklineTapReceiver.hudTapSignal,
+                System::currentTimeMillis,
+            )
+        return hudRenderInputs(
+                hudStateFlow,
+                sparklineFlow,
+                context.streamDataFieldDesignConfig(),
+                transitionFlow,
+                isNightMode,
+            )
+            .withPlaceholder(VIEW_UPDATE_INTERVAL_MS)
+            .map { inputs ->
+                if (inputs == null) return@map placeholder
+                val hudState = inputs.hudState
+                val frame = inputs.frame
+                val design = inputs.design
+                val transitionLookahead = inputs.transitionLookahead
+                val isNightMode = inputs.isNightMode
+                val showSparklineArea =
+                    frame.hudEnabled &&
+                        (frame.bitmap != null ||
+                            transitionLookahead != null ||
+                            frame.counterText != null)
+                val rv =
+                    buildHudRemoteViews(
                         hudState,
-                        isNightMode,
+                        design,
+                        config,
                         context,
-                        dm.density,
+                        log,
+                        sparklineHeightPx = if (showSparklineArea) sparklineHeightPx else 0,
                     )
-                    if (!config.preview && frame.hudEnabled) {
-                        val layoutRes =
-                            if (hudState.columns == 4) R.layout.barberfish_hud_four
-                            else R.layout.barberfish_hud
-                        val pi =
-                            SparklineTapReceiver.tapIntent(
-                                context,
-                                SparklineTapReceiver.SURFACE_HUD,
-                                layoutRes,
-                            )
-                        rv.setOnClickPendingIntent(R.id.hud_sparkline_container, pi)
-                    }
-                    rv
+                applyHudStrip(
+                    rv,
+                    frame,
+                    transitionLookahead,
+                    hudState,
+                    isNightMode,
+                    context,
+                    dm.density,
+                )
+                if (!config.preview && frame.hudEnabled) {
+                    val layoutRes =
+                        if (hudState.columns == 4) R.layout.barberfish_hud_four
+                        else R.layout.barberfish_hud
+                    val pi =
+                        SparklineTapReceiver.tapIntent(
+                            context,
+                            SparklineTapReceiver.SURFACE_HUD,
+                            layoutRes,
+                        )
+                    rv.setOnClickPendingIntent(R.id.hud_sparkline_container, pi)
                 }
-                .collect { rv -> emitter.updateView(rv) }
-        }
+                rv
+            }
     }
 
     override fun liveFlow(context: Context): Flow<HUDState> =
@@ -214,7 +197,6 @@ class HUDField(
                     karooSystem,
                     SpeedFieldConfig(slot.speedSmoothing, slot.speedThreshold, slot.colorMode),
                     profile,
-                    moving,
                 )
             HUDSlotField.HR ->
                 karooSystem.streamDataFlow(DataType.Type.HEART_RATE).map {
@@ -375,12 +357,11 @@ class HUDField(
                     AvgSpeedFieldConfig(slot.avgSpeedThreshold, slot.colorMode),
                     profile,
                     slot.field.includePaused,
-                    moving,
                 )
             is HUDSlotField.Time ->
                 if (slot.field.kind == TimeKind.LAST_LAP) {
                     combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind, moving),
+                        TimeField.secondsFlow(karooSystem, slot.field.kind),
                         karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER).map {
                             lapNumberFrom(it)
                         },
@@ -393,7 +374,7 @@ class HUDField(
                     }
                 } else {
                     combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind, moving),
+                        TimeField.secondsFlow(karooSystem, slot.field.kind),
                         context.streamTimeConfig(),
                         TimeField.liveIconFlow(karooSystem, slot.field.kind),
                     ) { seconds, cfg, liveIcon ->
@@ -410,7 +391,6 @@ class HUDField(
                             slot.field.kind,
                             etaCfg,
                             timeCfg.format,
-                            moving,
                         )
                     }
         }.catch { e ->
@@ -421,7 +401,13 @@ class HUDField(
         }
 
     companion object {
+        /** The HUD, graphical: its row is taller than a native one. */
         const val TYPE_ID = "three-column"
+
+        /** The same HUD, non-graphical: its row is as tall as a native one. */
+        const val COMPACT_TYPE_ID = "hud-compact"
+
+        val TYPE_IDS = setOf(TYPE_ID, COMPACT_TYPE_ID)
 
         fun previewStates(
             slots: HUDSlots,

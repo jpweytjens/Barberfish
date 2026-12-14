@@ -26,7 +26,6 @@ import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -101,7 +100,7 @@ class HudShotsRenderTest {
     @Test
     fun rendersHudShotPngs() {
         val baseContext = InstrumentationRegistry.getInstrumentation().targetContext
-        val hud = HUDField(KarooSystemService(baseContext), MutableStateFlow(null))
+        val hud = HUDField(KarooSystemService(baseContext), HUDField.TYPE_ID)
         val outDir =
             File(baseContext.getExternalFilesDir(null), "previews/states").apply { mkdirs() }
         val elevation =

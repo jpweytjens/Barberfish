@@ -2,14 +2,9 @@ package com.jpweytjens.barberfish
 
 import android.util.Log
 import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
-import com.jpweytjens.barberfish.extension.warningImplausibleSpeed
 import com.jpweytjens.barberfish.log.LogComponent
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -59,35 +54,6 @@ class SanityWarningsTest {
         assertEquals(
             listOf(
                 LogComponent.FIELD.key to "zone count outside the palette zones=10 max=9 hr=false"
-            ),
-            captured.warnings,
-        )
-    }
-
-    @Test
-    fun an_implausible_moving_average_warns_once_per_crossing() {
-        val pairs =
-            listOf(
-                MovingTimeAndDistance(1_000.0, 1_062.0),
-                MovingTimeAndDistance(2_000.0, 2_124.0),
-                // 36.7 m/s, back under the limit.
-                MovingTimeAndDistance(60_000.0, 2_200.0),
-                // 44.3 m/s, over it again.
-                MovingTimeAndDistance(61_000.0, 2_700.0),
-                null,
-            )
-        val passed = runBlocking {
-            flowOf(*pairs.toTypedArray()).warningImplausibleSpeed().toList()
-        }
-        assertEquals(pairs, passed)
-        assertEquals(
-            listOf(
-                LogComponent.RIDE.key to
-                    "implausible avg speed avg_speed_kmh=3823 moving_time_s=1 " +
-                        "moving_distance_m=1062",
-                LogComponent.RIDE.key to
-                    "implausible avg speed avg_speed_kmh=159 moving_time_s=61 " +
-                        "moving_distance_m=2700",
             ),
             captured.warnings,
         )
