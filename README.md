@@ -77,6 +77,7 @@ New features reach [Betafish](https://github.com/jpweytjens/Betafish), the beta 
 ## Credits
 
 - [karoo-ext](https://github.com/hammerheadnav/karoo-ext): the official Hammerhead SDK for building Karoo extensions
+- [karoo-ext-template](https://github.com/hammerheadnav/karoo-ext-template): the Hammerhead template Barberfish started from
 - [awesome-karoo](https://github.com/timklge/awesome-karoo): a curated list of Karoo extensions and resources
 - [Hammerhead Visual Data Field System](https://www.figma.com/design/Adr23SlulPNE2RBu1VI28C/%3CH%3E-Visual-Data-Field-System?node-id=1-64&p=f): the Figma design guide used to match the native Karoo look and feel
 - [Edward Tufte](https://www.edwardtufte.com/): the sparkline behind the elevation profile
