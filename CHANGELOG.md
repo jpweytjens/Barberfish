@@ -30,7 +30,7 @@ Grade map:
 - New Width setting: Narrow, Medium (the old width) or Wide. Thanks to alessandrovalenti, u/mitja_bonca and u/mimimimimi2 for the request.
 - The grade map and Overview follow navigation to a pin or POI
 
-Battery:
+Efficiency:
 - A grade map, HUD profile strip or fourth HUD column you turned off no longer reads data
 - Fields redraw only when their value changes
 - The grade map does less work on long routes
