@@ -21,7 +21,6 @@ import java.io.FileOutputStream
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,9 +68,8 @@ class HudRowRenderTest {
         val connected = CountDownLatch(1)
         karooSystem.connect { connected.countDown() }
         assertTrue("Karoo system did not connect", connected.await(15, TimeUnit.SECONDS))
-        val moving = MutableStateFlow(null)
-        val hud = HUDField(karooSystem, moving, HUDField.TYPE_ID)
-        val compactHud = HUDField(karooSystem, moving, HUDField.COMPACT_TYPE_ID)
+        val hud = HUDField(karooSystem, HUDField.TYPE_ID)
+        val compactHud = HUDField(karooSystem, HUDField.COMPACT_TYPE_ID)
 
         val hudFrames = CopyOnWriteArrayList<RemoteViews>()
         val compactFrames = CopyOnWriteArrayList<RemoteViews>()
