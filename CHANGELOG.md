@@ -1,52 +1,50 @@
 # Changelog
 
-## 5.0
+## 5.0 Polished
 
 HUD:
-- Each Karoo profile can have its own HUD, so every bike shows the numbers that suit it. Thanks to Theolean for the request.
-- HUD (compact) is a second HUD in the field list: the same slots and settings in a shorter row, 24 px less on the Karoo 3 map page
-- Less padding above the row of numbers
-- Speed in the HUD can be colored against a target or your average speed, as the Speed field already could
-- Speed and Avg Speed in the HUD let you choose between no color, colored text and a colored fill
-- Smaller touch-ups: messages such as No GPS signal stay on one line in a 3 column HUD, a long distance in Ride Remaining no longer cuts off its icon, and the preview in the settings shows values at the size they have on the device
+- Each Karoo profile can have its own HUD. Thanks to Theolean and u/docLenz for the request.
+- New HUD (compact): the same HUD in a shorter row
+- Speed and Avg Speed can be colored against a threshold, as text or a fill, as the fields already could
+- Smaller touch-ups: No GPS signal fits on one line in a 3 column HUD, long distances in Ride Remaining keep their icon, and the settings preview shows values at their size on the Karoo
 
 Easier to read:
-- Numbers are larger: in the 3 and the 4 column HUD, in both rows of Ride Remaining, and in fields, where short values no longer shrink more than the cell requires
-- HUD labels are larger too
+- Larger numbers in the 3 and 4 column HUD, in Ride Remaining, and in data fields with values longer than three characters. Thanks to jspv and u/Pleasant-Carbon for the request.
+- Larger HUD labels, and less space above the HUD's numbers
+- On a one-column page, data fields take the same height as the Karoo's own. If a page keeps the old height, restart the Karoo
 
-Fields:
-- On a one-column page, Barberfish fields take the same height as the Karoo's own, where they used to take more, up to twice as much with two rows. If a page keeps the old heights after the update, restart the Karoo
-- Profile and Overview say No route when no route is loaded, where they used to stay blank
-- The profile can show 2 km ahead, next to 5, 10 and 20 km, on the HUD strip and the Profile field alike
-- With miles as your unit, the lookahead is 2, 5, 10 or 20 mi. It used to be 5, 10 and 20 km rounded down to 3, 6 and 12 mi
-- Tapping the profile shows the new lookahead at once, with its distance in a pill in the colour of the position dot, on the HUD strip and now also the Profile field. The HUD strip used to hide the profile behind the distance for 2 s
+Profile:
+- 2 km lookahead, next to 5, 10 and 20 km. Thanks to DavidGarciaLLion and u/OkConversation1960 for the request.
+- In miles the lookahead is 2, 5, 10 or 20 mi, where it was 3, 6 and 12
+- Tapping the profile shows the new lookahead at once, on the HUD strip and the Profile field
+- Profile and Overview say No route when no route is loaded
 
 Zone colors:
-- Up to nine power or HR zones, the most a Karoo profile holds, are colored. Karoo, Barberfish and HSLuv have a color of their own for each zone, and HSLuv's five HR zones shift a little as a result
-- New Wahoo palette with the colors of the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you had chosen it
+- Up to nine power and HR zones are colored, the most a Karoo profile holds. HSLuv's five HR zones shift a little. Thanks to bartTC for the report and the fix.
+- New Wahoo palette from the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you chose it
 
-Grade map and Overview:
-- Both now follow a route to a dropped pin or POI, as the HUD profile already did
-- The grade map has a Width setting. Narrow is as thin as the Karoo's route line and leaves the arrows to the Karoo, Medium is the width it had, and Wide also covers the larger arrows the Karoo draws just ahead of you. Zoomed out far enough that the Karoo stops drawing those larger arrows, Medium and Wide draw as Narrow. Thanks to alessandrovalenti for the request.
-- The grade map can follow the road through bends and hairpins, where it used to cut the corner. Turn on Offline maps in the new Karoo files section. It uses the offline maps on your Karoo, so Android asks for access to photos and media, which is where those maps are stored
-- Off the route, the way back is colored by grade on the grade map, drawn along the road with a red edge, and the Profile field and the HUD strip show its terrain up to where it meets the route. It needs the Offline maps switch and a downloaded map; without one, the band stays red and the Profile holds its last position
+Grade map:
+- Follows the road through bends and hairpins with Offline maps on, in the new Karoo files section. Android asks for access to photos and media, where the Karoo keeps its maps
+- Off route, the way back is colored by grade, and the Profile and HUD strip show its terrain. Needs Offline maps
+- New Width setting: Narrow, Medium (the old width) or Wide. Thanks to alessandrovalenti, u/mitja_bonca and u/mimimimimi2 for the request.
+- The grade map and Overview follow navigation to a pin or POI
 
 Battery:
-- With the grade map, the HUD's profile strip or the fourth HUD column turned off, Barberfish no longer reads the data behind them
-- Fields redraw only when what they show has changed
-- The grade map does less work per GPS fix on long routes
+- A grade map, HUD profile strip or fourth HUD column you turned off no longer reads data
+- Fields redraw only when their value changes
+- The grade map does less work on long routes
 
 Debug log:
-- Barberfish keeps a log on your Karoo, so a bug can be reported with the log of the ride where it happened. Nothing leaves the Karoo unless you export it
-- Export it to your phone over Wi-Fi from the new Report a bug section, which also opens a bug report with your Karoo and version filled in. GitHub issues are public, so an attached log is too
+- Barberfish keeps a debug log on the Karoo, for bug reports. Nothing leaves the Karoo unless you export it
+- The new Report a bug section exports it to your phone over Wi-Fi and opens a bug report with your Karoo and version filled in. GitHub issues are public, and so is an attached log
 - On by default. Turning it off deletes the log
 
 Settings:
-- The Climbing section is now Map and holds the Grade Map card. The Profile card moved to Data fields, after Grade
+- Climbing is now Map, and holds the Grade Map card. The Profile card moved to Data fields
 
 Settings reset:
-- If you last changed the HUD's profile strip before 3.1, it returns to its defaults after this update
-- Thresholds set on the Speed and Avg Speed fields, and on Avg Speed in the HUD, are switched off by this update and need setting again. Smoothing and color choices are kept
+- A HUD profile strip last changed before 3.1 returns to its defaults
+- Thresholds on Speed, Avg Speed, and Avg Speed in the HUD are switched off and need setting again. Smoothing and colors are kept
 
 ## 4.0
 
