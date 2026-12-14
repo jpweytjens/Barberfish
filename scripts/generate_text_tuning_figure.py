@@ -1,5 +1,5 @@
 """
-Generate the Text mode tuning strips for docs/color-tuning.md.
+Generate the Text mode tuning strips for site/pages/color-tuning.md.
 
 The Wahoo (legacy) power zones drawn as text on each Karoo theme, as designed
 and as Text mode tunes them for that background: four strips, laid out in the
