@@ -1,9 +1,6 @@
 package com.jpweytjens.barberfish.extension
 
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.BarberfishApplication
@@ -45,7 +42,6 @@ import com.jpweytjens.barberfish.datatype.shared.GradeMapProgress
 import com.jpweytjens.barberfish.datatype.shared.GradeMapSpecs
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.MovingTimeAndDistance
 import com.jpweytjens.barberfish.datatype.shared.RejoinSpecs
 import com.jpweytjens.barberfish.datatype.shared.RerouteRed
 import com.jpweytjens.barberfish.datatype.shared.RideVisibility
@@ -90,9 +86,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -101,7 +94,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import timber.log.Timber
@@ -132,12 +124,9 @@ private const val CHEVRON_LOOKAHEAD_PX = 800.0
 
 // Order matches extension_info.xml — keep in sync when adding fields.
 // Top-level so the instrumented preview-render harness can iterate every field.
-fun barberfishDataTypes(
-    karooSystem: KarooSystemService,
-    movingTimeAndDistance: StateFlow<MovingTimeAndDistance?>,
-): List<BarberfishBase<*>> =
+fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        HUDField(karooSystem, movingTimeAndDistance),
+        HUDField(karooSystem),
         // Power
         PowerField(karooSystem),
         AvgPowerField(karooSystem),
@@ -155,9 +144,9 @@ fun barberfishDataTypes(
         MaxHRField(karooSystem),
         HRZoneField(karooSystem),
         // Speed
-        SpeedField(karooSystem, movingTimeAndDistance),
-        AvgSpeedField(karooSystem, includePaused = true, movingTimeAndDistance),
-        AvgSpeedField(karooSystem, includePaused = false, movingTimeAndDistance),
+        SpeedField(karooSystem),
+        AvgSpeedField(karooSystem, includePaused = true),
+        AvgSpeedField(karooSystem, includePaused = false),
         // Other
         CadenceField(karooSystem),
         GradeField(karooSystem),
@@ -170,18 +159,18 @@ fun barberfishDataTypes(
         EffortField(karooSystem),
         RouteRemainingField(karooSystem),
         // Time
-        TimeField(karooSystem, TimeKind.TOTAL, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.RIDING, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.PAUSED, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.LAP, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.LAST_LAP, movingTimeAndDistance),
-        ETAField(karooSystem, ETAKind.REMAINING_RIDE_TIME, movingTimeAndDistance),
-        ETAField(karooSystem, ETAKind.TIME_TO_DESTINATION, movingTimeAndDistance),
-        ETAField(karooSystem, ETAKind.TIME_OF_ARRIVAL, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.TIME_TO_SUNRISE, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.TIME_TO_SUNSET, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DAWN, movingTimeAndDistance),
-        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DUSK, movingTimeAndDistance),
+        TimeField(karooSystem, TimeKind.TOTAL),
+        TimeField(karooSystem, TimeKind.RIDING),
+        TimeField(karooSystem, TimeKind.PAUSED),
+        TimeField(karooSystem, TimeKind.LAP),
+        TimeField(karooSystem, TimeKind.LAST_LAP),
+        ETAField(karooSystem, ETAKind.REMAINING_RIDE_TIME),
+        ETAField(karooSystem, ETAKind.TIME_TO_DESTINATION),
+        ETAField(karooSystem, ETAKind.TIME_OF_ARRIVAL),
+        TimeField(karooSystem, TimeKind.TIME_TO_SUNRISE),
+        TimeField(karooSystem, TimeKind.TIME_TO_SUNSET),
+        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DAWN),
+        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DUSK),
     )
 
 // Most of the class is startMap, the whole grade map; it moves into its own class in v6.
@@ -190,7 +179,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
 
     private lateinit var karooSystem: KarooSystemService
 
-    override val types by lazy { barberfishDataTypes(karooSystem, movingTimeAndDistance) }
+    override val types by lazy { barberfishDataTypes(karooSystem) }
 
     // Records every profile the Karoo reports as active, for the per-profile HUD. Lives as long
     // as the service, so swiping through the home-screen carousel discovers every profile.
@@ -198,30 +187,9 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     private var discoveryJob: Job? = null
     private var karooContextJob: Job? = null
 
-    private val shutdownNotices = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    private val shutdownReceiver =
-        object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                shutdownNotices.tryEmit(Unit)
-            }
-        }
-
-    /**
-     * Our moving time and distance for the ride. Null between rides, while no field on the profile
-     * reads it, until the first reading of a ride, and for the life of the service once the
-     * tracking has failed.
-     */
-    val movingTimeAndDistance: StateFlow<MovingTimeAndDistance?> by lazy {
-        applicationContext
-            .movingTimeAndDistance(karooSystem, shutdownNotices)
-            .stateIn(discoveryScope, SharingStarted.Eagerly, null)
-    }
-
     override fun onCreate() {
         super.onCreate()
         karooSystem = KarooSystemService(applicationContext)
-        registerReceiver(shutdownReceiver, IntentFilter(Intent.ACTION_SHUTDOWN))
-        movingTimeAndDistance // starts the tracking for the life of the service
         karooSystem.connect {
             Timber.tag(LogComponent.APP.key)
                 .i("Karoo connected: %s", karooModel(karooSystem.hardwareType))
@@ -329,7 +297,6 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         roadFollower.stop()
         rejoinFollower.stop()
         roadScope.cancel()
-        unregisterReceiver(shutdownReceiver)
         discoveryScope.cancel()
         karooSystem.disconnect()
         super.onDestroy()
