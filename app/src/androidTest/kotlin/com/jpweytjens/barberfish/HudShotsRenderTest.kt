@@ -24,6 +24,7 @@ import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
+import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
@@ -31,9 +32,10 @@ import org.junit.runner.RunWith
 
 /**
  * Doc renders of the HUD with its profile strip: the house layout under two other palette pairs,
- * and the strip in Climbs mode in its counter and profile phases. The strip is filled by
- * [applyHudStrip], the same code the live view uses, from a frame built here, so nothing here reads
- * the rider's DataStore. Written to `previews/states`, one PNG per Karoo theme.
+ * the strip in Climbs mode in its counter and profile phases, and the HUD and the compact HUD with
+ * the strip off. The strip is filled by [applyHudStrip], the same code the live view uses, from a
+ * frame built here, so nothing here reads the rider's DataStore. Written to `previews/states`, one
+ * PNG per Karoo theme.
  *
  * Drive via `scripts/render_previews.sh` (manual `am instrument` flow, never
  * `connectedDebugAndroidTest`).
@@ -43,6 +45,14 @@ class HudShotsRenderTest {
 
     // The HUD row with its strip, as on the hero page: tall enough (18+ grid rows) for the strip.
     private val stripConfig = hudConfig.copy(gridSize = 60 to 20, viewSize = 480 to 218)
+
+    // One HUD row on the K3 map page, as the Karoo sizes it for the HUD and for the compact HUD.
+    // The two draw alike; only the Karoo's row height differs.
+    private val rowConfigs =
+        listOf(
+            "hud_strip_off" to hudConfig.copy(gridSize = 60 to 18, viewSize = 480 to 216),
+            "hud_compact_strip_off" to hudConfig.copy(gridSize = 60 to 18, viewSize = 480 to 192),
+        )
 
     private val profile =
         UserProfile(
@@ -147,6 +157,9 @@ class HudShotsRenderTest {
                 SparklineFrame(climbStrip, 0f, 5, true),
                 outDir,
             )
+            for ((name, config) in rowConfigs) {
+                write(hud, context, mode, name, houseZones, SparklineFrame.OFF, outDir, config)
+            }
         }
     }
 
@@ -197,6 +210,7 @@ class HudShotsRenderTest {
         zoneConfig: ZoneConfig,
         frame: SparklineFrame,
         outDir: File,
+        config: ViewConfig = stripConfig,
     ) {
         val state = HUDField.previewStates(HUDSlots(), TimeConfig(), profile, zoneConfig)[4]
         var bitmap: android.graphics.Bitmap? = null
@@ -205,10 +219,11 @@ class HudShotsRenderTest {
                 hud.buildHudRemoteViews(
                     state,
                     DataFieldDesignConfig(),
-                    stripConfig,
+                    config,
                     context,
                     ViewLog(hud.typeId),
-                    sparklineHeightPx = stripHeightPx(context),
+                    // As the live view: with the strip off, no room is kept for it.
+                    sparklineHeightPx = if (frame.hudEnabled) stripHeightPx(context) else 0,
                 )
             applyHudStrip(
                 rv,
@@ -222,8 +237,8 @@ class HudShotsRenderTest {
             bitmap =
                 remoteViewsToBitmap(
                     rv,
-                    stripConfig.viewSize.first,
-                    stripConfig.viewSize.second,
+                    config.viewSize.first,
+                    config.viewSize.second,
                     context,
                 )
         }
