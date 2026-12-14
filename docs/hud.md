@@ -39,8 +39,8 @@ A slot whose sensor goes missing, a heart rate strap left at home or a power met
     <td align="center">A minute later, the HUD without it</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_hr_searching_night.jpg"><img src="screenshots/hud_hr_searching_day.jpg" alt="Map page with a 3-column HUD reading 19.7 speed, Searching under HR, and 113 power, the elevation profile strip below"></picture></td>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_hr_hidden_night.jpg"><img src="screenshots/hud_hr_hidden_day.jpg" alt="The same climb with a 2-column HUD of speed and 3s power, the heart rate column gone and the values drawn larger"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_hr_searching_night.jpg"><img src="screenshots/hud_hr_searching_day.jpg" alt="Map page with a 3-column HUD, Searching under HR between speed and 3s power, the elevation profile strip below"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_hr_hidden_night.jpg"><img src="screenshots/hud_hr_hidden_day.jpg" alt="The same road a little later with a 2-column HUD of speed and 3s power, the heart rate column gone and the values drawn larger"></picture></td>
   </tr>
 </table>
 
