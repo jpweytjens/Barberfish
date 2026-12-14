@@ -416,7 +416,7 @@ shot_design_karoo() {
 }
 
 shot_app_config() {
-    echo "app_config, app_palettes: the Barberfish app as the rider sees it, header and all"
+    echo "app_config, app_palettes, app_hud_profile: the Barberfish app as the rider sees it, header and all"
     save_theme
     for MODE in day night; do
         set_theme $MODE
@@ -424,6 +424,10 @@ shot_app_config() {
         cap_as app_config
         tap chevron PALETTES; settle 3
         cap_as app_palettes
+        tap chevron PALETTES; settle 2   # fold it again, so the HUD card opens at the top
+        tap chevron HUD; settle 3
+        cap_as app_hud_profile
+        tap chevron HUD; settle 2        # leave the app folded, as found
     done
     restore_theme
 }
