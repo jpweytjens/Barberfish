@@ -51,7 +51,7 @@ Grade colors its cell by the gradient palette, searches until it has 30 m of roa
 
 ## Other palettes
 
-The grade palette and the power and HR palettes are picked separately, and each field and HUD slot chooses Text or Fill on its own, so any pairing works ([all palettes](color-palettes.md)). Two pairings on the switchbacks of one climb:
+The grade palette and the power and HR palettes are picked separately, and each field and HUD slot chooses Text or Fill on its own, so any pairing works ([all palettes](color-palettes.md)). Two pairings on the last ramp before a summit:
 
 <table>
   <tr>
@@ -59,8 +59,8 @@ The grade palette and the power and HR palettes are picked separately, and each 
     <td align="center">Garmin grade, Intervals.icu zones in Fill mode</td>
   </tr>
   <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_turbo_wahoo_night.jpg"><img src="screenshots/palette_turbo_wahoo_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_garmin_intervals_night.jpg"><img src="screenshots/palette_garmin_intervals_day.jpg" alt="Map page on a switchback climb, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_turbo_wahoo_night.jpg"><img src="screenshots/palette_turbo_wahoo_day.jpg" alt="Map page on the last ramp before a summit, the descent beyond it in Turbo's blues and purple, grade map and profile in the Turbo palette, HR and power values colored by the Wahoo zones"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/palette_garmin_intervals_night.jpg"><img src="screenshots/palette_garmin_intervals_day.jpg" alt="The same ramp in the Garmin palette, the descent beyond the summit left grey, grade map and profile in the Garmin palette, HR and power cells filled by the Intervals.icu zones"></picture></td>
   </tr>
 </table>
 
