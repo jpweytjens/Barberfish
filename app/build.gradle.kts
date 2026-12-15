@@ -86,6 +86,12 @@ android {
         // time. Half the cores, at most four: a starved JVM misses those waits.
         unitTests.all {
             it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+            // Robolectric fetches its Android runtime while the tests run, into ~/.m2 by default.
+            // Under the Gradle user home's caches folder, CI's Gradle cache keeps it between runs.
+            it.systemProperty(
+                "maven.repo.local",
+                gradle.gradleUserHomeDir.resolve("caches/robolectric").path,
+            )
         }
     }
 
