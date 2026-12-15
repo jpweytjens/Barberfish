@@ -90,18 +90,37 @@ internal fun View.headerVisible(): Boolean =
  * stands still until moved, so it is moved past the SDK's 900 ms floor between two updates, as a
  * device's clock would be by the time the first state is sent.
  */
-internal fun ViewRecorder.awaitDrawnFrame(timeoutMs: Long): RemoteViews {
+internal fun ViewRecorder.awaitDrawnFrame(
+    timeoutMs: Long,
+    stateTimeoutMs: Long = timeoutMs,
+): RemoteViews {
     awaitFrame(timeoutMs)
     RobolectricPump.advanceBy(VIEW_UPDATE_INTERVAL_MS.milliseconds)
     val placeholder = items.indexOfFirst { it is ViewUpdate.Frame }
-    return awaitFrame(timeoutMs, after = placeholder + 1)
+    return awaitFrame(stateTimeoutMs, after = placeholder + 1)
 }
+
+// The first state waits a real second, the test clock moves only when the test thread does: a
+// thread stalled past that second moves it too late, the SDK drops the state as too soon, and
+// nothing resends a steady one. A fresh view gets another chance.
+private const val DRAW_ATTEMPTS = 3
+private const val FIRST_STATE_TIMEOUT_MS = 5_000L
 
 internal fun FakeKarooHost.renderField(
     context: Context,
     typeId: String,
     config: ViewConfig = FIELD_CONFIG,
-): View = startView(typeId, config).awaitDrawnFrame(15_000).inflate(context, config)
+): View {
+    repeat(DRAW_ATTEMPTS - 1) {
+        val view = startView(typeId, config)
+        try {
+            return view.awaitDrawnFrame(15_000, FIRST_STATE_TIMEOUT_MS).inflate(context, config)
+        } catch (_: IllegalStateException) {
+            stopView(view)
+        }
+    }
+    return startView(typeId, config).awaitDrawnFrame(15_000).inflate(context, config)
+}
 
 /**
  * Waits for an open view to draw a frame that satisfies [expected] and returns it inflated. A
