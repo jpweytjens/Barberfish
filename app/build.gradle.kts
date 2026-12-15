@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     alias(libs.plugins.android.application)
@@ -92,6 +93,8 @@ android {
                 "maven.repo.local",
                 gradle.gradleUserHomeDir.resolve("caches/robolectric").path,
             )
+            // A failure prints its message, not only its type and line, so a CI log explains it.
+            it.testLogging.exceptionFormat = TestExceptionFormat.FULL
         }
     }
 
