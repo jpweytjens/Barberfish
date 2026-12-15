@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+from figure_style import outlined_text, setup
 from palettes import (
     DATAFIELD_BG_DARK,
     DATAFIELD_BG_LIGHT,
@@ -83,7 +84,6 @@ CELL_H = 26
 ROW_GAP = 0
 H_PADDING = 0
 V_PADDING = 0
-FONT_FAMILY = "-apple-system, system-ui, sans-serif"
 FONT_SIZE = 13
 FONT_WEIGHT = 600
 
@@ -92,10 +92,6 @@ GRADE_AXIS_MAX = 25.0
 GRADE_ROW_W = 560  # fixed content width so every grade row aligns across palettes
 TICK_H = 18
 CORNER_RADIUS = 6  # rounds the rows like the site rounds a cropped field
-
-
-def _esc(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _rounded(x: float, y: float, width: float, height: float, body: str) -> str:
@@ -127,10 +123,14 @@ def _row_svg(
             f'<rect x="{x}" y="{y}" width="{cell_w}" height="{CELL_H}" fill="{bg}" />'
         )
         parts.append(
-            f'<text x="{x + cell_w / 2:.1f}" y="{y + CELL_H / 2 + 4:.1f}" '
-            f'font-family="{FONT_FAMILY}" font-size="{FONT_SIZE}" '
-            f'font-weight="{FONT_WEIGHT}" fill="{text}" '
-            f'text-anchor="middle">{_esc(label)}</text>'
+            outlined_text(
+                label,
+                x + cell_w / 2,
+                y + CELL_H / 2 + 4,
+                size=FONT_SIZE,
+                color=text,
+                weight=FONT_WEIGHT,
+            )
         )
     return "\n".join(parts)
 
@@ -246,10 +246,14 @@ def render_grade_palette_svg(
             label = _exemplar((lo + hi) / 2.0)
             if (xb - xa) >= len(label) * 8 + 6:
                 parts.append(
-                    f'<text x="{(xa + xb) / 2:.1f}" y="{y + CELL_H / 2 + 4:.1f}" '
-                    f'font-family="{FONT_FAMILY}" font-size="{FONT_SIZE}" '
-                    f'font-weight="{FONT_WEIGHT}" fill="{text_color(band, hex_)}" '
-                    f'text-anchor="middle">{_esc(label)}</text>'
+                    outlined_text(
+                        label,
+                        (xa + xb) / 2,
+                        y + CELL_H / 2 + 4,
+                        size=FONT_SIZE,
+                        color=text_color(band, hex_),
+                        weight=FONT_WEIGHT,
+                    )
                 )
         return "\n".join(parts)
 
@@ -276,10 +280,7 @@ def render_grade_palette_svg(
             f'<line x1="{x:.1f}" y1="{tick_y}" x2="{x:.1f}" y2="{tick_y + 3}" stroke="#999" />'
         )
         label = f"{stop:g}"
-        ticks.append(
-            f'<text x="{x:.1f}" y="{tick_y + 14}" font-family="{FONT_FAMILY}" '
-            f'font-size="10" fill="#777" text-anchor="middle">{_esc(label)}</text>'
-        )
+        ticks.append(outlined_text(label, x, tick_y + 14, size=10, color="#777"))
 
     header = (
         f'<svg xmlns="http://www.w3.org/2000/svg" '
@@ -387,6 +388,7 @@ def _write_grade_palettes(out_dir: Path) -> list[Path]:
 
 
 def main() -> None:
+    setup()
     out_dir = Path(__file__).parent.parent / "docs" / "palettes"
     out_dir.mkdir(parents=True, exist_ok=True)
 

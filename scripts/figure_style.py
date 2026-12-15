@@ -25,6 +25,9 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.path import Path as Outline
+from matplotlib.textpath import TextPath
+from matplotlib.transforms import Affine2D
 from palettes import _ALL_GRADE_BANDS
 from vanzelfsprekend import palettes as ink
 
@@ -77,6 +80,40 @@ def band(palette: str, grade_percent: float, ground: str) -> str:
     return next(
         color for floor, color in _ALL_GRADE_BANDS[name] if grade_percent >= floor
     )
+
+
+def outlined_text(
+    text: str,
+    x: float,
+    baseline: float,
+    *,
+    size: float,
+    color: str,
+    weight: int = 400,
+    centered: bool = True,
+) -> str:
+    """`text` as an SVG path, for the SVGs written by hand: centered on `x` or from it.
+
+    Outlines leave a browser no font to pick; run `setup` first.
+    """
+    font = font_manager.FontProperties(family=FONT, weight=weight)
+    path = TextPath((0, 0), text, size=size, prop=font)
+    extents = path.get_extents()
+    left = x - (extents.x0 + extents.x1) / 2 if centered else x
+    placed = path.transformed(Affine2D().scale(1, -1).translate(left, baseline))
+    command = {
+        Outline.MOVETO: "M",
+        Outline.LINETO: "L",
+        Outline.CURVE3: "Q",
+        Outline.CURVE4: "C",
+    }
+    data = "".join(
+        "Z"
+        if code == Outline.CLOSEPOLY
+        else command[code] + " ".join(f"{value:.2f}" for value in points)
+        for points, code in placed.iter_segments(simplify=False)
+    )
+    return f'<path d="{data}" fill="{color}" />'
 
 
 def save_pair(
