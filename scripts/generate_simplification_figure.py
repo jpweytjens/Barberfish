@@ -18,7 +18,9 @@ triangle first, neighbours measured again after each removal) for
 illustration; the Kotlin code is the authority. The level floors are read from
 `Settings.kt`, the colors from `GradeBands.kt`.
 
-Outputs land in `docs/figures/simplification_{day,night}.svg`.
+Outputs land in `docs/figures/simplification_{day,night}.svg`, and the phone
+versions beside them: titles over two lines, grades without their % sign, and
+the outline's grades left to the Off row.
 
 Usage
 -----
@@ -32,7 +34,15 @@ import csv
 import re
 
 import matplotlib.pyplot as plt
-from figure_style import DATA_INK, REPO, band, save_pair, setup
+from figure_style import (
+    DATA_INK,
+    PHONE_TEXT_PT,
+    PHONE_WIDTH_IN,
+    REPO,
+    band,
+    save_pair,
+    setup,
+)
 from matplotlib.axes import Axes
 from matplotlib.patches import Polygon
 from palettes import best_text_on_background, parse_named_colors
@@ -55,6 +65,7 @@ CLOSE_UP_M = (400.0, 650.0)
 TRIANGLE_FILL = parse_named_colors()["CLIMBER_BLUE"]
 LABEL_SIZE = 8
 TITLE_SIZE = 9.5
+PHONE_TITLE_SIZE = 9.75
 
 
 def paterberg() -> list[Point]:
@@ -109,7 +120,9 @@ def grade_percent(a: Point, b: Point) -> float:
     return round((b[1] - a[1]) / (b[0] - a[0]) * 100) + 0.0
 
 
-def profile(ax: Axes, points: list[Point], title: str, *, colored: bool) -> None:
+def profile(
+    ax: Axes, points: list[Point], title: str, *, colored: bool, phone: bool
+) -> None:
     """Grade bands (or none) under the line through `points`, its dots and labels."""
     floor = ELEVATION_RANGE[0]
     for a, b in zip(points, points[1:]):
@@ -126,23 +139,30 @@ def profile(ax: Axes, points: list[Point], title: str, *, colored: bool) -> None
                 linewidth=0.6,
                 edgecolor=fill,
             )
+        if phone and not colored:
+            continue
         ax.annotate(
-            f"{grade:.0f}%",
+            f"{grade:.0f}" if phone else f"{grade:.0f}%",
             ((a[0] + b[0]) / 2, floor),
-            xytext=(0, 4),
+            xytext=(0, 3.5 if phone else 4),
             textcoords="offset points",
             ha="center",
-            va="bottom",
-            fontsize=LABEL_SIZE,
+            va="baseline" if phone else "bottom",
+            fontsize=PHONE_TEXT_PT if phone else LABEL_SIZE,
             color=label_color,
         )
     distance, elevation = zip(*points)
     ax.plot(distance, elevation, color=DATA_INK, linewidth=1.6, zorder=3)
     ax.scatter(distance, elevation, s=12, color=DATA_INK, zorder=4)
-    ax.set_title(title, loc="left", fontsize=TITLE_SIZE, color=DATA_INK)
+    ax.set_title(
+        title,
+        loc="left",
+        fontsize=PHONE_TITLE_SIZE if phone else TITLE_SIZE,
+        color=DATA_INK,
+    )
 
 
-def triangles(ax: Axes, points: list[Point]) -> None:
+def triangles(ax: Axes, points: list[Point], *, phone: bool) -> None:
     """Every interior point's triangle with its neighbours, labelled with its area.
 
     Each triangle is filled, and its base, the shortcut the line takes once the
@@ -170,34 +190,36 @@ def triangles(ax: Axes, points: list[Point]) -> None:
             textcoords="offset points",
             ha="center",
             va="bottom",
-            fontsize=LABEL_SIZE,
+            fontsize=PHONE_TEXT_PT if phone else LABEL_SIZE,
             color=DATA_INK,
         )
 
 
-def close_up(ax: Axes, points: list[Point]) -> None:
+def close_up(ax: Axes, points: list[Point], *, phone: bool) -> None:
     """The points in `CLOSE_UP_M` and their triangles, stretched in height."""
     near = [p for p in points if CLOSE_UP_M[0] <= p[0] <= CLOSE_UP_M[1]]
-    triangles(ax, near)
+    triangles(ax, near, phone=phone)
     distance, elevation = zip(*near)
     ax.plot(distance, elevation, color=DATA_INK, linewidth=1.6, zorder=3)
     ax.scatter(distance, elevation, s=12, color=DATA_INK, zorder=4)
     ax.set_xlim(*CLOSE_UP_M)
     ax.set_ylim(min(elevation) - 0.5, max(elevation) + 1.5)
     ax.set_title(
-        "The foot, marked above, stretched in height to show its triangles",
+        "The foot, marked above, stretched in height"
+        + ("" if phone else " to show its triangles"),
         loc="left",
-        fontsize=TITLE_SIZE,
+        fontsize=PHONE_TITLE_SIZE if phone else TITLE_SIZE,
         color=DATA_INK,
     )
 
 
-def main() -> None:
-    setup()
+def draw(*, phone: bool) -> None:
     points = paterberg()
     floors = level_floors()
-    fig, axes = plt.subplots(len(LEVELS) + 2, 1, figsize=(7.2, 8.8))
-    triangles(axes[0], points)
+    fig, axes = plt.subplots(
+        len(LEVELS) + 2, 1, figsize=(PHONE_WIDTH_IN, 8.4) if phone else (7.2, 8.8)
+    )
+    triangles(axes[0], points, phone=phone)
     axes[0].plot(
         CLOSE_UP_M,
         [ELEVATION_RANGE[0]] * 2,
@@ -205,29 +227,42 @@ def main() -> None:
         linewidth=1.2,
         solid_capstyle="butt",
     )
-    close_up(axes[1], points)
+    close_up(axes[1], points, phone=phone)
     profile(
         axes[0],
         points,
-        "Every point and its triangle, labelled with the triangle's area in m²",
+        "Every point and its triangle,"
+        + ("\n" if phone else " ")
+        + "labelled with the triangle's area in m²",
         colored=False,
+        phone=phone,
     )
     for ax, level in zip(axes[2:], LEVELS):
         kept = simplify(points, floors[level])
         title = (
-            "Off: every point kept"
+            "Off: every point kept" + (", grades in %" if phone else "")
             if level == "Off"
-            else f"{level}: triangles under {floors[level]:.0f} m² dropped, "
-            f"{len(kept)} points kept"
+            else f"{level}: triangles under {floors[level]:.0f} m² dropped,"
+            + ("\n" if phone else " ")
+            + f"{len(kept)} points kept"
         )
-        profile(ax, kept, title, colored=True)
+        profile(ax, kept, title, colored=True, phone=phone)
     for ax in axes:
         if ax is not axes[1]:
             ax.set_xlim(points[0][0], points[-1][0])
             ax.set_ylim(*ELEVATION_RANGE)
         ax.axis("off")
-    fig.subplots_adjust(hspace=0.35)
-    save_pair(fig, "simplification")
+    if phone:
+        fig.subplots_adjust(left=0, right=1, hspace=0.6)
+    else:
+        fig.subplots_adjust(hspace=0.35)
+    save_pair(fig, "simplification", phone=phone)
+
+
+def main() -> None:
+    setup()
+    draw(phone=False)
+    draw(phone=True)
 
 
 if __name__ == "__main__":

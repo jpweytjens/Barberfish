@@ -25,6 +25,9 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.path import Path as Outline
+from matplotlib.textpath import TextPath
+from matplotlib.transforms import Affine2D
 from palettes import _ALL_GRADE_BANDS
 from vanzelfsprekend import palettes as ink
 
@@ -44,6 +47,13 @@ DARK_INKS = {
     TEXT_INK: "#c3c3c3",
     LINE_INK: "#a4a4a4",
 }
+
+
+# A phone version is drawn for a 360 px wide screen, with its text at 12 px; matplotlib
+# counts in points, 0.75 to a pixel. The site shows `<name>_phone.svg` in place of
+# `<name>.svg` on a phone (`phone_version` in `site/prepare.py`).
+PHONE_WIDTH_IN = 3.75
+PHONE_TEXT_PT = 9
 
 
 def setup() -> None:
@@ -79,10 +89,49 @@ def band(palette: str, grade_percent: float, ground: str) -> str:
     )
 
 
+def outlined_text(
+    text: str,
+    x: float,
+    baseline: float,
+    *,
+    size: float,
+    color: str,
+    weight: int = 400,
+    centered: bool = True,
+) -> str:
+    """`text` as an SVG path, for the SVGs written by hand: centered on `x` or from it.
+
+    Outlines leave a browser no font to pick; run `setup` first.
+    """
+    font = font_manager.FontProperties(family=FONT, weight=weight)
+    path = TextPath((0, 0), text, size=size, prop=font)
+    extents = path.get_extents()
+    left = x - (extents.x0 + extents.x1) / 2 if centered else x
+    placed = path.transformed(Affine2D().scale(1, -1).translate(left, baseline))
+    command = {
+        Outline.MOVETO: "M",
+        Outline.LINETO: "L",
+        Outline.CURVE3: "Q",
+        Outline.CURVE4: "C",
+    }
+    data = "".join(
+        "Z"
+        if code == Outline.CLOSEPOLY
+        else command[code] + " ".join(f"{value:.2f}" for value in points)
+        for points, code in placed.iter_segments(simplify=False)
+    )
+    return f'<path d="{data}" fill="{color}" />'
+
+
 def save_pair(
-    fig: plt.Figure, name: str, dark_colors: dict[str, str] | None = None
+    fig: plt.Figure,
+    name: str,
+    dark_colors: dict[str, str] | None = None,
+    *,
+    phone: bool = False,
 ) -> None:
-    """Save `fig` as `<name>_day.svg` and `<name>_night.svg` in `docs/figures`.
+    """Save `fig` as `<name>_day.svg` and `<name>_night.svg` in `docs/figures`,
+    or as `<name>_day_phone.svg` and `<name>_night_phone.svg`.
 
     The night file swaps the inks, and every color in `dark_colors`, for its
     dark-ground value; every other color stays as drawn.
@@ -102,6 +151,6 @@ def save_pair(
         night = night.replace(light.lower(), dark).replace(light.upper(), dark)
     OUTPUT.mkdir(exist_ok=True)
     for theme, text in {"day": day, "night": night}.items():
-        path = OUTPUT / f"{name}_{theme}.svg"
+        path = OUTPUT / f"{name}_{theme}{'_phone' if phone else ''}.svg"
         path.write_text(text)
         print(path)

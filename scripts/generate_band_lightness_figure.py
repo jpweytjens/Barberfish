@@ -8,7 +8,8 @@ neighbours is a step in height. Band 0 is the band that holds flat road;
 climbs count up from it and descents down, so a palette without descents
 lines up with Barberfish's climb side.
 
-Outputs land in `docs/figures/band_lightness_{day,night}.svg`.
+Outputs land in `docs/figures/band_lightness_{day,night}.svg`, and the phone
+versions beside them.
 
 Usage
 -----
@@ -20,7 +21,15 @@ from __future__ import annotations
 import hsluv
 import matplotlib.pyplot as plt
 import vanzelfsprekend as vzs
-from figure_style import DATA_INK, LINE_INK, TEXT_INK, save_pair, setup
+from figure_style import (
+    DATA_INK,
+    LINE_INK,
+    PHONE_TEXT_PT,
+    PHONE_WIDTH_IN,
+    TEXT_INK,
+    save_pair,
+    setup,
+)
 from palettes import GRADE_BANDS_BY_KOTLIN_NAME
 
 PALETTES = {
@@ -41,16 +50,18 @@ def bands(palette: str) -> list[tuple[int, float, str]]:
     ]
 
 
-def main() -> None:
-    setup()
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.2))
+def draw(*, phone: bool) -> None:
+    size = (PHONE_WIDTH_IN, 3.9) if phone else (7.2, 5.2)
+    fig, axes = plt.subplots(2, 2, figsize=size)
+    if phone:
+        fig.subplots_adjust(left=0.09, right=0.99, wspace=0.15)
     for ax, (palette, name) in zip(axes.flat, PALETTES.items(), strict=True):
         numbers, lightness, colors = zip(*bands(palette), strict=True)
         ax.plot(numbers, lightness, color=LINE_INK, linewidth=1, zorder=1)
         ax.scatter(
             numbers,
             lightness,
-            s=90,
+            s=50 if phone else 90,
             c=colors,
             edgecolors=DATA_INK,
             linewidths=0.5,
@@ -62,10 +73,18 @@ def main() -> None:
     vzs.small_multiples(
         axes.flat,
         frame=("inside", "flexible"),
+        n=4 if phone else None,
         xlabel="band (0 is flat)",
-        ylabel="lightness (HSLuv L)",
+        ylabel="lightness" if phone else "lightness (HSLuv L)",
     )
-    save_pair(fig, "band_lightness")
+    save_pair(fig, "band_lightness", phone=phone)
+
+
+def main() -> None:
+    setup()
+    draw(phone=False)
+    with plt.rc_context({"font.size": PHONE_TEXT_PT}):
+        draw(phone=True)
 
 
 if __name__ == "__main__":
