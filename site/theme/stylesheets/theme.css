@@ -26,6 +26,7 @@
   --md-accent-fg-color: #1B2D2D;
   --md-typeset-a-color: #2A679A;               /* OceanBlue, Lc 80 */
   --md-code-bg-color: #F4F4F4;
+  --bf-hover: #F4F4F4;                         /* under the pointer: pills and cards alike */
 }
 
 [data-md-color-scheme="slate"] {
@@ -41,6 +42,7 @@
   --md-accent-fg-color: #EDEDED;
   --md-typeset-a-color: #9CC4E8;               /* OceanBlue lightened, Lc 70 */
   --md-code-bg-color: #141416;
+  --bf-hover: #1E1E21;
   --md-footer-bg-color: #000000;
   --md-footer-bg-color--dark: #000000;
 }
@@ -72,7 +74,7 @@ body { font-family: var(--md-text-font-family); }
   text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; font-weight: 600; }
 .md-tabs__item--active .md-tabs__link { color: #1B2D2D; background: #FBE401; }
 .md-tabs__item:not(.md-tabs__item--active) .md-tabs__link:hover { color: var(--md-default-fg-color);
-  background: var(--md-default-fg-color--lightest); }
+  background: var(--bf-hover); }
 .md-tabs__item--active::after, .md-tabs__item--active::before,
 .md-tabs__item::after, .md-tabs__item::before { display: none !important; content: none !important; }
 .md-tabs__link, .md-nav__link, .md-header a { text-decoration: none !important; }
@@ -89,7 +91,7 @@ body { font-family: var(--md-text-font-family); }
 .md-sidebar--primary .md-nav__link--active, .md-sidebar--primary .md-nav__link--active:hover {
   color: #1B2D2D !important; background: #FBE401 !important; }
 .md-sidebar--primary .md-nav__link:not(.md-nav__link--active):hover {
-  background: var(--md-default-fg-color--lightest); }
+  background: var(--bf-hover); }
 .md-search__form { border-radius: var(--bf-radius); }
 
 /* Buttons: ink for the one thing to do, an outline for the alternative */
@@ -111,18 +113,19 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .grid.cards > ul > li, .md-typeset .admonition, .md-typeset details {
   border-radius: var(--bf-radius); background: var(--md-default-bg-color);
   border: 1px solid var(--md-default-fg-color--lightest); box-shadow: none; }
-.md-typeset .grid.cards > ul > li:hover { border-color: var(--md-default-fg-color--lighter); box-shadow: none; }
+.md-typeset .grid.cards > ul > li:hover { box-shadow: none; }
 .md-typeset .grid.cards a { color: var(--md-default-fg-color); text-decoration: none; }
 .md-typeset .grid.cards strong { text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; }
 .md-typeset .grid.cards p:last-child { color: var(--md-default-fg-color--light); }
 .md-typeset .grid.cards .twemoji { margin-right: .4em; }
 /* The whole card follows its title link: the link's ::after stretches over the card. On hover
-   the border turns ink and an arrow after the title steps right. */
-.md-typeset .grid.cards > ul > li { position: relative; transition: border-color .15s; }
+   the card takes the hover grey and an arrow after the title steps right; keyboard focus,
+   with no pointer to follow, turns the border ink. */
+.md-typeset .grid.cards > ul > li { position: relative; transition: border-color .15s, background-color .15s; }
 .md-typeset .grid.cards > ul > li strong a::after { content: ""; position: absolute; inset: 0;
   border-radius: inherit; }
-.md-typeset .grid.cards > ul > li:hover,
-.md-typeset .grid.cards > ul > li:focus-within { border-color: var(--md-default-fg-color); }
+.md-typeset .grid.cards > ul > li:hover { background: var(--bf-hover); }
+.md-typeset .grid.cards > ul > li:has(:focus-visible) { border-color: var(--md-default-fg-color); }
 .md-typeset .grid.cards > ul > li strong::after { content: "→"; display: inline-block; margin-left: .4em;
   color: var(--md-default-fg-color--lighter); transition: transform .15s, color .15s; }
 .md-typeset .grid.cards > ul > li:hover strong::after { transform: translateX(.25em);
