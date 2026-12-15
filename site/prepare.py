@@ -14,6 +14,9 @@ from pathlib import Path
 SITE = Path(__file__).parent
 REPO = SITE.parent
 OUT = SITE / "build" / "docs"
+# The config the build reads: zensical.toml without the pages that are not out yet. It sits beside
+# the original because Zensical reads the paths in it from the config's own folder.
+CONFIG = SITE / "zensical.build.toml"
 ICONS = SITE / "build" / "icons" / "barberfish"
 DRAWABLES = REPO / "app/src/main/res/drawable"
 # The app's own icons, for the cards that point at its sections: `:barberfish-section-hud:`.
@@ -226,7 +229,7 @@ def pictured(changelog: str) -> str:
 
     def link(match: re.Match) -> str:
         page = f"whats-new-{match[2]}.md"
-        if not (SITE / "pages" / page).exists():
+        if page not in whats_new():
             return match[0]
         return f"{match[0]}\n\n[The main changes in pictures]({page})"
 
@@ -247,6 +250,37 @@ def latest_beta() -> str:
     if not beta or not stable or version_key(beta) <= version_key(stable):
         return ""
     return beta
+
+
+def whats_new() -> list[str]:
+    """The What's new pages of the versions that are out, stable or beta, newest first. All of
+    them when the release is unknown, as in split_changelog."""
+    newest = latest_beta() or latest_release()
+    majors = sorted(
+        (
+            int(page.stem.rsplit("-", 1)[1])
+            for page in SITE.glob("pages/whats-new-*.md")
+        ),
+        reverse=True,
+    )
+    return [
+        f"whats-new-{major}.md"
+        for major in majors
+        if not newest or major <= version_key(newest)[0]
+    ]
+
+
+def write_config() -> None:
+    """Drop the menu entries of What's new pages that are not out: they would be dead links."""
+    lines = (SITE / "zensical.toml").read_text().splitlines(keepends=True)
+    pages = whats_new()
+    CONFIG.write_text(
+        "".join(
+            line
+            for line in lines
+            if not (entry := re.search(r"whats-new-\d+\.md", line)) or entry[0] in pages
+        )
+    )
 
 
 def version_key(version: str) -> tuple[int, ...]:
@@ -312,7 +346,14 @@ def home() -> str:
         .replace("{version}", latest_release())
         .replace("{beta}", beta_line)
     )
-    body = (SITE / "home.md").read_text()
+    pages = whats_new()
+    news = (
+        f"[What's new in {re.search(r'[0-9]+', pages[0])[0]}.0]({pages[0]}) "
+        "shows the latest changes in pictures. "
+        if pages
+        else ""
+    )
+    body = (SITE / "home.md").read_text().replace("{whats_new}", news)
     return "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n" + adapt(body)
 
 
@@ -400,7 +441,10 @@ def main() -> None:
         (OUT / "coming.md").write_text(
             adapt(coming_page(pictured(coming), latest_beta()), "coming.md")
         )
+    write_config()
     for src in (SITE / "pages").rglob("*.md"):
+        if src.name.startswith("whats-new-") and src.name not in whats_new():
+            continue
         page = (
             src.read_text()
             .replace("{beta}", beta_aside(latest_beta()))
