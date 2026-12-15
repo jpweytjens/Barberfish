@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{#- The theme leaves "Home - " off the home page's title by page.is_homepage, which Zensical does
+    not set; the home page is the one at the site's root. -#}
+{% block htmltitle %}
+  {%- if page.url == "" %}
+    <title>{{ config.site_name }}</title>
+  {%- else %}
+    {{ super() }}
+  {%- endif %}
+{% endblock %}
