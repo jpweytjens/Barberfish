@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/src/stable/res/drawable/ic_extension.png" width="120" alt="">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo_night.png"><img src="app/src/stable/res/drawable/ic_extension.png" width="120" alt=""></picture>
 
 # Barberfish
 
