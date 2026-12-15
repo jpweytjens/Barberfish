@@ -159,16 +159,19 @@ def table_to_grid(match: re.Match) -> str:
 
 def labelled_grid(table: str) -> str:
     """A table whose rows are named by a `<th>`, as a grid: short column labels over the
-    screenshots, each row's name on its left."""
+    screenshots, each row's name on its left. With more than one column, every row also carries
+    the column labels again, for a phone, where its name goes above them."""
     rows = [LABELLED_CELL.findall(r) for r in ROW.findall(table)]
     kind = lambda tag, content: (
         "bf-row" if tag == "th" else "bf-shot" if "<img" in content else "bf-column"
     )
-    cells = [
-        f'<div class="{kind(tag, content)}">{content.strip()}</div>'
-        for row in rows
-        for tag, content in row
-    ]
+    cell = lambda name, content: f'<div class="{name}">{content.strip()}</div>'
+    labels = [c for tag, c in rows[0] if kind(tag, c) == "bf-column"]
+    again = [cell("bf-column bf-again", c) for c in labels] if len(labels) > 1 else []
+    cells = []
+    for number, row in enumerate(rows):
+        name, *rest = [cell(kind(tag, content), content) for tag, content in row]
+        cells += [name, *(again if number else []), *rest]
     return (
         f'<div class="bf-grid" style="--columns: {len(rows[0]) - 1}">\n'
         + "\n".join(cells)
