@@ -194,13 +194,14 @@ body { font-family: var(--md-text-font-family); }
 @media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); } }
 .md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
-.bf-actions { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: center; }
-/* The one button, then the next step as plain text with the cards' arrow */
+.bf-actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+/* The one button, then the next step as plain text with the cards' arrow, on the hover grey
+   when pointed at, as tall as the button beside it */
 .md-typeset .bf-install { font-size: .875em; font-weight: 600; color: var(--md-default-fg-color);
-  text-decoration: none; }
+  text-decoration: none; padding: .5em 1.1em; border-radius: 999px; transition: background-color .15s; }
 .md-typeset .bf-install::after { content: "→"; display: inline-block; margin-left: .4em;
   transition: transform .15s; }
-.md-typeset .bf-install:hover { color: var(--md-default-fg-color); }
+.md-typeset .bf-install:hover { color: var(--md-default-fg-color); background: var(--bf-hover); }
 .md-typeset .bf-install:hover::after { transform: translateX(.25em); }
 .md-typeset .bf-facts { font-size: .75em; color: var(--md-default-fg-color--light); }
 .bf-hero-shots { display: grid; grid-template-columns: repeat(2, 13rem); gap: 1.2rem; }
