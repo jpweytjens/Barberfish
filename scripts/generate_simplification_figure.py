@@ -144,10 +144,10 @@ def profile(
         ax.annotate(
             f"{grade:.0f}" if phone else f"{grade:.0f}%",
             ((a[0] + b[0]) / 2, floor),
-            xytext=(0, 4),
+            xytext=(0, 3.5 if phone else 4),
             textcoords="offset points",
             ha="center",
-            va="bottom",
+            va="baseline" if phone else "bottom",
             fontsize=PHONE_TEXT_PT if phone else LABEL_SIZE,
             color=label_color,
         )
