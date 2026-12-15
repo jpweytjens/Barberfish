@@ -30,7 +30,10 @@ nav = [
       { "Color tuning" = "color-tuning.md" },
       { "Zone counts" = "zone-counts.md" },
   ] },
-  { "Changelog" = "changelog.md" },
+  { "Changelog" = [
+      { "All versions" = "changelog.md" },
+      { "What's new in 5.0" = "whats-new-5.md" },
+  ] },
   { "Feedback" = "feedback.md" },
 ]
 

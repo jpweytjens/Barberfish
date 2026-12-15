@@ -9,7 +9,7 @@
 - Zones and grade show as colored text or a filled cell, using Barberfish's [tuned palettes](color-palettes.md) or palettes matching other bike computers and training apps.
 - Speed, average speed, and cadence use [threshold colors](data-fields.md#thresholds) to show how you compare with a target. Average speed and cadence also support a target range; speed can compare with your average so far.
 
-The [gallery](gallery.md) shows more of Barberfish on the Karoo, and [Feedback and beta](feedback.md) is where to send ideas and try new features early.
+[What's new in 5.0](whats-new-5.md) shows the latest changes in pictures. The [gallery](gallery.md) shows more of Barberfish on the Karoo, and [Feedback and beta](feedback.md) is where to send ideas and try new features early.
 
 ## Data fields
 
