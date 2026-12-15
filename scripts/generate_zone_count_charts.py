@@ -10,7 +10,8 @@ width instead.
 The colors and the selection tables are read from `ZoneColoring.kt`.
 
 Outputs land in `docs/palettes/palette-zones-<slug>.svg`, and the phone versions,
-narrower and without the color codes, in `palette-zones-<slug>_phone.svg`.
+narrower and without the color codes, in `palette-zones-<slug>_phone.svg`. The
+power and HR charts that share a row are narrow on every screen.
 
 Usage
 -----
@@ -39,6 +40,8 @@ CHARTS: list[tuple[str, str, str]] = [
     ("hsluv", "hsluvZoneColors", "hsluvZoneSelection"),
 ]
 STRETCHED = {"hsluv"}
+# Shown side by side, where the wide layout would shrink past reading.
+PAIRED = {"wahoo-legacy-power", "wahoo-legacy-hr", "zwift-power", "zwift-hr"}
 ZONE_COUNTS = range(5, 10)
 
 CELL_H = 34
@@ -58,7 +61,7 @@ class Layout:
 
 WIDE = Layout(cell_w=78, gap=3, label_w=64, codes=True)
 # Nine columns in 360 px.
-PHONE = Layout(cell_w=32, gap=2, label_w=54, codes=False)
+NARROW = Layout(cell_w=32, gap=2, label_w=54, codes=False)
 
 # Mid grey reads on both the light and the dark GitHub theme.
 LABEL_COLOR = "#888888"
@@ -170,7 +173,8 @@ def main() -> None:
     for slug, colors_name, table_name in CHARTS:
         render = render_stretched if slug in STRETCHED else render_by_color
         colors, table = PALETTES_BY_KOTLIN_NAME[colors_name], selections[table_name]
-        for suffix, layout in {"": WIDE, "_phone": PHONE}.items():
+        layouts = {"": NARROW} if slug in PAIRED else {"": WIDE, "_phone": NARROW}
+        for suffix, layout in layouts.items():
             path = out_dir / f"palette-zones-{slug}{suffix}.svg"
             path.write_text(render(colors, table, layout), encoding="utf-8")
             print(f"wrote {path}")
