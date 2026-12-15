@@ -1,13 +1,30 @@
+<div align="center">
+
+<img src="app/src/stable/res/drawable/ic_extension.png" width="120" alt="">
+
 # Barberfish
 
-[![Release](https://img.shields.io/github/v/release/jpweytjens/barberfish)](https://github.com/jpweytjens/barberfish/releases/latest)
-[![Download](https://img.shields.io/badge/download-barberfish.apk-2ea44f?logo=android&logoColor=white)](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
-
-<img src="app/src/stable/res/drawable/ic_extension.png" align="left" width="120" alt="Barberfish">
-
 [Barberfishes](https://en.wikipedia.org/wiki/Johnrandallia) keep Hammerheads sharp, in [the ocean](https://www.instagram.com/reels/DEGADWAPPEy/) and on your bike.
+
 Native-feeling data fields for the [Hammerhead Karoo](https://www.hammerhead.io/). They sit alongside the native ones, match their look, and quietly add a bit more.
+
+<p>
+  <a href="https://barber.fish/install/"><img src="docs/buttons/install.png" height="44" alt="Install guide"></a>
+  <a href="https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/buttons/download_night.png">
+      <img src="docs/buttons/download_day.png" height="44" alt="Download APK">
+    </picture>
+  </a>
+  <a href="https://barber.fish">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/buttons/site_night.png">
+      <img src="docs/buttons/site_day.png" height="44" alt="barber.fish">
+    </picture>
+  </a>
+</p>
+
+[Features](https://barber.fish/features/) · [Data fields](https://barber.fish/data-fields/) · [Gallery](https://barber.fish/gallery/) · [What's new](https://barber.fish/whats-new-5/) · [Betafish beta channel](https://github.com/jpweytjens/Betafish)
 
 <table>
   <tr>
@@ -16,11 +33,7 @@ Native-feeling data fields for the [Hammerhead Karoo](https://www.hammerhead.io/
   </tr>
 </table>
 
-Every field, the install guide and the gallery are on [barber.fish](https://barber.fish).
-
-## Install
-
-Download [barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk) and sideload it: on a Karoo 3 through the Hammerhead Companion app, on a Karoo 2 from a computer. The [install guide](https://barber.fish/install/) takes you to a first Barberfish field on a ride page. New features reach the [Betafish](https://github.com/jpweytjens/Betafish) beta channel first.
+</div>
 
 ## Contributing
 
