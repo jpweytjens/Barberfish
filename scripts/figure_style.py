@@ -49,6 +49,13 @@ DARK_INKS = {
 }
 
 
+# A phone version is drawn for a 360 px wide screen, with its text at 12 px; matplotlib
+# counts in points, 0.75 to a pixel. The site shows `<name>_phone.svg` in place of
+# `<name>.svg` on a phone (`phone_version` in `site/prepare.py`).
+PHONE_WIDTH_IN = 3.75
+PHONE_TEXT_PT = 9
+
+
 def setup() -> None:
     """Load IBM Plex Sans and set it, with outlined text, for every figure."""
     for path in FONT_FILES.glob("IBMPlexSans-*.otf"):
@@ -117,9 +124,14 @@ def outlined_text(
 
 
 def save_pair(
-    fig: plt.Figure, name: str, dark_colors: dict[str, str] | None = None
+    fig: plt.Figure,
+    name: str,
+    dark_colors: dict[str, str] | None = None,
+    *,
+    phone: bool = False,
 ) -> None:
-    """Save `fig` as `<name>_day.svg` and `<name>_night.svg` in `docs/figures`.
+    """Save `fig` as `<name>_day.svg` and `<name>_night.svg` in `docs/figures`,
+    or as `<name>_day_phone.svg` and `<name>_night_phone.svg`.
 
     The night file swaps the inks, and every color in `dark_colors`, for its
     dark-ground value; every other color stays as drawn.
@@ -139,6 +151,6 @@ def save_pair(
         night = night.replace(light.lower(), dark).replace(light.upper(), dark)
     OUTPUT.mkdir(exist_ok=True)
     for theme, text in {"day": day, "night": night}.items():
-        path = OUTPUT / f"{name}_{theme}.svg"
+        path = OUTPUT / f"{name}_{theme}{'_phone' if phone else ''}.svg"
         path.write_text(text)
         print(path)
