@@ -53,6 +53,8 @@ PICTURE = re.compile(
     r'<picture><source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)">'
     r'<img src="([^"]+)"([^>]*)></picture>'
 )
+# A figure that may have a phone version beside it, `<name>_phone.svg`.
+FIGURE = re.compile(r'<img src="((?:\.\./)?)((?:figures|palettes)/[\w-]+)\.svg"[^>]*>')
 MODE = re.compile(r'class="(bf-day|bf-night)"')
 # Text that names the theme of a pair's shot. GitHub can switch only images, so the docs name the
 # theme of the shot it shows by default, the <img> one; the site names the shot on screen.
@@ -70,6 +72,7 @@ LIST_AFTER_TEXT = re.compile(
 def adapt(markdown: str, page: str = "index.md") -> str:
     """GitHub-flavoured Markdown, adapted for Zensical."""
     markdown = SCREENSHOT.sub(lambda m: clip(m, page), PICTURE.sub(picture, markdown))
+    markdown = FIGURE.sub(phone_version, markdown)
     markdown = MODE_TEXT.sub(
         lambda m: (
             f'<span class="bf-day">{m[1]}</span>'
@@ -92,6 +95,17 @@ def picture(match: re.Match) -> str:
     return (
         f'<img src="{day}" class="bf-day{figure}"{rest}>'
         f'<img src="{night}" class="bf-night{figure}"{night_rest}>'
+    )
+
+
+def phone_version(match: re.Match) -> str:
+    """A figure with a phone version beside it, shown as that one on a phone."""
+    folder, name = match.groups()
+    if not (REPO / "docs" / f"{name}_phone.svg").exists():
+        return match.group(0)
+    return (
+        f'<picture><source media="(max-width: 30em)" srcset="{folder}{name}_phone.svg">'
+        f"{match.group(0)}</picture>"
     )
 
 

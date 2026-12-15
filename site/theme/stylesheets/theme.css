@@ -170,6 +170,10 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset figcaption { font-size: .78rem; color: var(--md-default-fg-color--light);
   text-align: left; max-width: none; margin: 0; font-style: normal; }
 .md-typeset figure.narrow img { max-width: 15rem; }
+/* Charts in pairs: side by side, stacked on a phone */
+.md-typeset .shots figure:has(img[src*="palettes/"]) { flex: 1 1 15rem; }
+/* A figure's phone version (prepare.py) is drawn at 360 px: fill the column */
+@media (max-width: 30em) { .md-typeset picture > img { width: 100%; } }
 
 /* Single-field crops as small multiples: aligned to the text, each row named once on its left,
    only what differs over each shot. Close under the paragraph it illustrates, air below. */
