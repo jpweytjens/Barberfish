@@ -45,6 +45,7 @@ font = false
 custom_dir = "overrides"
 features = [
   "navigation.tabs",
+  "navigation.tabs.sticky",
   "navigation.indexes",
   "navigation.footer",
   "navigation.instant",

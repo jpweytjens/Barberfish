@@ -1,4 +1,5 @@
-{#- One row: the fish and name lead home, the sections follow, tools sit right. -#}
+{#- One row: the fish and name lead home, the sections follow, tools sit right. Instant navigation
+    replaces the "tabs" component, so the pill follows a click, only with navigation.tabs.sticky on. -#}
 {% import "partials/tabs-item.html" as item with context %}
 <header class="md-header bf-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
@@ -11,7 +12,7 @@
       {% include "partials/logo.html" %}
       <span>{{ config.site_name }}</span>
     </a>
-    <ul class="bf-sections">
+    <ul class="bf-sections" data-md-component="tabs">
       {% for nav_item in nav.items %}
         {% if not loop.first %}{{ item.render(nav_item) }}{% endif %}
       {% endfor %}
