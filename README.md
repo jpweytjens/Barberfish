@@ -10,18 +10,8 @@ Native-feeling data fields for the [Hammerhead Karoo](https://www.hammerhead.io/
 
 <p>
   <a href="https://barber.fish/install/"><img src="docs/buttons/install.png" height="44" alt="Install guide"></a>
-  <a href="https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/buttons/download_night.png">
-      <img src="docs/buttons/download_day.png" height="44" alt="Download APK">
-    </picture>
-  </a>
-  <a href="https://barber.fish">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/buttons/site_night.png">
-      <img src="docs/buttons/site_day.png" height="44" alt="barber.fish">
-    </picture>
-  </a>
+  <a href="https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk"><img src="docs/buttons/download.png" height="44" alt="Download APK"></a>
+  <a href="https://barber.fish"><img src="docs/buttons/docs.png" height="44" alt="Docs at barber.fish"></a>
 </p>
 
 [Features](https://barber.fish/features/) · [Data fields](https://barber.fish/data-fields/) · [Gallery](https://barber.fish/gallery/) · [What's new](https://barber.fish/whats-new-5/) · [Betafish beta channel](https://github.com/jpweytjens/Betafish)
