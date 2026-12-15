@@ -93,7 +93,7 @@ body { font-family: var(--md-text-font-family); }
 .md-search__form { border-radius: var(--bf-radius); }
 
 /* Buttons: ink for the one thing to do, an outline for the alternative */
-.md-typeset .md-button { border-radius: var(--bf-radius); font-weight: 600; text-decoration: none;
+.md-typeset .md-button { border-radius: 999px; font-weight: 600; text-decoration: none;
   border: 1px solid var(--md-default-fg-color--lighter); color: var(--md-default-fg-color);
   background: transparent; padding: .5em 1.3em; }
 .md-typeset .md-button--primary { background: #FBE401; border-color: #FBE401;
