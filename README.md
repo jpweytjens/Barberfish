@@ -4,9 +4,9 @@
 
 # Barberfish
 
-[Barberfishes](https://en.wikipedia.org/wiki/Johnrandallia) keep Hammerheads sharp, in [the ocean](https://www.instagram.com/reels/DEGADWAPPEy/) and on your bike.
+Native-feeling data fields for the [Hammerhead Karoo](https://www.hammerhead.io/). They match the native ones and add zone colors, the climbs ahead, and your route colored by grade.
 
-Native-feeling data fields for the [Hammerhead Karoo](https://www.hammerhead.io/). They sit alongside the native ones, match their look, and quietly add a bit more.
+[Barberfishes](https://en.wikipedia.org/wiki/Johnrandallia) keep Hammerheads sharp, in [the ocean](https://www.instagram.com/reels/DEGADWAPPEy/) and on your bike.
 
 <p>
   <a href="https://barber.fish/install/"><img src="docs/buttons/install.png" height="44" alt="Install guide"></a>
