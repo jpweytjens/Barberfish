@@ -23,6 +23,8 @@ Native-feeling data fields for the [Hammerhead Karoo](https://www.hammerhead.io/
   </tr>
 </table>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/zones_night.png"><img src="docs/zones_day.png" width="100%" alt=""></picture>
+
 </div>
 
 ## Contributing
