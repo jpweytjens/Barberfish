@@ -185,12 +185,17 @@ body { font-family: var(--md-text-font-family); }
   text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; color: var(--md-default-fg-color--light); }
 .md-typeset .bf-grid .bf-column { font-size: .78rem; color: var(--md-default-fg-color--light); }
 .md-typeset .bf-grid .bf-shot { line-height: 0; min-width: 0; }
+.md-typeset .bf-grid .bf-again { display: none; }
 /* A shot that fails to load shows its alt text: give that its own line height. */
 .md-typeset .bf-grid .bf-shot img { line-height: normal; }
 @media (max-width: 30em) {
   .md-typeset .bf-grid { grid-template-columns: repeat(var(--columns), minmax(0, max-content)); }
   .md-typeset .bf-grid .bf-row { grid-column: 1 / -1; }
-  .md-typeset .bf-grid .bf-row:empty { display: none; } }
+  .md-typeset .bf-grid .bf-row:empty { display: none; }
+  /* Each row a group of its own: its name, the column labels, the shots */
+  .md-typeset .bf-grid .bf-again { display: block; }
+  .md-typeset .bf-grid:has(.bf-again) .bf-column:not(.bf-again) { display: none; }
+  .md-typeset .bf-grid .bf-shot ~ .bf-row { margin-top: .6rem; } }
 
 /* Home: the zone stripe appears once, under the hero. With no sidebar on the home page,
    the column keeps the narrower width of the other pages but is centred: half a sidebar each side. */
