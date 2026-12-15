@@ -84,10 +84,15 @@ def adapt(markdown: str, page: str = "index.md") -> str:
 def picture(match: re.Match) -> str:
     """A day/night pair as both shots, each tagged with its mode; the stylesheet picks which one
     each scheme shows, the header toggle included, and not only the system's. The <img> shot is
-    the day one, as GitHub reads it: a pair written the other way round swaps the two."""
+    the day one, as GitHub reads it: a pair written the other way round swaps the two. A figure
+    is drawn on a transparent ground for its theme's page, so it is tagged to follow the page."""
     night, day, rest = match.groups()
     night_rest = MODE_ALT.sub(lambda m: f'alt="{OTHER_MODE[m[1]]}', rest)
-    return f'<img src="{day}" class="bf-day"{rest}><img src="{night}" class="bf-night"{night_rest}>'
+    figure = " bf-figure" if "figures/" in day else ""
+    return (
+        f'<img src="{day}" class="bf-day{figure}"{rest}>'
+        f'<img src="{night}" class="bf-night{figure}"{night_rest}>'
+    )
 
 
 def clip(match: re.Match, page: str) -> str:

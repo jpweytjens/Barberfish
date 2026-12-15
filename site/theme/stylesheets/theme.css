@@ -332,5 +332,7 @@ body { font-family: var(--md-text-font-family); }
   filter: drop-shadow(1px 0 0 #9aa5a5) drop-shadow(-1px 0 0 #9aa5a5)
     drop-shadow(0 1px 0 #9aa5a5) drop-shadow(0 -1px 0 #9aa5a5); }
 /* Day/night screenshot pairs (prepare.py): show the shot of the other theme, night on the light
-   page and day on the dark one. Text naming a shot's theme carries the same classes, so it follows. */
-[data-md-color-scheme="default"] .bf-day, [data-md-color-scheme="slate"] .bf-night { display: none !important; }
+   page and day on the dark one. Text naming a shot's theme carries the same classes, so it follows.
+   Figures (prepare.py tags them bf-figure) are drawn for their own page's ground, so they follow the page. */
+[data-md-color-scheme="default"] .bf-day:not(.bf-figure), [data-md-color-scheme="slate"] .bf-night:not(.bf-figure),
+[data-md-color-scheme="default"] .bf-figure.bf-night, [data-md-color-scheme="slate"] .bf-figure.bf-day { display: none !important; }
