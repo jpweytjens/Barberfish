@@ -38,7 +38,7 @@ Barberfish fields go on a data page like any native field, [from your profile](h
 Every field is set up in the Barberfish app on your Karoo, with live previews. Changes apply mid-ride.
 
 <div class="shots shots-2">
-<figure><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/config_night.jpg"><img src="../screenshots/config_day.jpg" alt="Main Barberfish config screen with its sections folded"></picture><figcaption>Open Barberfish from the Karoo's apps: one section per kind of setting</figcaption></figure>
+<figure><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/app_config_night.jpg"><img src="../screenshots/app_config_day.jpg" alt="Main Barberfish config screen under its yellow header, with its sections folded"></picture><figcaption>Open Barberfish from the Karoo's apps: one section per kind of setting</figcaption></figure>
 <figure><picture><source media="(prefers-color-scheme: dark)" srcset="../screenshots/hud_config_night.jpg"><img src="../screenshots/hud_config_day.jpg" alt="HUD config: the preview follows the column count and the elevation profile switch"></picture><figcaption>The preview follows every tap: four columns, the profile off and on, back to three</figcaption></figure>
 </div>
 
