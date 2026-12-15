@@ -191,7 +191,7 @@ body { font-family: var(--md-text-font-family); }
 @media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-inline: 6.25rem; } }
 .bf-hero { display: grid; grid-template-columns: minmax(0, 32rem) auto; gap: 3rem;
   align-items: center; justify-content: space-between; margin-top: 1rem; }
-@media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
 .md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
 .bf-actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
