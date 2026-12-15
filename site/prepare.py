@@ -220,6 +220,19 @@ def dated(changelog: str) -> str:
     return re.sub(r"^(## (\d+(?:\.\d+)*).*)$", date, changelog, flags=re.M)
 
 
+def pictured(changelog: str) -> str:
+    """A link under each major version that has a page of pictures, `pages/whats-new-<major>.md`.
+    Added here because the changelog is also shown on the Karoo, which renders no markdown."""
+
+    def link(match: re.Match) -> str:
+        page = f"whats-new-{match[2]}.md"
+        if not (SITE / "pages" / page).exists():
+            return match[0]
+        return f"{match[0]}\n\n[The main changes in pictures]({page})"
+
+    return re.sub(r"^(## (\d+)\.0\b.*)$", link, changelog, flags=re.M)
+
+
 @functools.cache
 def latest_release() -> str:
     """The stable release the download button points at."""
@@ -381,11 +394,11 @@ def main() -> None:
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
     )
     (OUT / "changelog.md").write_text(
-        adapt(changelog_page(dated(released), coming), "changelog.md")
+        adapt(changelog_page(pictured(dated(released)), coming), "changelog.md")
     )
     if coming:
         (OUT / "coming.md").write_text(
-            adapt(coming_page(coming, latest_beta()), "coming.md")
+            adapt(coming_page(pictured(coming), latest_beta()), "coming.md")
         )
     for src in (SITE / "pages").rglob("*.md"):
         page = (
