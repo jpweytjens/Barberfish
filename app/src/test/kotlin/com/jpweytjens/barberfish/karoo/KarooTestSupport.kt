@@ -106,21 +106,35 @@ internal fun ViewRecorder.awaitDrawnFrame(
 private const val DRAW_ATTEMPTS = 3
 private const val FIRST_STATE_TIMEOUT_MS = 5_000L
 
-internal fun FakeKarooHost.renderField(
-    context: Context,
+/** An open view and the first frame it drew. */
+internal data class DrawnView(val view: ViewRecorder, val firstFrame: RemoteViews)
+
+/**
+ * Starts a view and waits for its first drawn frame, as [awaitDrawnFrame] does, restarting the view
+ * when its first state was dropped. The returned [DrawnView.view] is the one that drew.
+ */
+internal fun FakeKarooHost.startDrawnView(
     typeId: String,
-    config: ViewConfig = FIELD_CONFIG,
-): View {
+    config: ViewConfig,
+    timeoutMs: Long,
+): DrawnView {
     repeat(DRAW_ATTEMPTS - 1) {
         val view = startView(typeId, config)
         try {
-            return view.awaitDrawnFrame(15_000, FIRST_STATE_TIMEOUT_MS).inflate(context, config)
+            return DrawnView(view, view.awaitDrawnFrame(timeoutMs, FIRST_STATE_TIMEOUT_MS))
         } catch (_: IllegalStateException) {
             stopView(view)
         }
     }
-    return startView(typeId, config).awaitDrawnFrame(15_000).inflate(context, config)
+    val view = startView(typeId, config)
+    return DrawnView(view, view.awaitDrawnFrame(timeoutMs))
 }
+
+internal fun FakeKarooHost.renderField(
+    context: Context,
+    typeId: String,
+    config: ViewConfig = FIELD_CONFIG,
+): View = startDrawnView(typeId, config, 15_000).firstFrame.inflate(context, config)
 
 /**
  * Waits for an open view to draw a frame that satisfies [expected] and returns it inflated. A
