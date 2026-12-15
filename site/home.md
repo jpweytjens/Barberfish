@@ -2,12 +2,12 @@
 
 ## What Barberfish adds
 
-- A 3- or 4-column HUD [groups any fields side by side](hud.md), with zone coloring, smoothing, and formatting set per slot. Each Karoo profile can have [a HUD of its own](hud.md#a-hud-per-profile), and HUD (compact) fits the same HUD in a shorter row.
-- With a route loaded, the [elevation profile](elevation-profile.md) shows the terrain ahead or, in Climbs mode, [frames each climb foot to summit](gallery.md#climbs-mode).
-- [Overview](elevation-profile.md#the-overview-field) draws the whole route with a dot for where you are, and Ride Remaining stacks the distance and climbing left.
-- The grade map [colors the route on the map page by grade](grade-map.md), with direction chevrons on top.
-- Zone and grade coloring as colored text or a filled cell, with [palettes from other bike computers and training apps](color-palettes.md).
-- [Threshold coloring](data-fields.md#thresholds) for speed, average speed, and cadence, against a fixed target, a min/max range, or your own running average.
+- The [HUD](hud.md) puts three or four fields side by side, each with its own zone coloring, smoothing, and format. Each Karoo profile can have [a HUD of its own](hud.md#a-hud-per-profile), and HUD (compact) leaves more room for the map.
+- The [elevation profile](elevation-profile.md) shows climbs and descents ahead, colored by grade. [Climbs mode](gallery.md#climbs-mode) frames each climb from foot to summit.
+- [Overview](elevation-profile.md#the-overview-field) marks your position on the whole route's elevation profile. [Ride Remaining](data-fields.md#ride-remaining) shows the distance and climbing left in one field.
+- The [grade map](grade-map.md) colors your route by grade, showing where the steep sections are on the map.
+- Zones and grade show as colored text or a filled cell, using Barberfish's [tuned palettes](color-palettes.md) or palettes matching other bike computers and training apps.
+- Speed, average speed, and cadence use [threshold colors](data-fields.md#thresholds) to show how you compare with a target. Average speed and cadence also support a target range; speed can compare with your average so far.
 
 The [gallery](gallery.md) shows more of Barberfish on the Karoo, and [Feedback and beta](feedback.md) is where to send ideas and try new features early.
 
