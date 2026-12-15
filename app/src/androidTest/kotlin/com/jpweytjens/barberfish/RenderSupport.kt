@@ -10,10 +10,29 @@ import com.jpweytjens.barberfish.datatype.BarberfishBase
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
 import java.io.FileOutputStream
 import org.junit.Assert.assertTrue
+
+/** A metric rider without zones, for renders that need the units but no zone colors. */
+internal val metricRider =
+    UserProfile(
+        weight = 70f,
+        preferredUnit =
+            UserProfile.PreferredUnit(
+                distance = UserProfile.PreferredUnit.UnitType.METRIC,
+                elevation = UserProfile.PreferredUnit.UnitType.METRIC,
+                temperature = UserProfile.PreferredUnit.UnitType.METRIC,
+                weight = UserProfile.PreferredUnit.UnitType.METRIC,
+            ),
+        maxHr = 190,
+        restingHr = 60,
+        heartRateZones = emptyList(),
+        ftp = 220,
+        powerZones = emptyList(),
+    )
 
 /**
  * The Karoo theme a doc render is drawn in. The renders read night mode from the context's

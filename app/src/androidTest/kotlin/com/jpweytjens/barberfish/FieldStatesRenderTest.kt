@@ -28,7 +28,6 @@ import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
-import io.hammerhead.karooext.models.UserProfile
 import java.io.File
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,23 +43,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class FieldStatesRenderTest {
-
-    private val profile =
-        UserProfile(
-            weight = 70f,
-            preferredUnit =
-                UserProfile.PreferredUnit(
-                    distance = UserProfile.PreferredUnit.UnitType.METRIC,
-                    elevation = UserProfile.PreferredUnit.UnitType.METRIC,
-                    temperature = UserProfile.PreferredUnit.UnitType.METRIC,
-                    weight = UserProfile.PreferredUnit.UnitType.METRIC,
-                ),
-            maxHr = 190,
-            restingHr = 60,
-            heartRateZones = emptyList(),
-            ftp = 220,
-            powerZones = emptyList(),
-        )
 
     private val houseZones =
         ZoneConfig(
@@ -100,7 +82,7 @@ class FieldStatesRenderTest {
             name to
                 SpeedField.toFieldState(
                     streaming(mapOf(SpeedSmoothingStream.S0.fieldId to kph / 3.6)),
-                    profile,
+                    metricRider,
                     SpeedSmoothingStream.S0,
                     threshDisplay = 30.0,
                 )
@@ -126,7 +108,8 @@ class FieldStatesRenderTest {
                     "threshold_range_above" to 34.0,
                 )
                 .map { (name, kph) ->
-                    name to avgSpeedFieldState(kph / 3.6, rangeCfg, profile, includePaused = false)
+                    name to
+                        avgSpeedFieldState(kph / 3.6, rangeCfg, metricRider, includePaused = false)
                 }
 
         // Power Zone at 3.4, as an integer and as a decimal.
@@ -140,7 +123,7 @@ class FieldStatesRenderTest {
                     name to
                         PowerZoneField.toFieldState(
                             zone,
-                            profile,
+                            metricRider,
                             houseZones,
                             ZoneColorMode.TEXT,
                             display,
@@ -176,7 +159,7 @@ class FieldStatesRenderTest {
         val effortStates =
             listOf("effort_distance_first" to false, "effort_climb_first" to true).map {
                 (name, climbFirst) ->
-                name to EffortField.toFieldState(distance, ascent, profile, climbFirst)
+                name to EffortField.toFieldState(distance, ascent, metricRider, climbFirst)
             }
 
         // The two Data Field Design settings Barberfish mirrors, on a field with a two-line label.
@@ -184,7 +167,12 @@ class FieldStatesRenderTest {
         // sizing), where the Karoo also sends a smaller value size: 47 sp at Small, 41 sp at Large.
         val fiveRowCell = cellConfig.copy(gridSize = 30 to 12, viewSize = 240 to 128, textSize = 47)
         val designState =
-            avgSpeedFieldState(28.5 / 3.6, AvgSpeedFieldConfig(), profile, includePaused = false)
+            avgSpeedFieldState(
+                28.5 / 3.6,
+                AvgSpeedFieldConfig(),
+                metricRider,
+                includePaused = false,
+            )
         val designs =
             listOf(
                 Triple("design_default", DataFieldDesignConfig(), fiveRowCell),
