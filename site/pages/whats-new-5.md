@@ -65,7 +65,7 @@ Each Karoo profile can have [its own HUD](hud.md#a-hud-per-profile): power on th
 
 ## The next 2 km
 
-The [elevation profile](elevation-profile.md) can look 2 km ahead, next to 5, 10 and 20 km. Tap it to switch, on the Profile field and the HUD alike.
+The [elevation profile](elevation-profile.md) can look 2 km ahead, next to 5, 10 and 20 km. Tap it to switch, on the Profile field and the HUD alike. In miles it now looks 2, 5, 10 or 20 mi ahead, where it was the km values converted to 3, 6 and 12.
 
 <table>
   <tr>
