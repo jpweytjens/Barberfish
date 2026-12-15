@@ -7,8 +7,7 @@ plugins {
 
 spotless {
     kotlin {
-        target("**/*.kt")
-        targetExclude(".claude/**")
+        target("app/src/**/*.kt")
         trimTrailingWhitespace()
         leadingTabsToSpaces()
         endWithNewline()
