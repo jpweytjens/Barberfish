@@ -102,7 +102,18 @@ body { font-family: var(--md-text-font-family); }
   color: #1B2D2D; }                            /* BarberfishYellow, TextDark on it: Lc 84 */
 .md-typeset .md-button:hover { border-color: var(--md-default-fg-color); color: var(--md-default-fg-color);
   background: transparent; }
-.md-typeset .md-button--primary:hover { background: #FBE401; border-color: #1B2D2D; color: #1B2D2D; }
+.md-typeset .md-button--primary:hover { background: #FBE401; border-color: #FBE401; color: #1B2D2D; }
+/* The theme fades a button to 80 % on hover and focus; ours answer otherwise */
+.md-typeset .md-button:is(:hover, :focus) { opacity: 1; }
+.md-typeset .md-button--primary:focus-visible { border-color: var(--md-default-fg-color); }
+/* Download carries the fish, which wiggles when pointed at */
+.md-typeset .md-button--primary:has(.bf-button-fish) { display: inline-flex; align-items: center; gap: .45em;
+  padding-left: 1em; }
+.md-typeset .bf-button-fish { height: 1.5em; width: auto; transform-origin: 50% 60%; }
+.md-typeset .md-button--primary:hover .bf-button-fish { animation: bf-wiggle .6s ease-in-out; }
+@keyframes bf-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); }
+  45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .md-typeset .md-button--primary:hover .bf-button-fish { animation: none; } }
 
 /* Tables a step below the reading size, with tighter cells: the screenshots carry the pages now,
    and a table is reference beside them. The theme alone shrinks them to .64rem. */
@@ -182,7 +193,6 @@ body { font-family: var(--md-text-font-family); }
   align-items: center; justify-content: space-between; margin-top: 1rem; }
 @media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); } }
 .md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
-.md-typeset .bf-title img.bf-hero-icon { height: 1.1em; width: auto; }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
 .bf-actions { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: center; }
 /* The one button, then the next step as plain text with the cards' arrow */
@@ -340,7 +350,7 @@ body { font-family: var(--md-text-font-family); }
 .bf-tagline a { font-style: normal; white-space: nowrap; }
 /* Dark mode: the logo's dark fin and outline vanish on black; a hairline of light grey traces
    the fish's edge, as a sticker would on a dark frame */
-[data-md-color-scheme="slate"] .bf-hero-icon, [data-md-color-scheme="slate"] .bf-home img {
+[data-md-color-scheme="slate"] .bf-home img {
   filter: drop-shadow(1px 0 0 #9aa5a5) drop-shadow(-1px 0 0 #9aa5a5)
     drop-shadow(0 1px 0 #9aa5a5) drop-shadow(0 -1px 0 #9aa5a5); }
 /* Day/night screenshot pairs (prepare.py): show the shot of the other theme, night on the light
