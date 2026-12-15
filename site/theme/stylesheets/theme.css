@@ -62,15 +62,17 @@ body { font-family: var(--md-text-font-family); }
 .md-content__inner > :is(p, ul, ol, dl, blockquote, .admonition, details, .tabbed-set, h1, h2, h3, h4) {
   max-width: var(--bf-measure); }
 
-/* Header and tabs: quiet. The current place is ink, the rest is grey; no fills, no underlines */
+/* Header and tabs: quiet. The rest is grey text; as on the config screen's segmented controls,
+   the current place sits on a yellow pill and the place under the pointer on a grey one */
 .md-header { box-shadow: none; border-bottom: 1px solid var(--md-default-fg-color--lightest); }
 .md-header--shadow { box-shadow: none; }
 .md-tabs { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
 .md-header__title, .md-tabs__link, .md-nav__link { font-weight: 450; }
 .md-tabs__link { color: var(--md-default-fg-color--light); opacity: 1; font-size: .72rem;
   text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; font-weight: 600; }
-.md-tabs__item--active .md-tabs__link { color: var(--md-default-fg-color); }
-.md-tabs__link:hover { color: var(--md-default-fg-color); }
+.md-tabs__item--active .md-tabs__link { color: #1B2D2D; background: #FBE401; }
+.md-tabs__item:not(.md-tabs__item--active) .md-tabs__link:hover { color: var(--md-default-fg-color);
+  background: var(--md-default-fg-color--lightest); }
 .md-tabs__item--active::after, .md-tabs__item--active::before,
 .md-tabs__item::after, .md-tabs__item::before { display: none !important; content: none !important; }
 .md-tabs__link, .md-nav__link, .md-header a { text-decoration: none !important; }
@@ -79,6 +81,15 @@ body { font-family: var(--md-text-font-family); }
 .md-nav__link--active, .md-nav__link--active:hover { color: var(--md-default-fg-color) !important;
   font-weight: 600; background: none !important; }
 .md-nav__link:hover { color: var(--md-default-fg-color); background: none; }
+.md-sidebar--primary .md-nav__link { border-radius: 999px; }
+/* On a wide screen the sidebar is one flat list: room inside the pill, its edge on the column's.
+   The drawer keeps the theme's padding, which indents each level. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav__link { padding-inline: .55rem; margin-left: 0; } }
+.md-sidebar--primary .md-nav__link--active, .md-sidebar--primary .md-nav__link--active:hover {
+  color: #1B2D2D !important; background: #FBE401 !important; }
+.md-sidebar--primary .md-nav__link:not(.md-nav__link--active):hover {
+  background: var(--md-default-fg-color--lightest); }
 .md-search__form { border-radius: var(--bf-radius); }
 
 /* Buttons: ink for the one thing to do, an outline for the alternative */
@@ -217,9 +228,10 @@ body { font-family: var(--md-text-font-family); }
 .bf-home { display: flex; align-items: center; gap: .5rem; color: var(--md-default-fg-color) !important;
   font-weight: 600; font-size: .9rem; text-decoration: none; }
 .bf-home img, .bf-home svg { height: 1.4rem; width: auto; }
-.bf-sections { display: flex; gap: 1.3rem; list-style: none; margin: 0; padding: 0; flex: 1; }
+.bf-sections { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; flex: 1; }
 .bf-sections .md-tabs__item { display: block; height: auto; padding: 0; }
-.bf-sections .md-tabs__link { margin: 0; padding: 0; font-size: .7rem; }
+.bf-sections .md-tabs__link { margin: 0; padding: .3rem .75rem; border-radius: 999px; white-space: nowrap;
+  font-size: .7rem; transition: background .15s; }
 .bf-tools { display: flex; align-items: center; gap: .2rem; }
 .bf-tools .md-search__inner { width: 10rem; }
 .bf-github { display: flex; align-items: center; gap: .35rem; color: var(--md-default-fg-color--light) !important;
@@ -236,7 +248,7 @@ body { font-family: var(--md-text-font-family); }
 @media screen and (min-width: 76.25em) { .md-sidebar { top: 3rem; padding-top: 1.2rem; } }
 
 /* Phone and tablet drawer: wide enough to read at a glance, with a strip of page left to tap
-   closed; the current page on a grey pill, the repo card below the pages, and
+   closed; the current page on the sidebar's yellow pill, the repo card below the pages, and
    an × on the title row, which the theme already makes a close target. */
 @media screen and (max-width: 76.234375em) {
   :root { --bf-drawer: min(85vw, 20rem); }
@@ -251,9 +263,6 @@ body { font-family: var(--md-text-font-family); }
     width: 1.2rem; height: 1.2rem; transform: translateY(-50%); background-color: currentColor;
     -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
     mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E"); }
-  .md-nav--primary .md-nav__link--active, .md-nav--primary .md-nav__link--active:hover {
-    background: var(--md-default-fg-color--lightest) !important; border-radius: .2rem;
-    box-shadow: 0 0 0 .3rem var(--md-default-fg-color--lightest); }
 }
 
 /* Footer bar is the water; the fin pokes above its edge */
