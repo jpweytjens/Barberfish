@@ -28,9 +28,9 @@ private const val PILL_GAP_DP = 2f
  */
 data class LookaheadPillSpec(val text: String, val fillColor: Int, val density: Float)
 
-/** The pill's text for [lookahead] in the rider's distance unit: "10km", "10mi". */
+/** The pill's text for [lookahead] in the rider's distance unit: "10 km", "10 mi". */
 internal fun lookaheadText(lookahead: Int, profile: UserProfile): String =
-    "$lookahead${ConvertType.DISTANCE.unit(profile)}"
+    "$lookahead ${ConvertType.DISTANCE.unit(profile)}"
 
 /** White on the rerouting red, black on the yellow and purple dots. */
 internal fun pillContentColor(fillColor: Int): Int =
