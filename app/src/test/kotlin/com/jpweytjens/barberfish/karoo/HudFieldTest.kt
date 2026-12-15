@@ -83,7 +83,7 @@ class HudFieldTest {
     fun a_three_column_hud_reports_the_three_slot_layout() {
         runBlocking { saveSharedHUD(distanceSlots(columns = 3)) }
         distance(1_500.0)
-        val frame = host.startView("three-column", TALL_FIELD_CONFIG).awaitDrawnFrame(20_000)
+        val frame = host.startDrawnView("three-column", TALL_FIELD_CONFIG, 20_000).firstFrame
         assertEquals(R.layout.barberfish_hud, frame.layoutId)
     }
 
@@ -91,7 +91,7 @@ class HudFieldTest {
     fun a_compact_hud_reports_the_three_slot_layout() {
         runBlocking { saveSharedHUD(distanceSlots(columns = 3)) }
         distance(1_500.0)
-        val frame = host.startView("hud-compact", TALL_FIELD_CONFIG).awaitDrawnFrame(20_000)
+        val frame = host.startDrawnView("hud-compact", TALL_FIELD_CONFIG, 20_000).firstFrame
         assertEquals(R.layout.barberfish_hud, frame.layoutId)
     }
 
@@ -99,7 +99,7 @@ class HudFieldTest {
     fun a_four_column_hud_reports_the_four_slot_layout() {
         runBlocking { saveSharedHUD(distanceSlots(columns = 4)) }
         distance(1_500.0)
-        val frame = host.startView("three-column", TALL_FIELD_CONFIG).awaitDrawnFrame(20_000)
+        val frame = host.startDrawnView("three-column", TALL_FIELD_CONFIG, 20_000).firstFrame
         assertEquals(R.layout.barberfish_hud_four, frame.layoutId)
     }
 
@@ -107,8 +107,8 @@ class HudFieldTest {
     fun a_column_change_on_the_device_swaps_the_open_layout() {
         runBlocking { saveSharedHUD(distanceSlots(columns = 3)) }
         distance(1_500.0)
-        val view = host.startView("three-column", TALL_FIELD_CONFIG)
-        assertEquals(R.layout.barberfish_hud, view.awaitDrawnFrame(20_000).layoutId)
+        val (view, firstFrame) = host.startDrawnView("three-column", TALL_FIELD_CONFIG, 20_000)
+        assertEquals(R.layout.barberfish_hud, firstFrame.layoutId)
 
         RobolectricPump.advanceBy(2.seconds)
         runBlocking { saveSharedHUD(distanceSlots(columns = 4)) }
@@ -126,7 +126,7 @@ class HudFieldTest {
         distance(1_500.0)
         karoo.system.setDistanceRemaining(4_000.0)
 
-        val frame = host.startView("three-column", TALL_FIELD_CONFIG).awaitDrawnFrame(20_000)
+        val frame = host.startDrawnView("three-column", TALL_FIELD_CONFIG, 20_000).firstFrame
         val inflated = frame.inflate(karoo.app, TALL_FIELD_CONFIG)
         assertEquals(View.VISIBLE, container(inflated).visibility)
         assertEquals(
@@ -142,7 +142,7 @@ class HudFieldTest {
         karoo.system.setStreamState(DataType.Type.DISTANCE_TO_DESTINATION, StreamState.NotAvailable)
         distance(1_500.0)
 
-        val frame = host.startView("three-column", TALL_FIELD_CONFIG).awaitDrawnFrame(20_000)
+        val frame = host.startDrawnView("three-column", TALL_FIELD_CONFIG, 20_000).firstFrame
         val inflated = frame.inflate(karoo.app, TALL_FIELD_CONFIG)
         assertEquals(View.GONE, container(inflated).visibility)
     }
