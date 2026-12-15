@@ -191,7 +191,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
                         // content ever grows enough for a row to straddle the boundary, that row
                         // gets squished (shrunk icon, dropped text) rather than cleanly clipped.
                         // Safe today because nothing here reaches the boundary; if that changes,
-                        // switch to the scrollable path above instead (see configOverview()).
+                        // switch to the scrollable path above instead.
                         Column(
                             modifier =
                                 Modifier.testTag(SHOT_TAG)
@@ -261,24 +261,6 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
         FileOutputStream(File(outDir, "${name}_${mode.suffix}.png")).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
-    }
-
-    @Test
-    fun configOverview() {
-        // Scrollable, not fixedHeight: a plain Column with a hard Modifier.height() clip gives
-        // Compose's layout a shrinking "remaining budget" for later children, so the row that
-        // straddles the boundary gets squished (shrunk icon, dropped description) instead of
-        // rendering at full size and being cleanly clipped. verticalScroll measures children
-        // unbounded, so every row gets its natural size; capturing only the unscrolled viewport
-        // still shows exactly what fits, cut cleanly at the boundary — matching what the live
-        // (scrollable) screen shows before scrolling, with no squished content.
-        val scrollState = ScrollState(0)
-        setShotContent(scrollable = true, scrollState = scrollState) {
-            for (section in ConfigSection.entries) {
-                CollapsibleSection(section = section, expanded = false, onToggle = {}) {}
-            }
-        }
-        capture("config")
     }
 
     @Test
