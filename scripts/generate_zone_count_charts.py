@@ -9,7 +9,9 @@ width instead.
 
 The colors and the selection tables are read from `ZoneColoring.kt`.
 
-Outputs land in `docs/palettes/palette-zones-<slug>.svg`.
+Outputs land in `docs/palettes/palette-zones-<slug>.svg`, and the phone versions,
+narrower and without the color codes, in `palette-zones-<slug>_phone.svg`. The
+power and HR charts that share a row are narrow on every screen.
 
 Usage
 -----
@@ -19,8 +21,10 @@ uv run scripts/generate_zone_count_charts.py
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
+from figure_style import outlined_text, setup
 from palettes import PALETTES_BY_KOTLIN_NAME, ZONE_COLORING_KT, best_text_on_background
 
 # (slug, colors, selection table)
@@ -36,17 +40,31 @@ CHARTS: list[tuple[str, str, str]] = [
     ("hsluv", "hsluvZoneColors", "hsluvZoneSelection"),
 ]
 STRETCHED = {"hsluv"}
+# Shown side by side, where the wide layout would shrink past reading.
+PAIRED = {"wahoo-legacy-power", "wahoo-legacy-hr", "zwift-power", "zwift-hr"}
 ZONE_COUNTS = range(5, 10)
 
-CELL_W = 78
 CELL_H = 34
-GAP = 3
-LABEL_W = 64
+ROW_GAP = 3
 HEADER_H = 18
+
+
+@dataclass(frozen=True)
+class Layout:
+    """A chart's widths in px, and whether it has room for the color codes."""
+
+    cell_w: float
+    gap: float
+    label_w: float
+    codes: bool
+
+
+WIDE = Layout(cell_w=78, gap=3, label_w=64, codes=True)
+# Nine columns in 360 px.
+NARROW = Layout(cell_w=32, gap=2, label_w=54, codes=False)
+
 # Mid grey reads on both the light and the dark GitHub theme.
 LABEL_COLOR = "#888888"
-FONT = 'font-family="-apple-system, system-ui, sans-serif"'
-MONO = 'font-family="ui-monospace, Menlo, monospace"'
 
 _SELECTION_RE = re.compile(
     r"internal val (\w+Selection) =\n    listOf\(\n((?:        listOf\([\d, ]+\),\n)+)"
@@ -65,15 +83,11 @@ def parse_zone_selections(path: Path = ZONE_COLORING_KT) -> dict[str, list[list[
 def _cell(x: float, y: int, width: float, color: str, zone: int, code: str = "") -> str:
     ink = best_text_on_background(color)
     middle = x + width / 2
-    label = (
-        f'<text x="{middle:.1f}" y="{y + (15 if code else 22)}" fill="{ink}" '
-        f'font-size="13" font-weight="600" text-anchor="middle" {FONT}>Z{zone}</text>'
+    label = outlined_text(
+        f"Z{zone}", middle, y + (15 if code else 22), size=13, color=ink, weight=600
     )
     if code:
-        label += (
-            f'<text x="{middle:.1f}" y="{y + 28}" fill="{ink}" font-size="9" '
-            f'text-anchor="middle" {MONO}>{code}</text>'
-        )
+        label += outlined_text(code, middle, y + 28, size=9, color=ink)
     return (
         f'<rect x="{x:.1f}" y="{y}" width="{width:.1f}" height="{CELL_H}" rx="3" '
         f'fill="{color}" />{label}'
@@ -81,9 +95,8 @@ def _cell(x: float, y: int, width: float, color: str, zone: int, code: str = "")
 
 
 def _row_label(y: int, count: int) -> str:
-    return (
-        f'<text x="0" y="{y + 22}" fill="{LABEL_COLOR}" font-size="12" {FONT}>'
-        f"{count} zones</text>"
+    return outlined_text(
+        f"{count} zones", 0, y + 22, size=12, color=LABEL_COLOR, centered=False
     )
 
 
@@ -95,18 +108,24 @@ def _svg(width: float, height: int, parts: list[str]) -> str:
     )
 
 
-def render_by_color(colors: list[str], table: list[list[int]]) -> str:
+def render_by_color(colors: list[str], table: list[list[int]], layout: Layout) -> str:
     """Render the chart with one column per color and extra columns for repeats."""
     rows = {count: table[count - 1] for count in ZONE_COUNTS}
     used = sorted({i for row in rows.values() for i in row})
     repeats = max(len(row) - len(set(row)) for row in rows.values())
-    step = CELL_W + GAP
+    step = layout.cell_w + layout.gap
     parts = [
-        f'<text x="{LABEL_W + column * step + CELL_W / 2}" y="12" fill="{LABEL_COLOR}" '
-        f'font-size="10" text-anchor="middle" {MONO}>{colors[i]}</text>'
+        outlined_text(
+            colors[i],
+            layout.label_w + column * step + layout.cell_w / 2,
+            12,
+            size=10,
+            color=LABEL_COLOR,
+        )
         for column, i in enumerate(used)
+        if layout.codes
     ]
-    y = HEADER_H
+    y = HEADER_H if layout.codes else 0
     for count, row in rows.items():
         parts.append(_row_label(y, count))
         seen: set[int] = set()
@@ -115,38 +134,50 @@ def render_by_color(colors: list[str], table: list[list[int]]) -> str:
                 used.index(i) if i not in seen else len(used) + zone - 1 - len(seen)
             )
             seen.add(i)
-            parts.append(_cell(LABEL_W + column * step, y, CELL_W, colors[i], zone))
-        y += CELL_H + GAP
-    return _svg(LABEL_W + (len(used) + repeats) * step, y, parts)
+            parts.append(
+                _cell(layout.label_w + column * step, y, layout.cell_w, colors[i], zone)
+            )
+        y += CELL_H + ROW_GAP
+    return _svg(layout.label_w + (len(used) + repeats) * step, y, parts)
 
 
-def render_stretched(colors: list[str], table: list[list[int]]) -> str:
+def render_stretched(colors: list[str], table: list[list[int]], layout: Layout) -> str:
     """Render the chart with every row spread over the full width."""
-    width = LABEL_W + max(ZONE_COUNTS) * (CELL_W + GAP)
+    width = layout.label_w + max(ZONE_COUNTS) * (layout.cell_w + layout.gap)
     parts: list[str] = []
     y = 0
     for count in ZONE_COUNTS:
         parts.append(_row_label(y, count))
-        cell_w = (width - LABEL_W - count * GAP) / count
+        cell_w = (width - layout.label_w - count * layout.gap) / count
         for zone, i in enumerate(table[count - 1], start=1):
-            x = LABEL_W + (zone - 1) * (cell_w + GAP)
-            parts.append(_cell(x, y, cell_w, colors[i], zone, code=colors[i]))
-        y += CELL_H + GAP
+            x = layout.label_w + (zone - 1) * (cell_w + layout.gap)
+            parts.append(
+                _cell(
+                    x,
+                    y,
+                    cell_w,
+                    colors[i],
+                    zone,
+                    code=colors[i] if layout.codes else "",
+                )
+            )
+        y += CELL_H + ROW_GAP
     return _svg(width, y, parts)
 
 
 def main() -> None:
+    setup()
     out_dir = Path(__file__).parent.parent / "docs" / "palettes"
     out_dir.mkdir(parents=True, exist_ok=True)
     selections = parse_zone_selections()
     for slug, colors_name, table_name in CHARTS:
         render = render_stretched if slug in STRETCHED else render_by_color
-        path = out_dir / f"palette-zones-{slug}.svg"
-        path.write_text(
-            render(PALETTES_BY_KOTLIN_NAME[colors_name], selections[table_name]),
-            encoding="utf-8",
-        )
-        print(f"wrote {path}")
+        colors, table = PALETTES_BY_KOTLIN_NAME[colors_name], selections[table_name]
+        layouts = {"": NARROW} if slug in PAIRED else {"": WIDE, "_phone": NARROW}
+        for suffix, layout in layouts.items():
+            path = out_dir / f"palette-zones-{slug}{suffix}.svg"
+            path.write_text(render(colors, table, layout), encoding="utf-8")
+            print(f"wrote {path}")
 
 
 if __name__ == "__main__":

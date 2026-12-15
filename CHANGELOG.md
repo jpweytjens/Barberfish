@@ -26,12 +26,12 @@ Zone colors:
 - Barberfish's orange is a little lighter, for even steps from yellow to red
 
 Grade map:
-- Follows the road through bends and hairpins with Offline maps on, in the new Karoo files section. Android asks for access to photos and media, where the Karoo keeps its maps
+- Follows the road through bends and hairpins with Offline maps on, in the new Karoo files section. Android asks for access to photos and media, where the Karoo keeps its maps. Thanks to timklge for the idea.
 - Off route, the way back is colored by grade, and the Profile and HUD strip show its terrain. Needs Offline maps
 - New Width setting: Narrow, Medium (the old width) or Wide. Thanks to alessandrovalenti, u/mitja_bonca and u/mimimimimi2 for the request.
 - The grade map and Overview follow navigation to a pin or POI
 
-Battery:
+Efficiency:
 - A grade map, HUD profile strip or fourth HUD column you turned off no longer reads data
 - Fields redraw only when their value changes
 - The grade map does less work on long routes
@@ -40,6 +40,9 @@ Debug log:
 - Barberfish keeps a debug log on the Karoo, for bug reports. Nothing leaves the Karoo unless you export it
 - The new Report a bug section exports it to your phone over Wi-Fi and opens a bug report with your Karoo and version filled in. GitHub issues are public, and so is an attached log
 - On by default. Turning it off deletes the log
+
+Updates:
+- A notice on the Karoo tells you when a new version is out, and opens its page in the extension store
 
 Settings:
 - Climbing is now Map, and holds the Grade Map card. The Profile card moved to Data fields

@@ -26,6 +26,7 @@
   --md-accent-fg-color: #1B2D2D;
   --md-typeset-a-color: #2A679A;               /* OceanBlue, Lc 80 */
   --md-code-bg-color: #F4F4F4;
+  --bf-hover: #F4F4F4;                         /* under the pointer: pills and cards alike */
 }
 
 [data-md-color-scheme="slate"] {
@@ -41,6 +42,7 @@
   --md-accent-fg-color: #EDEDED;
   --md-typeset-a-color: #9CC4E8;               /* OceanBlue lightened, Lc 70 */
   --md-code-bg-color: #141416;
+  --bf-hover: #1E1E21;
   --md-footer-bg-color: #000000;
   --md-footer-bg-color--dark: #000000;
 }
@@ -62,15 +64,17 @@ body { font-family: var(--md-text-font-family); }
 .md-content__inner > :is(p, ul, ol, dl, blockquote, .admonition, details, .tabbed-set, h1, h2, h3, h4) {
   max-width: var(--bf-measure); }
 
-/* Header and tabs: quiet. The current place is ink, the rest is grey; no fills, no underlines */
+/* Header and tabs: quiet. The rest is grey text; as on the config screen's segmented controls,
+   the current place sits on a yellow pill and the place under the pointer on a grey one */
 .md-header { box-shadow: none; border-bottom: 1px solid var(--md-default-fg-color--lightest); }
 .md-header--shadow { box-shadow: none; }
 .md-tabs { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
 .md-header__title, .md-tabs__link, .md-nav__link { font-weight: 450; }
 .md-tabs__link { color: var(--md-default-fg-color--light); opacity: 1; font-size: .72rem;
   text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; font-weight: 600; }
-.md-tabs__item--active .md-tabs__link { color: var(--md-default-fg-color); }
-.md-tabs__link:hover { color: var(--md-default-fg-color); }
+.md-tabs__item--active .md-tabs__link { color: #1B2D2D; background: #FBE401; }
+.md-tabs__item:not(.md-tabs__item--active) .md-tabs__link:hover { color: var(--md-default-fg-color);
+  background: var(--bf-hover); }
 .md-tabs__item--active::after, .md-tabs__item--active::before,
 .md-tabs__item::after, .md-tabs__item::before { display: none !important; content: none !important; }
 .md-tabs__link, .md-nav__link, .md-header a { text-decoration: none !important; }
@@ -79,37 +83,60 @@ body { font-family: var(--md-text-font-family); }
 .md-nav__link--active, .md-nav__link--active:hover { color: var(--md-default-fg-color) !important;
   font-weight: 600; background: none !important; }
 .md-nav__link:hover { color: var(--md-default-fg-color); background: none; }
+.md-sidebar--primary .md-nav__link { border-radius: 999px; }
+/* On a wide screen the sidebar is one flat list: room inside the pill, its edge on the column's.
+   The drawer keeps the theme's padding, which indents each level. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav__link { padding-inline: .55rem; margin-left: 0; } }
+.md-sidebar--primary .md-nav__link--active, .md-sidebar--primary .md-nav__link--active:hover {
+  color: #1B2D2D !important; background: #FBE401 !important; }
+.md-sidebar--primary .md-nav__link:not(.md-nav__link--active):hover {
+  background: var(--bf-hover); }
 .md-search__form { border-radius: var(--bf-radius); }
 
 /* Buttons: ink for the one thing to do, an outline for the alternative */
-.md-typeset .md-button { border-radius: var(--bf-radius); font-weight: 600; text-decoration: none;
+.md-typeset .md-button { border-radius: 999px; font-weight: 600; text-decoration: none;
   border: 1px solid var(--md-default-fg-color--lighter); color: var(--md-default-fg-color);
   background: transparent; padding: .5em 1.3em; }
 .md-typeset .md-button--primary { background: #FBE401; border-color: #FBE401;
   color: #1B2D2D; }                            /* BarberfishYellow, TextDark on it: Lc 84 */
 .md-typeset .md-button:hover { border-color: var(--md-default-fg-color); color: var(--md-default-fg-color);
   background: transparent; }
-.md-typeset .md-button--primary:hover { background: #FBE401; border-color: #1B2D2D; color: #1B2D2D; }
+.md-typeset .md-button--primary:hover { background: #FBE401; border-color: #FBE401; color: #1B2D2D; }
+/* The theme fades a button to 80 % on hover and focus; ours answer otherwise */
+.md-typeset .md-button:is(:hover, :focus) { opacity: 1; }
+.md-typeset .md-button--primary:focus-visible { border-color: var(--md-default-fg-color); }
+/* Download carries the fish, which wiggles when pointed at */
+.md-typeset .md-button--primary:has(.bf-button-fish) { display: inline-flex; align-items: center; gap: .45em;
+  padding-left: 1em; }
+.md-typeset .bf-button-fish { height: 1.5em; width: auto; transform-origin: 50% 60%; }
+.md-typeset .md-button--primary:hover .bf-button-fish { animation: bf-wiggle .6s ease-in-out; }
+@keyframes bf-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); }
+  45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .md-typeset .md-button--primary:hover .bf-button-fish { animation: none; } }
 
-/* Tables at the reading size: the theme shrinks them to .64rem, three quarters of the text. */
-.md-typeset table:not([class]) { font-size: 1em; }
+/* Tables a step below the reading size, with tighter cells: the screenshots carry the pages now,
+   and a table is reference beside them. The theme alone shrinks them to .64rem. */
+.md-typeset table:not([class]) { font-size: .875em; }
+.md-typeset table:not([class]) :is(th, td) { padding: .55em 1em; }
 
 /* Cards, after the config screen's section cards */
 .md-typeset .grid.cards > ul > li, .md-typeset .admonition, .md-typeset details {
   border-radius: var(--bf-radius); background: var(--md-default-bg-color);
   border: 1px solid var(--md-default-fg-color--lightest); box-shadow: none; }
-.md-typeset .grid.cards > ul > li:hover { border-color: var(--md-default-fg-color--lighter); box-shadow: none; }
+.md-typeset .grid.cards > ul > li:hover { box-shadow: none; }
 .md-typeset .grid.cards a { color: var(--md-default-fg-color); text-decoration: none; }
 .md-typeset .grid.cards strong { text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; }
 .md-typeset .grid.cards p:last-child { color: var(--md-default-fg-color--light); }
 .md-typeset .grid.cards .twemoji { margin-right: .4em; }
 /* The whole card follows its title link: the link's ::after stretches over the card. On hover
-   the border turns ink and an arrow after the title steps right. */
-.md-typeset .grid.cards > ul > li { position: relative; transition: border-color .15s; }
+   the card takes the hover grey and an arrow after the title steps right; keyboard focus,
+   with no pointer to follow, turns the border ink. */
+.md-typeset .grid.cards > ul > li { position: relative; transition: border-color .15s, background-color .15s; }
 .md-typeset .grid.cards > ul > li strong a::after { content: ""; position: absolute; inset: 0;
   border-radius: inherit; }
-.md-typeset .grid.cards > ul > li:hover,
-.md-typeset .grid.cards > ul > li:focus-within { border-color: var(--md-default-fg-color); }
+.md-typeset .grid.cards > ul > li:hover { background: var(--bf-hover); }
+.md-typeset .grid.cards > ul > li:has(:focus-visible) { border-color: var(--md-default-fg-color); }
 .md-typeset .grid.cards > ul > li strong::after { content: "→"; display: inline-block; margin-left: .4em;
   color: var(--md-default-fg-color--lighter); transition: transform .15s, color .15s; }
 .md-typeset .grid.cards > ul > li:hover strong::after { transform: translateX(.25em);
@@ -125,8 +152,9 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset img.bf-crop { width: calc(var(--px) * 1px * var(--bf-scale)); max-width: 100%;
   height: auto; border-radius: 8px; }
 /* A paragraph holding only a screenshot spans the column, not the 66ch measure, so a single
-   screenshot centres on the same axis as the grids. A day/night pair counts as one screenshot. */
-.md-content__inner > p:has(> :is(.bf-zoom, .karoo, .bf-crop)):not(:has(> :not(.bf-zoom, .karoo, .bf-crop))) {
+   screenshot centres on the same axis as the grids. A day/night pair counts as one screenshot.
+   Inside a tab the same holds. */
+:is(.md-content__inner, .tabbed-block) > p:has(> :is(.bf-zoom, .karoo, .bf-crop)):not(:has(> :not(.bf-zoom, .karoo, .bf-crop))) {
   text-align: center; max-width: none; }
 .md-typeset .bf-zoom { display: inline-block; cursor: zoom-in; text-decoration: none; line-height: 0; }
 /* Opens at full size: a yellow expand badge in the corner, shown on hover and always on touch
@@ -142,6 +170,12 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset figcaption { font-size: .78rem; color: var(--md-default-fg-color--light);
   text-align: left; max-width: none; margin: 0; font-style: normal; }
 .md-typeset figure.narrow img { max-width: 15rem; }
+/* Charts in pairs, each under its name: side by side, stacked on a phone */
+.md-typeset .shots figure:has(img[src*="palettes/"]) { flex: 1 1 15rem; }
+.md-typeset .shots figure:has(img[src*="palettes/"]) figcaption { order: -1; }
+.md-typeset .shots figure img[src*="palettes/"] { width: 100%; }
+/* A figure's phone version (prepare.py) is drawn at 360 px: fill the column */
+@media (max-width: 30em) { .md-typeset picture > img { width: 100%; } }
 
 /* Single-field crops as small multiples: aligned to the text, each row named once on its left,
    only what differs over each shot. Close under the paragraph it illustrates, air below. */
@@ -151,30 +185,36 @@ body { font-family: var(--md-text-font-family); }
   text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; color: var(--md-default-fg-color--light); }
 .md-typeset .bf-grid .bf-column { font-size: .78rem; color: var(--md-default-fg-color--light); }
 .md-typeset .bf-grid .bf-shot { line-height: 0; min-width: 0; }
+.md-typeset .bf-grid .bf-again { display: none; }
 /* A shot that fails to load shows its alt text: give that its own line height. */
 .md-typeset .bf-grid .bf-shot img { line-height: normal; }
 @media (max-width: 30em) {
   .md-typeset .bf-grid { grid-template-columns: repeat(var(--columns), minmax(0, max-content)); }
   .md-typeset .bf-grid .bf-row { grid-column: 1 / -1; }
-  .md-typeset .bf-grid .bf-row:empty { display: none; } }
+  .md-typeset .bf-grid .bf-row:empty { display: none; }
+  /* Each row a group of its own: its name, the column labels, the shots */
+  .md-typeset .bf-grid .bf-again { display: block; }
+  .md-typeset .bf-grid:has(.bf-again) .bf-column:not(.bf-again) { display: none; }
+  .md-typeset .bf-grid .bf-shot ~ .bf-row { margin-top: .6rem; } }
 
 /* Home: the zone stripe appears once, under the hero. With no sidebar on the home page,
    the column keeps the narrower width of the other pages but is centred: half a sidebar each side. */
 @media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-inline: 6.25rem; } }
 .bf-hero { display: grid; grid-template-columns: minmax(0, 32rem) auto; gap: 3rem;
   align-items: center; justify-content: space-between; margin-top: 1rem; }
-@media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
 .md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
-.md-typeset .bf-title img.bf-hero-icon { height: 1.1em; width: auto; }
 .bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
-.bf-actions { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: center; }
-/* The one button, then the next step as plain text with the cards' arrow */
+.bf-actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+/* The one button, then the next step as plain text with the cards' arrow, on the hover grey
+   when pointed at, as tall as the button beside it */
 .md-typeset .bf-install { font-size: .875em; font-weight: 600; color: var(--md-default-fg-color);
-  text-decoration: none; }
+  text-decoration: none; padding: .5em 1.1em; border-radius: 999px; transition: background-color .15s; }
 .md-typeset .bf-install::after { content: "→"; display: inline-block; margin-left: .4em;
   transition: transform .15s; }
-.md-typeset .bf-install:hover { color: var(--md-default-fg-color); }
+.md-typeset .bf-install:hover { color: var(--md-default-fg-color); background: var(--bf-hover); }
 .md-typeset .bf-install:hover::after { transform: translateX(.25em); }
+.md-typeset .bf-facts { font-size: .75em; color: var(--md-default-fg-color--light); }
 .bf-hero-shots { display: grid; grid-template-columns: repeat(2, 13rem); gap: 1.2rem; }
 .bf-zones { height: 4px; border-radius: 2px; margin: 3rem 0 1rem;
   /* The seven power zones blended, each colour at the middle of its band; Oklab keeps the
@@ -213,9 +253,12 @@ body { font-family: var(--md-text-font-family); }
 .bf-home { display: flex; align-items: center; gap: .5rem; color: var(--md-default-fg-color) !important;
   font-weight: 600; font-size: .9rem; text-decoration: none; }
 .bf-home img, .bf-home svg { height: 1.4rem; width: auto; }
-.bf-sections { display: flex; gap: 1.3rem; list-style: none; margin: 0; padding: 0; flex: 1; }
+.bf-tabs { display: contents; }
+.bf-tabs .md-tabs__list { margin: 0; }
+.bf-sections { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; flex: 1; }
 .bf-sections .md-tabs__item { display: block; height: auto; padding: 0; }
-.bf-sections .md-tabs__link { margin: 0; padding: 0; font-size: .7rem; }
+.bf-sections .md-tabs__link { margin: 0; padding: .3rem .7rem; border-radius: 999px; white-space: nowrap;
+  font-size: .7rem; transition: background .15s; }
 .bf-tools { display: flex; align-items: center; gap: .2rem; }
 .bf-tools .md-search__inner { width: 10rem; }
 .bf-github { display: flex; align-items: center; gap: .35rem; color: var(--md-default-fg-color--light) !important;
@@ -232,7 +275,7 @@ body { font-family: var(--md-text-font-family); }
 @media screen and (min-width: 76.25em) { .md-sidebar { top: 3rem; padding-top: 1.2rem; } }
 
 /* Phone and tablet drawer: wide enough to read at a glance, with a strip of page left to tap
-   closed; the current page on a grey pill, the repo card below the pages, and
+   closed; the current page on the sidebar's yellow pill, the repo card below the pages, and
    an × on the title row, which the theme already makes a close target. */
 @media screen and (max-width: 76.234375em) {
   :root { --bf-drawer: min(85vw, 20rem); }
@@ -247,9 +290,6 @@ body { font-family: var(--md-text-font-family); }
     width: 1.2rem; height: 1.2rem; transform: translateY(-50%); background-color: currentColor;
     -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
     mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E"); }
-  .md-nav--primary .md-nav__link--active, .md-nav--primary .md-nav__link--active:hover {
-    background: var(--md-default-fg-color--lightest) !important; border-radius: .2rem;
-    box-shadow: 0 0 0 .3rem var(--md-default-fg-color--lightest); }
 }
 
 /* Footer bar is the water; the fin pokes above its edge */
@@ -271,10 +311,6 @@ body { font-family: var(--md-text-font-family); }
 .md-typeset .karoo :is(img, video), .bf-hero-shots .karoo img { position: absolute; display: block;
   left: 16.18%; top: 12.5%; width: 68.19%; max-width: none; height: auto;
   border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
-/* Our fish on the chin, grey like a print in the plastic: x 410..490, y 1036..1116 in the drawing. */
-.karoo::before { content: ""; position: absolute; left: 44.54%; top: 83.58%; width: 11.07%;
-  aspect-ratio: 1; background: url("../logo.png") center / contain no-repeat;
-  filter: grayscale(1); opacity: .45; }
 [data-md-color-scheme="slate"] .karoo { filter: none; }
 /* Two 12rem frames, narrower together on a phone screen. */
 .bf-hero-shots { grid-template-columns: repeat(2, minmax(0, 12rem)); align-items: center; }
@@ -328,9 +364,11 @@ body { font-family: var(--md-text-font-family); }
 .bf-tagline a { font-style: normal; white-space: nowrap; }
 /* Dark mode: the logo's dark fin and outline vanish on black; a hairline of light grey traces
    the fish's edge, as a sticker would on a dark frame */
-[data-md-color-scheme="slate"] .bf-hero-icon, [data-md-color-scheme="slate"] .bf-home img {
+[data-md-color-scheme="slate"] .bf-home img {
   filter: drop-shadow(1px 0 0 #9aa5a5) drop-shadow(-1px 0 0 #9aa5a5)
     drop-shadow(0 1px 0 #9aa5a5) drop-shadow(0 -1px 0 #9aa5a5); }
 /* Day/night screenshot pairs (prepare.py): show the shot of the other theme, night on the light
-   page and day on the dark one. Text naming a shot's theme carries the same classes, so it follows. */
-[data-md-color-scheme="default"] .bf-day, [data-md-color-scheme="slate"] .bf-night { display: none !important; }
+   page and day on the dark one. Text naming a shot's theme carries the same classes, so it follows.
+   Figures (prepare.py tags them bf-figure) are drawn for their own page's ground, so they follow the page. */
+[data-md-color-scheme="default"] .bf-day:not(.bf-figure), [data-md-color-scheme="slate"] .bf-night:not(.bf-figure),
+[data-md-color-scheme="default"] .bf-figure.bf-night, [data-md-color-scheme="slate"] .bf-figure.bf-day { display: none !important; }

@@ -30,7 +30,10 @@ nav = [
       { "Color tuning" = "color-tuning.md" },
       { "Zone counts" = "zone-counts.md" },
   ] },
-  { "Changelog" = "changelog.md" },
+  { "Changelog" = [
+      { "All versions" = "changelog.md" },
+      { "What's new in 5.0" = "whats-new-5.md" },
+  ] },
   { "Feedback" = "feedback.md" },
 ]
 
@@ -45,6 +48,7 @@ font = false
 custom_dir = "overrides"
 features = [
   "navigation.tabs",
+  "navigation.tabs.sticky",
   "navigation.indexes",
   "navigation.footer",
   "navigation.instant",

@@ -3,7 +3,7 @@
 # version bumps. Each "shot" navigates a pre-staged Karoo to a known screen and
 # captures it. This is the LIVE-DEVICE set only; the fixture-rendered set
 # (all_fields, grade/profile states, palettes) stays with render_previews.sh.
-# The Barberfish config-screen shots (config, hud_config, design_barberfish)
+# The Barberfish config-screen shots (hud_config, design_barberfish)
 # are rendered from Compose instead, by scripts/render_config_shots.sh, which
 # also adds a palette_config shot. threshold_config is retired entirely.
 #
