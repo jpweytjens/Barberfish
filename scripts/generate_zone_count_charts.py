@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from figure_style import outlined_text, setup
 from palettes import PALETTES_BY_KOTLIN_NAME, ZONE_COLORING_KT, best_text_on_background
 
 # (slug, colors, selection table)
@@ -45,8 +46,6 @@ LABEL_W = 64
 HEADER_H = 18
 # Mid grey reads on both the light and the dark GitHub theme.
 LABEL_COLOR = "#888888"
-FONT = 'font-family="-apple-system, system-ui, sans-serif"'
-MONO = 'font-family="ui-monospace, Menlo, monospace"'
 
 _SELECTION_RE = re.compile(
     r"internal val (\w+Selection) =\n    listOf\(\n((?:        listOf\([\d, ]+\),\n)+)"
@@ -65,15 +64,11 @@ def parse_zone_selections(path: Path = ZONE_COLORING_KT) -> dict[str, list[list[
 def _cell(x: float, y: int, width: float, color: str, zone: int, code: str = "") -> str:
     ink = best_text_on_background(color)
     middle = x + width / 2
-    label = (
-        f'<text x="{middle:.1f}" y="{y + (15 if code else 22)}" fill="{ink}" '
-        f'font-size="13" font-weight="600" text-anchor="middle" {FONT}>Z{zone}</text>'
+    label = outlined_text(
+        f"Z{zone}", middle, y + (15 if code else 22), size=13, color=ink, weight=600
     )
     if code:
-        label += (
-            f'<text x="{middle:.1f}" y="{y + 28}" fill="{ink}" font-size="9" '
-            f'text-anchor="middle" {MONO}>{code}</text>'
-        )
+        label += outlined_text(code, middle, y + 28, size=9, color=ink)
     return (
         f'<rect x="{x:.1f}" y="{y}" width="{width:.1f}" height="{CELL_H}" rx="3" '
         f'fill="{color}" />{label}'
@@ -81,9 +76,8 @@ def _cell(x: float, y: int, width: float, color: str, zone: int, code: str = "")
 
 
 def _row_label(y: int, count: int) -> str:
-    return (
-        f'<text x="0" y="{y + 22}" fill="{LABEL_COLOR}" font-size="12" {FONT}>'
-        f"{count} zones</text>"
+    return outlined_text(
+        f"{count} zones", 0, y + 22, size=12, color=LABEL_COLOR, centered=False
     )
 
 
@@ -102,8 +96,13 @@ def render_by_color(colors: list[str], table: list[list[int]]) -> str:
     repeats = max(len(row) - len(set(row)) for row in rows.values())
     step = CELL_W + GAP
     parts = [
-        f'<text x="{LABEL_W + column * step + CELL_W / 2}" y="12" fill="{LABEL_COLOR}" '
-        f'font-size="10" text-anchor="middle" {MONO}>{colors[i]}</text>'
+        outlined_text(
+            colors[i],
+            LABEL_W + column * step + CELL_W / 2,
+            12,
+            size=10,
+            color=LABEL_COLOR,
+        )
         for column, i in enumerate(used)
     ]
     y = HEADER_H
@@ -136,6 +135,7 @@ def render_stretched(colors: list[str], table: list[list[int]]) -> str:
 
 
 def main() -> None:
+    setup()
     out_dir = Path(__file__).parent.parent / "docs" / "palettes"
     out_dir.mkdir(parents=True, exist_ok=True)
     selections = parse_zone_selections()
