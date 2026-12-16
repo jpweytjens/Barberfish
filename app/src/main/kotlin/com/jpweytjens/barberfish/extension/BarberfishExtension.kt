@@ -38,6 +38,7 @@ import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.GRADE_MAP_REJOIN_CASING_ID
 import com.jpweytjens.barberfish.datatype.shared.GRADE_MAP_REJOIN_ID
+import com.jpweytjens.barberfish.datatype.shared.GradeMapLog
 import com.jpweytjens.barberfish.datatype.shared.GradeMapProgress
 import com.jpweytjens.barberfish.datatype.shared.GradeMapSpecs
 import com.jpweytjens.barberfish.datatype.shared.LatLng
@@ -400,6 +401,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 }
 
             val progressLatch = GradeMapProgress()
+            val gradeMapLog = GradeMapLog()
             var lastRoute: FollowedRoute? = null
             // Distance samples carry no route identity, so a sample queued behind a route
             // change was computed against the old route; fed to the fresh latch it would
@@ -422,22 +424,21 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 )
                 val pieces = d.specs.polylines.filter { d.visibility.pieceDrawable(it.visitKey) }
                 val batches = layerPlanner.plan(pieces, d.width.fillDp, d.width.casingDp)
-                Timber.tag(LogComponent.GRADEMAP.key)
-                    .d(
-                        GRADEMAP_DRAW_LOG,
-                        pieces.size,
-                        d.specs.polylines.size,
-                        batches.size,
-                        d.visibility.hiddenVisits.size,
-                    )
+                gradeMapLog.draw(
+                    progressM = progressLatch.progressM,
+                    pieces = pieces.size,
+                    ofPieces = d.specs.polylines.size,
+                    batches = batches.size,
+                    hiddenVisits = d.visibility.hiddenVisits.size,
+                )
                 val emitStartMs = System.currentTimeMillis()
                 emitLayerBatches(emitter, batches)
-                Timber.tag(LogComponent.GRADEMAP.key)
-                    .d(
-                        GRADEMAP_SENT_LOG,
-                        batches.sumOf { it.effects.size },
-                        System.currentTimeMillis() - emitStartMs,
-                    )
+                // Without the settle waits, which are there by design.
+                val settledMs = batches.count { it.settleAfter } * CASING_SETTLE_MS
+                gradeMapLog.sent(
+                    effects = batches.sumOf { it.effects.size },
+                    tookMs = System.currentTimeMillis() - emitStartMs - settledMs,
+                )
                 chevronController.emit(
                     emitter,
                     selectChevrons(
@@ -513,8 +514,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     route.distanceM,
                                 )
                             if (advanced) {
-                                Timber.tag(LogComponent.GRADEMAP.key)
-                                    .d("progress=${progressLatch.progressM.toInt()}m")
+                                gradeMapLog.progress(progressLatch.progressM)
                                 drawing?.let { drawRoute(it) }
                             } else {
                                 progressLatch.heldM?.let {
@@ -880,8 +880,6 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
 private const val PROGRESS_SETTLE_MS = 2_000L
 
 // Debug lines of the grade map, formatted by Timber only when a tree keeps them.
-private const val GRADEMAP_DRAW_LOG = "draw %s/%s pieces in %s batches, hidden visits=%s"
-private const val GRADEMAP_SENT_LOG = "sent %s effects in %s ms"
 private const val GRADEMAP_PROGRESS_HELD_LOG =
     "progress held at %sm (distanceToDestination=%s onRoute=%s routeDist=%s)"
 private const val GRADEMAP_ROUTE_INDEX_LOG =
