@@ -151,6 +151,8 @@ body { font-family: var(--md-text-font-family); }
   gap: 1.2rem 1.5rem; margin: 1.5rem 0; }
 .md-typeset img.bf-crop { width: calc(var(--px) * 1px * var(--bf-scale)); max-width: 100%;
   height: auto; border-radius: 8px; }
+/* The debug log's code and the phone page it opens, at one width: 320 px, as GitHub shows them */
+.md-typeset img.bf-crop[src*="debug_export"] { width: 16rem; }
 /* A paragraph holding only a screenshot spans the column, not the 66ch measure, so a single
    screenshot centres on the same axis as the grids. A day/night pair counts as one screenshot.
    Inside a tab the same holds. */

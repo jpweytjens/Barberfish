@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -57,6 +56,7 @@ import io.nayuki.qrcodegen.QrCode
 import java.io.ByteArrayOutputStream
 import java.net.Inet4Address
 import java.time.LocalDate
+import kotlin.math.floor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
@@ -240,11 +240,16 @@ private fun ServeLog(log: FileTree, host: String, model: () -> String) {
         }
     }
     val running = server ?: return
-    val address = "$host:${running.listeningPort}/$token"
+    ExportCode("$host:${running.listeningPort}/$token")
+}
+
+/** The code that opens [url], with [address] below it to type instead. */
+@Composable
+internal fun ExportCode(address: String, url: String = "http://$address") {
     HelperText(
         "Connect your phone to the Wi-Fi network this Karoo is on, then scan to download the log."
     )
-    val qr = remember(address) { QrCode.encodeText("http://$address", QrCode.Ecc.MEDIUM) }
+    val qr = remember(url) { fishQrCode(url) }
     val module = QR_SIZE / qr.size
     // The white card is the quiet zone: four modules above, and two below before the address,
     // which phone scanners tolerate.
@@ -269,15 +274,21 @@ private fun ServeLog(log: FileTree, host: String, model: () -> String) {
     }
 }
 
-/** [qr] as black modules, [QR_SIZE] wide, with no margin of its own. */
+/**
+ * [qr] with its fish, at most [QR_SIZE] wide, with no margin of its own. Modules are whole pixels,
+ * so no seams show between them.
+ */
 @Composable
 private fun QrCodeImage(qr: QrCode) {
     Canvas(modifier = Modifier.size(QR_SIZE)) {
-        val cell = size.minDimension / qr.size
+        val cell = floor(size.minDimension / qr.size)
+        val inset = floor((size.minDimension - cell * qr.size) / 2)
         for (y in 0 until qr.size) for (x in 0 until qr.size) {
-            if (qr.getModule(x, y)) {
-                drawRect(Color.Black, topLeft = Offset(x * cell, y * cell), size = Size(cell, cell))
-            }
+            drawRect(
+                qr.moduleColor(x, y),
+                topLeft = Offset(inset + x * cell, inset + y * cell),
+                size = Size(cell, cell),
+            )
         }
     }
 }

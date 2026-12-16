@@ -57,8 +57,10 @@ import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.screens.CollapsibleSection
 import com.jpweytjens.barberfish.screens.ConfigSection
 import com.jpweytjens.barberfish.screens.DataFieldDesignSectionContent
+import com.jpweytjens.barberfish.screens.ExportCode
 import com.jpweytjens.barberfish.screens.GradeBandSlider
 import com.jpweytjens.barberfish.screens.HUDConfigSection
+import com.jpweytjens.barberfish.screens.LabeledHelper
 import com.jpweytjens.barberfish.screens.LocalDataFieldDesign
 import com.jpweytjens.barberfish.screens.LocalScreenshotMode
 import com.jpweytjens.barberfish.screens.PalettesSectionContent
@@ -67,6 +69,7 @@ import io.hammerhead.karooext.models.UserProfile
 import java.io.File
 import java.io.FileOutputStream
 import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -457,6 +460,33 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
             )
         }
         capture("threshold_controls_imperial")
+    }
+
+    // The export code of Report a bug, without the log server behind it. The code opens the docs
+    // page
+    // the shot is on, for a reader who scans it there; the address below it is made up. Nothing in
+    // it
+    // follows the theme, so one shot is enough.
+    @Test
+    fun debugExportCode() {
+        assumeTrue(mode == RenderMode.DAY)
+        setShotContent {
+            // Card chrome mirrors CollapsibleSection's; keep in sync if that styling changes.
+            Column(
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .border(1.dp, Grey200, RoundedCornerShape(6.dp))
+                        .background(Color.White)
+                        .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                LabeledHelper("EXPORT") {
+                    ExportCode("192.168.1.42:8080/abc123", url = "https://barber.fish/debug-log/")
+                }
+            }
+        }
+        capture("debug_export_code")
     }
 
     companion object {
