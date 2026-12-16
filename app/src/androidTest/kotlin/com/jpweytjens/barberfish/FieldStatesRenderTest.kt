@@ -9,6 +9,7 @@ import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.avgSpeedFieldState
+import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
@@ -29,14 +30,16 @@ import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
 import java.io.File
+import java.util.Locale
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
  * Doc renders of single fields in states the preview cycle never shows: a field against its
- * threshold, the zone and grade precision settings, the Ride Remaining stack order and the data
- * field design settings. States are built straight from the fields' companions, so nothing here
- * reads the rider's DataStore. Written to `previews/states`, one PNG per Karoo theme.
+ * threshold, the zone and grade precision settings, the Ride Remaining stack order, the data field
+ * design settings and the developer page's example. States are built straight from the fields'
+ * companions, so nothing here reads the rider's DataStore. Written to `previews/states`, one PNG
+ * per Karoo theme.
  *
  * Drive via `scripts/render_previews.sh` (manual `am instrument` flow, never
  * `connectedDebugAndroidTest`).
@@ -162,6 +165,18 @@ class FieldStatesRenderTest {
                 name to EffortField.toFieldState(distance, ascent, metricRider, climbFirst)
             }
 
+        // The example on the developer page (site/pages/developers.md), in its three preview values
+        // of 20 kJ. Any type draws a FieldState the same way, so it borrows the speed field's.
+        val wbalStates =
+            listOf("wbal_fresh" to 18.0, "wbal_half" to 11.0, "wbal_low" to 4.0).map { (name, kj) ->
+                name to
+                    FieldState(
+                        primary = String.format(Locale.ROOT, "%.1f", kj),
+                        label = "W'bal",
+                        color = FieldColor.Threshold((2 * kj / 20.0 - 1).toFloat()),
+                    )
+            }
+
         // The two Data Field Design settings Barberfish mirrors, on a field with a two-line label.
         // Label Size only bites in 5x2 cells, where the Karoo also sends a smaller value size: 47
         // sp at Small, 41 sp at Large.
@@ -197,6 +212,7 @@ class FieldStatesRenderTest {
         write(powerZone, zoneStates)
         write(grade, gradeStates)
         write(effort, effortStates)
+        write(speed, wbalStates)
         for (mode in RenderMode.entries) for ((name, design, config) in designs) {
             writeRender(
                 Sample(avgMoving, designState),
