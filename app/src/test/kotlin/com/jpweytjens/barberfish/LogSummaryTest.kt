@@ -50,6 +50,18 @@ newline = here"""
     }
 
     @Test
+    fun parse_skips_what_is_not_a_field() {
+        assertEquals(mapOf("b" to "1"), parseLogfmt("word =x a\"b=c  b=1 "))
+        assertEquals(mapOf("a" to "=b", "c" to ""), parseLogfmt("a==b c="))
+        assertEquals(mapOf("a" to "x", "b" to "2"), parseLogfmt("a=x\"y b=2"))
+    }
+
+    @Test
+    fun parse_reads_on_after_a_quote_that_never_closes() {
+        assertEquals(mapOf("a" to "", "b" to "2"), parseLogfmt("a=\"cut off b=2"))
+    }
+
+    @Test
     fun summary_counts_starts_levels_and_components() {
         val log =
             listOf(
