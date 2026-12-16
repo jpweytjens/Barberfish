@@ -1,46 +1,28 @@
 # Debug log
 
-Barberfish keeps a debug log on your Karoo, so a bug you saw on a ride can
-be traced from that ride, without waiting for it to happen again. The log
-stays on the Karoo. Nothing is sent anywhere unless you export it
-yourself.
+The debug log lets a bug from Saturday's ride be traced on Sunday, without waiting for it to happen again. Barberfish writes it as you ride and keeps it on the Karoo. It goes nowhere unless you export it.
 
 ## What the log holds
 
-Contains:
+The log follows what Barberfish did and when: the settings it ran with, which fields had data, what the grade map drew, and any crash. It also notes the Barberfish, Android and Karoo versions, and the Karoo's language, theme, units and number of zones, because some bugs only show up in one combination.
 
-- Barberfish, Android and Karoo versions
-- Your Barberfish settings
-- Karoo language, theme, units and zone counts
-- What Barberfish is doing
-- Crashes
-
-Never contains:
-
-- Your location or routes
-- Names of places, routes or ride profiles
-- Weight, FTP or heart rate
-
-The log holds up to 4 MB and drops its oldest lines to make room, so
-export it soon after you notice a problem.
-
-## Turning it off
-
-The log is on by default. Turn off DEBUG LOG in the Report a bug section
-of the Barberfish app to stop it, which also deletes the log kept so far.
+Barberfish logs only a route's length, how many climbs and POIs it has, which stretches it repeats, and how far along it you were. Your location, weight, FTP and heart rate stay out, and so do the names of places, routes and ride profiles.
 
 ## Exporting the log
 
-1. Connect the Karoo to Wi-Fi.
-2. Open the Barberfish app and expand Report a bug.
-3. On a phone on the same Wi-Fi network, scan the code the Karoo shows.
+The log holds up to 4 MB, and new lines push out the oldest, so export it soon after you notice a problem.
 
-The page that opens shows the versions the log was written with, a
-summary of the log, and buttons to view or download it. Its Report a bug
-link opens a bug report on GitHub with your Karoo and Barberfish version
-filled in; drag the downloaded log into the report.
+1. Connect the Karoo to the same Wi-Fi network as your phone.
+2. In the Barberfish app, expand Report a bug.
+3. Scan the code with your phone. The log's page opens in the browser.
+4. Tap Download log.
+5. Tap Report a bug. A bug report opens on GitHub with your Barberfish version filled in.
+6. Add the downloaded log to the report.
 
 <p align="center"><img src="screenshots/debug_export_page.jpg" width="320" alt="The export page on a phone: the versions the log was written with, its time span, size and problems, Download log and View log buttons, a Report a bug button, the latest problems and a count per component"></p>
 
-[GitHub issues](https://github.com/jpweytjens/barberfish/issues) are public, so anyone can read a log you attach to one.
-Open View log first if you want to check what it holds.
+[GitHub issues](https://github.com/jpweytjens/barberfish/issues) are public, and so is a log you attach to one. View log shows you what is in it first.
+
+## Turning it off
+
+The log is on by default. The DEBUG LOG switch under Report a bug turns it off, and deletes what was logged so far.
