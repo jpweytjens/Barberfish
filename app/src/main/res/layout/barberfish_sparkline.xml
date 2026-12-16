@@ -70,7 +70,7 @@
         android:scaleType="fitXY" />
 
     <!-- "No route" placeholder in place of the image; styled like stream_state_tv in
-         barberfish_field.xml, with native's 6dp streamStateStyle bottom margin as padding. -->
+         barberfish_field.xml, with the same 6dp of bottom padding. -->
     <TextView
         android:id="@+id/sparkline_state_tv"
         android:layout_width="match_parent"

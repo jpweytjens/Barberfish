@@ -17,6 +17,8 @@ import com.jpweytjens.barberfish.datatype.shared.rvvPoisFixture
 import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.extension.HUDSlotConfig
+import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
@@ -31,10 +33,11 @@ import org.junit.runner.RunWith
 
 /**
  * Doc renders of the HUD with its profile strip: the house layout under two other palette pairs,
- * the strip in Climbs mode in its counter and profile phases, and the HUD and the compact HUD with
- * the strip off. The strip is filled by [applyHudStrip], the same code the live view uses, from a
- * frame built here, so nothing here reads the rider's DataStore. Written to `previews/states`, one
- * PNG per Karoo theme.
+ * the strip in Climbs mode in its counter and profile phases, the strip just after a tap to 2 km,
+ * the HUD and the compact HUD with the strip off, and the two HUDs the docs give a road and a
+ * mountain bike profile. The strip is filled by [applyHudStrip], the same code the live view uses,
+ * from a frame built here, so nothing here reads the rider's DataStore. Written to
+ * `previews/states`, one PNG per Karoo theme.
  *
  * Drive via `scripts/render_previews.sh` (manual `am instrument` flow, never
  * `connectedDebugAndroidTest`).
@@ -51,6 +54,14 @@ class HudShotsRenderTest {
         listOf(
             "hud_strip_off" to hudConfig.copy(gridSize = 60 to 18, viewSize = 480 to 216),
             "hud_compact_strip_off" to hudConfig.copy(gridSize = 60 to 18, viewSize = 480 to 192),
+        )
+
+    // A HUD per profile: the same row with power and grade, and without power.
+    private val profileHuds =
+        listOf(
+            "hud_road" to
+                HUDSlots(columns = 4, fourthSlot = HUDSlotConfig(field = HUDSlotField.Grade)),
+            "hud_mtb" to HUDSlots(rightSlot = HUDSlotConfig(field = HUDSlotField.Grade)),
         )
 
     private val profile =
@@ -156,8 +167,34 @@ class HudShotsRenderTest {
                 SparklineFrame(climbStrip, 0f, 5, true),
                 outDir,
             )
+            // Just after a tap: the 2 km profile with its pill.
+            val near =
+                strip(context, mode, elevation, houseZones.gradePalette, 3_000f, null, 2_000f)
+            write(
+                hud,
+                context,
+                mode,
+                "hud_lookahead_pill_2km",
+                houseZones,
+                SparklineFrame(near, 0f, 2, true),
+                outDir,
+                tappedLookahead = 2,
+            )
             for ((name, config) in rowConfigs) {
                 write(hud, context, mode, name, houseZones, SparklineFrame.OFF, outDir, config)
+            }
+            for ((name, slots) in profileHuds) {
+                write(
+                    hud,
+                    context,
+                    mode,
+                    name,
+                    houseZones,
+                    SparklineFrame.OFF,
+                    outDir,
+                    rowConfigs.first().second,
+                    slots,
+                )
             }
         }
     }
@@ -170,6 +207,7 @@ class HudShotsRenderTest {
         palette: GradePalette,
         positionM: Float,
         window: Pair<Float, Float>?,
+        lookaheadM: Float = SparklineConfig().lookahead * 1000f,
     ) =
         SparklineConfig().let { cfg ->
             val edges = cfg.gradeEdges(palette)
@@ -181,7 +219,7 @@ class HudShotsRenderTest {
                     density = context.resources.displayMetrics.density,
                     palette = palette,
                     readable = false,
-                    lookaheadM = cfg.lookahead * 1000f,
+                    lookaheadM = lookaheadM,
                     climbEdge = edges.first,
                     descentEdge = edges.second,
                     minElevRangeM = cfg.yZoom.minRangeM,
@@ -210,8 +248,10 @@ class HudShotsRenderTest {
         frame: SparklineFrame,
         outDir: File,
         config: ViewConfig = stripConfig,
+        slots: HUDSlots = HUDSlots(),
+        tappedLookahead: Int? = null,
     ) {
-        val state = HUDField.previewStates(HUDSlots(), TimeConfig(), profile, zoneConfig)[4]
+        val state = HUDField.previewStates(slots, TimeConfig(), profile, zoneConfig)[4]
         var bitmap: android.graphics.Bitmap? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val rv =
@@ -227,7 +267,7 @@ class HudShotsRenderTest {
             applyHudStrip(
                 rv,
                 frame,
-                null,
+                tappedLookahead,
                 state,
                 mode.isNight,
                 context,

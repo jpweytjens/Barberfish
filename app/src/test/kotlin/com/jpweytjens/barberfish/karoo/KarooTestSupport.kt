@@ -37,6 +37,7 @@ import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.ShowPolyline
 import io.hammerhead.karooext.models.ShowSymbols
 import io.hammerhead.karooext.models.Symbol
+import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
@@ -90,18 +91,51 @@ internal fun View.headerVisible(): Boolean =
  * stands still until moved, so it is moved past the SDK's 900 ms floor between two updates, as a
  * device's clock would be by the time the first state is sent.
  */
-internal fun ViewRecorder.awaitDrawnFrame(timeoutMs: Long): RemoteViews {
+internal fun ViewRecorder.awaitDrawnFrame(
+    timeoutMs: Long,
+    stateTimeoutMs: Long = timeoutMs,
+): RemoteViews {
     awaitFrame(timeoutMs)
     RobolectricPump.advanceBy(VIEW_UPDATE_INTERVAL_MS.milliseconds)
     val placeholder = items.indexOfFirst { it is ViewUpdate.Frame }
-    return awaitFrame(timeoutMs, after = placeholder + 1)
+    return awaitFrame(stateTimeoutMs, after = placeholder + 1)
+}
+
+// The first state waits a real second, the test clock moves only when the test thread does: a
+// thread stalled past that second moves it too late, the SDK drops the state as too soon, and
+// nothing resends a steady one. A fresh view gets another chance.
+private const val DRAW_ATTEMPTS = 3
+private const val FIRST_STATE_TIMEOUT_MS = 5_000L
+
+/** An open view and the first frame it drew. */
+internal data class DrawnView(val view: ViewRecorder, val firstFrame: RemoteViews)
+
+/**
+ * Starts a view and waits for its first drawn frame, as [awaitDrawnFrame] does, restarting the view
+ * when its first state was dropped. The returned [DrawnView.view] is the one that drew.
+ */
+internal fun FakeKarooHost.startDrawnView(
+    typeId: String,
+    config: ViewConfig,
+    timeoutMs: Long,
+): DrawnView {
+    repeat(DRAW_ATTEMPTS - 1) {
+        val view = startView(typeId, config)
+        try {
+            return DrawnView(view, view.awaitDrawnFrame(timeoutMs, FIRST_STATE_TIMEOUT_MS))
+        } catch (_: IllegalStateException) {
+            stopView(view)
+        }
+    }
+    val view = startView(typeId, config)
+    return DrawnView(view, view.awaitDrawnFrame(timeoutMs))
 }
 
 internal fun FakeKarooHost.renderField(
     context: Context,
     typeId: String,
     config: ViewConfig = FIELD_CONFIG,
-): View = startView(typeId, config).awaitDrawnFrame(15_000).inflate(context, config)
+): View = startDrawnView(typeId, config, 15_000).firstFrame.inflate(context, config)
 
 /**
  * Waits for an open view to draw a frame that satisfies [expected] and returns it inflated. A
@@ -117,7 +151,7 @@ internal fun ViewRecorder.awaitRendered(
 /**
  * Starts the extension and waits for the consumers it holds for its whole life: one ride profile
  * consumer for profile discovery, and one of each for the debug log's Karoo context. Both register
- * after connecting, in either order, so a consumer count taken before all three land would never
+ * after connecting, in either order, so a consumer count taken before all four land would never
  * come back down.
  */
 internal fun FakeKarooRule.startBarberfish(): FakeKarooHost {
@@ -126,7 +160,8 @@ internal fun FakeKarooRule.startBarberfish(): FakeKarooHost {
         val params = system.consumerParams
         true.takeIf {
             params.count { it is RideState.Params } == 1 &&
-                params.count { it is ActiveRideProfile.Params } == 2
+                params.count { it is ActiveRideProfile.Params } == 2 &&
+                params.count { it is UserProfile.Params } == 1
         }
     }
     return host

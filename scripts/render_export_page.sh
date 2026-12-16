@@ -19,7 +19,8 @@ EXPORT_PAGE_OUT="$stage/export_page.html" ./gradlew -q :app:testDebugUnitTest \
     --window-size=500,1400 --screenshot="$stage/page.png" "file://$stage/export_page.html" \
     >/dev/null 2>&1
 mkdir -p "$outdir"
-magick "$stage/page.png" -background '#f4f4f4' -trim +repage \
-    -bordercolor '#f4f4f4' -border 0x24 -quality 90 "$outdir/debug_export_page.jpg"
+# Bottom edge only: a trim on every side also eats the yellow header above the logo.
+magick "$stage/page.png" -define trim:edges=south -trim +repage \
+    -gravity south -background '#f4f4f4' -splice 0x24 -quality 90 "$outdir/debug_export_page.jpg"
 echo "  -> $outdir/debug_export_page.jpg"
 rm -rf "$stage"

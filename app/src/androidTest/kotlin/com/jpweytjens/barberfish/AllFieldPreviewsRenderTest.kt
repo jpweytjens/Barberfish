@@ -18,6 +18,7 @@ import com.jpweytjens.barberfish.datatype.shared.GRADE_EDGE_OFF
 import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
+import com.jpweytjens.barberfish.datatype.shared.lookaheadText
 import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
 import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
 import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
@@ -274,6 +275,7 @@ class AllFieldPreviewsRenderTest {
         // pill
         // sit on the window 3 km in; the y-zoom on the gentler one 10 km in, where the climbs
         // stay under the floors it sets. The pills show as after a tap that set 2 km and 10 km.
+        fun pillText(km: Int) = lookaheadText(km, metricRider)
         val shapingRenders =
             listOf(
                 "profile_warp_off" to profileRender(3_000f, false, warp = SparklineWarp.NONE),
@@ -281,9 +283,9 @@ class AllFieldPreviewsRenderTest {
                 "profile_zoom_close" to profileRender(10_000f, false, zoom = ElevationZoom.CLOSE),
                 "profile_zoom_wide" to profileRender(10_000f, false, zoom = ElevationZoom.WIDE),
                 "profile_lookahead_pill_2km" to
-                    profileRender(3_000f, false, lookaheadKm = 2, pillText = "2 km"),
+                    profileRender(3_000f, false, lookaheadKm = 2, pillText = pillText(2)),
                 "profile_lookahead_pill_10km" to
-                    profileRender(3_000f, false, lookaheadKm = 10, pillText = "10 km"),
+                    profileRender(3_000f, false, lookaheadKm = 10, pillText = pillText(10)),
             )
         for ((name, render) in shapingRenders) {
             writePreviewPng(render, name, cellConfig, design, context, statesDir)
@@ -420,8 +422,8 @@ class AllFieldPreviewsRenderTest {
     ) {
         val byType = samples.associateBy { it.type.typeId }
         fun sample(typeId: String) = checkNotNull(byType[typeId]) { "no sample for $typeId" }
-        // Value sizes the Karoo sends per layout (docs/sdk-findings.md § Native header and value
-        // sizing): 1-col 104 px at 5 rows, 130 px at 4; 2-col 88 px at 5 rows (Small), 94 at 4.
+        // Value sizes the Karoo sends per layout: 1-col 104 px at 5 rows, 130 px at 4; 2-col 88 px
+        // at 5 rows (Small), 94 at 4.
         fun cellAt(rows: Int, row: Int, column: Int?): Triple<ViewConfig, Int, Int> {
             val (top, height) = pageRow(row, rows)
             val full = column == null

@@ -18,9 +18,11 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.toList
@@ -316,13 +318,16 @@ class RejoinFollowerTest {
 
     private val longRoute = encodeGpsPolyline((0..1200).map { LatLng(0.0, it * 45 * 1e-5) })
 
-    // Signals [waiting] each time someone asks for the lock.
+    // Signals [waiting] each time someone asks for the lock, once the request is in the lock's
+    // queue: counted before, a request could be overtaken by one made after the count.
     private class WatchedMutex(private val inner: Mutex = Mutex()) : Mutex by inner {
         val waiting = AtomicInteger()
 
-        override suspend fun lock(owner: Any?) {
+        override suspend fun lock(owner: Any?) = coroutineScope {
+            // Undispatched, the request runs here until it waits in the queue or holds the lock.
+            val request = launch(start = CoroutineStart.UNDISPATCHED) { inner.lock(owner) }
             waiting.incrementAndGet()
-            inner.lock(owner)
+            request.join()
         }
     }
 

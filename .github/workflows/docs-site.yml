@@ -1,12 +1,16 @@
 name: Docs site
 
 # Builds the docs site from docs/, CHANGELOG.md and site/, and publishes it to GitHub Pages.
-# Daily as well as on push: the download label, the changelog cut and the beta pointer follow
-# the latest releases, and a release made by another workflow, or in Betafish, starts no run here.
+# The download label, the changelog cut, What's new and the beta pointer follow the latest releases,
+# so it also runs once the release workflow is done, and daily for releases made in Betafish.
 on:
   push:
     branches: [master]
     paths: [docs/**, site/**, CHANGELOG.md, app/src/*/res/drawable-xxhdpi/ic_logo_bar.png, .github/workflows/docs-site.yml]
+  workflow_run:
+    workflows: [Release on Version Change]
+    types: [completed]
+    branches: [master]
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:

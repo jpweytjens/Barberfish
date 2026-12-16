@@ -49,9 +49,9 @@ fun fontSizeForCell(
 
 /**
  * Top padding (px) that places the stream-state placeholder below a header of [lines] lines at
- * [headerFontSizeSp], floored at 22 dp. The two-line factor 1.7 is fitted to native placeholder
- * positions (docs/sdk-findings.md § "Placeholders"), not taken from the drawn header; for the
- * height of the header as drawn, use `sparklineHeaderPx`.
+ * [headerFontSizeSp], floored at 22 dp. The two-line factor 1.7 is tuned for the placeholder's
+ * position, not taken from the drawn header; for the height of the header as drawn, use
+ * `sparklineHeaderPx`.
  */
 fun headerHeightPx(headerFontSizeSp: Float, lines: Int, density: Float): Int {
     val paint =

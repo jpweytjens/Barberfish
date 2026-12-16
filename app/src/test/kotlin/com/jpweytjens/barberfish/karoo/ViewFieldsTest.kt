@@ -65,8 +65,8 @@ class ViewFieldsTest {
     /** What a field shows once it has its first frame, under its own session. */
     private fun render(typeId: String): View =
         host
-            .startView(typeId, FIELD_CONFIG)
-            .awaitDrawnFrame(10_000)
+            .startDrawnView(typeId, FIELD_CONFIG, 10_000)
+            .firstFrame
             .inflate(karoo.app, FIELD_CONFIG)
 
     @Test
@@ -105,8 +105,7 @@ class ViewFieldsTest {
     fun a_unit_change_on_the_device_re_renders_the_open_field() {
         setUnits(FakeKarooSystem.metricProfile())
         distance(1_000.0)
-        val view = host.startView("distance", FIELD_CONFIG)
-        val metricFrame = view.awaitDrawnFrame(10_000)
+        val (view, metricFrame) = host.startDrawnView("distance", FIELD_CONFIG, 10_000)
         val kmBitmap = metricFrame.inflate(karoo.app, FIELD_CONFIG).fieldValue()
 
         RobolectricPump.advanceBy(1.seconds)

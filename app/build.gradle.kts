@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     alias(libs.plugins.android.application)
@@ -86,6 +87,14 @@ android {
         // time. Half the cores, at most four: a starved JVM misses those waits.
         unitTests.all {
             it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+            // Robolectric fetches its Android runtime while the tests run, into ~/.m2 by default.
+            // Under the Gradle user home's caches folder, CI's Gradle cache keeps it between runs.
+            it.systemProperty(
+                "maven.repo.local",
+                gradle.gradleUserHomeDir.resolve("caches/robolectric").path,
+            )
+            // A failure prints its message, not only its type and line, so a CI log explains it.
+            it.testLogging.exceptionFormat = TestExceptionFormat.FULL
         }
     }
 
@@ -157,7 +166,7 @@ tasks.register("generateManifest") {
             "latestVersion" to android.defaultConfig.versionName,
             "latestVersionCode" to android.defaultConfig.versionCode,
             "developer" to "github.com/jpweytjens",
-            "description" to "Barberfish keeps Hammerheads sharp, on your handlebars and in the ocean. Native-feeling data field enhancements for the Hammerhead Karoo.",
+            "description" to "Barberfish keeps Hammerheads sharp, on your handlebars and in the ocean. Native-feeling extensions for the Hammerhead Karoo: zone-colored data fields, the climbs ahead, and your route colored by grade.",
             "releaseNotes" to (System.getenv("RELEASE_NOTES") ?: ""),
             "tags" to listOf("performance"),
             // The extension manager's gallery: the two hero shots of the docs, served from master.
