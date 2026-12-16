@@ -240,11 +240,16 @@ private fun ServeLog(log: FileTree, host: String, model: () -> String) {
         }
     }
     val running = server ?: return
-    val address = "$host:${running.listeningPort}/$token"
+    ExportCode("$host:${running.listeningPort}/$token")
+}
+
+/** The code that opens [url], with [address] below it to type instead. */
+@Composable
+internal fun ExportCode(address: String, url: String = "http://$address") {
     HelperText(
         "Connect your phone to the Wi-Fi network this Karoo is on, then scan to download the log."
     )
-    val qr = remember(address) { fishQrCode("http://$address") }
+    val qr = remember(url) { fishQrCode(url) }
     val module = QR_SIZE / qr.size
     // The white card is the quiet zone: four modules above, and two below before the address,
     // which phone scanners tolerate.
