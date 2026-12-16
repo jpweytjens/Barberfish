@@ -19,14 +19,12 @@ private const val FIVE_ROWS = 12
 // Native 2-col 5-row (colSpan=30, rowSpan<15) sizes, the only layout where the
 // rider's Label Size setting matters: Small = 29 px label / 88 px value,
 // Large = 33 px label / 78 px value (Karoo 3, density 1.875). All other 2-col
-// layouts are 33 px label at both settings. See docs/sdk-findings.md
-// § "Native header and value sizing".
+// layouts are 33 px label at both settings.
 internal fun twoColLabelSp(large: Boolean): Float = if (large) 17.6f else 15.5f
 
 internal fun twoColValueBase(large: Boolean): Int = if (large) 41 else 47
 
-// Per-layout label sp mirrors the native field-header sizes measured on-device;
-// see `docs/sdk-findings.md` § "Native header and value sizing".
+// Per-layout label sp mirrors the native field-header sizes measured on-device.
 fun ViewConfig.toViewSizeConfig(
     colSpanOverride: Int? = null,
     textSizeOverride: Int? = null,
@@ -63,10 +61,9 @@ fun ViewConfig.toViewSizeConfig(
             labelSp * 1.2f * (1f + (labelMaxLines - 1) * 0.6f)
         }
     val headerMinHeightDp = maxOf(26, labelBandDp.toInt())
-    // Native line-spacing multiplier is 0.6 only in 2-col 5-row cells; the
-    // header style default 0.7 applies everywhere else (1-col labels are
-    // single-line, so the value is moot there). HUD slots use 0.7 in their presets.
-    // See docs/sdk-findings.md § "Native header and value sizing".
+    // Two-line labels are set tighter in 2-col 5-row cells (0.6) than elsewhere (0.7), tuned
+    // to sit beside the native labels. 1-col labels are single-line, so the value is moot
+    // there. HUD slots use 0.7 in their presets.
     val fiveRowTwoCol = colSpan == TWO_COLS && rowSpan < FOUR_ROWS
     val headerLineSpacingMult =
         if (colSpan == ONE_COL || (colSpan == TWO_COLS && !fiveRowTwoCol)) 0.7f else 0.6f

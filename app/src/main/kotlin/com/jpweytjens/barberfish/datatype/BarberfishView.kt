@@ -349,9 +349,9 @@ private fun makeFieldRemoteViews(
             streamStateTextSp(sizeConfig, cellWidthPx, density),
         )
         // Top: the reserved max-lines header band (labelLines is the layout's reserved
-        // line count, not the rendered count), matching native's placeholder anchor
-        // below its label band. Bottom: native's streamStateStyle layout_marginBottom
-        // (6dp), which nudges the centered placeholder up by half that.
+        // line count, not the rendered count), so the placeholder keeps its place whether
+        // the label takes one line or two. Bottom: 6dp, which nudges the centered
+        // placeholder up by half that.
         val actualHeaderPx = headerHeightPx(sizeConfig.headerFontSize.value, labelLines, density)
         rv.setViewPadding(R.id.stream_state_tv, 0, actualHeaderPx, 0, (6 * density).toInt())
     } else {
@@ -435,7 +435,7 @@ private fun applyHeaderChrome(
 
     // header_ref's bottom is the top of baseline_box, the region the value is centred in. Its
     // height is not the drawn header's: it is tuned so the centred value bitmap lands where native
-    // draws its value (docs/architecture.md, "header_ref + baseline_box centering").
+    // draws its value (site/pages/rendering.md, "Keeping the value in place").
     val headerMinHeightPx = (sizeConfig.headerMinHeightDp * density).toInt()
     rv.setInt(R.id.header_ref, "setMinimumHeight", headerMinHeightPx)
 
