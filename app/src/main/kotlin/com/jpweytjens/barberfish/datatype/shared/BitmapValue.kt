@@ -34,8 +34,8 @@ internal fun headerPaint(fontSizePx: Float): TextPaint =
 
 /**
  * Height in px a header label reserves for [maxLines] lines of [paint] at [lineSpacingMult]:
- * `lineH + (maxLines − 1) × round(lineH × mult)`, with `lineH` from
- * `Paint.getFontMetricsInt`. [renderHeaderBitmap] draws into exactly this height.
+ * `lineH + (maxLines − 1) × round(lineH × mult)`, with `lineH` from `Paint.getFontMetricsInt`.
+ * [renderHeaderBitmap] draws into exactly this height.
  */
 internal fun headerReservedHeightPx(paint: Paint, maxLines: Int, lineSpacingMult: Float): Int {
     val fm = paint.fontMetricsInt
@@ -262,11 +262,11 @@ fun headerBitmap(spec: HeaderSpec): Bitmap =
 
 /**
  * Render an all-caps header [text] into an `ARGB_8888` bitmap that reproduces the native header:
- * `lines=[maxLines]`, font padding off, per-layout [lineSpacingMult] (0.6 in 2-col 5-row
- * cells, 0.7 elsewhere). The reservation is the TextView height `lineH + (maxLines − 1) ×
- * round(lineH × mult)` with `lineH` from `Paint.getFontMetricsInt`; shorter text centers in it
- * (gravity center_vertical) and [translationYPx] shifts the block (−3 px at 5-row Large). `density
- * = DENSITY_NONE` so RemoteViews renders 1:1.
+ * `lines=[maxLines]`, font padding off, per-layout [lineSpacingMult] (0.6 in 2-col 5-row cells, 0.7
+ * elsewhere). The reservation is the TextView height `lineH + (maxLines − 1) × round(lineH × mult)`
+ * with `lineH` from `Paint.getFontMetricsInt`; shorter text centers in it (gravity center_vertical)
+ * and [translationYPx] shifts the block (−3 px at 5-row Large). `density = DENSITY_NONE` so
+ * RemoteViews renders 1:1.
  */
 private fun renderHeaderBitmap(spec: HeaderSpec): Bitmap {
     val text = spec.text
