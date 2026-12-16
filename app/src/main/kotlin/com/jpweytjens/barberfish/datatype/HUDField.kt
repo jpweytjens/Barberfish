@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
+import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
@@ -18,6 +19,8 @@ import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
 import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
 import com.jpweytjens.barberfish.datatype.shared.lookaheadText
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
+import com.jpweytjens.barberfish.datatype.shared.ratchet
+import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
 import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
@@ -48,6 +51,7 @@ import com.jpweytjens.barberfish.extension.streamActiveHUDConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamETAConfig
+import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamTimeConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.streamZoneConfig
@@ -166,8 +170,11 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 Triple(cfg, zones, profile)
             }
             .flatMapLatest { (cfg, zones, profile) ->
-                hudStates(cfg, profile) { slot -> slotFlow(slot, zones, profile, context) }
+                hudStates(cfg, profile) { slot ->
+                    slotFlow(slot, zones, profile, context).ratchet(slot.field, SensorRatchet.live)
+                }
             }
+            .resetOnRideEnd(karooSystem.streamRideState(), SensorRatchet.live)
 
     override fun previewFlow(context: Context): Flow<HUDState> =
         combine(
