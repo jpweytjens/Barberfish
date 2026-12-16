@@ -10,7 +10,7 @@
 
 <div align="justify">
 
-Native-feeling data fields for the Hammerhead Karoo. They sit alongside the native ones, match their look, and quietly add a bit more: zone colors, the climbs ahead, and your route colored by grade. See them in the [gallery](https://barber.fish/gallery/), and [how to install them](https://barber.fish/install/), on barber.fish.
+Native-feeling extensions for the Hammerhead Karoo: zone-colored data fields, the climbs ahead, and your route colored by grade. See [everything Barberfish adds](https://barber.fish/features/) and [how to install it](https://barber.fish/install/) on barber.fish.
 
 </div>
 
