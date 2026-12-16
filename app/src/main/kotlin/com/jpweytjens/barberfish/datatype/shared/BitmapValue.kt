@@ -265,8 +265,8 @@ fun headerBitmap(spec: HeaderSpec): Bitmap =
  * `lines=[maxLines]`, font padding off, per-layout [lineSpacingMult] (0.6 in 2-col 5-row
  * cells, 0.7 elsewhere). The reservation is the TextView height `lineH + (maxLines − 1) ×
  * round(lineH × mult)` with `lineH` from `Paint.getFontMetricsInt`; shorter text centers in it
- * (gravity center_vertical) and [translationYPx] shifts the block (−3 px at 5-row Large). `density = DENSITY_NONE` so RemoteViews
- * renders 1:1.
+ * (gravity center_vertical) and [translationYPx] shifts the block (−3 px at 5-row Large). `density
+ * = DENSITY_NONE` so RemoteViews renders 1:1.
  */
 private fun renderHeaderBitmap(spec: HeaderSpec): Bitmap {
     val text = spec.text

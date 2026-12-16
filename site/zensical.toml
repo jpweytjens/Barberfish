@@ -34,7 +34,11 @@ nav = [
       { "All versions" = "changelog.md" },
       { "What's new in 5.0" = "whats-new-5.md" },
   ] },
-  { "Feedback" = "feedback.md" },
+  { "Contribute" = [
+      { "Feedback and beta" = "feedback.md" },
+      { "Building on Barberfish" = "developers.md" },
+      { "How a field is drawn" = "rendering.md" },
+  ] },
 ]
 
 [project.extra]

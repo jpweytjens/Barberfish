@@ -61,9 +61,9 @@ fun ViewConfig.toViewSizeConfig(
             labelSp * 1.2f * (1f + (labelMaxLines - 1) * 0.6f)
         }
     val headerMinHeightDp = maxOf(26, labelBandDp.toInt())
-    // Native line-spacing multiplier is 0.6 only in 2-col 5-row cells;
-    // 0.7 applies everywhere else (1-col labels are
-    // single-line, so the value is moot there). HUD slots use 0.7 in their presets.
+    // Two-line labels are set tighter in 2-col 5-row cells (0.6) than elsewhere (0.7), tuned
+    // to sit beside the native labels. 1-col labels are single-line, so the value is moot
+    // there. HUD slots use 0.7 in their presets.
     val fiveRowTwoCol = colSpan == TWO_COLS && rowSpan < FOUR_ROWS
     val headerLineSpacingMult =
         if (colSpan == ONE_COL || (colSpan == TWO_COLS && !fiveRowTwoCol)) 0.7f else 0.6f
