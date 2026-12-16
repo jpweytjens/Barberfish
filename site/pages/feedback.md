@@ -4,7 +4,7 @@ Barberfish grows from what riders send in: bug reports, questions, and ideas for
 
 ## Bugs
 
-The quickest report starts on the Karoo. In the Barberfish app, Report a bug shows a code that opens the [debug log](debug-log.md) on your phone, with a link to a bug report on GitHub that already holds your Karoo and Barberfish version. Drag the log into the report.
+The quickest report starts on the Karoo. In the Barberfish app, Report a bug shows a code that opens the [debug log](debug-log.md) on your phone, with a link to a bug report on GitHub that already holds your Barberfish version. Drag the log into the report.
 
 ## Ideas and questions
 
