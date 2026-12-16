@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  # Only for forks: each job skips a pull request from this repository, whose branch the push
+  # already checks, with that branch's own Gradle cache.
   pull_request:
   push:
     branches:
@@ -18,6 +20,7 @@ concurrency:
 jobs:
   # The image bundles shellcheck, so run: scripts are checked as well as the workflow itself.
   actionlint:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,6 +31,7 @@ jobs:
 
   # The docs site, built as it looks around a release. Keep Zensical at docs-site.yml's version.
   site:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -40,6 +44,7 @@ jobs:
         run: uvx --with zensical==0.1.6 pytest site/test_prepare.py
 
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       # master and v<number> branches save the Gradle cache; every other branch only reads it.
