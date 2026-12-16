@@ -19,7 +19,7 @@ private fun levelName(priority: Int): String =
         else -> "assert"
     }
 
-private val escapes =
+internal val escapes =
     mapOf('"' to "\\\"", '\\' to "\\\\", '\n' to "\\n", '\t' to "\\t", '\r' to "\\r")
 
 private fun needsQuotes(c: Char): Boolean = c == ' ' || c == '=' || c in escapes || c.isISOControl()
@@ -39,31 +39,6 @@ private fun logfmtValue(value: String): String {
  */
 fun logfmtFields(fields: List<Pair<String, String>>): String =
     fields.joinToString(" ") { (key, value) -> "$key=${logfmtValue(value)}" }
-
-private val unescapes = escapes.entries.associate { (char, escaped) -> escaped[1] to char }
-
-/**
- * The fields of one logfmt line, the reverse of [logfmtRecord]: quoted values are unescaped, and a
- * word without `=` is skipped.
- */
-fun parseLogfmt(line: String): Map<String, String> =
-    logfmtField.findAll(line).associate { m ->
-        val raw = m.groupValues[2]
-        val value =
-            if (raw.startsWith('"')) {
-                escapedChar.replace(raw.substring(1, raw.length - 1)) { e ->
-                    (unescapes[e.value[1]] ?: e.value[1]).toString()
-                }
-            } else {
-                raw
-            }
-        m.groupValues[1] to value
-    }
-
-// Possessive runs: a stack trace is kilobytes long, and one repetition per character would
-// overflow the regex engine's stack.
-private val logfmtField = Regex("""(?<=^|\s)([^\s="]+)=("(?:[^"\\]++|\\.)*+"|[^\s"]*)""")
-private val escapedChar = Regex("""\\.""")
 
 /**
  * One log record as a single logfmt line, without its line break: `time` (UTC), `level`,
