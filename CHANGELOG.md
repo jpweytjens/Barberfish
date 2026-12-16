@@ -6,6 +6,7 @@ HUD:
 - Each Karoo profile can have its own HUD. Thanks to Theolean and u/docLenz for the request.
 - New HUD (compact): the same HUD in a shorter row
 - Speed and Avg Speed can be colored against a threshold, as text or a fill, as the fields already could
+- A column dropped for a missing sensor no longer comes back as "Searching…" after a pause
 - Smaller touch-ups: No GPS signal fits on one line in a 3 column HUD, long distances in Ride Remaining keep their icon, and the settings preview shows values at their size on the Karoo
 
 Easier to read:
