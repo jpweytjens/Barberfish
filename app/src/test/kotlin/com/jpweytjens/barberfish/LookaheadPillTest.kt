@@ -30,9 +30,9 @@ class LookaheadPillTest {
 
     @Test
     fun `the text is the lookahead as chosen, in the rider's unit`() {
-        assertEquals("2km", lookaheadText(2, FakeKarooSystem.metricProfile()))
-        assertEquals("2mi", lookaheadText(2, FakeKarooSystem.imperialProfile()))
-        assertEquals("20mi", lookaheadText(20, FakeKarooSystem.imperialProfile()))
+        assertEquals("2 km", lookaheadText(2, FakeKarooSystem.metricProfile()))
+        assertEquals("2 mi", lookaheadText(2, FakeKarooSystem.imperialProfile()))
+        assertEquals("20 mi", lookaheadText(20, FakeKarooSystem.imperialProfile()))
     }
 
     @Test
@@ -44,7 +44,7 @@ class LookaheadPillTest {
 
     @Test
     fun `the pill is filled with the dot colour and fits the 66 px strip`() {
-        val spec = LookaheadPillSpec("10km", KAROO_DESTINATION_PURPLE.toArgb(), density = 1.875f)
+        val spec = LookaheadPillSpec("10 km", KAROO_DESTINATION_PURPLE.toArgb(), density = 1.875f)
         val bmp = lookaheadPillBitmap(context, spec)
         assertTrue("height ${bmp.height}", bmp.height in 20..40)
         // Inside the right end cap, past the text: pure fill.

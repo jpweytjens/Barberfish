@@ -5,6 +5,11 @@ on:
   push:
     branches:
       - '**'
+  # A cache saved on master is the only one every branch can read, and GitHub drops a cache
+  # unused for 7 days. Every third day, rebuild the most recently updated v<number> branch
+  # from master.
+  schedule:
+    - cron: '23 4 */3 * *'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -24,8 +29,37 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      # master and v<number> branches save the Gradle cache; every other branch only reads it.
+      # A scheduled run builds the v<number> branch with the latest commit, so its master-scoped
+      # cache holds the dependencies under development rather than the released ones.
+      - name: Pick the cache role and the code to build
+        id: cache_role
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^(master|v[0-9]+)$ ]]; then
+            echo "READ_ONLY=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "READ_ONLY=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/branches" --paginate --jq '.[].name' \
+              | grep -E '^v[0-9]+$' \
+              | while read -r branch; do
+                  date=$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq '.commit.committer.date')
+                  echo "$date $branch"
+                done \
+              | sort \
+              | tail -n 1 \
+              | cut -d ' ' -f 2)
+            echo "Warming the cache with $latest"
+            echo "REF=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.cache_role.outputs.REF }}
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -35,6 +69,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ steps.cache_role.outputs.READ_ONLY }}
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4

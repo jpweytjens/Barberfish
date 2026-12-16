@@ -158,7 +158,7 @@ class SparklineFieldTest {
         val expected =
             lookaheadPillBitmap(
                 karoo.app,
-                LookaheadPillSpec("5km", BarberfishYellow.toArgb(), density),
+                LookaheadPillSpec("5 km", BarberfishYellow.toArgb(), density),
             )
         karoo.awaitValue {
             view.frames.last().inflate(karoo.app, TALL_FIELD_CONFIG).pill()?.takeIf {
@@ -182,7 +182,7 @@ class SparklineFieldTest {
         val expected =
             lookaheadPillBitmap(
                 karoo.app,
-                LookaheadPillSpec("5mi", BarberfishYellow.toArgb(), density),
+                LookaheadPillSpec("5 mi", BarberfishYellow.toArgb(), density),
             )
         karoo.awaitValue {
             view.frames.last().inflate(karoo.app, TALL_FIELD_CONFIG).pill()?.takeIf {

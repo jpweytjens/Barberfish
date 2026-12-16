@@ -14,6 +14,9 @@ from pathlib import Path
 SITE = Path(__file__).parent
 REPO = SITE.parent
 OUT = SITE / "build" / "docs"
+# The config the build reads: zensical.toml without the pages that are not out yet. It sits beside
+# the original because Zensical reads the paths in it from the config's own folder.
+CONFIG = SITE / "zensical.build.toml"
 ICONS = SITE / "build" / "icons" / "barberfish"
 DRAWABLES = REPO / "app/src/main/res/drawable"
 # The app's own icons, for the cards that point at its sections: `:barberfish-section-hud:`.
@@ -53,6 +56,8 @@ PICTURE = re.compile(
     r'<picture><source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)">'
     r'<img src="([^"]+)"([^>]*)></picture>'
 )
+# A figure that may have a phone version beside it, `<name>_phone.svg`.
+FIGURE = re.compile(r'<img src="((?:\.\./)?)((?:figures|palettes)/[\w-]+)\.svg"[^>]*>')
 MODE = re.compile(r'class="(bf-day|bf-night)"')
 # Text that names the theme of a pair's shot. GitHub can switch only images, so the docs name the
 # theme of the shot it shows by default, the <img> one; the site names the shot on screen.
@@ -67,9 +72,10 @@ LIST_AFTER_TEXT = re.compile(
 )
 
 
-def adapt(markdown: str) -> str:
+def adapt(markdown: str, page: str = "index.md") -> str:
     """GitHub-flavoured Markdown, adapted for Zensical."""
-    markdown = SCREENSHOT.sub(clip, PICTURE.sub(picture, markdown))
+    markdown = SCREENSHOT.sub(lambda m: clip(m, page), PICTURE.sub(picture, markdown))
+    markdown = FIGURE.sub(phone_version, markdown)
     markdown = MODE_TEXT.sub(
         lambda m: (
             f'<span class="bf-day">{m[1]}</span>'
@@ -84,21 +90,41 @@ def adapt(markdown: str) -> str:
 def picture(match: re.Match) -> str:
     """A day/night pair as both shots, each tagged with its mode; the stylesheet picks which one
     each scheme shows, the header toggle included, and not only the system's. The <img> shot is
-    the day one, as GitHub reads it: a pair written the other way round swaps the two."""
+    the day one, as GitHub reads it: a pair written the other way round swaps the two. A figure
+    is drawn on a transparent ground for its theme's page, so it is tagged to follow the page."""
     night, day, rest = match.groups()
     night_rest = MODE_ALT.sub(lambda m: f'alt="{OTHER_MODE[m[1]]}', rest)
-    return f'<img src="{day}" class="bf-day"{rest}><img src="{night}" class="bf-night"{night_rest}>'
+    figure = " bf-figure" if "figures/" in day else ""
+    return (
+        f'<img src="{day}" class="bf-day{figure}"{rest}>'
+        f'<img src="{night}" class="bf-night{figure}"{night_rest}>'
+    )
 
 
-def clip(match: re.Match) -> str:
-    """A screenshot with a recorded clip beside it, as that clip in the Karoo frame."""
+def phone_version(match: re.Match) -> str:
+    """A figure with a phone version beside it, shown as that one on a phone."""
+    folder, name = match.groups()
+    if not (REPO / "docs" / f"{name}_phone.svg").exists():
+        return match.group(0)
+    return (
+        f'<picture><source media="(max-width: 30em)" srcset="{folder}{name}_phone.svg">'
+        f"{match.group(0)}</picture>"
+    )
+
+
+def clip(match: re.Match, page: str) -> str:
+    """A screenshot with a recorded clip beside it, as that clip in the Karoo frame.
+
+    Zensical serves `hud.md` as `hud/index.html` and rewrites the video's `src` to match, but
+    not its `poster`: the poster climbs the extra folder here."""
     folder, name, alt = match.groups()
+    up = "" if page == "index.md" else "../"
     if not (REPO / "docs" / "screenshots" / f"{name}.mp4").exists():
         return match.group(0)
     mode = MODE.search(match.group(0))
     return (
         f'<span class="karoo{" " + mode.group(1) if mode else ""}"><video class="bf-clip" src="{folder}{name}.mp4"'
-        f' poster="{folder}{name}_poster.jpg" muted playsinline preload="metadata"'
+        f' poster="{up}{folder}{name}_poster.jpg" muted playsinline preload="metadata"'
         f' aria-label="{alt}"></video></span>'
     )
 
@@ -136,16 +162,19 @@ def table_to_grid(match: re.Match) -> str:
 
 def labelled_grid(table: str) -> str:
     """A table whose rows are named by a `<th>`, as a grid: short column labels over the
-    screenshots, each row's name on its left."""
+    screenshots, each row's name on its left. With more than one column, every row also carries
+    the column labels again, for a phone, where its name goes above them."""
     rows = [LABELLED_CELL.findall(r) for r in ROW.findall(table)]
     kind = lambda tag, content: (
         "bf-row" if tag == "th" else "bf-shot" if "<img" in content else "bf-column"
     )
-    cells = [
-        f'<div class="{kind(tag, content)}">{content.strip()}</div>'
-        for row in rows
-        for tag, content in row
-    ]
+    cell = lambda name, content: f'<div class="{name}">{content.strip()}</div>'
+    labels = [c for tag, c in rows[0] if kind(tag, c) == "bf-column"]
+    again = [cell("bf-column bf-again", c) for c in labels] if len(labels) > 1 else []
+    cells = []
+    for number, row in enumerate(rows):
+        name, *rest = [cell(kind(tag, content), content) for tag, content in row]
+        cells += [name, *(again if number else []), *rest]
     return (
         f'<div class="bf-grid" style="--columns: {len(rows[0]) - 1}">\n'
         + "\n".join(cells)
@@ -194,6 +223,19 @@ def dated(changelog: str) -> str:
     return re.sub(r"^(## (\d+(?:\.\d+)*).*)$", date, changelog, flags=re.M)
 
 
+def pictured(changelog: str) -> str:
+    """A link under each major version that has a page of pictures, `pages/whats-new-<major>.md`.
+    Added here because the changelog is also shown on the Karoo, which renders no markdown."""
+
+    def link(match: re.Match) -> str:
+        page = f"whats-new-{match[2]}.md"
+        if page not in whats_new():
+            return match[0]
+        return f"{match[0]}\n\n[The main changes in pictures]({page})"
+
+    return re.sub(r"^(## (\d+)\.0\b.*)$", link, changelog, flags=re.M)
+
+
 @functools.cache
 def latest_release() -> str:
     """The stable release the download button points at."""
@@ -208,6 +250,37 @@ def latest_beta() -> str:
     if not beta or not stable or version_key(beta) <= version_key(stable):
         return ""
     return beta
+
+
+def whats_new() -> list[str]:
+    """The What's new pages of the versions that are out, stable or beta, newest first. All of
+    them when the release is unknown, as in split_changelog."""
+    newest = latest_beta() or latest_release()
+    majors = sorted(
+        (
+            int(page.stem.rsplit("-", 1)[1])
+            for page in SITE.glob("pages/whats-new-*.md")
+        ),
+        reverse=True,
+    )
+    return [
+        f"whats-new-{major}.md"
+        for major in majors
+        if not newest or major <= version_key(newest)[0]
+    ]
+
+
+def write_config() -> None:
+    """Drop the menu entries of What's new pages that are not out: they would be dead links."""
+    lines = (SITE / "zensical.toml").read_text().splitlines(keepends=True)
+    pages = whats_new()
+    CONFIG.write_text(
+        "".join(
+            line
+            for line in lines
+            if not (entry := re.search(r"whats-new-\d+\.md", line)) or entry[0] in pages
+        )
+    )
 
 
 def version_key(version: str) -> tuple[int, ...]:
@@ -273,7 +346,14 @@ def home() -> str:
         .replace("{version}", latest_release())
         .replace("{beta}", beta_line)
     )
-    body = (SITE / "home.md").read_text()
+    pages = whats_new()
+    news = (
+        f"[What's new in {re.search(r'[0-9]+', pages[0])[0]}.0]({pages[0]}) "
+        "shows the latest changes in pictures. "
+        if pages
+        else ""
+    )
+    body = (SITE / "home.md").read_text().replace("{whats_new}", news)
     return "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n" + adapt(body)
 
 
@@ -354,10 +434,17 @@ def main() -> None:
     released, coming = split_changelog(
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
     )
-    (OUT / "changelog.md").write_text(adapt(changelog_page(dated(released), coming)))
+    (OUT / "changelog.md").write_text(
+        adapt(changelog_page(pictured(dated(released)), coming), "changelog.md")
+    )
     if coming:
-        (OUT / "coming.md").write_text(adapt(coming_page(coming, latest_beta())))
+        (OUT / "coming.md").write_text(
+            adapt(coming_page(pictured(coming), latest_beta()), "coming.md")
+        )
+    write_config()
     for src in (SITE / "pages").rglob("*.md"):
+        if src.name.startswith("whats-new-") and src.name not in whats_new():
+            continue
         page = (
             src.read_text()
             .replace("{beta}", beta_aside(latest_beta()))
@@ -366,7 +453,7 @@ def main() -> None:
         (OUT / src.relative_to(SITE / "pages")).parent.mkdir(
             parents=True, exist_ok=True
         )
-        (OUT / src.relative_to(SITE / "pages")).write_text(adapt(page))
+        (OUT / src.relative_to(SITE / "pages")).write_text(adapt(page, src.name))
     shutil.copytree(SITE / "theme", OUT, dirs_exist_ok=True)
     write_app_icons()
     shutil.copy(

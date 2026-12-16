@@ -197,7 +197,7 @@ class SparklineRejoinTest {
         karoo.system.setDataPoint(
             DataPoint(DataType.Type.DISTANCE, mapOf(DataType.Field.DISTANCE to 1_500.0))
         )
-        return host.startView("three-column", TALL_FIELD_CONFIG).also { it.awaitDrawnFrame(20_000) }
+        return host.startDrawnView("three-column", TALL_FIELD_CONFIG, 20_000).view
     }
 
     private fun ViewRecorder.hud(): View = frames.last().inflate(karoo.app, TALL_FIELD_CONFIG)

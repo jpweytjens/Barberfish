@@ -30,8 +30,15 @@ nav = [
       { "Color tuning" = "color-tuning.md" },
       { "Zone counts" = "zone-counts.md" },
   ] },
-  { "Changelog" = "changelog.md" },
-  { "Feedback" = "feedback.md" },
+  { "Changelog" = [
+      { "All versions" = "changelog.md" },
+      { "What's new in 5.0" = "whats-new-5.md" },
+  ] },
+  { "Contribute" = [
+      { "Feedback and beta" = "feedback.md" },
+      { "Building on Barberfish" = "developers.md" },
+      { "How a field is drawn" = "rendering.md" },
+  ] },
 ]
 
 [project.extra]
@@ -45,6 +52,7 @@ font = false
 custom_dir = "overrides"
 features = [
   "navigation.tabs",
+  "navigation.tabs.sticky",
   "navigation.indexes",
   "navigation.footer",
   "navigation.instant",
