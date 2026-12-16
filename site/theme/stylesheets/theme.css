@@ -249,7 +249,7 @@ body { font-family: var(--md-text-font-family); }
 
 /* One header row: home, sections, tools. A hairline below, nothing else. */
 .md-tabs { display: none; }
-.bf-header .md-header__inner { gap: 1.6rem; padding: 0 .8rem; height: 3rem; align-items: center; }
+.bf-header .md-header__inner { gap: 1.2rem; padding: 0 .8rem; height: 3rem; align-items: center; }
 .bf-home { display: flex; align-items: center; gap: .5rem; color: var(--md-default-fg-color) !important;
   font-weight: 600; font-size: .9rem; text-decoration: none; }
 .bf-home img, .bf-home svg { height: 1.4rem; width: auto; }
