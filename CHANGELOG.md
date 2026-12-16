@@ -38,7 +38,7 @@ Efficiency:
 
 Debug log:
 - Barberfish keeps a debug log on the Karoo, for bug reports. Nothing leaves the Karoo unless you export it
-- The new Report a bug section exports it to your phone over Wi-Fi and opens a bug report with your Karoo and version filled in. GitHub issues are public, and so is an attached log
+- The new Report a bug section exports it to your phone over Wi-Fi and opens a bug report with your Barberfish version filled in. GitHub issues are public, and so is an attached log
 - On by default. Turning it off deletes the log
 
 Updates:
