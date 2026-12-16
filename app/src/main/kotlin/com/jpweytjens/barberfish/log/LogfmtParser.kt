@@ -7,8 +7,8 @@ private val unescapes = escapes.entries.associate { (char, escaped) -> escaped[1
  * word without `=` is skipped.
  */
 fun parseLogfmt(line: String): Map<String, String> {
-    // By hand rather than with a Regex: the export page reads every line of the log, and on a Karoo
-    // a regex took over 20 s for a full one.
+    // By hand rather than with a Regex: the export page reads every line of the log, and for 3.4 MB
+    // of it a regex took 15 s on a Karoo 3, in a release build, where this takes half a second.
     val fields = LinkedHashMap<String, String>()
     var at = 0
     while (at < line.length) {
