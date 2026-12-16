@@ -13,7 +13,7 @@ import timber.log.Timber
 /**
  * Remembers which HUD slot fields showed "No sensor" this ride, so their columns stay dropped.
  *
- * The Karoo restarts a sensor search on a page swipe and after some pauses, and reports
+ * The Karoo restarts a sensor search after some pauses, and at times without one, and reports
  * `NotAvailable` again only 120 s later. Without this memory a dropped column would come back as
  * "Searching…" for those 2 minutes each time. A remembered field's "Searching…" is marked
  * [FieldState.noSensor], so the HUD keeps dropping it; any other state clears the memory. The
