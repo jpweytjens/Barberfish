@@ -95,6 +95,12 @@ Wahoo now has the colors of the Wahoo app. The earlier palette stays as Wahoo (l
   </tr>
 </table>
 
+## A log for bug reports
+
+Barberfish keeps a [debug log](debug-log.md) as you ride, so a bug can be traced after the fact. Scan the code under Report a bug to get the log on your phone, then add it to your bug report. It stays on the Karoo until you do.
+
+<p align="center"><img src="screenshots/debug_export_code_day.jpg" width="320" alt="The export section on the Karoo: a QR code with the Barberfish logo in the middle, and the address it opens below it"></p>
+
 ## Also new
 
 - [HUD (compact)](hud.md) is the same HUD in a shorter row, which leaves more room for the map.
@@ -102,6 +108,5 @@ Wahoo now has the colors of the Wahoo app. The earlier palette stays as Wahoo (l
 - [Zone colors](zone-counts.md) cover up to nine power and HR zones.
 - [The way back to the route](offline-maps.md#the-way-back-to-the-route) is colored by grade when you are off it, and the Profile shows its terrain.
 - The [grade map](grade-map.md) and Overview follow navigation to a pin or POI.
-- The [debug log](debug-log.md) can go with a bug report, exported from the Karoo to your phone.
 
 Two settings reset with the update, and [the changelog](changelog.md) lists which.
