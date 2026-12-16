@@ -166,7 +166,7 @@ tasks.register("generateManifest") {
             "latestVersion" to android.defaultConfig.versionName,
             "latestVersionCode" to android.defaultConfig.versionCode,
             "developer" to "github.com/jpweytjens",
-            "description" to "Barberfish keeps Hammerheads sharp, on your handlebars and in the ocean. Native-feeling data field enhancements for the Hammerhead Karoo.",
+            "description" to "Barberfish keeps Hammerheads sharp, on your handlebars and in the ocean. Native-feeling extensions for the Hammerhead Karoo: zone-colored data fields, the climbs ahead, and your route colored by grade.",
             "releaseNotes" to (System.getenv("RELEASE_NOTES") ?: ""),
             "tags" to listOf("performance"),
             // The extension manager's gallery: the two hero shots of the docs, served from master.
