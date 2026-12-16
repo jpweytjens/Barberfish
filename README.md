@@ -1,35 +1,36 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo_night.png"><img src="app/src/stable/res/drawable/ic_extension.png" width="120" alt=""></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo_night.png"><img src="app/src/stable/res/drawable/ic_extension.png" width="100" alt="Barberfish"></picture>
 
-# Barberfish
+### Barberfish
 
-Native-feeling data fields for the [Hammerhead Karoo](https://www.hammerhead.io/). They match the native ones and add zone colors, the climbs ahead, and your route colored by grade.
+*[Barberfishes](https://en.wikipedia.org/wiki/Johnrandallia) keep Hammerheads sharp, in [the ocean](https://www.instagram.com/reels/DEGADWAPPEy/) and on your bike.*
 
-[Barberfishes](https://en.wikipedia.org/wiki/Johnrandallia) keep Hammerheads sharp, in [the ocean](https://www.instagram.com/reels/DEGADWAPPEy/) and on your bike.
+<p><img src="docs/divider.png" width="100%" height="1" alt=""></p>
+
+<div align="justify">
+
+Native-feeling data fields for the Hammerhead Karoo. They sit alongside the native ones, match their look, and quietly add a bit more: zone colors, the climbs ahead, and your route colored by grade. See them in the [gallery](https://barber.fish/gallery/), and [how to install them](https://barber.fish/install/), on barber.fish.
+
+</div>
 
 <p>
-  <a href="https://barber.fish/install/"><img src="docs/buttons/install.png" height="44" alt="Install guide"></a>
-  <a href="https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk"><img src="docs/buttons/download.png" height="44" alt="Download APK"></a>
-  <a href="https://barber.fish"><img src="docs/buttons/docs.png" height="44" alt="Docs at barber.fish"></a>
+  <a href="https://barber.fish"><img src="docs/buttons/site.png" height="34" alt="Visit barber.fish"></a>
+  <a href="https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk"><img src="docs/buttons/download.png" height="34" alt="Download APK"></a>
 </p>
-
-[Features](https://barber.fish/features/) · [Data fields](https://barber.fish/data-fields/) · [Gallery](https://barber.fish/gallery/) · [What's new](https://barber.fish/whats-new-5/) · [Betafish beta channel](https://github.com/jpweytjens/Betafish)
 
 <table>
   <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hud_sparkline_night.jpg"><img src="docs/screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/barberfish_fields_night.jpg"><img src="docs/screenshots/barberfish_fields_day.jpg" alt="Data page with a 3-column HUD, the elevation profile on a rolling descent, grade, elapsed time, both average speeds, route overview, and ride remaining"></picture></td>
+    <td align="center"><a href="https://barber.fish/gallery/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hud_sparkline_night.jpg"><img src="docs/screenshots/hud_sparkline_day.jpg" width="260" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></picture></a></td>
+    <td align="center"><a href="https://barber.fish/gallery/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/barberfish_fields_night.jpg"><img src="docs/screenshots/barberfish_fields_day.jpg" width="260" alt="Data page with a 3-column HUD, the elevation profile on a rolling descent, grade, elapsed time, both average speeds, route overview, and ride remaining"></picture></a></td>
   </tr>
 </table>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/zones_night.png"><img src="docs/zones_day.png" width="100%" alt=""></picture>
 
 </div>
 
 ## Contributing
 
-Bug reports, feature requests and pull requests are welcome. Extension developers can reuse [`BarberfishView`](app/src/main/kotlin/com/jpweytjens/barberfish/datatype/BarberfishView.kt), which draws fields in the Karoo's own style; the [architecture notes](docs/architecture.md) explain how it fits together.
+Bug reports, feature requests and pull requests are welcome. New features reach [Betafish](https://github.com/jpweytjens/Betafish), the beta channel, first. Extension developers can reuse [`BarberfishView`](app/src/main/kotlin/com/jpweytjens/barberfish/datatype/BarberfishView.kt), which draws fields in the Karoo's own style; the [architecture notes](docs/architecture.md) explain how it fits together.
 
 ## License
 
