@@ -37,6 +37,7 @@ import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.ShowPolyline
 import io.hammerhead.karooext.models.ShowSymbols
 import io.hammerhead.karooext.models.Symbol
+import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
@@ -150,7 +151,7 @@ internal fun ViewRecorder.awaitRendered(
 /**
  * Starts the extension and waits for the consumers it holds for its whole life: one ride profile
  * consumer for profile discovery, and one of each for the debug log's Karoo context. Both register
- * after connecting, in either order, so a consumer count taken before all three land would never
+ * after connecting, in either order, so a consumer count taken before all four land would never
  * come back down.
  */
 internal fun FakeKarooRule.startBarberfish(): FakeKarooHost {
@@ -159,7 +160,8 @@ internal fun FakeKarooRule.startBarberfish(): FakeKarooHost {
         val params = system.consumerParams
         true.takeIf {
             params.count { it is RideState.Params } == 1 &&
-                params.count { it is ActiveRideProfile.Params } == 2
+                params.count { it is ActiveRideProfile.Params } == 2 &&
+                params.count { it is UserProfile.Params } == 1
         }
     }
     return host
