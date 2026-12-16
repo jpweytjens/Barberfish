@@ -349,9 +349,9 @@ private fun makeFieldRemoteViews(
             streamStateTextSp(sizeConfig, cellWidthPx, density),
         )
         // Top: the reserved max-lines header band (labelLines is the layout's reserved
-        // line count, not the rendered count), matching native's placeholder anchor
-        // below its label band. Bottom: native's streamStateStyle layout_marginBottom
-        // (6dp), which nudges the centered placeholder up by half that.
+        // line count, not the rendered count), so the placeholder keeps its place whether
+        // the label takes one line or two. Bottom: 6dp, which nudges the centered
+        // placeholder up by half that.
         val actualHeaderPx = headerHeightPx(sizeConfig.headerFontSize.value, labelLines, density)
         rv.setViewPadding(R.id.stream_state_tv, 0, actualHeaderPx, 0, (6 * density).toInt())
     } else {

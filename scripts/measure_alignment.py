@@ -127,8 +127,7 @@ PAGE_RE = re.compile(r"^(\d+)x(\d+)([nb]?)$")
 
 # --- Karoo native size lookups ---------------------------------------------
 # Measured `(colSpan, rowSpan)` → label pixel size table, from on-device
-# screencaps across all tested layouts (see `docs/sdk-findings.md` § "Native
-# label font sizes"). Used to compute the expected single-line header band
+# screencaps across all tested layouts. Used to compute the expected single-line header band
 # height per cell, which lets us classify a detected band as 1-line or 2-line
 # without guessing.
 
@@ -147,7 +146,7 @@ def native_label_size_px(col_span: int, row_span: int) -> int:
 
 
 def native_value_size_sp(col_span: int, row_span: int) -> float:
-    """Native value font size in sp (docs/sdk-findings.md "Native header and value sizing").
+    """Native value font size in sp, as measured on-device.
 
     Used as the "is the box big enough to fit native font?" reference. For
     1-col layouts the rideapp uses a range; we pick the upper bound as the

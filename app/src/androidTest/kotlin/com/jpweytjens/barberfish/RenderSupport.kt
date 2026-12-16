@@ -58,7 +58,7 @@ enum class RenderMode(val suffix: String, val isNight: Boolean) {
 }
 
 // 2-col × 4-row cell on the 480-px K3 screen: gridSize (30, 15), value font
-// 94 px / 1.875 density = 50 sp (docs/sdk-findings.md § Native header and value sizing).
+// 94 px / 1.875 density = 50 sp.
 val cellConfig =
     ViewConfig(
         gridSize = 30 to 15,
