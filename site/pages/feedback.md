@@ -16,4 +16,4 @@ The quickest report starts on the Karoo. In the Barberfish app, Report a bug sho
 
 Betas are less tested, so expect rough edges. Report them in the [Betafish issues](https://github.com/jpweytjens/Betafish/issues), with the beta version and your Karoo model.
 
-The stable release arrives as the last update of each beta cycle and moves you back to stable by itself. To leave sooner, uninstall Barberfish and install the [stable barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk); that resets your Barberfish settings.
+Stable releases arrive through Betafish too, so you stay on the beta channel until you leave it. To leave, install the [stable barberfish.apk](https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk). From a stable release it keeps your settings; from a newer beta, uninstall first, which resets them.
