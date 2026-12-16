@@ -30,7 +30,7 @@ Native-feeling data fields for the Hammerhead Karoo. They sit alongside the nati
 
 ## Contributing
 
-Bug reports, feature requests and pull requests are welcome. New features reach [Betafish](https://github.com/jpweytjens/Betafish), the beta channel, first. Extension developers can use the same code to draw their own fields: see [Building on Barberfish](docs/developers.md).
+Bug reports, feature requests and pull requests are welcome. New features reach [Betafish](https://github.com/jpweytjens/Betafish), the beta channel, first. Extension developers can use the same code to draw their own fields: see [Building on Barberfish](https://barber.fish/developers/).
 
 ## License
 

@@ -17,7 +17,7 @@ class WBalanceField(private val karooSystem: KarooSystemService) :
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         karooSystem
-            .streamDataFlow(DataType.dataTypeId("my-extension", "w-balance-kj"))
+            .streamDataFlow(DataType.dataTypeId("my-extension", "wbal-kj"))
             .map(::toFieldState)
 
     override fun previewFlow(context: Context): Flow<FieldState> =
@@ -42,21 +42,34 @@ class WBalanceField(private val karooSystem: KarooSystemService) :
 }
 ```
 
-With 4 of 20 kJ left, the rider sees 4.0 in red under the label W'bal.
+These are the three preview values, as the Karoo shows them:
 
-[`BarberfishDataType`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/BarberfishDataType.kt) needs two flows. `liveFlow` runs during
+<table>
+  <tr>
+    <td align="center">Fresh</td>
+    <td align="center">About half</td>
+    <td align="center">Nearly empty</td>
+  </tr>
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/wbal_fresh_night.jpg"><img src="screenshots/wbal_fresh_day.jpg" alt="W'bal field reading 18.0 in green"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/wbal_half_night.jpg"><img src="screenshots/wbal_half_day.jpg" alt="W'bal field reading 11.0, close to neutral"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/wbal_low_night.jpg"><img src="screenshots/wbal_low_day.jpg" alt="W'bal field reading 4.0 in red"></picture></td>
+  </tr>
+</table>
+
+[`BarberfishDataType`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/BarberfishDataType.kt) needs two flows. `liveFlow` runs during
 a ride, and `previewFlow` supplies the sample values the rider sees while editing a page. Both use
 `wBalance` here, so a value looks the same in the preview as on the road.
 
 The Karoo sends meters, meters per second and milliseconds, whatever units the rider has chosen.
 For a speed, a distance or a time, convert the value before you format it;
-[`ConvertType`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ConvertType.kt) has the conversions.
+[`ConvertType`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ConvertType.kt) has the conversions.
 
 Register the field in your own extension as you would any other.
 
 ## FieldState
 
-A [`FieldState`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FieldState.kt) describes what the field shows right now.
+A [`FieldState`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FieldState.kt) describes what the field shows right now.
 
 | Property | What to put in it |
 | --- | --- |
@@ -74,12 +87,12 @@ Karoo is in day or night mode.
 | `FieldColor` | Use it for |
 | --- | --- |
 | `Default` | A value that needs no color |
-| `Threshold(factor)` | A value against a target, from -1 (red) through 0 (no color) to 1 (green) |
-| `DangerZone(...)` | A value that should stay above a minimum, below a maximum, or between the two |
-| `Zone(...)` | A heart rate or power zone |
-| `Grade(...)` | The gradient of the road |
+| `Threshold` | A value against a target, with a factor from -1 (red) through 0 (no color) to 1 (green) |
+| `DangerZone` | A value that should stay above a minimum, below a maximum, or between the two |
+| `Zone` | A heart rate or power zone |
+| `Grade` | The gradient of the road |
 
-[`ThresholdColoring.kt`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ThresholdColoring.kt) has functions that work out
+[`ThresholdColoring.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ThresholdColoring.kt) has functions that work out
 `Threshold` and `DangerZone` from a value and its limits.
 
 ### No value to show
@@ -114,22 +127,22 @@ Two things to change after copying:
 If you only want the drawing, call `barberfishFieldRemoteViews` in `BarberfishView` yourself. Keep
 it to one update a second, because the Karoo drops updates that come faster.
 
-Barberfish is under the [Apache License 2.0](../LICENSE). Keep the license and its copyright lines
+Barberfish is under the [Apache License 2.0](https://github.com/jpweytjens/barberfish/blob/master/LICENSE). Keep the license and its copyright lines
 with the code, and note which files you changed.
 
 ## Contributing to Barberfish
 
 Fixes and new fields are welcome. Each field has its own file in `datatype/`, and
-[`CadenceField`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
+[`CadenceField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
 fields goes in `datatype/shared/`, and everything that reads or saves settings goes in
 `Settings.kt`. If you want to change the drawing itself, read [How a field is drawn](rendering.md)
 first.
 
 A new field is registered in three places:
 
-- [`extension_info.xml`](../app/src/main/res/xml/extension_info.xml), which puts it in the Karoo's
+- [`extension_info.xml`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/res/xml/extension_info.xml), which puts it in the Karoo's
   list of fields
-- the `types` list in [`BarberfishExtension`](../app/src/main/kotlin/com/jpweytjens/barberfish/extension/BarberfishExtension.kt), in the same
+- the `types` list in [`BarberfishExtension`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/extension/BarberfishExtension.kt), in the same
   order
 - `strings.xml`, for its name and description
 
