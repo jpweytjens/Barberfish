@@ -275,7 +275,7 @@ config_snapshot() { # snapshot the config the shots change, so session_end can r
 # lines from skimming the whole route and no reroute. Their recordings are personal ride data,
 # kept out of git: cut them locally (km ranges: hairpins 5.7-8.7, summit 10.2-12.8, rolling
 # 18-25) and sync each route to the Karoo under its file name.
-TRANQUILO_FIT=FitFiles/tranquilo_full.fit
+TRANQUILO_FIT=FitFiles/tranquilo.fit
 SESSION_KIND=tranquilo
 SESSION_KINDS=(tranquilo hero rolling hairpins summit)
 stretch_fixture() { # stretch_fixture <kind> — the local recording a short session pushes
