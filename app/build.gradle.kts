@@ -24,8 +24,8 @@ android {
         applicationId = "com.jpweytjens.barberfish"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "4.0"
+        versionCode = 15
+        versionName = "5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The road matching engine is native code. Package it for the two processor types the
         // Karoos run, and not for the emulator types it also ships. Lint asks for x86_64 for
