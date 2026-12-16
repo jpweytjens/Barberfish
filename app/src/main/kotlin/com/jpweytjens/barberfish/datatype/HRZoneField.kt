@@ -2,12 +2,13 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.MAX_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.zoneFieldColor
 import com.jpweytjens.barberfish.datatype.shared.zoneFieldLiveFlow
 import com.jpweytjens.barberfish.datatype.shared.zoneFieldPreviewFlow
+import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.extension.HRZoneFieldConfig
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
@@ -24,9 +25,11 @@ import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 
 class HRZoneField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "hr-zone") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     companion object {
+        const val TYPE_ID = "hr-zone"
+
         private const val LABEL = "HR Zone"
 
         fun toFieldState(
@@ -43,7 +46,8 @@ class HRZoneField(private val karooSystem: KarooSystemService) :
             val raw =
                 (state as StreamState.Streaming).dataPoint.values[DataType.Field.HR_ZONE]
                     ?: return FieldState.notAvailable(LABEL, iconRes)
-            val zoneInt = raw.toInt().coerceIn(1, MAX_HR_ZONES)
+            val zoneInt =
+                raw.toInt().coerceIn(1, zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES))
             val value =
                 when (displayMode) {
                     ZoneDisplayMode.INTEGER -> zoneInt.toString()
@@ -65,7 +69,8 @@ class HRZoneField(private val karooSystem: KarooSystemService) :
             zones: ZoneConfig,
         ): List<FieldState> =
             PreviewRide.hrZone.map { raw ->
-                val zoneInt = raw.toInt().coerceIn(1, MAX_HR_ZONES)
+                val zoneInt =
+                    raw.toInt().coerceIn(1, zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES))
                 val value =
                     when (cfg.zoneDisplayMode) {
                         ZoneDisplayMode.INTEGER -> zoneInt.toString()

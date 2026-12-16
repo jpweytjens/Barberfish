@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.datatype.shared
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import kotlin.math.sqrt
@@ -186,9 +187,7 @@ internal fun FieldColor.toBackgroundColor(): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.Muted -> MutedFillGrey
         is FieldColor.DangerZone -> dangerZoneColor(outsideFactor, borderProximity, hasSafeZone)
-        is FieldColor.Zone ->
-            if (isHr) hrZoneColor(zone, palette, readable = false)
-            else powerZoneColor(zone, palette, readable = false)
+        is FieldColor.Zone -> zoneColor(this, readable = false)
         is FieldColor.Grade -> gradeColor(percent, palette, readable = false)
     }
 
@@ -204,9 +203,7 @@ internal fun FieldColor.toColor(isNightMode: Boolean = true): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.DangerZone ->
             dangerZoneTextColor(outsideFactor, borderProximity, hasSafeZone, isNightMode)
-        is FieldColor.Zone ->
-            if (isHr) hrZoneColor(zone, palette, readable = true, isNightMode = isNightMode)
-            else powerZoneColor(zone, palette, readable = true, isNightMode = isNightMode)
+        is FieldColor.Zone -> zoneColor(this, readable = true, isNightMode = isNightMode)
         is FieldColor.Grade ->
             gradeColor(percent, palette, readable = true, isNightMode = isNightMode)
     }
@@ -248,3 +245,16 @@ internal fun FieldColor.toColorConfig(
         background = bg,
     )
 }
+
+/**
+ * The background of a field's root: its zone [background] when it has one, else, for an [opaque]
+ * view, the page background (black at night, white by day). The Karoo draws its own text under a
+ * non-graphical field, and only an opaque view hides it. Config-screen previews stay transparent.
+ */
+internal fun fieldFillArgb(background: Color?, isNightMode: Boolean, opaque: Boolean): Int =
+    when {
+        background != null -> background.toArgb()
+        !opaque -> Color.Transparent.toArgb()
+        isNightMode -> Color.Black.toArgb()
+        else -> Color.White.toArgb()
+    }

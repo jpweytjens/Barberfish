@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Field layout: RIGHT-aligned. See docs/architecture.md § "Value baseline alignment". -->
+<!-- Field layout: RIGHT-aligned. See site/pages/rendering.md § "Keeping the value in place". -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/field_root"
     android:layout_width="match_parent"
@@ -18,8 +18,9 @@
         android:lineSpacingMultiplier="0.6"
         android:visibility="gone" />
 
-    <!-- Invisible probe whose bottom anchors baseline_box. minHeight is set
-         programmatically to mirror the visible field_header. -->
+    <!-- Invisible anchor whose bottom is the top of baseline_box, the region the
+         value is centred in. Its minHeight is set programmatically to a height tuned
+         against native's value placement, not to field_header's height. -->
     <TextView
         android:id="@+id/header_ref"
         android:layout_width="match_parent"

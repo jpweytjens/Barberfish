@@ -2,6 +2,10 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
+import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.MAX_ZONES
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.apcaContrast
 import com.jpweytjens.barberfish.datatype.shared.barberfishHrColors
@@ -13,7 +17,6 @@ import com.jpweytjens.barberfish.datatype.shared.barberfishPowerColorsReadableLi
 import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
 import com.jpweytjens.barberfish.datatype.shared.gradeColor
 import com.jpweytjens.barberfish.datatype.shared.hrZone
-import com.jpweytjens.barberfish.datatype.shared.hrZoneColor
 import com.jpweytjens.barberfish.datatype.shared.intervalsHrColorsReadableDark
 import com.jpweytjens.barberfish.datatype.shared.intervalsHrColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.intervalsPowerColorsReadableDark
@@ -23,11 +26,12 @@ import com.jpweytjens.barberfish.datatype.shared.karooHrColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.karooPowerColorsReadableDark
 import com.jpweytjens.barberfish.datatype.shared.karooPowerColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.powerZone
-import com.jpweytjens.barberfish.datatype.shared.powerZoneColor
-import com.jpweytjens.barberfish.datatype.shared.wahooHrColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.wahooHrColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.wahooPowerColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.wahooPowerColorsReadableLight
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyHrColorsReadableDark
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyHrColorsReadableLight
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyPowerColorsReadableDark
+import com.jpweytjens.barberfish.datatype.shared.wahooLegacyPowerColorsReadableLight
+import com.jpweytjens.barberfish.datatype.shared.zoneColor
+import com.jpweytjens.barberfish.datatype.shared.zoneSelection
 import com.jpweytjens.barberfish.datatype.shared.zwiftHrColorsReadableDark
 import com.jpweytjens.barberfish.datatype.shared.zwiftHrColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.zwiftPowerColorsReadableDark
@@ -130,51 +134,51 @@ class ZoneColoringTest {
 
     @Test
     fun `Wahoo Z1 readable on karoo dark`() =
-        assertReadable("Wahoo Z1", wahooPowerColorsReadableDark[0])
+        assertReadable("Wahoo Z1", wahooLegacyPowerColorsReadableDark[0])
 
     @Test
     fun `Wahoo Z2 readable on karoo dark`() =
-        assertReadable("Wahoo Z2", wahooPowerColorsReadableDark[1])
+        assertReadable("Wahoo Z2", wahooLegacyPowerColorsReadableDark[1])
 
     @Test
     fun `Wahoo Z3 readable on karoo dark`() =
-        assertReadable("Wahoo Z3", wahooPowerColorsReadableDark[2])
+        assertReadable("Wahoo Z3", wahooLegacyPowerColorsReadableDark[2])
 
     @Test
     fun `Wahoo Z4 readable on karoo dark`() =
-        assertReadable("Wahoo Z4", wahooPowerColorsReadableDark[3])
+        assertReadable("Wahoo Z4", wahooLegacyPowerColorsReadableDark[3])
 
     @Test
     fun `Wahoo Z5 readable on karoo dark`() =
-        assertReadable("Wahoo Z5", wahooPowerColorsReadableDark[4])
+        assertReadable("Wahoo Z5", wahooLegacyPowerColorsReadableDark[4])
 
     @Test
     fun `Wahoo Z6 readable on karoo dark`() =
-        assertReadable("Wahoo Z6", wahooPowerColorsReadableDark[5])
+        assertReadable("Wahoo Z6", wahooLegacyPowerColorsReadableDark[5])
 
     @Test
     fun `Wahoo Z7 readable on karoo dark`() =
-        assertReadable("Wahoo Z7", wahooPowerColorsReadableDark[6])
+        assertReadable("Wahoo Z7", wahooLegacyPowerColorsReadableDark[6])
 
     @Test
     fun `Wahoo HR Z1 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z1", wahooHrColorsReadableDark[0])
+        assertReadable("Wahoo HR Z1", wahooLegacyHrColorsReadableDark[0])
 
     @Test
     fun `Wahoo HR Z2 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z2", wahooHrColorsReadableDark[1])
+        assertReadable("Wahoo HR Z2", wahooLegacyHrColorsReadableDark[1])
 
     @Test
     fun `Wahoo HR Z3 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z3", wahooHrColorsReadableDark[2])
+        assertReadable("Wahoo HR Z3", wahooLegacyHrColorsReadableDark[2])
 
     @Test
     fun `Wahoo HR Z4 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z4", wahooHrColorsReadableDark[3])
+        assertReadable("Wahoo HR Z4", wahooLegacyHrColorsReadableDark[3])
 
     @Test
     fun `Wahoo HR Z5 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z5", wahooHrColorsReadableDark[4])
+        assertReadable("Wahoo HR Z5", wahooLegacyHrColorsReadableDark[4])
 
     @Test
     fun `Intervals Z1 readable on karoo dark`() =
@@ -290,7 +294,7 @@ class ZoneColoringTest {
             mapOf(
                 "Karoo" to karooPowerColorsReadableLight,
                 "Barberfish" to barberfishPowerColorsReadableLight,
-                "Wahoo" to wahooPowerColorsReadableLight,
+                "Wahoo" to wahooLegacyPowerColorsReadableLight,
                 "Intervals" to intervalsPowerColorsReadableLight,
                 "Zwift" to zwiftPowerColorsReadableLight,
             )
@@ -305,7 +309,7 @@ class ZoneColoringTest {
             mapOf(
                 "Karoo HR" to karooHrColorsReadableLight,
                 "Barberfish HR" to barberfishHrColorsReadableLight,
-                "Wahoo HR" to wahooHrColorsReadableLight,
+                "Wahoo HR" to wahooLegacyHrColorsReadableLight,
                 "Intervals HR" to intervalsHrColorsReadableLight,
                 "Zwift HR" to zwiftHrColorsReadableLight,
             )
@@ -326,7 +330,7 @@ class ZoneColoringTest {
         }
     }
 
-    // HR is the same [0,1,2,3,5] slice of the power palette Karoo uses (drops Z5 and Z7).
+    // HR is the same [0,1,2,3,5] slice of the power palette Karoo uses (drops Z5).
     @Test
     fun `Barberfish HR palette is the power subset 0 1 2 3 5`() {
         val subset = listOf(0, 1, 2, 3, 5)
@@ -361,29 +365,13 @@ class ZoneColoringTest {
         assertEquals(Color.Black, bestTextOnBackground(Color.White))
 
     @Test
-    fun `picker yields readable contrast on every power palette zone`() {
-        for (palette in ZonePalette.entries) {
+    fun `picker yields readable contrast on every zone of every count`() {
+        forEveryZone { name, palette, isHr, count, zone ->
             for (readable in listOf(true, false)) {
-                for (zone in 1..7) {
-                    assertPickReadable(
-                        "$palette power Z$zone readable=$readable",
-                        powerZoneColor(zone, palette, readable),
-                    )
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `picker yields readable contrast on every hr palette zone`() {
-        for (palette in ZonePalette.entries) {
-            for (readable in listOf(true, false)) {
-                for (zone in 1..5) {
-                    assertPickReadable(
-                        "$palette HR Z$zone readable=$readable",
-                        hrZoneColor(zone, palette, readable),
-                    )
-                }
+                assertPickReadable(
+                    "$name readable=$readable",
+                    zoneColor(FieldColor.Zone(zone, count, palette, isHr), readable),
+                )
             }
         }
     }
@@ -480,5 +468,264 @@ class ZoneColoringTest {
     fun `hrZone returns last zone above all thresholds`() {
         val zones = zones(120, 140, 160, 180)
         assertEquals(4, hrZone(200.0, zones))
+    }
+
+    // --- Colors by zone count ---
+
+    private fun forEveryZone(
+        check: (name: String, palette: ZonePalette, isHr: Boolean, count: Int, zone: Int) -> Unit
+    ) {
+        val tables = ZonePalette.entries.flatMap { p -> listOf(true, false).map { p to it } }
+        val zones = (1..MAX_ZONES).flatMap { count -> (1..count).map { count to it } }
+        for ((palette, isHr) in tables) {
+            for ((count, zone) in zones) {
+                val kind = if (isHr) "HR" else "power"
+                check("$palette $kind Z$zone of $count", palette, isHr, count, zone)
+            }
+        }
+    }
+
+    private fun fills(palette: ZonePalette, isHr: Boolean, count: Int) =
+        (1..count).map { zoneColor(FieldColor.Zone(it, count, palette, isHr), readable = false) }
+
+    private val blue = Color(0xFF2386D9)
+    private val mint = Color(0xFF60EEB2)
+    private val green = Color(0xFF00B988)
+    private val yellow = Color(0xFFFFF500)
+    private val amber = Color(0xFFFDC84C)
+    private val salmon = Color(0xFFFB8C65)
+    private val orange = Color(0xFFFE581F)
+    private val red = Color(0xFFD60404)
+    private val purple = Color(0xFFB700A2)
+
+    @Test
+    fun `every selection table has a row of n zones for each count up to nine`() {
+        for (palette in ZonePalette.entries) {
+            for (isHr in listOf(true, false)) {
+                val table = zoneSelection(palette, isHr)
+                assertEquals("$palette isHr=$isHr", (1..MAX_ZONES).toList(), table.map { it.size })
+            }
+        }
+    }
+
+    // The Karoo's zone editor: five zones run mint to red, then purple, orange, blue and amber
+    // join in that order. Power and HR zones show the same colors.
+    @Test
+    fun `Karoo colors follow the zone count`() {
+        val expected =
+            mapOf(
+                1 to listOf(yellow),
+                2 to listOf(mint, red),
+                3 to listOf(mint, yellow, red),
+                4 to listOf(mint, yellow, salmon, red),
+                5 to listOf(mint, green, yellow, salmon, red),
+                6 to listOf(mint, green, yellow, salmon, red, purple),
+                7 to listOf(mint, green, yellow, salmon, orange, red, purple),
+                8 to listOf(blue, mint, green, yellow, salmon, orange, red, purple),
+                9 to listOf(blue, mint, green, yellow, amber, salmon, orange, red, purple),
+            )
+        for ((count, colors) in expected) {
+            assertEquals("power, $count zones", colors, fills(ZonePalette.KAROO, false, count))
+            assertEquals("HR, $count zones", colors, fills(ZonePalette.KAROO, true, count))
+        }
+    }
+
+    @Test
+    fun `Barberfish follows the Karoo pick up to seven zones`() {
+        val p = barberfishPowerColors
+        assertEquals(listOf(p[0], p[2], p[5]), fills(ZonePalette.BARBERFISH, true, 3))
+        assertEquals(barberfishHrColors, fills(ZonePalette.BARBERFISH, false, 5))
+        assertEquals(barberfishHrColors + p[6], fills(ZonePalette.BARBERFISH, true, 6))
+        assertEquals(p, fills(ZonePalette.BARBERFISH, true, 7))
+    }
+
+    // Zones stay a slice of the grade gradient: the azure of -2 to -6 per cent joins at eight
+    // zones and the blue of -6 to -10 at nine.
+    @Test
+    fun `Barberfish adds its grade descent blues at eight and nine zones`() {
+        val azure = gradeColor(-4.0, GradePalette.BARBERFISH, readable = false)!!
+        val blue = gradeColor(-8.0, GradePalette.BARBERFISH, readable = false)!!
+        for (isHr in listOf(true, false)) {
+            assertEquals(
+                listOf(azure) + barberfishPowerColors,
+                fills(ZonePalette.BARBERFISH, isHr, 8),
+            )
+            assertEquals(
+                listOf(blue, azure) + barberfishPowerColors,
+                fills(ZonePalette.BARBERFISH, isHr, 9),
+            )
+        }
+    }
+
+    @Test
+    fun `Intervals drops the teal below five zones and colors HR like power`() {
+        val teal = Color(0xFF009E80)
+        val p = fills(ZonePalette.INTERVALS, false, 7)
+        assertEquals(teal, p[0])
+        assertEquals(listOf(p[1], p[2], p[4]), fills(ZonePalette.INTERVALS, false, 3))
+        assertEquals(listOf(p[1], p[2], p[3], p[4]), fills(ZonePalette.INTERVALS, false, 4))
+        assertEquals(p.take(5), fills(ZonePalette.INTERVALS, true, 5))
+        assertEquals(p, fills(ZonePalette.INTERVALS, true, 7))
+    }
+
+    @Test
+    fun `Zwift HR zones run blue to red without the grey`() {
+        assertEquals(
+            fills(ZonePalette.ZWIFT, false, 6).drop(1),
+            fills(ZonePalette.ZWIFT, true, 5),
+        )
+    }
+
+    // A rider who adds a zone keeps every color they had. HSLuv is the exception by design: its
+    // hues shift with the count.
+    @Test
+    fun `no palette drops a color when a zone is added from five up`() {
+        for (palette in ZonePalette.entries - ZonePalette.HSLUV) {
+            for (isHr in listOf(true, false)) {
+                for (count in DEFAULT_HR_ZONES until MAX_ZONES) {
+                    val missing =
+                        fills(palette, isHr, count) - fills(palette, isHr, count + 1).toSet()
+                    assertEquals(
+                        "$palette isHr=$isHr $count to ${count + 1}",
+                        emptyList<Color>(),
+                        missing,
+                    )
+                }
+            }
+        }
+    }
+
+    // Wahoo Legacy picks five of its seven colors for five HR zones, adds the yellow at six, and
+    // from seven matches the power zones.
+    @Test
+    fun `Wahoo Legacy HR zones add yellow at six and match power from seven`() {
+        val p = fills(ZonePalette.WAHOO_LEGACY, false, 7)
+        assertEquals(listOf(p[0], p[1], p[3], p[5], p[6]), fills(ZonePalette.WAHOO_LEGACY, true, 5))
+        assertEquals(
+            listOf(p[0], p[1], p[3], p[4], p[5], p[6]),
+            fills(ZonePalette.WAHOO_LEGACY, true, 6),
+        )
+        for (count in 7..MAX_ZONES) {
+            assertEquals(
+                "$count zones",
+                fills(ZonePalette.WAHOO_LEGACY, false, count),
+                fills(ZonePalette.WAHOO_LEGACY, true, count),
+            )
+        }
+    }
+
+    // The Wahoo app: five HR zones are grey, cyan, green, yellow and red; six power zones add
+    // the orange and seven the teal.
+    @Test
+    fun `Wahoo adds orange at six zones and teal at seven`() {
+        val grey = Color(0xFFB3B3B3)
+        val teal = Color(0xFF307080)
+        val cyan = Color(0xFF5FDFFF)
+        val green = Color(0xFF4ECD00)
+        val yellow = Color(0xFFFFC500)
+        val orange = Color(0xFFFB8B04)
+        val red = Color(0xFFDD0000)
+        for (isHr in listOf(true, false)) {
+            assertEquals(
+                listOf(grey, cyan, green, yellow, red),
+                fills(ZonePalette.WAHOO_GEN3, isHr, 5),
+            )
+            assertEquals(
+                listOf(grey, cyan, green, yellow, orange, red),
+                fills(ZonePalette.WAHOO_GEN3, isHr, 6),
+            )
+            assertEquals(
+                listOf(grey, teal, cyan, green, yellow, orange, red, red, red),
+                fills(ZonePalette.WAHOO_GEN3, isHr, 9),
+            )
+        }
+    }
+
+    // HSLuv spreads n hues evenly over one arc, so its colors shift with the zone count and
+    // every zone has its own color at every count. Both ends of the arc stay fixed.
+    @Test
+    fun `HSLuv spreads its hues evenly for each zone count`() {
+        fun hex(vararg rgb: Long) = rgb.map { Color(0xFF000000 or it) }
+        assertEquals(
+            hex(0x9395A1, 0x00A5B8, 0x00AA86, 0x71A500, 0xBB9000, 0xFF5F68, 0xFF41DF),
+            fills(ZonePalette.HSLUV, false, 7),
+        )
+        assertEquals(
+            hex(0x9395A1, 0x00A8A0, 0x71A500, 0xE17C00, 0xFF41DF),
+            fills(ZonePalette.HSLUV, true, 5),
+        )
+        for (count in 2..MAX_ZONES) {
+            val colors = fills(ZonePalette.HSLUV, false, count)
+            assertEquals("$count zones", colors, fills(ZonePalette.HSLUV, true, count))
+            assertEquals("$count zones", count, colors.distinct().size)
+            assertEquals("$count zones", Color(0xFF9395A1), colors.first())
+            assertEquals("$count zones", Color(0xFFFF41DF), colors.last())
+        }
+    }
+
+    @Test
+    fun `a palette with fewer colors than zones repeats its top color`() {
+        val zwiftRed = Color(0xFFFF2F00)
+        assertEquals(
+            listOf(zwiftRed, zwiftRed, zwiftRed),
+            fills(ZonePalette.ZWIFT, false, 8).drop(5),
+        )
+        assertEquals(listOf(zwiftRed, zwiftRed), fills(ZonePalette.ZWIFT, true, 6).drop(4))
+        val intervals = fills(ZonePalette.INTERVALS, false, 9)
+        assertEquals(intervals[6], intervals[8])
+    }
+
+    @Test
+    fun `zones and counts out of range take the nearest color instead of white`() {
+        for (palette in ZonePalette.entries) {
+            for (isHr in listOf(true, false)) {
+                val top = zoneColor(FieldColor.Zone(MAX_ZONES, MAX_ZONES, palette, isHr))
+                assertEquals(
+                    "$palette zone past count",
+                    top,
+                    zoneColor(FieldColor.Zone(12, MAX_ZONES, palette, isHr)),
+                )
+                assertEquals(
+                    "$palette count past nine",
+                    top,
+                    zoneColor(FieldColor.Zone(12, 12, palette, isHr)),
+                )
+                assertEquals(
+                    "$palette zone below one",
+                    zoneColor(FieldColor.Zone(1, DEFAULT_HR_ZONES, palette, isHr)),
+                    zoneColor(FieldColor.Zone(0, DEFAULT_HR_ZONES, palette, isHr)),
+                )
+                assertEquals(
+                    "$palette count below one",
+                    zoneColor(FieldColor.Zone(1, 1, palette, isHr)),
+                    zoneColor(FieldColor.Zone(1, 0, palette, isHr)),
+                )
+            }
+        }
+    }
+
+    // HSLuv colors are designed for |Lc| ≥ 43 and are not corrected per theme.
+    @Test
+    fun `every readable zone color meets contrast on its theme`() {
+        forEveryZone { name, palette, isHr, count, zone ->
+            val threshold = if (palette == ZonePalette.HSLUV) 43.0 else 45.0
+            assertReadable(
+                name,
+                zoneColor(FieldColor.Zone(zone, count, palette, isHr), isNightMode = true),
+                threshold,
+            )
+            if (palette != ZonePalette.HSLUV) {
+                assertReadableOnWhite(
+                    name,
+                    zoneColor(FieldColor.Zone(zone, count, palette, isHr), isNightMode = false),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `default zone counts are seven for power and five for HR`() {
+        assertEquals(7, DEFAULT_POWER_ZONES)
+        assertEquals(5, DEFAULT_HR_ZONES)
     }
 }

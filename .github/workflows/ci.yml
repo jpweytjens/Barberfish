@@ -1,21 +1,83 @@
 name: CI
 
 on:
+  # Only for forks: each job skips a pull request from this repository, whose branch the push
+  # already checks, with that branch's own Gradle cache.
   pull_request:
   push:
     branches:
       - '**'
+  # A cache saved on master is the only one every branch can read, and GitHub drops a cache
+  # unused for 7 days. Every third day, rebuild the most recently updated v<number> branch
+  # from master.
+  schedule:
+    - cron: '23 4 */3 * *'
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  test:
+  # The image bundles shellcheck, so run: scripts are checked as well as the workflow itself.
+  actionlint:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Lint workflows
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+
+  # The docs site, built as it looks around a release. Keep Zensical at docs-site.yml's version.
+  site:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Check the site's links
+        run: uvx --with zensical==0.1.6 pytest site/test_prepare.py
+
+  test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # master and v<number> branches save the Gradle cache; every other branch only reads it.
+      # A scheduled run builds the v<number> branch with the latest commit, so its master-scoped
+      # cache holds the dependencies under development rather than the released ones.
+      - name: Pick the cache role and the code to build
+        id: cache_role
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^(master|v[0-9]+)$ ]]; then
+            echo "READ_ONLY=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "READ_ONLY=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/branches" --paginate --jq '.[].name' \
+              | grep -E '^v[0-9]+$' \
+              | while read -r branch; do
+                  date=$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq '.commit.committer.date')
+                  echo "$date $branch"
+                done \
+              | sort \
+              | tail -n 1 \
+              | cut -d ' ' -f 2)
+            echo "Warming the cache with $latest"
+            echo "REF=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.cache_role.outputs.REF }}
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -25,6 +87,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ steps.cache_role.outputs.READ_ONLY }}
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -46,3 +110,10 @@ jobs:
           USERNAME: ${{ github.actor }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew --no-daemon lintDebug
+
+      # The release build resolves its own dependency set, so the debug steps above do not cover it.
+      - name: Compile and shrink the release build
+        env:
+          USERNAME: ${{ github.actor }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew --no-daemon minifyReleaseWithR8

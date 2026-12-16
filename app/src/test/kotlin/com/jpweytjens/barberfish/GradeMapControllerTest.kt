@@ -101,6 +101,35 @@ class GradeMapControllerTest {
     }
 
     @Test
+    fun a_later_emit_carries_the_new_widths() {
+        val controller = controller()
+        val fake = FakeEmitter()
+        val specs = listOf(GradeMapPolylineSpec("a", "xyz", red))
+        controller.emit(fake, specs)
+        fake.events.clear()
+        runBlocking { controller.emit(fake, route, specs, 7, 10) }
+        val shows = fake.events.filterIsInstance<ShowPolyline>()
+        assertEquals(listOf(casingId to 10, "a" to 7), shows.map { it.id to it.width })
+    }
+
+    @Test
+    fun a_casing_width_of_zero_takes_the_casing_off_and_a_later_width_puts_it_back_beneath() {
+        val controller = controller()
+        val fake = FakeEmitter()
+        val specs = listOf(GradeMapPolylineSpec("a", "xyz", red))
+        controller.emit(fake, specs)
+        fake.events.clear()
+        runBlocking { controller.emit(fake, route, specs, 7, 0) }
+        assertEquals(listOf(casingId), fake.hideIds())
+        assertEquals(listOf("a"), fake.showIds())
+        fake.events.clear()
+        runBlocking { controller.emit(fake, route, specs, 18, 21) }
+        // The fill is hidden so the casing goes beneath it again.
+        assertEquals(listOf("a"), fake.hideIds())
+        assertEquals(listOf(casingId, "a"), fake.showIds())
+    }
+
+    @Test
     fun assumeStale_first_emit_hides_the_whole_range_before_the_casing() {
         val controller = controller()
         val fake = FakeEmitter()
@@ -159,6 +188,41 @@ class GradeMapControllerTest {
         // Nothing is known to be painted, so no hides; the casing goes down first again.
         assertTrue(fake.hideIds().isEmpty())
         assertEquals(listOf(casingId, "a"), fake.showIds())
+    }
+
+    @Test
+    fun the_casing_takes_the_colour_it_is_given_and_is_black_by_default() {
+        val specs = listOf(GradeMapPolylineSpec("a", "xyz", green))
+        val coloured = FakeEmitter()
+        runBlocking { controller().emit(coloured, route, specs, fillW, casingW, casingColor = red) }
+        val black = FakeEmitter()
+        controller().emit(black, specs)
+        fun FakeEmitter.casingColor() =
+            events.filterIsInstance<ShowPolyline>().single { it.id == casingId }.color
+        assertEquals(red, coloured.casingColor())
+        assertEquals(0xFF000000.toInt(), black.casingColor())
+    }
+
+    @Test
+    fun switching_between_one_fill_and_graded_pieces_hides_the_other_in_the_same_emit() {
+        val controller = GradeMapController(casingId = "barberfish-rejoin-casing", settleMs = 0)
+        val fake = FakeEmitter()
+        val solid = listOf(GradeMapPolylineSpec("barberfish-rejoin", "xyz", red))
+        val graded = (0..2).map { GradeMapPolylineSpec("barberfish-rejoin-seg-$it", "p$it", green) }
+        fun emit(specs: List<GradeMapPolylineSpec>) = runBlocking {
+            controller.emit(fake, route, specs, fillW, casingW, casingColor = red)
+        }
+        emit(solid)
+
+        fake.events.clear()
+        emit(graded)
+        assertEquals(listOf("barberfish-rejoin"), fake.hideIds())
+        assertEquals(listOf("barberfish-rejoin-casing") + graded.map { it.id }, fake.showIds())
+
+        fake.events.clear()
+        emit(solid)
+        assertEquals(graded.map { it.id }.toSet(), fake.hideIds().toSet())
+        assertEquals(listOf("barberfish-rejoin-casing", "barberfish-rejoin"), fake.showIds())
     }
 
     @Test

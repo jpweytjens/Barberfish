@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.overviewBitmapFlow
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamRouteRemainingConfig
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RouteRemainingField(private val karooSystem: KarooSystemService) :
-    BarberfishBase<SparklineRender>("barberfish", "route-remaining") {
+    BarberfishBase<SparklineRender>("barberfish", TYPE_ID) {
 
     private fun bitmapFlow(
         context: Context,
@@ -37,7 +38,9 @@ class RouteRemainingField(private val karooSystem: KarooSystemService) :
                         heightPx = heightPx,
                         isPreview = isPreview,
                     )
-                    .map { SparklineRender(it, showHeader) }
+                    // The overview has no hidden mode: off preview, a null bitmap means the
+                    // followed route (if any) has no elevation profile to draw.
+                    .map { SparklineRender(it, showHeader, noRoute = it == null && !isPreview) }
             }
     }
 
@@ -52,6 +55,7 @@ class RouteRemainingField(private val karooSystem: KarooSystemService) :
         design: DataFieldDesignConfig,
         config: ViewConfig,
         context: Context,
+        log: ViewLog,
     ): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.barberfish_sparkline)
         if (state.showHeader) {
@@ -67,6 +71,11 @@ class RouteRemainingField(private val karooSystem: KarooSystemService) :
             rv.setViewVisibility(R.id.field_header, View.GONE)
         }
         state.bitmap?.let { rv.setImageViewBitmap(R.id.sparkline_image, it) }
+        applySparklineNoRoute(rv, state.noRoute, config, context)
         return rv
+    }
+
+    companion object {
+        const val TYPE_ID = "route-remaining"
     }
 }

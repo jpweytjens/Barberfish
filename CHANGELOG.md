@@ -1,5 +1,57 @@
 # Changelog
 
+## 5.0 Polished
+
+HUD:
+- Each Karoo profile can have its own HUD. Thanks to Theolean and u/docLenz for the request.
+- New HUD (compact): the same HUD in a shorter row
+- Speed and Avg Speed can be colored against a threshold, as text or a fill, as the fields already could
+- A column dropped for a missing sensor no longer comes back as "Searching…" after a pause
+- Smaller touch-ups: No GPS signal fits on one line in a 3 column HUD, long distances in Ride Remaining keep their icon, and the settings preview shows values at their size on the Karoo
+
+Easier to read:
+- Larger numbers in the 3 and 4 column HUD, in Ride Remaining, and in data fields with values longer than three characters. Thanks to jspv and u/Pleasant-Carbon for the request.
+- Larger HUD labels, and less space above the HUD's numbers
+- On a one-column page, data fields take the same height as the Karoo's own. If a page keeps the old height, restart the Karoo
+
+Profile:
+- 2 km lookahead, next to 5, 10 and 20 km. Thanks to DavidGarciaLLion and u/OkConversation1960 for the request.
+- In miles the lookahead is 2, 5, 10 or 20 mi, where it was 3, 6 and 12
+- Tapping the profile shows the new lookahead at once, on the HUD strip and the Profile field
+- Profile and Overview say No route when no route is loaded
+
+Zone colors:
+- Up to nine power and HR zones are colored, the most a Karoo profile holds. HSLuv's five HR zones shift a little. Thanks to bartTC for the report and the fix.
+- New Wahoo palette from the Wahoo app. The earlier one is now Wahoo (legacy), and stays selected if you chose it
+- Karoo, Wahoo (legacy), Zwift and Intervals.icu use their exact colors, where they were close estimates. The Karoo grade colors follow
+- Barberfish's orange is a little lighter, for even steps from yellow to red
+
+Grade map:
+- Follows the road through bends and hairpins with Offline maps on, in the new Karoo files section. Android asks for access to photos and media, where the Karoo keeps its maps. Thanks to timklge for the idea.
+- Off route, the way back is colored by grade, and the Profile and HUD strip show its terrain. Needs Offline maps
+- New Width setting: Narrow, Medium (the old width) or Wide. Thanks to alessandrovalenti, u/mitja_bonca and u/mimimimimi2 for the request.
+- The grade map and Overview follow navigation to a pin or POI
+
+Efficiency:
+- A grade map, HUD profile strip or fourth HUD column you turned off no longer reads data
+- Fields redraw only when their value changes
+- The grade map does less work on long routes
+
+Debug log:
+- Barberfish keeps a debug log on the Karoo, for bug reports. Nothing leaves the Karoo unless you export it
+- The new Report a bug section exports it to your phone over Wi-Fi and opens a bug report with your Barberfish version filled in. GitHub issues are public, and so is an attached log
+- On by default. Turning it off deletes the log
+
+Updates:
+- A notice on the Karoo tells you when a new version is out, and opens its page in the extension store
+
+Settings:
+- Climbing is now Map, and holds the Grade Map card. The Profile card moved to Data fields
+
+Settings reset:
+- A HUD profile strip last changed before 3.1 returns to its defaults
+- Thresholds on Speed, Avg Speed, and Avg Speed in the HUD are switched off and need setting again. Smoothing and colors are kept
+
 ## 4.0
 
 Grade map (beta, feedback welcome):
@@ -223,3 +275,6 @@ Glance removed; pure RemoteViews with IBM Plex Sans Condensed headers, native fo
 
 ## 1.0
 Initial release with 15 data fields for power, heart rate, speed, time, navigation, and daylight — all with zone coloring and native Karoo styling.
+- HR zones above the fifth and power zones above the seventh showed white. Thanks to bartTC
+- The Karoo, Intervals.icu, Zwift and Wahoo (legacy) palettes now show the colors of their own apps
+- The Karoo grade palette has its two greens in the Karoo's order, the lighter one on the gentlest climbs

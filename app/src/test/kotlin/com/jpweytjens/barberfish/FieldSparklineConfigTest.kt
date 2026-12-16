@@ -37,9 +37,9 @@ class FieldSparklineConfigTest {
     @Test
     fun `coercing mode preserves the other options`() {
         val stored =
-            SparklineConfig(mode = SparklineMode.CLIMBS, lookaheadKm = 10, showClimbs = false)
+            SparklineConfig(mode = SparklineMode.CLIMBS, lookahead = 10, showClimbs = false)
         val field = stored.toFieldConfig()
-        assertEquals(10, field.lookaheadKm)
+        assertEquals(10, field.lookahead)
         assertEquals(false, field.showClimbs)
         assertEquals(SparklineMode.ON, field.hudMode)
     }

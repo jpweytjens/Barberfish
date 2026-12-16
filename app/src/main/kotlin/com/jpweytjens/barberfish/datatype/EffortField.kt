@@ -25,7 +25,7 @@ private val ICON = R.drawable.ic_road
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EffortField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "remaining-effort") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         karooSystem.streamUserProfile().flatMapLatest { profile ->
@@ -46,6 +46,8 @@ class EffortField(private val karooSystem: KarooSystemService) :
         }
 
     companion object {
+        const val TYPE_ID = "remaining-effort"
+
         private fun onRouteValue(state: StreamState, fieldId: String): Double? {
             val streaming = state as? StreamState.Streaming ?: return null
             val onRoute = streaming.dataPoint.values[DataType.Field.ON_ROUTE]

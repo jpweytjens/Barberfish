@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.extension
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -13,8 +14,10 @@ import com.jpweytjens.barberfish.datatype.shared.gradeBandStops
 import com.jpweytjens.barberfish.datatype.shared.snapGradeEdges
 import com.jpweytjens.barberfish.datatype.shared.zeroStraddlingBand
 import io.hammerhead.karooext.models.DataType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
@@ -49,8 +52,14 @@ private suspend inline fun <reified T> Context.saveConfig(
 private val sparklineConfigKey = stringPreferencesKey("sparkline_config")
 private val fieldSparklineConfigKey = stringPreferencesKey("field_sparkline_config")
 // Persisted as "three_column_config" for backwards compatibility with installs from the
-// pre-4-column era; the HUDConfig blob covers both layouts now.
-private val hudConfigKey = stringPreferencesKey("three_column_config")
+// pre-4-column era; the HUDSlots blob covers both layouts now.
+private val hudSlotsKey = stringPreferencesKey("three_column_config")
+// Map<profileId, HUDOverride>. Absent id: the profile has never been customized.
+private val hudOverridesKey = stringPreferencesKey("hud_profile_overrides")
+// Map<profileId, name>, accumulated by discovery, in discovery order.
+private val discoveredProfilesKey = stringPreferencesKey("discovered_profiles")
+// Id of the profile last reported active. Null until the first emission.
+private val activeProfileIdKey = stringPreferencesKey("active_profile_id")
 private val avgSpeedTotalConfigKey = stringPreferencesKey("avg_speed_total_config")
 private val avgSpeedMovingConfigKey = stringPreferencesKey("avg_speed_moving_config")
 private val zoneConfigKey = stringPreferencesKey("zone_config")
@@ -59,7 +68,7 @@ private val avgPowerFieldConfigKey = stringPreferencesKey("avg_power_field_confi
 private val npFieldConfigKey = stringPreferencesKey("np_field_config")
 private val cadenceFieldConfigKey = stringPreferencesKey("cadence_field_config")
 
-// --- HUDConfig ---
+// --- HUDSlots ---
 
 @Serializable
 enum class ZoneColorMode(val label: String) {
@@ -124,8 +133,9 @@ data class HUDSlotConfig(
     val field: HUDSlotField = HUDSlotField.Power,
     val powerSmoothing: PowerSmoothingStream = PowerSmoothingStream.S3,
     val speedSmoothing: SpeedSmoothingStream = SpeedSmoothingStream.S0,
+    val speedThreshold: SpeedThresholdConfig = SpeedThresholdConfig(),
     val cadenceSmoothing: CadenceSmoothingStream = CadenceSmoothingStream.S0,
-    val avgSpeedConfig: AvgSpeedConfig = AvgSpeedConfig(),
+    val avgSpeedThreshold: AvgSpeedThresholdConfig = AvgSpeedThresholdConfig(),
     val cadenceThreshold: CadenceThresholdConfig = CadenceThresholdConfig(),
     val colorMode: ZoneColorMode = ZoneColorMode.TEXT,
     val zoneDisplayMode: ZoneDisplayMode = ZoneDisplayMode.FLOAT,
@@ -210,13 +220,19 @@ private fun List<Double>.stopAt(skipCount: Int): Double? =
         else -> this[(skipCount - 1).coerceAtMost(lastIndex)]
     }
 
+// The lookaheads a rider can choose, in the rider's distance unit: the same round numbers in km or
+// mi. The config picker lists them and a tap on the profile cycles through them in this order.
+val LOOKAHEAD_OPTIONS = listOf(2, 5, 10, 20)
+
 @Serializable
 data class SparklineConfig(
     // `mode` is nullable so an absent key falls through to the legacy `enabled` boolean
     // (pre-3.x installs) instead of masking it with a default. Resolve via `hudMode`.
     val mode: SparklineMode? = null,
     @SerialName("enabled") private val legacyEnabled: Boolean? = null,
-    val lookaheadKm: Int = 5,
+    // In the rider's distance unit, km or mi. Stored under its first name, from when it was km
+    // only.
+    @SerialName("lookaheadKm") val lookahead: Int = 5,
     // Legacy band-skip counts, superseded by climbEdge/descentEdge. Nothing writes them since
     // the edge sliders replaced the count selectors; they persist as migration input for stored
     // configs. Read them through `gradeEdges` rather than directly.
@@ -252,18 +268,166 @@ data class SparklineConfig(
 }
 
 @Serializable
-data class HUDConfig(
+data class HUDSlots(
     val columns: Int = 3,
     val leftSlot: HUDSlotConfig = HUDSlotConfig(field = HUDSlotField.Speed),
     val middleSlot: HUDSlotConfig = HUDSlotConfig(field = HUDSlotField.HR),
     val rightSlot: HUDSlotConfig = HUDSlotConfig(field = HUDSlotField.Power),
     val fourthSlot: HUDSlotConfig = HUDSlotConfig(field = HUDSlotField.Grade),
-    val sparkline: SparklineConfig = SparklineConfig(),
 )
 
-fun Context.streamHUDConfig(): Flow<HUDConfig> = streamConfig(hudConfigKey, HUDConfig())
+// --- Per-profile HUD ---
+// Every profile uses the Shared HUD (the two keys above) unless switched to Custom, in which case
+// it uses its own HUDConfig from the overrides map. Profiles are keyed by their Karoo id.
 
-suspend fun Context.saveHUDConfig(config: HUDConfig) = saveConfig(hudConfigKey, config)
+/** Everything the HUD config section edits, as one unit. */
+@Serializable
+data class HUDConfig(
+    val slots: HUDSlots = HUDSlots(),
+    val strip: SparklineConfig = SparklineConfig(),
+)
+
+/** A profile's own HUD. `custom = false` keeps [settings] so switching back restores them. */
+@Serializable data class HUDOverride(val custom: Boolean, val config: HUDConfig)
+
+sealed interface HUDScope {
+    data object Shared : HUDScope
+
+    data class Profile(val id: String) : HUDScope
+}
+
+/** The Shared HUD and every profile's override, as one value. */
+data class ProfileHUDs(val shared: HUDConfig, val overrides: Map<String, HUDOverride>)
+
+/** Which HUD applies to a profile: its own only while it is switched to Custom. */
+fun hudScopeFor(id: String?, overrides: Map<String, HUDOverride>): HUDScope =
+    if (id != null && overrides[id]?.custom == true) HUDScope.Profile(id) else HUDScope.Shared
+
+/**
+ * The settings a profile's HUD shows. Takes the id, not a scope, so a caller cannot read a
+ * profile's kept settings while it is on Shared.
+ */
+fun resolveHUDConfig(
+    id: String?,
+    overrides: Map<String, HUDOverride>,
+    shared: HUDConfig,
+): HUDConfig =
+    when (val scope = hudScopeFor(id, overrides)) {
+        HUDScope.Shared -> shared
+        is HUDScope.Profile -> overrides.getValue(scope.id).config
+    }
+
+/**
+ * Switches a profile between Shared and Custom. A first switch to Custom starts from a copy of
+ * [shared]; every other switch only flips the flag, keeping the profile's settings.
+ */
+fun setCustom(
+    overrides: Map<String, HUDOverride>,
+    id: String,
+    custom: Boolean,
+    shared: HUDConfig,
+): Map<String, HUDOverride> =
+    overrides + (id to (overrides[id]?.copy(custom = custom) ?: HUDOverride(custom, shared)))
+
+/**
+ * The one definition of a HUD edit, applied both to the config screen's state and inside the
+ * DataStore write. A profile edit keeps its custom flag, and creates the entry if it is missing so
+ * an edit is never dropped.
+ */
+fun applyHUDEdit(
+    huds: ProfileHUDs,
+    scope: HUDScope,
+    transform: (HUDConfig) -> HUDConfig,
+): ProfileHUDs =
+    when (scope) {
+        HUDScope.Shared -> huds.copy(shared = transform(huds.shared))
+        is HUDScope.Profile -> {
+            val current = huds.overrides[scope.id] ?: HUDOverride(true, huds.shared)
+            val edited = current.copy(config = transform(current.config))
+            huds.copy(overrides = huds.overrides + (scope.id to edited))
+        }
+    }
+
+/** The profile the HUD card opens on: the current one if it is Custom, else null for Shared. */
+fun initialHUDSelection(activeId: String?, overrides: Map<String, HUDOverride>): String? =
+    (hudScopeFor(activeId, overrides) as? HUDScope.Profile)?.id
+
+/** Records a sighting of a profile, keeping discovery order. Null when nothing changed. */
+fun mergeDiscovered(
+    discovered: Map<String, String>,
+    id: String,
+    name: String,
+): Map<String, String>? =
+    if (discovered[id] == name) null else LinkedHashMap(discovered).apply { put(id, name) }
+
+/** How many discovered profiles use the Shared HUD. */
+fun sharedProfileCount(discovered: Map<String, String>, overrides: Map<String, HUDOverride>): Int =
+    discovered.keys.count { hudScopeFor(it, overrides) == HUDScope.Shared }
+
+/** Profile ids for the config dropdown: discovered ones in order, then overrides never seen. */
+fun profileMenuIds(
+    discovered: Map<String, String>,
+    overrides: Map<String, HUDOverride>,
+): List<String> = discovered.keys.toList() + overrides.keys.filterNot { it in discovered }
+
+private fun Preferences.hudOverrides(): Map<String, HUDOverride> =
+    config(hudOverridesKey, emptyMap())
+
+private fun Preferences.discoveredProfiles(): Map<String, String> =
+    config(discoveredProfilesKey, emptyMap())
+
+private fun Preferences.sharedHUDConfig(): HUDConfig =
+    HUDConfig(config(hudSlotsKey, HUDSlots()), hudSparklineConfig())
+
+private fun Preferences.profileHUDs(): ProfileHUDs = ProfileHUDs(sharedHUDConfig(), hudOverrides())
+
+private fun MutablePreferences.writeProfileHUDs(huds: ProfileHUDs) {
+    this[hudSlotsKey] = json.encodeToString(huds.shared.slots)
+    this[sparklineConfigKey] = json.encodeToString(huds.shared.strip)
+    this[hudOverridesKey] = json.encodeToString(huds.overrides)
+}
+
+/** The HUD settings for the profile active on the Karoo, re-resolved on every change. */
+fun Context.streamActiveHUDConfig(): Flow<HUDConfig> =
+    dataStore.data
+        .map {
+            resolveHUDConfig(it[activeProfileIdKey], it.hudOverrides(), it.sharedHUDConfig())
+        }
+        .distinctUntilChanged()
+
+/** Records the active profile and its name. Skips the write when neither changed. */
+suspend fun Context.recordActiveProfile(id: String, name: String) {
+    dataStore.edit { prefs ->
+        mergeDiscovered(prefs.discoveredProfiles(), id, name)?.let {
+            prefs[discoveredProfilesKey] = json.encodeToString(it)
+        }
+        if (prefs[activeProfileIdKey] != id) prefs[activeProfileIdKey] = id
+    }
+}
+
+/** Applies [transform] to the HUD in [scope], on fresh preferences so no neighbour is reverted. */
+suspend fun Context.updateHUDConfig(scope: HUDScope, transform: (HUDConfig) -> HUDConfig) {
+    dataStore.edit { prefs ->
+        prefs.writeProfileHUDs(applyHUDEdit(prefs.profileHUDs(), scope, transform))
+    }
+}
+
+suspend fun Context.setHUDCustom(id: String, custom: Boolean) {
+    dataStore.edit { prefs ->
+        prefs[hudOverridesKey] =
+            json.encodeToString(
+                setCustom(prefs.hudOverrides(), id, custom, prefs.sharedHUDConfig())
+            )
+    }
+}
+
+/** Changes the HUD the active profile shows: its own while Custom, else Shared. */
+suspend fun Context.updateActiveHUDConfig(transform: (HUDConfig) -> HUDConfig) {
+    dataStore.edit { prefs ->
+        val scope = hudScopeFor(prefs[activeProfileIdKey], prefs.hudOverrides())
+        prefs.writeProfileHUDs(applyHUDEdit(prefs.profileHUDs(), scope, transform))
+    }
+}
 
 // --- SparklineConfig ---
 // Two independent instances: the HUD strip and the standalone elevation-sparkline field.
@@ -272,22 +436,8 @@ suspend fun Context.saveHUDConfig(config: HUDConfig) = saveConfig(hudConfigKey, 
 // never reads the HUD value, and its mode is always ON (see toFieldConfig) so a placed field
 // always renders, never inheriting the HUD's OFF/CLIMBS strip behaviour.
 
-// Resolves the HUD sparkline config: own key first, then the legacy embedded HUDConfig
-// blob (pre-split installs), then defaults.
 private fun Preferences.hudSparklineConfig(): SparklineConfig =
-    this[sparklineConfigKey]?.let {
-        runCatching { json.decodeFromString<SparklineConfig>(it) }.getOrNull()
-    }
-        ?: this[hudConfigKey]
-            ?.let { runCatching { json.decodeFromString<HUDConfig>(it) }.getOrNull() }
-            ?.sparkline
-        ?: SparklineConfig()
-
-fun Context.streamHudSparklineConfig(): Flow<SparklineConfig> =
-    dataStore.data.map { it.hudSparklineConfig() }.distinctUntilChanged()
-
-suspend fun Context.saveHudSparklineConfig(config: SparklineConfig) =
-    saveConfig(sparklineConfigKey, config)
+    config(sparklineConfigKey, SparklineConfig())
 
 // Coerces a stored field config (or none) into the effective field config: plain defaults
 // when unset, and mode forced to ON so the standalone field always renders regardless of
@@ -423,12 +573,17 @@ enum class SpeedThresholdSource {
 }
 
 @Serializable
-data class SpeedFieldConfig(
-    val smoothing: SpeedSmoothingStream = SpeedSmoothingStream.S0,
+data class SpeedThresholdConfig(
     val source: SpeedThresholdSource = SpeedThresholdSource.FIXED,
     val thresholdKph: Double = 0.0,
     val rangePercentBelow: Double = 10.0,
     val rangePercentAbove: Double = 10.0,
+)
+
+@Serializable
+data class SpeedFieldConfig(
+    val smoothing: SpeedSmoothingStream = SpeedSmoothingStream.S0,
+    val threshold: SpeedThresholdConfig = SpeedThresholdConfig(),
     val colorMode: ZoneColorMode = ZoneColorMode.TEXT,
 )
 
@@ -440,7 +595,7 @@ fun Context.streamSpeedFieldConfig(): Flow<SpeedFieldConfig> =
 suspend fun Context.saveSpeedFieldConfig(config: SpeedFieldConfig) =
     saveConfig(speedFieldConfigKey, config)
 
-// --- AvgSpeedConfig ---
+// --- AvgSpeedFieldConfig ---
 
 // All speed values stored in km/h; converted to the user's preferred unit at display time.
 // TARGET mode: thresholdKph = 0.0 means disabled.
@@ -453,23 +608,28 @@ enum class ThresholdMode {
 }
 
 @Serializable
-data class AvgSpeedConfig(
+data class AvgSpeedThresholdConfig(
     val mode: ThresholdMode = ThresholdMode.TARGET,
     val thresholdKph: Double = 0.0,
     val rangePercentAbove: Double = 10.0,
     val rangePercentBelow: Double = 10.0,
     val minKph: Double? = null,
     val maxKph: Double? = null,
+)
+
+@Serializable
+data class AvgSpeedFieldConfig(
+    val threshold: AvgSpeedThresholdConfig = AvgSpeedThresholdConfig(),
     val colorMode: ZoneColorMode = ZoneColorMode.TEXT,
 )
 
-fun Context.streamAvgSpeedConfig(includePaused: Boolean): Flow<AvgSpeedConfig> =
+fun Context.streamAvgSpeedConfig(includePaused: Boolean): Flow<AvgSpeedFieldConfig> =
     streamConfig(
         if (includePaused) avgSpeedTotalConfigKey else avgSpeedMovingConfigKey,
-        AvgSpeedConfig(),
+        AvgSpeedFieldConfig(),
     )
 
-suspend fun Context.saveAvgSpeedConfig(includePaused: Boolean, config: AvgSpeedConfig) =
+suspend fun Context.saveAvgSpeedConfig(includePaused: Boolean, config: AvgSpeedFieldConfig) =
     saveConfig(
         if (includePaused) avgSpeedTotalConfigKey else avgSpeedMovingConfigKey,
         config,
@@ -504,6 +664,41 @@ enum class ChevronEmphasis(val alpha: Double, val label: String) {
     }
 }
 
+/**
+ * How wide the grade band is drawn, as fill and casing widths in dp as the map takes them. The
+ * casing adds a black edge so the band stays crisp over any map feature. Narrow sits on the route
+ * line and leaves the direction cue to the map's own arrows, whose tips show beside it. Medium
+ * hides the route line and the small arrows along it. Wide also hides the larger arrows the map
+ * draws just ahead of the rider. A casing of 0 is none: the narrow band takes its edge from the
+ * route line's own outline. Tuned on-device.
+ */
+enum class GradeMapWidth(val label: String, val fillDp: Int, val casingDp: Int) {
+    NARROW("Narrow", 8, 0),
+    MEDIUM("Medium", 18, 21),
+    WIDE("Wide", 25, 28);
+
+    /** Grade chevrons are wider than the narrow band, so it draws none. */
+    val drawsChevrons: Boolean
+        get() = this != NARROW
+
+    /**
+     * The rejoin band's casing: the casing is all that marks the band as the way back, so it keeps
+     * one at Narrow, Medium's margin over the fill. A trial value, to settle on the device.
+     */
+    val rejoinCasingDp: Int
+        get() = if (this == NARROW) fillDp + (MEDIUM.casingDp - MEDIUM.fillDp) else casingDp
+
+    /**
+     * The width drawn at [zoom]. Zoomed out past [WIDE_FROM_ZOOM] the map draws no wide arrows for
+     * a wider band to hide, so every width draws as narrow, chevrons included.
+     */
+    fun atZoom(zoom: Double): GradeMapWidth = if (zoom < WIDE_FROM_ZOOM) NARROW else this
+
+    companion object {
+        const val WIDE_FROM_ZOOM = 15.0
+    }
+}
+
 // --- GradeMapConfig ---
 
 @Serializable
@@ -522,6 +717,7 @@ data class GradeMapConfig(
     val descentEdge: Double? = null,
     val simplification: ElevationSimplification = ElevationSimplification.HEAVY,
     val chevronBlend: Double = 0.5, // grade↔change cadence blend; ChevronEmphasis.nearest maps it
+    val width: GradeMapWidth = GradeMapWidth.MEDIUM,
 ) {
     /**
      * The resolved (climb, descent) edges of *this* config: the stored thresholds when set,
@@ -566,6 +762,7 @@ data class GradeMapDrawnIdSpans(
     val segments: Int = 0,
     val chevrons: Int = 0,
     val rejoinChevrons: Int = 0,
+    val rejoinSegments: Int = 0,
 )
 
 private val gradeMapDrawnIdSpansKey = stringPreferencesKey("grade_map_drawn_id_spans")
@@ -575,6 +772,47 @@ fun Context.streamGradeMapDrawnIdSpans(): Flow<GradeMapDrawnIdSpans> =
 
 suspend fun Context.saveGradeMapDrawnIdSpans(spans: GradeMapDrawnIdSpans) =
     saveConfig(gradeMapDrawnIdSpansKey, spans)
+
+// --- KarooFilesConfig ---
+
+// Whether the rider lets Barberfish read the Karoo's offline maps. Off by default: it needs
+// storage access, asked for when it is turned on. Nothing starts reading the Karoo's files
+// except through `mayReadKarooFiles`.
+@Serializable data class KarooFilesConfig(val enabled: Boolean = false)
+
+private val karooFilesConfigKey = stringPreferencesKey("karoo_files_config")
+
+fun Context.streamKarooFilesConfig(): Flow<KarooFilesConfig> =
+    streamConfig(karooFilesConfigKey, KarooFilesConfig())
+
+suspend fun Context.saveKarooFilesConfig(config: KarooFilesConfig) =
+    saveConfig(karooFilesConfigKey, config)
+
+// --- DeveloperConfig ---
+
+// Whether the debug log is kept. On by default; turning it off deletes the log.
+@Serializable data class DeveloperConfig(val logEnabled: Boolean = true)
+
+private val developerConfigKey = stringPreferencesKey("developer_config")
+
+suspend fun Context.saveDeveloperConfig(config: DeveloperConfig) =
+    saveConfig(developerConfigKey, config)
+
+// --- UpdateRecord ---
+
+private val updateRecordKey = stringPreferencesKey("update_record")
+
+fun Context.streamUpdateRecord(): Flow<UpdateRecord> = streamConfig(updateRecordKey, UpdateRecord())
+
+/** Applies [change] to the stored record, on fresh preferences, and returns the result. */
+suspend fun Context.editUpdateRecord(change: (UpdateRecord) -> UpdateRecord): UpdateRecord {
+    var edited = UpdateRecord()
+    dataStore.edit { prefs ->
+        edited = change(prefs.config(updateRecordKey, UpdateRecord()))
+        prefs[updateRecordKey] = json.encodeToString(edited)
+    }
+    return edited
+}
 
 // --- CadenceFieldConfig ---
 
@@ -810,11 +1048,14 @@ suspend fun Context.saveDataFieldDesignConfig(config: DataFieldDesignConfig) =
  * this once and gets one consistent reading per write, instead of one emission per key. Decoding
  * goes through the same helpers as the per-key streams, so the two cannot drift.
  */
+@Serializable
 data class ConfigSnapshot(
-    val hud: HUDConfig,
+    val hud: HUDSlots,
     val hudSparkline: SparklineConfig,
     val fieldSparkline: SparklineConfig,
     val gradeMap: GradeMapConfig,
+    val karooFiles: KarooFilesConfig,
+    val developer: DeveloperConfig,
     val powerField: PowerFieldConfig,
     val hrField: HRFieldConfig,
     val avgHrField: HRFieldConfig,
@@ -832,24 +1073,29 @@ data class ConfigSnapshot(
     val powerZoneField: PowerZoneFieldConfig,
     val maxPowerField: MaxPowerFieldConfig,
     val gradeField: GradeFieldConfig,
-    val avgSpeedTotal: AvgSpeedConfig,
-    val avgSpeedMoving: AvgSpeedConfig,
+    val avgSpeedTotal: AvgSpeedFieldConfig,
+    val avgSpeedMoving: AvgSpeedFieldConfig,
     val time: TimeConfig,
     val eta: ETAConfig,
     val effortField: EffortFieldConfig,
     val routeRemaining: RouteRemainingConfig,
     val zone: ZoneConfig,
     val dataFieldDesign: DataFieldDesignConfig,
+    val hudOverrides: Map<String, HUDOverride>,
+    val discoveredProfiles: Map<String, String>,
+    val activeProfileId: String?,
 )
 
 fun Context.streamConfigSnapshot(): Flow<ConfigSnapshot> =
     dataStore.data
         .map { prefs ->
             ConfigSnapshot(
-                hud = prefs.config(hudConfigKey, HUDConfig()),
+                hud = prefs.config(hudSlotsKey, HUDSlots()),
                 hudSparkline = prefs.hudSparklineConfig(),
                 fieldSparkline = prefs.fieldSparklineConfig(),
                 gradeMap = prefs.config(gradeMapConfigKey, GradeMapConfig()),
+                karooFiles = prefs.config(karooFilesConfigKey, KarooFilesConfig()),
+                developer = prefs.config(developerConfigKey, DeveloperConfig()),
                 powerField = prefs.config(powerFieldConfigKey, PowerFieldConfig()),
                 hrField = prefs.config(HRFieldKind.HR.key, HRFieldConfig()),
                 avgHrField = prefs.config(HRFieldKind.AVG.key, HRFieldConfig()),
@@ -868,14 +1114,20 @@ fun Context.streamConfigSnapshot(): Flow<ConfigSnapshot> =
                 powerZoneField = prefs.config(powerZoneFieldConfigKey, PowerZoneFieldConfig()),
                 maxPowerField = prefs.config(maxPowerFieldConfigKey, MaxPowerFieldConfig()),
                 gradeField = prefs.config(gradeFieldConfigKey, GradeFieldConfig()),
-                avgSpeedTotal = prefs.config(avgSpeedTotalConfigKey, AvgSpeedConfig()),
-                avgSpeedMoving = prefs.config(avgSpeedMovingConfigKey, AvgSpeedConfig()),
+                avgSpeedTotal = prefs.config(avgSpeedTotalConfigKey, AvgSpeedFieldConfig()),
+                avgSpeedMoving = prefs.config(avgSpeedMovingConfigKey, AvgSpeedFieldConfig()),
                 time = prefs.config(timeConfigKey, TimeConfig()),
                 eta = prefs.config(etaConfigKey, ETAConfig()),
                 effortField = prefs.config(effortFieldConfigKey, EffortFieldConfig()),
                 routeRemaining = prefs.config(routeRemainingConfigKey, RouteRemainingConfig()),
                 zone = prefs.config(zoneConfigKey, ZoneConfig()),
                 dataFieldDesign = prefs.config(dataFieldDesignConfigKey, DataFieldDesignConfig()),
+                hudOverrides = prefs.hudOverrides(),
+                discoveredProfiles = prefs.discoveredProfiles(),
+                activeProfileId = prefs[activeProfileIdKey],
             )
         }
         .distinctUntilChanged()
+        // Decoding some 30 JSON configs would otherwise run on the collector's thread, which is
+        // the config screen's main thread.
+        .flowOn(Dispatchers.Default)

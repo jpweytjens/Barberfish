@@ -113,7 +113,7 @@ class GradeMapWindowTest {
             runs.size,
         )
         // Rounded back onto the edge, so it lands in the band its true grade belongs to.
-        assertEquals(Color(0xFFEC990C).toArgb(), runs.single().colorArgb)
+        assertEquals(Color(0xFFFCA40E).toArgb(), runs.single().colorArgb)
     }
 
     @Test(timeout = 10_000)

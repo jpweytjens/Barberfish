@@ -7,16 +7,21 @@ import kotlin.math.sqrt
 
 internal data class LatLng(val lat: Double, val lng: Double)
 
-/** Earth radius in metres (mean). */
-internal const val EARTH_RADIUS_M = 6_371_000.0
+/**
+ * Earth radius in metres: the WGS84 equatorial radius. Distances measured on it agree with the
+ * Karoo's own route distance (48,711.16 m against 48,710.99 m on a 48.7 km route), so polyline
+ * positions and the rider's distance to destination share one axis. Every other Earth-size constant
+ * derives from this one.
+ */
+internal const val EARTH_RADIUS_M = 6_378_137.0
 
 // --- Map viewport geometry ------------------------------------------------------
 //
 // The Karoo map renders 512 px tiles, so ground resolution in metres per pixel is
-// cos(lat) * 40_075_016.686 / (512 * 2^zoom).
+// cos(lat) * circumference / (512 * 2^zoom).
 
 private const val VTM_TILE_SIZE = 512
-private const val EARTH_CIRCUMFERENCE_M = 40_075_016.686
+private const val EARTH_CIRCUMFERENCE_M = 2 * PI * EARTH_RADIUS_M
 
 /** Metres per pixel at [lat] degrees latitude and the given VTM [zoomLevel]. */
 internal fun groundResolution(lat: Double, zoomLevel: Double): Double {
@@ -26,7 +31,7 @@ internal fun groundResolution(lat: Double, zoomLevel: Double): Double {
 
 /**
  * Decodes a Google encoded polyline at the given precision (default 5 for GPS). Returns an empty
- * list on blank input.
+ * list on blank input, and the points that are complete if [encoded] ends inside one.
  */
 internal fun decodeGpsPolyline(encoded: String, precision: Int = 5): List<LatLng> {
     if (encoded.isBlank()) return emptyList()
@@ -36,23 +41,12 @@ internal fun decodeGpsPolyline(encoded: String, precision: Int = 5): List<LatLng
     var lat = 0
     var lng = 0
     while (index < encoded.length) {
-        var shift = 0
-        var b: Int
-        var r = 0
-        do {
-            b = encoded[index++].code - 63
-            r = r or ((b and 0x1f) shl shift)
-            shift += 5
-        } while (b >= 0x20)
-        lat += if (r and 1 != 0) (r shr 1).inv() else r shr 1
-        shift = 0
-        r = 0
-        do {
-            b = encoded[index++].code - 63
-            r = r or ((b and 0x1f) shl shift)
-            shift += 5
-        } while (b >= 0x20)
-        lng += if (r and 1 != 0) (r shr 1).inv() else r shr 1
+        val latDelta = readVarint(encoded, index)
+        val lngDelta = latDelta?.let { readVarint(encoded, it.nextIndex) }
+        if (latDelta == null || lngDelta == null) break
+        lat += latDelta.value
+        lng += lngDelta.value
+        index = lngDelta.nextIndex
         result.add(LatLng(lat / factor, lng / factor))
     }
     return result
@@ -136,12 +130,28 @@ internal fun extractSubPolyline(
     if (e <= s) return emptyList()
     val out = mutableListOf<LatLng>()
     out += interpolateAt(points, cumDist, s)
-    for (i in points.indices) {
-        val d = cumDist[i]
-        if (d > s && d < e) out += points[i]
+    var i = firstIndexAtOrAfter(cumDist, s)
+    while (i < cumDist.size && cumDist[i] < e) {
+        if (cumDist[i] > s) out += points[i]
+        i++
     }
     out += interpolateAt(points, cumDist, e)
     return out
+}
+
+/**
+ * The first index i ≥ 1 with `cumDist[i] >= distanceM`, or `cumDist.size` if there is none. A
+ * binary search, since cumDist is non-decreasing: route-length work per call would make every
+ * per-piece and per-chevron lookup O(N).
+ */
+internal fun firstIndexAtOrAfter(cumDist: DoubleArray, distanceM: Double): Int {
+    var lo = 1
+    var hi = cumDist.size
+    while (lo < hi) {
+        val mid = (lo + hi) ushr 1
+        if (cumDist[mid] < distanceM) lo = mid + 1 else hi = mid
+    }
+    return lo
 }
 
 /**
@@ -152,9 +162,7 @@ internal fun extractSubPolyline(
 internal fun interpolateAt(points: List<LatLng>, cumDist: DoubleArray, distanceM: Double): LatLng {
     if (distanceM <= 0.0) return points.first()
     if (distanceM >= cumDist.last()) return points.last()
-    // cumDist is strictly non-decreasing; find the first index i with cumDist[i] >= distanceM.
-    var i = 1
-    while (i < cumDist.size && cumDist[i] < distanceM) i++
+    val i = firstIndexAtOrAfter(cumDist, distanceM)
     val d0 = cumDist[i - 1]
     val d1 = cumDist[i]
     if (d1 == d0) return points[i]
@@ -162,6 +170,22 @@ internal fun interpolateAt(points: List<LatLng>, cumDist: DoubleArray, distanceM
     val a = points[i - 1]
     val b = points[i]
     return LatLng(a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t)
+}
+
+/**
+ * How far along the segment from [a] to [b] its point nearest to [point] lies, from 0 at [a] to 1
+ * at [b]. Evaluated in a local equirectangular metric space (longitude scaled by cos(meanLat)) so
+ * the fraction is metrically correct at any latitude. 0 for a segment of no length.
+ */
+internal fun nearestFractionOnSegment(point: LatLng, a: LatLng, b: LatLng): Double {
+    val kx = cos((a.lat + b.lat) * 0.5 * (PI / 180.0))
+    val ax = a.lng * kx
+    val ay = a.lat
+    val dx = b.lng * kx - ax
+    val dy = b.lat - ay
+    val segSq = dx * dx + dy * dy
+    return if (segSq == 0.0) 0.0
+    else (((point.lng * kx - ax) * dx + (point.lat - ay) * dy) / segSq).coerceIn(0.0, 1.0)
 }
 
 /**
@@ -184,15 +208,7 @@ internal fun projectPoiAlongRoute(
     for (i in 0 until points.size - 1) {
         val a = points[i]
         val b = points[i + 1]
-        val kx = cos((a.lat + b.lat) * 0.5 * (PI / 180.0))
-        val ax = a.lng * kx
-        val ay = a.lat
-        val dx = b.lng * kx - ax
-        val dy = b.lat - ay
-        val segSq = dx * dx + dy * dy
-        val t =
-            if (segSq == 0.0) 0.0
-            else (((poi.lng * kx - ax) * dx + (poi.lat - ay) * dy) / segSq).coerceIn(0.0, 1.0)
+        val t = nearestFractionOnSegment(poi, a, b)
         val near = LatLng(a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t)
         val crossM = latLngDistanceM(poi, near)
         if (crossM < bestCrossM) {

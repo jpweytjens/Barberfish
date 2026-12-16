@@ -1,0 +1,376 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wdth,wght@0,85..100,400..600;1,85..100,400..600&display=swap");
+
+/* Barberfish theme. Colour only where it informs: links are OceanBlue because they can be
+   followed, screenshots and palettes carry their own colour, everything else is ink on paper.
+   Page backgrounds match the Karoo's field backgrounds, and each scheme shows the screencaps of
+   the other Karoo theme, so a screen keeps its edge against the page.
+   Two weights: 450 to read, 600 to mark structure. APCA Lc noted per text/background pair. */
+
+:root {
+  --bf-z1: #5CBF66; --bf-z2: #9AB70B; --bf-z3: #BCAD0C; --bf-z4: #EB990C;
+  --bf-z5: #ED6707; --bf-z6: #D7040A; --bf-z7: #7404A8;
+  --bf-radius: 8px;
+  --bf-measure: 66ch;
+  --md-text-font: "IBM Plex Sans";
+  --md-text-font-family: "IBM Plex Sans", -apple-system, sans-serif;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #FFFFFF;              /* Karoo light field background */
+  --md-default-fg-color: #1B2D2D;              /* TextDark, Lc 101 */
+  --md-default-fg-color--light: #5E6466;       /* secondary text, Lc 78 */
+  --md-default-fg-color--lighter: #979797;
+  --md-default-fg-color--lightest: #E4E4E4;    /* rules and card borders */
+  --md-primary-fg-color: #FFFFFF;
+  --md-primary-bg-color: #1B2D2D;
+  --md-accent-fg-color: #1B2D2D;
+  --md-typeset-a-color: #2A679A;               /* OceanBlue, Lc 80 */
+  --md-code-bg-color: #F4F4F4;
+  --bf-hover: #F4F4F4;                         /* under the pointer: pills and cards alike */
+}
+
+[data-md-color-scheme="slate"] {
+  --bf-z1: #5CC066; --bf-z2: #B2D40F; --bf-z3: #F5E313; --bf-z4: #FCA40E;
+  --bf-z5: #F26A07; --bf-z6: #FE5A5B; --bf-z7: #C06FFE;
+  --md-default-bg-color: #000000;              /* Karoo dark field background */
+  --md-default-fg-color: #EDEDED;              /* Lc 98 */
+  --md-default-fg-color--light: #A8ACAE;       /* Lc 63 */
+  --md-default-fg-color--lighter: #6E6E74;
+  --md-default-fg-color--lightest: #26262A;
+  --md-primary-fg-color: #000000;
+  --md-primary-bg-color: #EDEDED;
+  --md-accent-fg-color: #EDEDED;
+  --md-typeset-a-color: #9CC4E8;               /* OceanBlue lightened, Lc 70 */
+  --md-code-bg-color: #141416;
+  --bf-hover: #1E1E21;
+  --md-footer-bg-color: #000000;
+  --md-footer-bg-color--dark: #000000;
+}
+
+body { font-family: var(--md-text-font-family); }
+
+/* Type: one family, two weights */
+.md-typeset { font-size: .85rem; line-height: 1.6; font-weight: 450; }
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-typeset h4 {
+  color: var(--md-default-fg-color); font-weight: 600; letter-spacing: -0.01em; }
+.md-typeset h1 { font-size: 2em; }
+.md-typeset h2 { font-size: 1.35em; margin-top: 2em; }
+.md-typeset h3 { font-size: 1.1em; }
+.md-typeset strong { font-weight: 600; }
+.md-typeset a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.md-typeset a:hover { color: var(--md-typeset-a-color); text-decoration-thickness: 2px; }
+
+/* Measure: running text stays near 70 characters a line; figures may go wider */
+.md-content__inner > :is(p, ul, ol, dl, blockquote, .admonition, details, .tabbed-set, h1, h2, h3, h4) {
+  max-width: var(--bf-measure); }
+
+/* Header and tabs: quiet. The rest is grey text; as on the config screen's segmented controls,
+   the current place sits on a yellow pill and the place under the pointer on a grey one */
+.md-header { box-shadow: none; border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+.md-header--shadow { box-shadow: none; }
+.md-tabs { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+.md-header__title, .md-tabs__link, .md-nav__link { font-weight: 450; }
+.md-tabs__link { color: var(--md-default-fg-color--light); opacity: 1; font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; font-weight: 600; }
+.md-tabs__item--active .md-tabs__link { color: #1B2D2D; background: #FBE401; }
+.md-tabs__item:not(.md-tabs__item--active) .md-tabs__link:hover { color: var(--md-default-fg-color);
+  background: var(--bf-hover); }
+.md-tabs__item--active::after, .md-tabs__item--active::before,
+.md-tabs__item::after, .md-tabs__item::before { display: none !important; content: none !important; }
+.md-tabs__link, .md-nav__link, .md-header a { text-decoration: none !important; }
+.md-tabs__item--active { border: none !important; box-shadow: none !important; }
+.md-nav__link { color: var(--md-default-fg-color--light); }
+.md-nav__link--active, .md-nav__link--active:hover { color: var(--md-default-fg-color) !important;
+  font-weight: 600; background: none !important; }
+.md-nav__link:hover { color: var(--md-default-fg-color); background: none; }
+.md-sidebar--primary .md-nav__link { border-radius: 999px; }
+/* On a wide screen the sidebar is one flat list: room inside the pill, its edge on the column's.
+   The drawer keeps the theme's padding, which indents each level. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav__link { padding-inline: .55rem; margin-left: 0; } }
+.md-sidebar--primary .md-nav__link--active, .md-sidebar--primary .md-nav__link--active:hover {
+  color: #1B2D2D !important; background: #FBE401 !important; }
+.md-sidebar--primary .md-nav__link:not(.md-nav__link--active):hover {
+  background: var(--bf-hover); }
+.md-search__form { border-radius: var(--bf-radius); }
+
+/* Buttons: ink for the one thing to do, an outline for the alternative */
+.md-typeset .md-button { border-radius: 999px; font-weight: 600; text-decoration: none;
+  border: 1px solid var(--md-default-fg-color--lighter); color: var(--md-default-fg-color);
+  background: transparent; padding: .5em 1.3em; }
+.md-typeset .md-button--primary { background: #FBE401; border-color: #FBE401;
+  color: #1B2D2D; }                            /* BarberfishYellow, TextDark on it: Lc 84 */
+.md-typeset .md-button:hover { border-color: var(--md-default-fg-color); color: var(--md-default-fg-color);
+  background: transparent; }
+.md-typeset .md-button--primary:hover { background: #FBE401; border-color: #FBE401; color: #1B2D2D; }
+/* The theme fades a button to 80 % on hover and focus; ours answer otherwise */
+.md-typeset .md-button:is(:hover, :focus) { opacity: 1; }
+.md-typeset .md-button--primary:focus-visible { border-color: var(--md-default-fg-color); }
+/* Download carries the fish, which wiggles when pointed at */
+.md-typeset .md-button--primary:has(.bf-button-fish) { display: inline-flex; align-items: center; gap: .45em;
+  padding-left: 1em; }
+.md-typeset .bf-button-fish { height: 1.5em; width: auto; transform-origin: 50% 60%; }
+.md-typeset .md-button--primary:hover .bf-button-fish { animation: bf-wiggle .6s ease-in-out; }
+@keyframes bf-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); }
+  45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .md-typeset .md-button--primary:hover .bf-button-fish { animation: none; } }
+
+/* Tables a step below the reading size, with tighter cells: the screenshots carry the pages now,
+   and a table is reference beside them. The theme alone shrinks them to .64rem. */
+.md-typeset table:not([class]) { font-size: .875em; }
+.md-typeset table:not([class]) :is(th, td) { padding: .55em 1em; }
+
+/* Cards, after the config screen's section cards */
+.md-typeset .grid.cards > ul > li, .md-typeset .admonition, .md-typeset details {
+  border-radius: var(--bf-radius); background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest); box-shadow: none; }
+.md-typeset .grid.cards > ul > li:hover { box-shadow: none; }
+.md-typeset .grid.cards a { color: var(--md-default-fg-color); text-decoration: none; }
+.md-typeset .grid.cards strong { text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; }
+.md-typeset .grid.cards p:last-child { color: var(--md-default-fg-color--light); }
+.md-typeset .grid.cards .twemoji { margin-right: .4em; }
+/* The whole card follows its title link: the link's ::after stretches over the card. On hover
+   the card takes the hover grey and an arrow after the title steps right; keyboard focus,
+   with no pointer to follow, turns the border ink. */
+.md-typeset .grid.cards > ul > li { position: relative; transition: border-color .15s, background-color .15s; }
+.md-typeset .grid.cards > ul > li strong a::after { content: ""; position: absolute; inset: 0;
+  border-radius: inherit; }
+.md-typeset .grid.cards > ul > li:hover { background: var(--bf-hover); }
+.md-typeset .grid.cards > ul > li:has(:focus-visible) { border-color: var(--md-default-fg-color); }
+.md-typeset .grid.cards > ul > li strong::after { content: "→"; display: inline-block; margin-left: .4em;
+  color: var(--md-default-fg-color--lighter); transition: transform .15s, color .15s; }
+.md-typeset .grid.cards > ul > li:hover strong::after { transform: translateX(.25em);
+  color: var(--md-default-fg-color); }
+
+/* Screenshot grids replacing the GitHub <table> layouts */
+/* One scale for every screenshot: --bf-scale CSS px per Karoo pixel, so a field cropped on its
+   own is as big as the same field inside a framed screen. frames.js passes each image's pixel
+   width as --px; the frame's width follows from the screen's 480 px. Figures are centred. */
+:root { --bf-scale: .45; }   /* two framed screens fit the 688 px column side by side */
+.md-typeset .shots { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
+  gap: 1.2rem 1.5rem; margin: 1.5rem 0; }
+.md-typeset img.bf-crop { width: calc(var(--px) * 1px * var(--bf-scale)); max-width: 100%;
+  height: auto; border-radius: 8px; }
+/* The debug log's code and the phone page it opens, at one width: 320 px, as GitHub shows them */
+.md-typeset img.bf-crop[src*="debug_export"] { width: 16rem; }
+/* A paragraph holding only a screenshot spans the column, not the 66ch measure, so a single
+   screenshot centres on the same axis as the grids. A day/night pair counts as one screenshot.
+   Inside a tab the same holds. */
+:is(.md-content__inner, .tabbed-block) > p:has(> :is(.bf-zoom, .karoo, .bf-crop)):not(:has(> :not(.bf-zoom, .karoo, .bf-crop))) {
+  text-align: center; max-width: none; }
+.md-typeset .bf-zoom { display: inline-block; cursor: zoom-in; text-decoration: none; line-height: 0; }
+/* Opens at full size: a yellow expand badge in the corner, shown on hover and always on touch
+   screens. */
+.md-typeset .bf-zoom { position: relative; }
+.md-typeset .bf-zoom::after { content: ""; position: absolute; top: .4rem; right: .4rem; z-index: 1;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%; opacity: 0; transition: opacity .15s;
+  background: #FBE401 center / 1rem no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B2D2D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E"); }
+.md-typeset .bf-zoom:hover::after, .md-typeset .bf-zoom:focus-visible::after { opacity: 1; }
+@media (hover: none) { .md-typeset .bf-zoom::after { opacity: .8; } }
+.md-typeset figure { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.md-typeset figure:has(.bf-zoom, .karoo, .bf-crop) { width: min-content; min-width: 9rem; align-items: center; }
+.md-typeset figcaption { font-size: .78rem; color: var(--md-default-fg-color--light);
+  text-align: left; max-width: none; margin: 0; font-style: normal; }
+.md-typeset figure.narrow img { max-width: 15rem; }
+/* Charts in pairs, each under its name: side by side, stacked on a phone */
+.md-typeset .shots figure:has(img[src*="palettes/"]) { flex: 1 1 15rem; }
+.md-typeset .shots figure:has(img[src*="palettes/"]) figcaption { order: -1; }
+.md-typeset .shots figure img[src*="palettes/"] { width: 100%; }
+/* A figure's phone version (prepare.py) is drawn at 360 px: fill the column */
+@media (max-width: 30em) { .md-typeset picture > img { width: 100%; } }
+
+/* Single-field crops as small multiples: aligned to the text, each row named once on its left,
+   only what differs over each shot. Close under the paragraph it illustrates, air below. */
+.md-typeset .bf-grid { display: grid; grid-template-columns: max-content repeat(var(--columns), minmax(0, max-content));
+  gap: .25rem 1rem; align-items: end; margin: -.2rem 0 1.8rem; }
+.md-typeset .bf-grid .bf-row { align-self: center; padding-right: .4rem; font-size: .68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%; color: var(--md-default-fg-color--light); }
+.md-typeset .bf-grid .bf-column { font-size: .78rem; color: var(--md-default-fg-color--light); }
+.md-typeset .bf-grid .bf-shot { line-height: 0; min-width: 0; }
+.md-typeset .bf-grid .bf-again { display: none; }
+/* A shot that fails to load shows its alt text: give that its own line height. */
+.md-typeset .bf-grid .bf-shot img { line-height: normal; }
+@media (max-width: 30em) {
+  .md-typeset .bf-grid { grid-template-columns: repeat(var(--columns), minmax(0, max-content)); }
+  .md-typeset .bf-grid .bf-row { grid-column: 1 / -1; }
+  .md-typeset .bf-grid .bf-row:empty { display: none; }
+  /* Each row a group of its own: its name, the column labels, the shots */
+  .md-typeset .bf-grid .bf-again { display: block; }
+  .md-typeset .bf-grid:has(.bf-again) .bf-column:not(.bf-again) { display: none; }
+  .md-typeset .bf-grid .bf-shot ~ .bf-row { margin-top: .6rem; } }
+
+/* Home: the zone stripe appears once, under the hero. With no sidebar on the home page,
+   the column keeps the narrower width of the other pages but is centred: half a sidebar each side. */
+@media screen and (min-width: 76.25em) { body:has(.bf-hero) .md-content { margin-inline: 6.25rem; } }
+.bf-hero { display: grid; grid-template-columns: minmax(0, 32rem) auto; gap: 3rem;
+  align-items: center; justify-content: space-between; margin-top: 1rem; }
+@media (max-width: 60em) { .bf-hero { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
+.md-typeset .bf-hero h1.bf-title { display: flex; align-items: center; gap: .3em; font-size: 2.8em; margin: 0 0 .3em; }
+.bf-lede { font-size: 1.1em; color: var(--md-default-fg-color--light); }
+.bf-actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+/* The one button, then the next step as plain text with the cards' arrow, on the hover grey
+   when pointed at, as tall as the button beside it */
+.md-typeset .bf-install { font-size: .875em; font-weight: 600; color: var(--md-default-fg-color);
+  text-decoration: none; padding: .5em 1.1em; border-radius: 999px; transition: background-color .15s; }
+.md-typeset .bf-install::after { content: "→"; display: inline-block; margin-left: .4em;
+  transition: transform .15s; }
+.md-typeset .bf-install:hover { color: var(--md-default-fg-color); background: var(--bf-hover); }
+.md-typeset .bf-install:hover::after { transform: translateX(.25em); }
+.md-typeset .bf-facts { font-size: .75em; color: var(--md-default-fg-color--light); }
+.bf-hero-shots { display: grid; grid-template-columns: repeat(2, 13rem); gap: 1.2rem; }
+.bf-zones { height: 4px; border-radius: 2px; margin: 3rem 0 1rem;
+  /* The seven power zones blended, each colour at the middle of its band; Oklab keeps the
+     blends between hues clear where sRGB would grey them */
+  background: linear-gradient(90deg in oklab,
+    var(--bf-z1) 7.14%, var(--bf-z2) 21.43%, var(--bf-z3) 35.71%, var(--bf-z4) 50%,
+    var(--bf-z5) 64.29%, var(--bf-z6) 78.57%, var(--bf-z7) 92.86%); }
+
+/* The pond: a fin above the footer's waterline. Tap it. */
+.bf-pond { overflow: visible; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.bf-pond svg.bf-water { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 12px; }
+.bf-pond .bf-water path.fill { fill: var(--md-default-fg-color--lightest); }
+.bf-pond .bf-water path.line { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1;
+  vector-effect: non-scaling-stroke; }
+.bf-fish { position: absolute; right: 30%; bottom: -12px; width: 34px; height: 34px; 
+  filter: grayscale(1); opacity: .45; transform: translateY(0);
+  animation: bf-sway 2.4s ease-in-out infinite alternate; }
+.bf-pond.leaping .bf-fish { animation: bf-leap 1.4s linear; filter: none; opacity: 1; }
+.bf-pond .bf-water { z-index: 1; }
+@keyframes bf-sway { from { transform: translate(-4px, 0px) rotate(-3deg); }
+                     to { transform: translate(4px, 0px) rotate(3deg); } }
+@keyframes bf-leap {
+  0%   { transform: translate(0, 0px) rotate(0); filter: grayscale(1); opacity: .45; }
+  15%  { transform: translate(-40px, 16px) rotate(-40deg); filter: none; opacity: 1; }
+  32%  { transform: translate(-28px, -60px) rotate(-22deg); }
+  50%  { transform: translate(0, -106px) rotate(5deg); }
+  68%  { transform: translate(28px, -60px) rotate(32deg); }
+  85%  { transform: translate(40px, 16px) rotate(50deg); filter: none; opacity: 1; }
+  100% { transform: translate(0, 0px) rotate(0); filter: grayscale(1); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .bf-fish, .bf-pond.leaping .bf-fish { animation: none; } }
+
+/* One header row: home, sections, tools. A hairline below, nothing else. */
+.md-tabs { display: none; }
+.bf-header .md-header__inner { gap: 1.2rem; padding: 0 .8rem; height: 3rem; align-items: center; }
+.bf-home { display: flex; align-items: center; gap: .5rem; color: var(--md-default-fg-color) !important;
+  font-weight: 600; font-size: .9rem; text-decoration: none; }
+.bf-home img, .bf-home svg { height: 1.4rem; width: auto; }
+.bf-tabs { display: contents; }
+.bf-tabs .md-tabs__list { margin: 0; }
+.bf-sections { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; flex: 1; }
+.bf-sections .md-tabs__item { display: block; height: auto; padding: 0; }
+.bf-sections .md-tabs__link { margin: 0; padding: .3rem .7rem; border-radius: 999px; white-space: nowrap;
+  font-size: .7rem; transition: background .15s; }
+.bf-tools { display: flex; align-items: center; gap: .2rem; }
+.bf-tools .md-search__inner { width: 10rem; }
+.bf-github { display: flex; align-items: center; gap: .35rem; color: var(--md-default-fg-color--light) !important;
+  font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-stretch: 85%;
+  text-decoration: none; margin-left: .6rem; }
+.bf-github:hover { color: var(--md-default-fg-color) !important; }
+.bf-github svg { width: 1rem; height: 1rem; fill: currentColor; }
+@media screen and (max-width: 60em) { .bf-sections, .bf-github span { display: none; } }
+
+/* Less air above the page */
+.md-main__inner { margin-top: .6rem; }
+.md-content__inner { padding-top: .2rem; }
+.md-typeset h1 { margin-top: .4em; margin-bottom: .8em; }
+@media screen and (min-width: 76.25em) { .md-sidebar { top: 3rem; padding-top: 1.2rem; } }
+
+/* Phone and tablet drawer: wide enough to read at a glance, with a strip of page left to tap
+   closed; the current page on the sidebar's yellow pill, the repo card below the pages, and
+   an × on the title row, which the theme already makes a close target. */
+@media screen and (max-width: 76.234375em) {
+  :root { --bf-drawer: min(85vw, 20rem); }
+  .md-sidebar--primary { width: var(--bf-drawer); }
+  [dir=ltr] .md-sidebar--primary { left: calc(-1 * var(--bf-drawer)); }
+  [data-md-toggle=drawer]:checked ~ .md-container .md-sidebar--primary {
+    transform: translateX(calc(var(--bf-drawer) + .4rem)); }
+  .md-nav--primary { display: flex; flex-direction: column; }
+  .md-nav--primary > .md-nav__source { order: 1; margin-top: 1rem; }
+  .md-nav--primary > .md-nav__title { position: relative; cursor: pointer; }
+  .md-nav--primary > .md-nav__title::after { content: ""; position: absolute; right: .6rem; top: 50%;
+    width: 1.2rem; height: 1.2rem; transform: translateY(-50%); background-color: currentColor;
+    -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+    mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E"); }
+}
+
+/* Footer bar is the water; the fin pokes above its edge */
+.md-footer-meta { position: relative; background: var(--md-default-fg-color--lightest); overflow: visible; }
+.md-footer-meta__inner { position: relative; z-index: 2; }
+.md-footer-meta .md-copyright { color: var(--md-default-fg-color--light); }
+.md-footer-meta .md-copyright a { color: inherit; }
+.md-footer { overflow: visible; }
+.bf-pond { position: absolute; left: 0; right: 0; top: -160px; height: 160px; z-index: 1;
+  overflow: hidden; pointer-events: none; }
+.bf-pond .bf-fish { pointer-events: auto; }
+
+/* Karoo body around full screens: our own SVG drawing, the screencap set into its screen.
+   Screen rectangle in the drawing's units: x 205..698, y 183..1005 of a 723 x 1200 view
+   starting at 88, 33. */
+.karoo { --w: calc(480px * var(--bf-scale) / .6819); position: relative; display: inline-block; width: var(--w);
+  aspect-ratio: 723 / 1200; background: url("../images/karoo.svg") center / contain no-repeat;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
+.md-typeset .karoo :is(img, video), .bf-hero-shots .karoo img { position: absolute; display: block;
+  left: 16.18%; top: 12.5%; width: 68.19%; max-width: none; height: auto;
+  border: none; border-radius: 4.5% / 2.7%; transform: none !important; }
+[data-md-color-scheme="slate"] .karoo { filter: none; }
+/* Two 12rem frames, narrower together on a phone screen. */
+.bf-hero-shots { grid-template-columns: repeat(2, minmax(0, 12rem)); align-items: center; }
+.bf-hero-shots .karoo { --w: 100%; }
+
+/* Betafish: shown only while a beta is ahead of stable. The beta fish marks it; no colour. */
+.md-typeset .bf-beta { display: flex; align-items: center; gap: .6em; margin: -.4em 0 1.2em;
+  color: var(--md-default-fg-color--light); }
+.md-typeset .bf-beta img { height: 2.2em; width: auto; flex: none; }
+.md-typeset .bf-hero-beta { margin-top: .9em; font-size: .9em; color: var(--md-default-fg-color--light); }
+
+/* Notes and tips: grey cards like the rest, no tinted title bar; the icon stays as a quiet mark */
+.md-typeset .admonition, .md-typeset details { border-width: 1px !important; font-size: .8rem; }
+.md-typeset .admonition-title, .md-typeset summary { background: none !important; font-weight: 600;
+  color: var(--md-default-fg-color); }
+.md-typeset .admonition-title::before, .md-typeset summary::before {
+  background-color: var(--md-default-fg-color--light) !important; }
+.md-typeset .admonition, .md-typeset details { background: var(--md-default-bg-color) !important;
+  border-color: var(--md-default-fg-color--lightest) !important; box-shadow: none !important; }
+
+/* Settings: each name beside what it does, in the label style of the screenshot grids;
+   no rules, no option pills (the config screen shows the choices). */
+.md-typeset .bf-settings { display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  gap: .6rem 1.2rem; margin: 1rem 0 1.6rem; }
+.md-typeset .bf-setting-name { padding-top: .2rem; font-size: .68rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .08em; font-stretch: 85%; color: var(--md-default-fg-color--light); }
+.md-typeset .bf-setting-effect > p { margin: 0; }
+@media (max-width: 30em) {
+  .md-typeset .bf-settings { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .md-typeset .bf-setting-effect { margin-bottom: .6rem; } }
+
+/* Clips: play once when scrolled into view, rest on the last frame; a tap replays */
+.md-typeset .bf-clip { cursor: pointer; object-fit: cover; }
+/* The zoom badge's yellow and ink, larger since it sits on the screen rather than in a corner */
+.bf-replay { position: absolute; left: 50.3%; top: 46.8%; transform: translate(-50%, -50%);
+  display: none; align-items: center; justify-content: center; width: 3rem; height: 3rem; padding: 0;
+  cursor: pointer; color: #1B2D2D; background: #FBE401; border: 0; border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+.bf-replay svg { width: 1.6rem; height: 1.6rem; fill: currentColor; }
+.karoo.bf-ended .bf-replay { display: inline-flex; }
+
+/* Changelog: each release set apart by space and a hairline, its day in grey after the number */
+.md-typeset h2[data-date] { margin-top: 3.2em; padding-top: 1.2em;
+  border-top: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset h2[data-date]::after { content: attr(data-date); margin-left: .7em;
+  font-size: .62em; font-weight: 450; letter-spacing: 0; color: var(--md-default-fg-color--light); }
+.bf-footer-about { align-self: center; margin: 0 0.6rem; font-size: 0.7rem; font-weight: 600;
+  color: var(--md-default-fg-color--light); }
+.bf-footer-about:hover { color: var(--md-accent-fg-color); }
+.bf-tagline { margin-top: -0.4em; font-style: italic; color: var(--md-default-fg-color--light); }
+.bf-tagline a { font-style: normal; white-space: nowrap; }
+/* Dark mode: the logo's dark fin and outline vanish on black; a hairline of light grey traces
+   the fish's edge, as a sticker would on a dark frame */
+[data-md-color-scheme="slate"] .bf-home img {
+  filter: drop-shadow(1px 0 0 #9aa5a5) drop-shadow(-1px 0 0 #9aa5a5)
+    drop-shadow(0 1px 0 #9aa5a5) drop-shadow(0 -1px 0 #9aa5a5); }
+/* Day/night screenshot pairs (prepare.py): show the shot of the other theme, night on the light
+   page and day on the dark one. Text naming a shot's theme carries the same classes, so it follows.
+   Figures (prepare.py tags them bf-figure) are drawn for their own page's ground, so they follow the page. */
+[data-md-color-scheme="default"] .bf-day:not(.bf-figure), [data-md-color-scheme="slate"] .bf-night:not(.bf-figure),
+[data-md-color-scheme="default"] .bf-figure.bf-night, [data-md-color-scheme="slate"] .bf-figure.bf-day { display: none !important; }
