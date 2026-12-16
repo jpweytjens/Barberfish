@@ -12,12 +12,17 @@ Barberfish logs only a route's length, how many climbs and POIs it has, which st
 
 The log holds up to 4 MB, and new lines push out the oldest, so export it soon after you notice a problem.
 
-1. Connect the Karoo to the same Wi-Fi network as your phone.
-2. In the Barberfish app, expand Report a bug.
-3. Scan the code with your phone. The log's page opens in the browser.
-4. Tap Download log.
-5. Tap Report a bug. A bug report opens on GitHub with your Barberfish version filled in.
-6. Add the downloaded log to the report.
+### 1. Scan the code
+
+Connect the Karoo to the same Wi-Fi network as your phone. In the Barberfish app, expand Report a bug and scan the code with your phone. The log's page opens in the browser.
+
+<p align="center"><img src="screenshots/debug_export_code_day.jpg" width="320" alt="The export section on the Karoo: a QR code with the Barberfish logo in the middle, and the address it opens below it"></p>
+
+This one opens the page you are reading. The code on your Karoo opens your log.
+
+### 2. Report the bug
+
+Tap Download log, then Report a bug. A bug report opens on GitHub with your Barberfish version filled in. Add the downloaded log to it.
 
 <p align="center"><img src="screenshots/debug_export_page.jpg" width="320" alt="The export page on a phone: the versions the log was written with, its time span, size and problems, Download log and View log buttons, a Report a bug button, the latest problems and a count per component"></p>
 
