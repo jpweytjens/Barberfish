@@ -93,6 +93,10 @@ android {
                 "maven.repo.local",
                 gradle.gradleUserHomeDir.resolve("caches/robolectric").path,
             )
+            it.systemProperty(
+                "robolectric.dependency.repo.url",
+                providers.gradleProperty("mavenCentralMirror").get(),
+            )
             // A failure prints its message, not only its type and line, so a CI log explains it.
             it.testLogging.exceptionFormat = TestExceptionFormat.FULL
         }

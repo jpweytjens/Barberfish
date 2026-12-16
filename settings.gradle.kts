@@ -5,6 +5,7 @@ val localProperties = Properties().also { props ->
 }
 
 pluginManagement {
+    val mavenCentralMirror: String by settings
     repositories {
         google {
             content {
@@ -13,15 +14,18 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        maven(mavenCentralMirror)
         mavenCentral()
         gradlePluginPortal()
     }
 }
 
 dependencyResolutionManagement {
+    val mavenCentralMirror: String by settings
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven(mavenCentralMirror)
         mavenCentral()
         // karoo-ext from GitHub Packages (public but always requires authentication)
         maven {
