@@ -332,12 +332,12 @@ def coming_page(coming: str, beta: str) -> str:
     return f"# What's coming\n\n{intro}\n{coming}"
 
 
-def home() -> str:
+def home(coming: str) -> str:
     """The home page: the hero, then home.md."""
     beta = latest_beta()
+    link = ', with <a href="coming/">what\'s coming</a>' if coming else ""
     beta_line = (
-        f'<p class="bf-hero-beta">or try <a href="{BETA_APK}">Betafish {beta}</a>, '
-        f'with <a href="coming/">what\'s coming</a></p>'
+        f'<p class="bf-hero-beta">or try <a href="{BETA_APK}">Betafish {beta}</a>{link}</p>'
         if beta
         else ""
     )
@@ -358,15 +358,16 @@ def home() -> str:
     return "---\nhide: [navigation, toc]\n---\n\n" + hero + "\n" + adapt(body)
 
 
-def beta_aside(beta: str) -> str:
+def beta_aside(beta: str, coming: str) -> str:
     if not beta:
         return ""
+    link = "    [What it brings](../coming.md).\n" if coming else ""
     return (
         '!!! tip "Want new features early?"\n'
         f"    [Betafish {beta}]({BETA_APK}) is the beta of the next release. It installs over\n"
         "    Barberfish the same way, keeps your settings, and updates itself in the Karoo's\n"
         "    extension manager. Betas are less tested, so expect rough edges.\n"
-        "    [What it brings](../coming.md).\n"
+        f"{link}"
     )
 
 
@@ -431,10 +432,10 @@ def main() -> None:
     OUT.mkdir(parents=True)
     for name in IMAGES:
         shutil.copytree(REPO / "docs" / name, OUT / name)
-    (OUT / "index.md").write_text(home())
     released, coming = split_changelog(
         (REPO / "CHANGELOG.md").read_text(), latest_release(), latest_beta()
     )
+    (OUT / "index.md").write_text(home(coming))
     (OUT / "changelog.md").write_text(
         adapt(changelog_page(pictured(dated(released)), coming), "changelog.md")
     )
@@ -448,7 +449,7 @@ def main() -> None:
             continue
         page = (
             src.read_text()
-            .replace("{beta}", beta_aside(latest_beta()))
+            .replace("{beta}", beta_aside(latest_beta(), coming))
             .replace("{beta_now}", beta_now(latest_beta() if coming else ""))
         )
         (OUT / src.relative_to(SITE / "pages")).parent.mkdir(
