@@ -275,13 +275,14 @@ def write_config() -> None:
     """Drop the menu entries of What's new pages that are not out: they would be dead links."""
     lines = (SITE / "zensical.source.toml").read_text().splitlines(keepends=True)
     pages = whats_new()
-    CONFIG.write_text(
-        "".join(
-            line
-            for line in lines
-            if not (entry := re.search(r"whats-new-\d+\.md", line)) or entry[0] in pages
-        )
+    config = "".join(
+        line
+        for line in lines
+        if not (entry := re.search(r"whats-new-\d+\.md", line)) or entry[0] in pages
     )
+    # A running `zensical serve` quits when its config is written, so leave an unchanged one alone.
+    if not CONFIG.exists() or CONFIG.read_text() != config:
+        CONFIG.write_text(config)
 
 
 def version_key(version: str) -> tuple[int, ...]:
