@@ -8,5 +8,5 @@ cd "$(dirname "$0")"
 GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}
 export GITHUB_TOKEN
 python3 -I prepare.py
-zensical build -f zensical.build.toml
+zensical build
 python3 -I stamp.py

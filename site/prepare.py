@@ -14,9 +14,10 @@ from pathlib import Path
 SITE = Path(__file__).parent
 REPO = SITE.parent
 OUT = SITE / "build" / "docs"
-# The config the build reads: zensical.toml without the pages that are not out yet. It sits beside
-# the original because Zensical reads the paths in it from the config's own folder.
-CONFIG = SITE / "zensical.build.toml"
+# The config Zensical reads: zensical.source.toml without the pages that are not out yet. It has
+# Zensical's default name, so that a bare `zensical serve` reads it too, and sits beside the
+# original because Zensical reads the paths in it from the config's own folder.
+CONFIG = SITE / "zensical.toml"
 ICONS = SITE / "build" / "icons" / "barberfish"
 DRAWABLES = REPO / "app/src/main/res/drawable"
 # The app's own icons, for the cards that point at its sections: `:barberfish-section-hud:`.
@@ -272,7 +273,7 @@ def whats_new() -> list[str]:
 
 def write_config() -> None:
     """Drop the menu entries of What's new pages that are not out: they would be dead links."""
-    lines = (SITE / "zensical.toml").read_text().splitlines(keepends=True)
+    lines = (SITE / "zensical.source.toml").read_text().splitlines(keepends=True)
     pages = whats_new()
     CONFIG.write_text(
         "".join(
