@@ -163,7 +163,8 @@ class FieldStatesRenderTest {
             }
 
         // The two Data Field Design settings Barberfish mirrors, on a field with a two-line label.
-        // Label Size only bites in 5x2 cells, where the Karoo also sends a smaller value size: 47 sp at Small, 41 sp at Large.
+        // Label Size only bites in 5x2 cells, where the Karoo also sends a smaller value size: 47
+        // sp at Small, 41 sp at Large.
         val fiveRowCell = cellConfig.copy(gridSize = 30 to 12, viewSize = 240 to 128, textSize = 47)
         val designState =
             avgSpeedFieldState(

@@ -422,7 +422,8 @@ class AllFieldPreviewsRenderTest {
     ) {
         val byType = samples.associateBy { it.type.typeId }
         fun sample(typeId: String) = checkNotNull(byType[typeId]) { "no sample for $typeId" }
-        // Value sizes the Karoo sends per layout: 1-col 104 px at 5 rows, 130 px at 4; 2-col 88 px at 5 rows (Small), 94 at 4.
+        // Value sizes the Karoo sends per layout: 1-col 104 px at 5 rows, 130 px at 4; 2-col 88 px
+        // at 5 rows (Small), 94 at 4.
         fun cellAt(rows: Int, row: Int, column: Int?): Triple<ViewConfig, Int, Int> {
             val (top, height) = pageRow(row, rows)
             val full = column == null
