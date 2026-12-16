@@ -435,7 +435,7 @@ private fun applyHeaderChrome(
 
     // header_ref's bottom is the top of baseline_box, the region the value is centred in. Its
     // height is not the drawn header's: it is tuned so the centred value bitmap lands where native
-    // draws its value (docs/architecture.md, "header_ref + baseline_box centering").
+    // draws its value (docs/rendering.md, "Keeping the value in place").
     val headerMinHeightPx = (sizeConfig.headerMinHeightDp * density).toInt()
     rv.setInt(R.id.header_ref, "setMinimumHeight", headerMinHeightPx)
 

@@ -122,7 +122,8 @@ with the code, and note which files you changed.
 Fixes and new fields are welcome. Each field has its own file in `datatype/`, and
 [`CadenceField`](../app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
 fields goes in `datatype/shared/`, and everything that reads or saves settings goes in
-`Settings.kt`.
+`Settings.kt`. If you want to change the drawing itself, read [How a field is drawn](rendering.md)
+first.
 
 A new field is registered in three places:
 
