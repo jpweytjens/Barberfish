@@ -1,0 +1,24 @@
+name: PR title
+
+# A PR title follows the same format as a commit message, checked by the same hook. Kept out of
+# ci.yml so that editing a title does not rebuild the app. Runs on every push as well, because a
+# required check must report on the PR's latest commit.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The title goes through an environment variable, never into the script itself: whoever
+      # opens a PR writes it.
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s' "$TITLE" > "$RUNNER_TEMP/title"
+          sh .githooks/commit-msg "$RUNNER_TEMP/title"
