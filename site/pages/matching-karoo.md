@@ -29,7 +29,7 @@ fields hide, or labels at a different size.
 1. On the Karoo, open the Data Field Design settings and note your choices
    for Data Icons and Label Size.
 2. Open the Barberfish app, expand its Data Field Design section, and set
-   DATA ICONS and LABEL SIZE to the same values.
+   both to the same values.
 
 <img src="screenshots/design_karoo.jpg" alt="Karoo Data Field Design settings with Data Icons on and Label Size small">
 

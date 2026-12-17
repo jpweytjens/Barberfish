@@ -1,6 +1,6 @@
 # Offline maps
 
-Turn on OFFLINE MAPS in the Karoo files section of the Barberfish app, and Barberfish reads the offline maps the Karoo navigates with, for two things: the [grade map](grade-map.md) follows the road through bends, and the line back to a route you left gets its terrain, on the grade map and on the [Profile](elevation-profile.md#rerouting). The toggle is off by default.
+Turn on Offline maps in the Karoo files section of the Barberfish app, and Barberfish reads the offline maps the Karoo navigates with, for two things: the [grade map](grade-map.md) follows the road through bends, and the line back to a route you left gets its terrain, on the grade map and on the [Profile](elevation-profile.md#rerouting). The toggle is off by default.
 
 ## Access to photos and media
 
