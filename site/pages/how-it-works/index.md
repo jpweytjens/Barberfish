@@ -10,7 +10,7 @@ Why Barberfish draws what it draws: the grade fit, the simplification behind the
 
 -   :barberfish-section-map: **[Drawing on the map](../map-drawing.md)**
 
-    Why the band covers the Karoo's chevrons or lets them show, and why the Karoo's line shows through after a zoom.
+    Why the grade map's line covers the Karoo's chevrons or lets them show, and why the Karoo's line shows through after a zoom.
 
 -   :barberfish-section-palette: **[Color tuning](../color-tuning.md)**
 

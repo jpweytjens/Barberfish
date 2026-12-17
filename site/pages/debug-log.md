@@ -30,4 +30,4 @@ Tap Download log, then Report a bug. A bug report opens on GitHub with your Barb
 
 ## Turning it off
 
-The log is on by default. The DEBUG LOG switch under Report a bug turns it off, and deletes what was logged so far.
+The log is on by default. The Debug log switch under Report a bug turns it off, and deletes what was logged so far.
