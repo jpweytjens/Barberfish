@@ -3,9 +3,12 @@
 Barberfish fields follow your Karoo's theme, units and zones by themselves, but they cannot read its Data Field Design settings. Barberfish keeps its own copy of the two that change a field: Data Icons and Label Size.
 
 1. On the Karoo, open the Data Field Design settings and note Data Icons and Label Size.
+
+   <img src="screenshots/design_karoo.jpg" alt="Karoo Data Field Design settings with Data Icons on and Label Size small">
+
 2. In the Barberfish app, expand Data Field Design and set both to the same values.
 
-<img src="screenshots/design_karoo.jpg" alt="Karoo Data Field Design settings with Data Icons on and Label Size small">
+   <picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/design_barberfish_night.jpg"><img src="screenshots/design_barberfish_day.jpg" alt="Barberfish Data Field Design section with Data Icons on and Label Size small"></picture>
 
 Changes apply at once, mid-ride too. The other Data Field Design settings change the cells, and Barberfish fields fit whatever cell they get.
 
