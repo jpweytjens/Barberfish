@@ -1,12 +1,14 @@
 name: CI
 
 on:
-  # Only for forks: each job skips a pull request from this repository, whose branch the push
-  # already checks, with that branch's own Gradle cache.
+  # The gate: the release workflow runs no tests of its own, so master's ruleset must require
+  # these jobs. A branch is checked once it has a pull request; open a draft one for a v<number>
+  # branch to check the commits made straight to it.
   pull_request:
+  # Nothing new to check after a merge, but only a cache saved on master is open to every branch.
   push:
     branches:
-      - '**'
+      - master
   # A cache saved on master is the only one every branch can read, and GitHub drops a cache
   # unused for 7 days. Every third day, rebuild the most recently updated v<number> branch
   # from master.
@@ -20,7 +22,6 @@ concurrency:
 jobs:
   # The image bundles shellcheck, so run: scripts are checked as well as the workflow itself.
   actionlint:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,7 +32,6 @@ jobs:
 
   # The docs site, built as it looks around a release. Keep Zensical at docs-site.yml's version.
   site:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -44,10 +44,9 @@ jobs:
         run: uvx --with zensical==0.1.6 pytest site/test_prepare.py
 
   test:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
-      # master and v<number> branches save the Gradle cache; every other branch only reads it.
+      # master saves the Gradle cache; pull requests only read it.
       # A scheduled run builds the v<number> branch with the latest commit, so its master-scoped
       # cache holds the dependencies under development rather than the released ones.
       - name: Pick the cache role and the code to build
@@ -55,7 +54,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$GITHUB_REF_NAME" =~ ^(master|v[0-9]+)$ ]]; then
+          if [[ "$GITHUB_REF_NAME" == master ]]; then
             echo "READ_ONLY=false" >> "$GITHUB_OUTPUT"
           else
             echo "READ_ONLY=true" >> "$GITHUB_OUTPUT"
