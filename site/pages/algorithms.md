@@ -14,7 +14,7 @@ Simplification drops the point that matters least first. Each point forms a tria
 
 On the Paterberg, the first points to go sit in the middle of a steady grade, on both descents and up the climb: the road runs straight through them, so their triangles stay under 25 m², and Mild drops 8 of the 19. The foot, where the road turns up, starts at 105 m² and grows to 1115 as the points around it go. It survives Max, where 7 points are left and the steepest stretch averages 15 per cent instead of 17.
 
-Each stretch left becomes one segment, colored by its average grade, so the band shows the trend of the road rather than the number on the Grade field. Just past the Paterberg's summit, Off draws 3 per cent and then -1; Max merges the two into one stretch of 1 per cent, while the Grade field reads -1 on its second half. Lower Simplification narrows that gap, at the cost of a profile that changes color more often. Which grades take a color at all is [Emphasis](color-palettes.md#emphasis).
+Each stretch left becomes one segment, colored by its average grade, so the colors show the trend of the road rather than the number on the Grade field. Just past the Paterberg's summit, Off draws 3 per cent and then -1; Max merges the two into one stretch of 1 per cent, while the Grade field reads -1 on its second half. Lower Simplification narrows that gap, at the cost of a profile that changes color more often. Which grades take a color at all is [Emphasis](color-palettes.md#emphasis).
 
 ### Where it runs
 
@@ -22,7 +22,7 @@ The same simplification runs wherever Barberfish draws a route's terrain, with a
 
 - The [Profile field and the HUD strip](elevation-profile.md#shaping-the-profile) stop at the level's floor, as above, and so does the terrain of [the way back to the route](offline-maps.md#the-way-back-to-the-route).
 - The [Overview field](elevation-profile.md#the-overview-field) keeps a fixed number of points instead: 120 at Mild, 50 at Medium, 20 at Max. At the scale of a whole route a floor in m² only removes noise too small to see, while a point count makes a 40 km route and a 200 km one equally coarse.
-- The [grade map](grade-map.md) raises the floor as you zoom out, in step with the ground each pixel covers, so the band does not change color every few pixels.
+- The [grade map](grade-map.md) raises the floor as you zoom out, in step with the ground each pixel covers, so its line does not change color every few pixels.
 
 The Overview at Off, Medium and Max:
 

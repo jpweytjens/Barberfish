@@ -10,7 +10,7 @@ On a data page the rows are shorter and the page has room of its own, so turn th
     <td align="center">On a data page, with Profile as a separate field</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile strip below it, and the route drawn as a grade-colored band"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile strip below it, and the route colored by grade"></picture></td>
     <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/barberfish_fields_night.jpg"><img src="screenshots/barberfish_fields_day.jpg" alt="Data page with a 3-column HUD at the top and the Profile field in the row below it"></picture></td>
   </tr>
 </table>
@@ -46,7 +46,7 @@ A slot whose sensor goes missing, a heart rate strap left at home or a power met
 
 ## The profile strip
 
-The strip runs in one of three modes. On shows the profile whenever a route is loaded or you are riding to a destination. Climbs keeps it hidden until a climb nears, then [frames that climb foot to summit](gallery.md#climbs-mode). Off leaves the HUD as numbers only. Tapping the strip cycles 2, 5, 10, or 20 km (or miles) of lookahead for the HUD on screen, so a custom profile keeps its own, and its other settings are those of the Profile field ([shaping the profile](elevation-profile.md#shaping-the-profile)), kept separately. The new distance shows in a pill over the profile for 2 s.
+The strip runs in one of three modes. On shows the profile whenever a route is loaded or you are riding to a destination. Climbs keeps it hidden until a climb nears, then [frames that climb foot to summit](#climbs-mode). Off leaves the HUD as numbers only. Tapping the strip cycles 2, 5, 10, or 20 km (or miles) of lookahead for the HUD on screen, so a custom profile keeps its own, and its other settings are those of the Profile field ([shaping the profile](elevation-profile.md#shaping-the-profile)), kept separately. The new distance shows in a pill over the profile for 2 s.
 
 With the strip off, pick HUD (compact): the same HUD in the shorter row the Karoo gives its own fields. The numbers keep their size, and the map gets the room the HUD would leave empty.
 
@@ -60,5 +60,20 @@ With the strip off, pick HUD (compact): the same HUD in the shorter row the Karo
     <th>Strip off</th>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_strip_off_night.jpg"><img src="screenshots/hud_strip_off_day.jpg" alt="A 3-column HUD with the strip off: speed, HR and 3s power in a 216 px row"></picture></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_compact_strip_off_night.jpg"><img src="screenshots/hud_compact_strip_off_day.jpg" alt="The same HUD as HUD (compact): the same numbers in a 192 px row"></picture></td>
+  </tr>
+</table>
+
+### Climbs mode
+
+Before a climb the strip shows a counter, `Climb 1/2` below for the first of two climbs on the route, and harder climbs are flagged earlier. From the foot it frames the whole climb with your position on it, and it clears at the summit.
+
+<table>
+  <tr>
+    <td align="center">Climbs mode flags the next climb before it arrives</td>
+    <td align="center">Climbs mode frames the climb foot to summit</td>
+  </tr>
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_counter_night.jpg"><img src="screenshots/climbs_counter_day.jpg" alt="Climbs mode heads-up showing the next climb on the route"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_profile_night.jpg"><img src="screenshots/climbs_profile_day.jpg" alt="Climbs mode profile framing a climb foot to summit with the position dot partway up"></picture></td>
   </tr>
 </table>

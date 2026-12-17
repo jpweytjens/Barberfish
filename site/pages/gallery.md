@@ -1,8 +1,10 @@
 # Gallery
 
+What Barberfish looks like on a Karoo.
+
 ## HUD and elevation profile
 
-The [HUD](hud.md) and the [elevation profile](elevation-profile.md) each have a page of their own.
+The [HUD](hud.md) puts three or four fields in one cell on the map page, and the [elevation profile](elevation-profile.md) takes the height the numbers leave empty.
 
 <table>
   <tr>
@@ -10,48 +12,14 @@ The [HUD](hud.md) and the [elevation profile](elevation-profile.md) each have a 
     <td align="center">HUD config: the preview follows every setting</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route colored by grade, with chevrons, up the Molenberg"></picture></td>
     <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_config_night.jpg"><img src="screenshots/hud_config_day.jpg" alt="HUD config screen with a 4-column preview, the Power column selected, and its data field, smoothing, and zone color options below"></picture></td>
   </tr>
 </table>
 
-## Climbs mode
+## Palettes you already know
 
-The profile stays hidden until a climb nears, flags it with a heads-up counter (`Climb 1/1` below: the first and only climb on that route), then frames it foot to summit until it clears at the top. The overlay appears earlier for harder climbs.
-
-<table>
-  <tr>
-    <td align="center">Climbs mode flags the next climb before it arrives</td>
-    <td align="center">Climbs mode frames the climb foot to summit</td>
-  </tr>
-  <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_counter_night.jpg"><img src="screenshots/climbs_counter_day.jpg" alt="Climbs mode heads-up showing the next climb on the route"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_profile_night.jpg"><img src="screenshots/climbs_profile_day.jpg" alt="Climbs mode profile framing a climb foot to summit with the position dot partway up"></picture></td>
-  </tr>
-</table>
-
-## Grade
-
-Grade colors its cell by the gradient palette, searches until it has 30 m of road, and greys out when the estimate is not reliable, holding the last reading instead of going blank ([how the estimate works](algorithms.md#grade)).
-
-<table>
-  <tr>
-    <th></th>
-    <td align="center">First 30 m</td>
-    <td align="center">Riding</td>
-    <td align="center">Stopped</td>
-  </tr>
-  <tr>
-    <th>Grade</th>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_searching_night.jpg"><img src="screenshots/grade_searching_day.jpg" alt="Grade data field showing Searching before it has 30 m of road to fit"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_color_night.jpg"><img src="screenshots/grade_color_day.jpg" alt="Grade data field in fill mode, orange cell at 13 percent"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_stale_night.jpg"><img src="screenshots/grade_stale_day.jpg" alt="Grade data field in fill mode holding the last reading in grey when no reliable estimate is available"></picture></td>
-  </tr>
-</table>
-
-## Other palettes
-
-The grade palette and the power and HR palettes are picked separately, and each field and HUD slot chooses Text or Fill on its own, so any pairing works ([all palettes](color-palettes.md)). Two pairings on the last ramp before a summit:
+Other fish in the sea: the palettes of other bike computers and training apps are here too. The grade palette and the power and HR palettes are picked separately, and each field and HUD slot chooses Text or Fill on its own, so any pairing works ([all palettes](color-palettes.md)). Two pairings on the last ramp before a summit:
 
 <table>
   <tr>
@@ -64,9 +32,9 @@ The grade palette and the power and HR palettes are picked separately, and each 
   </tr>
 </table>
 
-## Themes and the native comparison
+## Like the native fields, day or night
 
-Light and dark mode are both supported, with [each palette tuned per theme](color-palettes.md). The first shot shows the Karoo theme the rest of the page does not.
+Barberfish fields follow the Karoo's light or dark theme as the native fields do, with [each palette tuned for both](color-palettes.md), and sit beside them on one page.
 
 <table>
   <tr>

@@ -40,9 +40,9 @@ The [grade map](grade-map.md) has a Width setting: Narrow, Medium (the old width
     <td align="center">Wide</td>
   </tr>
   <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_narrow_night.jpg"><img src="screenshots/grade_map_narrow_day.jpg" alt="Hairpins on the Tranquilo climb with the band as thin as the route line, the Karoo's small yellow chevrons along it"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_medium_night.jpg"><img src="screenshots/grade_map_medium_day.jpg" alt="The same hairpins with a wider band and its own yellow chevrons"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_wide_night.jpg"><img src="screenshots/grade_map_wide_day.jpg" alt="The same hairpins with the widest band, its chevrons covering the map's own arrows"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_narrow_night.jpg"><img src="screenshots/grade_map_narrow_day.jpg" alt="Hairpins on the Tranquilo climb with the grade map's line as thin as the Karoo's, the Karoo's small yellow chevrons along it"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_medium_night.jpg"><img src="screenshots/grade_map_medium_day.jpg" alt="The same hairpins with the grade map's line wider, drawing its own yellow chevrons"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/grade_map_wide_night.jpg"><img src="screenshots/grade_map_wide_day.jpg" alt="The same hairpins with the grade map's line at its widest, its chevrons covering the Karoo's"></picture></td>
   </tr>
 </table>
 
