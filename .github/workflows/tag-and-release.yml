@@ -58,6 +58,18 @@ jobs:
             exit 1
           fi
 
+      # An expired token would otherwise surface only at the upload, with the main release out.
+      # This sees that GitHub accepts the token, not that it may write to Betafish.
+      - name: Check the Betafish token
+        if: steps.detect_version.outputs.VERSION
+        env:
+          GH_TOKEN: ${{ secrets.BETAFISH_TOKEN }}
+        run: |
+          if ! gh api repos/jpweytjens/Betafish --silent; then
+            echo "::error::GitHub refused BETAFISH_TOKEN. Renew it in this repo's Actions secrets, then re-run."
+            exit 1
+          fi
+
   # Each stable release ships twice: to this repo, and to Betafish, so that a rider on the beta
   # channel moves on to the next stable instead of staying on the last beta. The two builds
   # differ only in the update channel baked into the APK and named in the manifest.
