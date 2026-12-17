@@ -10,6 +10,10 @@ Barberfish started from Hammerhead's [karoo-ext-template](https://github.com/ham
 
 Barberfish matches the Karoo's look with Hammerhead's [Visual Data Field System](https://www.figma.com/design/Adr23SlulPNE2RBu1VI28C/%3CH%3E-Visual-Data-Field-System?node-id=1-64&p=f) design guide. Its elevation profile is an [Edward Tufte](https://www.edwardtufte.com/) sparkline, and its fields follow Jean-luc Doumont's rule for graphs: the data and nothing but the data, with everything else in grey. [awesome-karoo](https://github.com/timklge/awesome-karoo) lists the other Karoo extensions worth a look. Thanks to the riders on [Reddit](https://www.reddit.com/r/Karoo/) and the [Hammerhead forums](https://support.hammerhead.io/hc/en-us/community/topics) for their feedback and ideas.
 
+## Privacy
+
+barber.fish counts visits with [GoatCounter](https://www.goatcounter.com/help/privacy). It sets no cookies and keeps no IP addresses, only totals: which pages were read, which sites sent visitors, and their browser, system, screen width, language and country.
+
 ## License
 
 Barberfish is an independent open-source project, released under the [Apache License 2.0](https://github.com/jpweytjens/barberfish/blob/master/LICENSE).
