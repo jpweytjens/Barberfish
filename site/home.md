@@ -3,7 +3,7 @@
 ## What Barberfish adds
 
 - The [HUD](hud.md) puts three or four fields side by side, each with its own zone coloring, smoothing, and format. Each Karoo profile can have [a HUD of its own](hud.md#a-hud-per-profile), and HUD (compact) leaves more room for the map.
-- The [elevation profile](elevation-profile.md) shows climbs and descents ahead, colored by grade. [Climbs mode](gallery.md#climbs-mode) frames each climb from foot to summit.
+- The [elevation profile](elevation-profile.md) shows climbs and descents ahead, colored by grade. [Climbs mode](hud.md#climbs-mode) frames each climb from foot to summit.
 - [Overview](elevation-profile.md#the-overview-field) marks your position on the whole route's elevation profile. [Ride Remaining](data-fields.md#ride-remaining) shows the distance and climbing left in one field.
 - The [grade map](grade-map.md) colors your route by grade, showing where the steep sections are on the map.
 - Zones and grade show as colored text or a filled cell, using Barberfish's [tuned palettes](color-palettes.md) or palettes matching other bike computers and training apps.

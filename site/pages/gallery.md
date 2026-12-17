@@ -15,21 +15,6 @@ The [HUD](hud.md) and the [elevation profile](elevation-profile.md) each have a 
   </tr>
 </table>
 
-## Climbs mode
-
-The profile stays hidden until a climb nears, flags it with a heads-up counter (`Climb 1/1` below: the first and only climb on that route), then frames it foot to summit until it clears at the top. The overlay appears earlier for harder climbs.
-
-<table>
-  <tr>
-    <td align="center">Climbs mode flags the next climb before it arrives</td>
-    <td align="center">Climbs mode frames the climb foot to summit</td>
-  </tr>
-  <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_counter_night.jpg"><img src="screenshots/climbs_counter_day.jpg" alt="Climbs mode heads-up showing the next climb on the route"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/climbs_profile_night.jpg"><img src="screenshots/climbs_profile_day.jpg" alt="Climbs mode profile framing a climb foot to summit with the position dot partway up"></picture></td>
-  </tr>
-</table>
-
 ## Grade
 
 Grade colors its cell by the gradient palette, searches until it has 30 m of road, and greys out when the estimate is not reliable, holding the last reading instead of going blank ([how the estimate works](algorithms.md#grade)).
