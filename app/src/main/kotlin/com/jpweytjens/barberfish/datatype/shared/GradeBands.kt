@@ -43,8 +43,8 @@ private val KAROO_GRADE_BANDS =
         11.0 to karooPowerColors[4], // 11–13.9%  — orange
         8.0 to karooPowerColors[3], //  8–10.9%  — salmon
         5.0 to karooPowerColors[2], //  5–7.9%   — yellow
-        2.0 to karooPowerColors[1], //  2–4.9%   — mint green
-        0.0 to karooPowerColors[0], //  <2%      — dark green
+        2.0 to karooPowerColors[1], //  2–4.9%   — green
+        0.0 to karooPowerColors[0], //  <2%      — mint green
     )
 
 // Zwift grade bands — official Zwift climb colors, designed for dark backgrounds
@@ -89,8 +89,8 @@ private val KAROO_GRADE_BANDS_READABLE_DARK =
         11.0 to karooPowerColorsReadableDark[4], // 11–13.9%  — orange
         8.0 to karooPowerColorsReadableDark[3], //  8–10.9%  — salmon
         5.0 to karooPowerColorsReadableDark[2], //  5–7.9%   — yellow
-        2.0 to karooPowerColorsReadableDark[1], //  2–4.9%   — mint green
-        0.0 to karooPowerColorsReadableDark[0], //  <2%      — dark green
+        2.0 to karooPowerColorsReadableDark[1], //  2–4.9%   — green
+        0.0 to karooPowerColorsReadableDark[0], //  <2%      — mint green
     )
 
 // Turbo grade bands — like Barberfish, colors negative grades as well. Fill
@@ -116,7 +116,8 @@ private val TURBO_GRADE_BANDS =
 // green→yellow→orange→red climbs with a dark purple band above 20%, and saturated blue
 // descents that deepen toward navy, after the blue limb of Kovesi's CET rainbow maps.
 // Climb bands and the flat band reuse the Barberfish power zone palette (see ZoneColoring.kt),
-// exactly as KAROO_GRADE_BANDS reuses karooPowerColors; the descent bands are grade-only.
+// exactly as KAROO_GRADE_BANDS reuses karooPowerColors, and so do the azure and blue descent
+// bands, which profiles with eight or nine zones use; the navy band is grade-only.
 private val BARBERFISH_GRADE_BANDS =
     listOf(
         20.0 to barberfishPowerColors[6], // [20, ∞)   — purple
@@ -126,8 +127,8 @@ private val BARBERFISH_GRADE_BANDS =
         5.0 to barberfishPowerColors[2], //  [5, 8)   — yellow
         2.0 to barberfishPowerColors[1], //  [2, 5)   — yellow-green
         -2.0 to barberfishPowerColors[0], // [-2, 2)   — flat green (muted, s70)
-        -6.0 to Color(0xFF3298C4), // [-6, -2)  — azure
-        -10.0 to Color(0xFF1A74B3), // [-10, -6) — blue
+        -6.0 to barberfishZoneColors[1], // [-6, -2)  — azure
+        -10.0 to barberfishZoneColors[0], // [-10, -6) — blue
         Double.NEGATIVE_INFINITY to Color(0xFF104F89), // (-∞, -10) — navy
     )
 private val TURBO_GRADE_BANDS_READABLE_DARK =
@@ -152,8 +153,8 @@ private val BARBERFISH_GRADE_BANDS_READABLE_DARK =
         5.0 to barberfishPowerColorsReadableDark[2],
         2.0 to barberfishPowerColorsReadableDark[1],
         -2.0 to barberfishPowerColorsReadableDark[0],
-        -6.0 to Color(0xFF359FCC), // was #3298C4
-        -10.0 to Color(0xFF269AEB), // , was #1A74B3
+        -6.0 to barberfishZoneColorsReadableDark[1],
+        -10.0 to barberfishZoneColorsReadableDark[0],
         Double.NEGATIVE_INFINITY to Color(0xFF3397FA), // , was #104F89
     )
 
@@ -212,8 +213,8 @@ private val BARBERFISH_GRADE_BANDS_READABLE_LIGHT =
         5.0 to barberfishPowerColorsReadableLight[2],
         2.0 to barberfishPowerColorsReadableLight[1],
         -2.0 to barberfishPowerColorsReadableLight[0],
-        -6.0 to Color(0xFF3298C4),
-        -10.0 to Color(0xFF1A74B3),
+        -6.0 to barberfishZoneColorsReadableLight[1],
+        -10.0 to barberfishZoneColorsReadableLight[0],
         Double.NEGATIVE_INFINITY to Color(0xFF104F89),
     )
 

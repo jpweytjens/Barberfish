@@ -12,8 +12,7 @@ import io.hammerhead.karooext.models.Symbol
 /**
  * Tracks previously-emitted chevron specs so each call to [emit] only sends `HideSymbols` for ids
  * that were removed or changed and `ShowSymbols` for ids that are new or changed. Chevrons are
- * drawn above extension polylines so the gradient fill
- * is always visible beneath them.
+ * drawn above extension polylines so the gradient fill is always visible beneath them.
  *
  * The rideapp sometimes fails to process a single HideSymbols call (IPC reordering), so removed id
  * sets are re-issued as hides on the next [LOST_HIDE_REISSUE_ROUNDS] emits — minus any id that has

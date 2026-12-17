@@ -34,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
  * is virtualized and advanced where a test expects a second frame.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ViewFieldsTest {
     @get:Rule val karoo = FakeKarooRule()
@@ -64,7 +64,10 @@ class ViewFieldsTest {
 
     /** What a field shows once it has its first frame, under its own session. */
     private fun render(typeId: String): View =
-        host.startView(typeId, FIELD_CONFIG).awaitFrame(10_000).inflate(karoo.app, FIELD_CONFIG)
+        host
+            .startDrawnView(typeId, FIELD_CONFIG, 10_000)
+            .firstFrame
+            .inflate(karoo.app, FIELD_CONFIG)
 
     @Test
     fun distance_reads_the_same_in_km_and_in_miles_for_the_same_ride() {
@@ -102,8 +105,7 @@ class ViewFieldsTest {
     fun a_unit_change_on_the_device_re_renders_the_open_field() {
         setUnits(FakeKarooSystem.metricProfile())
         distance(1_000.0)
-        val view = host.startView("distance", FIELD_CONFIG)
-        val metricFrame = view.awaitFrame(10_000)
+        val (view, metricFrame) = host.startDrawnView("distance", FIELD_CONFIG, 10_000)
         val kmBitmap = metricFrame.inflate(karoo.app, FIELD_CONFIG).fieldValue()
 
         RobolectricPump.advanceBy(1.seconds)

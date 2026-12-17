@@ -1,6 +1,7 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.shared.GradeSmoother
+import com.jpweytjens.barberfish.datatype.shared.GradeSmootherPhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -279,5 +280,30 @@ class GradeSmootherTest {
         }
         assertNotNull(result)
         assertEquals(5.0f, result!!, 0.05f)
+    }
+
+    // --- Phase: logged on change only ---
+
+    @Test
+    fun phases_change_from_filling_to_estimating_through_a_pause() {
+        val phases = mutableListOf<GradeSmootherPhase>()
+        val s = GradeSmoother(onPhase = { phases += it })
+        // From a standing start: the window fills over the first 30 m, then estimates.
+        for (d in 0..40) s.update(100.0f, d.toFloat(), 5.0f)
+        assertEquals(listOf(GradeSmootherPhase.FILLING, GradeSmootherPhase.ESTIMATING), phases)
+        // Below 0.5 m/s: paused, however long it lasts.
+        repeat(5) { s.update(100.0f, 40.0f, 0.2f) }
+        assertEquals(GradeSmootherPhase.PAUSED, phases.last())
+        // Moving again on the same road: estimating at once, and steady riding adds nothing.
+        for (d in 41..80) s.update(100.0f, d.toFloat(), 5.0f)
+        assertEquals(
+            listOf(
+                GradeSmootherPhase.FILLING,
+                GradeSmootherPhase.ESTIMATING,
+                GradeSmootherPhase.PAUSED,
+                GradeSmootherPhase.ESTIMATING,
+            ),
+            phases,
+        )
     }
 }

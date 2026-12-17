@@ -1,0 +1,51 @@
+name: Docs site
+
+# Builds the docs site from docs/, CHANGELOG.md and site/, and publishes it to GitHub Pages.
+# The download label, the changelog cut, What's new and the beta pointer follow the latest releases,
+# so it also runs once the release workflow is done, and daily for releases made in Betafish.
+on:
+  push:
+    branches: [master]
+    paths: [docs/**, site/**, CHANGELOG.md, app/src/*/res/drawable-xxhdpi/ic_logo_bar.png, .github/workflows/docs-site.yml]
+  workflow_run:
+    workflows: [Release on Version Change]
+    types: [completed]
+    branches: [master]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Zensical
+        run: uv tool install zensical==0.1.6
+      - name: Build
+        run: site/build.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

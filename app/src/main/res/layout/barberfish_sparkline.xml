@@ -70,7 +70,7 @@
         android:scaleType="fitXY" />
 
     <!-- "No route" placeholder in place of the image; styled like stream_state_tv in
-         barberfish_field.xml, with native's 6dp placeholder bottom margin as padding. -->
+         barberfish_field.xml, with the same 6dp of bottom padding. -->
     <TextView
         android:id="@+id/sparkline_state_tv"
         android:layout_width="match_parent"
@@ -84,6 +84,16 @@
         android:includeFontPadding="false"
         android:maxLines="2"
         android:lineSpacingMultiplier="0.6"
+        android:visibility="gone" />
+
+    <!-- The lookahead pill, centred over the profile for 2 s after a tap. -->
+    <ImageView
+        android:id="@+id/lookahead_pill"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/field_header"
+        android:layout_alignParentBottom="true"
+        android:scaleType="center"
         android:visibility="gone" />
 
 </RelativeLayout>

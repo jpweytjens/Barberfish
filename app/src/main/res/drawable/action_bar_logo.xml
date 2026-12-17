@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The brand's bar logo at the 44 dp action bar's size. The image has transparent margins, so 32 dp
+  shows a fish a little taller than the 20 sp title; the right inset keeps it off the title.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="32dp"
+        android:height="32dp"
+        android:right="4dp"
+        android:drawable="@drawable/ic_logo_bar" />
+</layer-list>

@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
  * virtualized and advanced between updates.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 class LiveFieldStatesTest {
     @get:Rule val karoo = FakeKarooRule()
 
@@ -79,8 +79,8 @@ class LiveFieldStatesTest {
     @Test
     fun a_searched_sensor_field_swaps_its_message_for_the_first_value() {
         karoo.system.setStreamState(DataType.Type.POWER, StreamState.Searching)
-        val view = host.startView("power", FIELD_CONFIG)
-        val searching = view.awaitFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
+        val (view, firstFrame) = host.startDrawnView("power", FIELD_CONFIG, 15_000)
+        val searching = firstFrame.inflate(karoo.app, FIELD_CONFIG)
         assertEquals("Searching…", searching.fieldStateText())
 
         RobolectricPump.advanceBy(1.seconds)
@@ -98,8 +98,8 @@ class LiveFieldStatesTest {
     @Test
     fun a_route_gated_field_walks_from_no_route_to_a_value() {
         karoo.system.setStreamState(DataType.Type.DISTANCE_TO_DESTINATION, StreamState.NotAvailable)
-        val view = host.startView("distance-remaining", FIELD_CONFIG)
-        val noRoute = view.awaitFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
+        val (view, firstFrame) = host.startDrawnView("distance-remaining", FIELD_CONFIG, 15_000)
+        val noRoute = firstFrame.inflate(karoo.app, FIELD_CONFIG)
         assertEquals("No route", noRoute.fieldStateText())
 
         RobolectricPump.advanceBy(1.seconds)
@@ -120,8 +120,8 @@ class LiveFieldStatesTest {
         karoo.system.setDataPoint(
             dataPoint(DataType.Type.ELAPSED_TIME_LAST_LAP, DataType.Field.ELAPSED_TIME to 90.0)
         )
-        val view = host.startView("time-last-lap", FIELD_CONFIG)
-        val first = view.awaitFrame(15_000).inflate(karoo.app, FIELD_CONFIG)
+        val (view, firstFrame) = host.startDrawnView("time-last-lap", FIELD_CONFIG, 15_000)
+        val first = firstFrame.inflate(karoo.app, FIELD_CONFIG)
         assertEquals("No laps yet", first.fieldStateText())
 
         RobolectricPump.advanceBy(1.seconds)

@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * app stops it, so the fake's live consumer count is the observable.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], instrumentedPackages = ["io.hammerhead.karooext.internal"])
+@Config(sdk = [34])
 class FieldStreamLifecycleTest {
     @get:Rule val karoo = FakeKarooRule()
 
@@ -51,9 +51,8 @@ class FieldStreamLifecycleTest {
     @Test
     fun a_numeric_view_registers_its_sensor_consumer_and_releases_it_on_stop() {
         val before = karoo.system.consumerCount
-        val view = host.startView("power", FIELD_CONFIG)
         karoo.system.setDataPoint(dataPoint(DataType.Type.POWER, DataType.Field.POWER to 200.0))
-        view.awaitFrame(15_000)
+        val view = host.startDrawnView("power", FIELD_CONFIG, 15_000).view
         assertTrue(
             "the power field should hold a sensor consumer while open",
             karoo.system.consumerCount > before,
@@ -66,7 +65,6 @@ class FieldStreamLifecycleTest {
     @Test
     fun a_combined_view_releases_every_consumer_it_registered() {
         val before = karoo.system.consumerCount
-        val view = host.startView("remaining-effort", FIELD_CONFIG)
         karoo.system.setDistanceRemaining(2_000.0)
         karoo.system.setDataPoint(
             dataPoint(
@@ -74,7 +72,7 @@ class FieldStreamLifecycleTest {
                 DataType.Field.ASCENT_REMAINING to 300.0,
             )
         )
-        view.awaitFrame(15_000)
+        val view = host.startDrawnView("remaining-effort", FIELD_CONFIG, 15_000).view
         assertTrue(karoo.system.consumerCount > before)
 
         host.stopView(view)
@@ -98,8 +96,7 @@ class FieldStreamLifecycleTest {
     fun a_view_that_only_sees_an_error_state_still_releases_its_consumer() {
         karoo.system.setStreamState(DataType.Type.POWER, StreamState.NotAvailable)
         val before = karoo.system.consumerCount
-        val view = host.startView("power", FIELD_CONFIG)
-        view.awaitFrame(15_000)
+        val view = host.startDrawnView("power", FIELD_CONFIG, 15_000).view
         assertTrue(karoo.system.consumerCount > before)
 
         host.stopView(view)

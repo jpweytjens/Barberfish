@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
@@ -70,6 +71,7 @@ import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.colDeRatesClimbsFixture
 import com.jpweytjens.barberfish.datatype.shared.colDeRatesElevationFixture
 import com.jpweytjens.barberfish.datatype.shared.colDeRatesPoisFixture
+import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
 import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
@@ -85,6 +87,7 @@ import com.jpweytjens.barberfish.extension.HUDOverride
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
+import com.jpweytjens.barberfish.extension.LOOKAHEAD_OPTIONS
 import com.jpweytjens.barberfish.extension.PowerSmoothingStream
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
@@ -292,6 +295,9 @@ internal fun profileTag(
         )
         .joinToString(" · ")
 
+/** Half the tag's 14 sp line, by which it hangs below the field's bottom border. */
+private val PROFILE_TAG_HALF_HEIGHT = 7.dp
+
 /** The Shared entry's tag. Only Shared carries a count, so it stays distinct from any profile. */
 internal fun sharedTag(count: Int): String = if (count == 1) "1 profile" else "$count profiles"
 
@@ -313,24 +319,37 @@ internal fun HUDProfilePicker(
     fun nameOf(id: String) = discovered[id] ?: id.take(ORPHAN_ID_CHARS)
     val sharedLabel = sharedTag(sharedProfileCount(discovered, overrides))
     var expanded by remember { mutableStateOf(false) }
+    val tag = selectedId?.let { profileTag(it, overrides, activeId) } ?: sharedLabel
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = selectedId?.let(::nameOf) ?: "Shared",
-            onValueChange = {},
-            readOnly = true,
-            label = { Text("Profile") },
-            singleLine = true,
-            // The tag sits under the field, not beside the name, so a long name keeps its width.
-            supportingText =
-                (selectedId?.let { profileTag(it, overrides, activeId) } ?: sharedLabel)
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { tag -> { Text(tag, fontSize = 12.sp, color = Grey500) } },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier =
-                Modifier.testTag("bf:hud:profile-picker")
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-        )
+        // The tag sits in the bottom border, across from the label in the top one, not beside the
+        // name, so a long name keeps its width. The bottom padding leaves room for its lower half.
+        Box(Modifier.fillMaxWidth().padding(bottom = PROFILE_TAG_HALF_HEIGHT)) {
+            OutlinedTextField(
+                value = selectedId?.let(::nameOf) ?: "Shared",
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Profile") },
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+                modifier =
+                    Modifier.testTag("bf:hud:profile-picker")
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                        .fillMaxWidth(),
+            )
+            if (tag.isNotEmpty()) {
+                Text(
+                    tag,
+                    fontSize = 12.sp,
+                    lineHeight = 14.sp,
+                    color = Grey500,
+                    modifier =
+                        Modifier.align(Alignment.BottomEnd)
+                            .offset(x = (-12).dp, y = PROFILE_TAG_HALF_HEIGHT)
+                            .background(Color.White)
+                            .padding(horizontal = 4.dp),
+                )
+            }
+        }
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ProfileMenuItem("Shared", sharedLabel) {
                 onSelect(null)
@@ -379,6 +398,7 @@ private val HudHeaderFontFamily = FontFamily(Font(DeviceFontFamilyName("ibm-plex
 internal fun SparklinePreview(
     sparklineConfig: SparklineConfig,
     zoneConfig: ZoneConfig,
+    profile: UserProfile,
     previewSweepSeconds: Int = 10,
     onVisibleChange: (Boolean) -> Unit = {},
     spaceReserved: Boolean = true,
@@ -483,7 +503,7 @@ internal fun SparklinePreview(
                         palette = zoneConfig.gradePalette,
                         // Sparkline always renders as a fill; use brand colors.
                         readable = false,
-                        lookaheadM = sparklineConfig.lookaheadKm * 1_000f,
+                        lookaheadM = (sparklineConfig.lookahead * distanceUnitM(profile)).toFloat(),
                         climbEdge = climbEdge,
                         descentEdge = descentEdge,
                         displayedRange = displayedRange,
@@ -616,6 +636,7 @@ private fun HUDPreview(
                 SparklinePreview(
                     sparklineConfig = sparklineConfig,
                     zoneConfig = zoneConfig,
+                    profile = profile,
                     previewSweepSeconds = previewSweepSeconds,
                     onVisibleChange = { sparklineVisible = it },
                     spaceReserved = showSparkline,
@@ -722,6 +743,37 @@ private fun SparklineModeToggle(mode: SparklineMode, onSelect: (SparklineMode) -
     )
 }
 
+/** Whether a slot holding this field can be coloured, and so offers the None/Text/Fill choice. */
+private val HUDSlotField.hasColorMode: Boolean
+    get() =
+        when (this) {
+            HUDSlotField.Power,
+            HUDSlotField.AvgPower,
+            HUDSlotField.NP,
+            HUDSlotField.LapPower,
+            HUDSlotField.LastLapPower,
+            HUDSlotField.PowerZone,
+            HUDSlotField.MaxPower,
+            HUDSlotField.HR,
+            HUDSlotField.AvgHR,
+            HUDSlotField.LapAvgHR,
+            HUDSlotField.LastLapAvgHR,
+            HUDSlotField.HRMaxPercent,
+            HUDSlotField.MaxHR,
+            HUDSlotField.HRZone,
+            HUDSlotField.Grade,
+            HUDSlotField.Wind,
+            HUDSlotField.Cadence,
+            HUDSlotField.Speed,
+            is HUDSlotField.AvgSpeed -> true
+            HUDSlotField.Distance,
+            HUDSlotField.DistanceRemaining,
+            HUDSlotField.ElevationRemaining,
+            HUDSlotField.DescentRemaining,
+            is HUDSlotField.Time,
+            is HUDSlotField.ETA -> false
+        }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HUDSlotFieldCard(
@@ -760,12 +812,12 @@ private fun HUDSlotFieldCard(
                 HUDSlotField.HRMaxPercent -> {}
                 HUDSlotField.MaxHR -> {}
                 HUDSlotField.HRZone -> {}
-                HUDSlotField.Speed -> HUDSpeedCard(slot, onUpdate)
+                HUDSlotField.Speed -> HUDSpeedCard(slot, profile, onUpdate)
                 is HUDSlotField.AvgSpeed ->
                     AvgSpeedThresholdControls(
-                        config = slot.avgSpeedConfig,
+                        config = slot.avgSpeedThreshold,
                         profile = profile,
-                        onConfigChange = { onUpdate(slot.copy(avgSpeedConfig = it)) },
+                        onConfigChange = { onUpdate(slot.copy(avgSpeedThreshold = it)) },
                     )
                 HUDSlotField.Cadence -> HUDCadenceCard(slot, onUpdate)
                 HUDSlotField.Grade -> HUDGradeCard(slot, onUpdate)
@@ -777,25 +829,7 @@ private fun HUDSlotFieldCard(
                 is HUDSlotField.Time -> {}
                 is HUDSlotField.ETA -> {}
             }
-            if (
-                slot.field == HUDSlotField.Power ||
-                    slot.field == HUDSlotField.AvgPower ||
-                    slot.field == HUDSlotField.NP ||
-                    slot.field == HUDSlotField.LapPower ||
-                    slot.field == HUDSlotField.LastLapPower ||
-                    slot.field == HUDSlotField.PowerZone ||
-                    slot.field == HUDSlotField.MaxPower ||
-                    slot.field == HUDSlotField.HR ||
-                    slot.field == HUDSlotField.AvgHR ||
-                    slot.field == HUDSlotField.LapAvgHR ||
-                    slot.field == HUDSlotField.LastLapAvgHR ||
-                    slot.field == HUDSlotField.HRMaxPercent ||
-                    slot.field == HUDSlotField.MaxHR ||
-                    slot.field == HUDSlotField.HRZone ||
-                    slot.field == HUDSlotField.Grade ||
-                    slot.field == HUDSlotField.Wind ||
-                    slot.field == HUDSlotField.Cadence
-            ) {
+            if (slot.field.hasColorMode) {
                 ZoneColorSlider(
                     selected = slot.colorMode,
                     onSelected = { onUpdate(slot.copy(colorMode = it)) },
@@ -938,7 +972,11 @@ private fun HUDFieldTypeDropdown(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) 
 }
 
 @Composable
-private fun HUDSpeedCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Unit) {
+private fun HUDSpeedCard(
+    slot: HUDSlotConfig,
+    profile: UserProfile,
+    onUpdate: (HUDSlotConfig) -> Unit,
+) {
     ControlLabel("SMOOTHING")
     SmoothingSlider(
         options = SpeedSmoothingStream.entries,
@@ -946,6 +984,11 @@ private fun HUDSpeedCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Unit)
         label = { it.label },
         onSelected = { onUpdate(slot.copy(speedSmoothing = it)) },
         thumbIcon = R.drawable.ic_col_speed,
+    )
+    SpeedThresholdControls(
+        config = slot.speedThreshold,
+        profile = profile,
+        onConfigChange = { onUpdate(slot.copy(speedThreshold = it)) },
     )
 }
 
@@ -1007,13 +1050,9 @@ internal fun SparklineOptionsControls(
     if (config.hudMode != SparklineMode.CLIMBS) {
         ChoiceRow(
             label = "LOOKAHEAD",
-            options =
-                listOf(5, 10, 20).map { km ->
-                    val display = ConvertType.DISTANCE.toDisplay(km.toDouble(), profile).toInt()
-                    km to "$display ${ConvertType.DISTANCE.unit(profile)}"
-                },
-            selected = config.lookaheadKm,
-            onSelect = { onUpdate(config.copy(lookaheadKm = it)) },
+            options = LOOKAHEAD_OPTIONS.map { it to "$it ${ConvertType.DISTANCE.unit(profile)}" },
+            selected = config.lookahead,
+            onSelect = { onUpdate(config.copy(lookahead = it)) },
             help = "Distance shown ahead of your position.",
         )
     }
@@ -1133,6 +1172,7 @@ internal fun SparklineCard(
                             SparklinePreview(
                                 sparklineConfig = config,
                                 zoneConfig = zoneConfig,
+                                profile = profile,
                             )
                         }
                     }

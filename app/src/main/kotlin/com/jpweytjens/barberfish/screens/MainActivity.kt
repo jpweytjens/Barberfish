@@ -81,6 +81,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.SpanStyle
@@ -94,6 +95,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
+import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
@@ -117,8 +119,12 @@ import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.BackButtonTint
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
+import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
+import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.datatype.shared.Grey200
@@ -132,21 +138,24 @@ import com.jpweytjens.barberfish.datatype.shared.TextDark
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
-import com.jpweytjens.barberfish.datatype.shared.hrZoneColor
 import com.jpweytjens.barberfish.datatype.shared.mapNeutral
 import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
-import com.jpweytjens.barberfish.datatype.shared.powerZoneColor
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.withDesign
+import com.jpweytjens.barberfish.datatype.shared.zoneColor
+import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
+import com.jpweytjens.barberfish.extension.AvailableVersion
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
-import com.jpweytjens.barberfish.extension.AvgSpeedConfig
+import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
+import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
 import com.jpweytjens.barberfish.extension.CadenceThresholdConfig
 import com.jpweytjens.barberfish.extension.ChevronEmphasis
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.EffortFieldConfig
 import com.jpweytjens.barberfish.extension.ElevationSimplification
@@ -162,6 +171,7 @@ import com.jpweytjens.barberfish.extension.HUDConfig
 import com.jpweytjens.barberfish.extension.HUDOverride
 import com.jpweytjens.barberfish.extension.HUDScope
 import com.jpweytjens.barberfish.extension.HUDSlots
+import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.LabelSize
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
@@ -177,6 +187,7 @@ import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
+import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.SpeedThresholdSource
 import com.jpweytjens.barberfish.extension.ThresholdMode
 import com.jpweytjens.barberfish.extension.TimeConfig
@@ -189,11 +200,13 @@ import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.applyHUDEdit
 import com.jpweytjens.barberfish.extension.hudScopeFor
 import com.jpweytjens.barberfish.extension.initialHUDSelection
+import com.jpweytjens.barberfish.extension.newerThan
 import com.jpweytjens.barberfish.extension.resolveHUDConfig
 import com.jpweytjens.barberfish.extension.saveAvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.saveAvgSpeedConfig
 import com.jpweytjens.barberfish.extension.saveCadenceFieldConfig
 import com.jpweytjens.barberfish.extension.saveDataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.saveDeveloperConfig
 import com.jpweytjens.barberfish.extension.saveETAConfig
 import com.jpweytjens.barberfish.extension.saveEffortFieldConfig
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
@@ -202,6 +215,7 @@ import com.jpweytjens.barberfish.extension.saveGradeMapConfig
 import com.jpweytjens.barberfish.extension.saveHRFieldConfig
 import com.jpweytjens.barberfish.extension.saveHRMaxPercentFieldConfig
 import com.jpweytjens.barberfish.extension.saveHRZoneFieldConfig
+import com.jpweytjens.barberfish.extension.saveKarooFilesConfig
 import com.jpweytjens.barberfish.extension.saveLapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.saveMaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.saveMaxPowerFieldConfig
@@ -217,8 +231,10 @@ import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.setCustom
 import com.jpweytjens.barberfish.extension.setHUDCustom
 import com.jpweytjens.barberfish.extension.streamConfigSnapshot
+import com.jpweytjens.barberfish.extension.streamUpdateRecord
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
+import com.jpweytjens.barberfish.log.karooModel
 import de.timklge.headwind.client.HeadwindClient
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
@@ -238,6 +254,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Set before the action bar exists, so it never decodes the app icon (ic_extension,
+        // 1024 px, scaled up on Karoo densities) only to have it replaced by the bar logo.
+        window.setIcon(R.drawable.ic_logo_bar)
         karooSystem = KarooSystemService(applicationContext)
         karooSystem.connect {}
         actionBar?.title =
@@ -249,6 +268,8 @@ class MainActivity : ComponentActivity() {
                     android.text.Spannable.SPAN_INCLUSIVE_INCLUSIVE,
                 )
             }
+        actionBar?.setIcon(R.drawable.action_bar_logo)
+        actionBar?.setDisplayShowHomeEnabled(true)
         setContent {
             MaterialTheme(
                 colorScheme = lightColorScheme(primary = OceanBlue, onPrimary = Color.White)
@@ -291,6 +312,8 @@ class MainActivity : ComponentActivity() {
         val pendingHUDWrites = remember { PendingHUDWrites() }
         var fieldSparklineConfig by remember { mutableStateOf(SparklineConfig()) }
         var gradeMapConfig by remember { mutableStateOf(GradeMapConfig()) }
+        var karooFilesConfig by remember { mutableStateOf(KarooFilesConfig()) }
+        var developerConfig by remember { mutableStateOf(DeveloperConfig()) }
         var powerFieldConfig by remember { mutableStateOf(PowerFieldConfig()) }
         var hrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
         var avgHrFieldConfig by remember { mutableStateOf(HRFieldConfig()) }
@@ -310,8 +333,8 @@ class MainActivity : ComponentActivity() {
         var powerZoneFieldConfig by remember { mutableStateOf(PowerZoneFieldConfig()) }
         var maxPowerFieldConfig by remember { mutableStateOf(MaxPowerFieldConfig()) }
         var gradeFieldConfig by remember { mutableStateOf(GradeFieldConfig()) }
-        var avgTotalConfig by remember { mutableStateOf(AvgSpeedConfig()) }
-        var avgMovingConfig by remember { mutableStateOf(AvgSpeedConfig()) }
+        var avgTotalConfig by remember { mutableStateOf(AvgSpeedFieldConfig()) }
+        var avgMovingConfig by remember { mutableStateOf(AvgSpeedFieldConfig()) }
         var timeConfig by remember { mutableStateOf(TimeConfig()) }
         var etaConfig by remember { mutableStateOf(ETAConfig()) }
         var effortFieldConfig by remember { mutableStateOf(EffortFieldConfig()) }
@@ -341,10 +364,13 @@ class MainActivity : ComponentActivity() {
         var fieldsExpanded by remember { mutableStateOf(false) }
         var hudExpanded by remember { mutableStateOf(false) }
         var mapExpanded by remember { mutableStateOf(false) }
+        var karooFilesExpanded by remember { mutableStateOf(false) }
+        var bugReportExpanded by remember { mutableStateOf(false) }
         var etaExpanded by remember { mutableStateOf(false) }
         var palettesExpanded by remember { mutableStateOf(false) }
         var timeExpanded by remember { mutableStateOf(false) }
         var designExpanded by remember { mutableStateOf(false) }
+        var availableUpdate by remember { mutableStateOf<AvailableVersion?>(null) }
 
         LaunchedEffect(Unit) {
             launch {
@@ -356,6 +382,8 @@ class MainActivity : ComponentActivity() {
                     }
                     fieldSparklineConfig = snapshot.fieldSparkline
                     gradeMapConfig = snapshot.gradeMap
+                    karooFilesConfig = snapshot.karooFiles
+                    developerConfig = snapshot.developer
                     powerFieldConfig = snapshot.powerField
                     hrFieldConfig = snapshot.hrField
                     avgHrFieldConfig = snapshot.avgHrField
@@ -393,6 +421,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
             launch { karooSystem.streamUserProfile().collect { userProfile = it } }
+            launch {
+                streamUpdateRecord().collect {
+                    availableUpdate = it.newerThan(BuildConfig.VERSION_CODE)
+                }
+            }
         }
 
         val screenshotMode = remember { intent?.getBooleanExtra("screenshot", false) == true }
@@ -409,12 +442,17 @@ class MainActivity : ComponentActivity() {
                             .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    // Left out of screenshots, which must not depend on the published version.
+                    availableUpdate
+                        ?.takeUnless { screenshotMode }
+                        ?.let { UpdateCard(it) { startActivity(storeIntent()) } }
+
                     CollapsibleSection(
                         section = ConfigSection.PALETTES,
                         expanded = palettesExpanded,
                         onToggle = { palettesExpanded = !palettesExpanded },
                     ) {
-                        PalettesSectionContent(zoneConfig) { updated ->
+                        PalettesSectionContent(zoneConfig, userProfile) { updated ->
                             zoneConfig = updated
                             lifecycleScope.launch { saveZoneConfig(updated) }
                         }
@@ -489,115 +527,6 @@ class MainActivity : ComponentActivity() {
                         }
                     } // end HUD
 
-                    val powerPreviewStates =
-                        remember(powerFieldConfig, userProfile, zoneConfig) {
-                            PowerField.previewStates(powerFieldConfig, userProfile, zoneConfig)
-                        }
-                    val hrPreviewStates =
-                        remember(hrFieldConfig, userProfile, zoneConfig) {
-                            HRField.previewStates(hrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val avgHrPreviewStates =
-                        remember(avgHrFieldConfig, userProfile, zoneConfig) {
-                            AvgHRField.previewStates(avgHrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val lapAvgHrPreviewStates =
-                        remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
-                            LapAvgHRField.previewStates(
-                                lapAvgHrFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val lastLapAvgHrPreviewStates =
-                        remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
-                            LastLapAvgHRField.previewStates(
-                                lastLapAvgHrFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val hrMaxPercentPreviewStates =
-                        remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
-                            HRMaxPercentField.previewStates(
-                                hrMaxPercentFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val maxHrPreviewStates =
-                        remember(maxHrFieldConfig, userProfile, zoneConfig) {
-                            MaxHRField.previewStates(maxHrFieldConfig, userProfile, zoneConfig)
-                        }
-                    val hrZonePreviewStates =
-                        remember(hrZoneFieldConfig, userProfile, zoneConfig) {
-                            HRZoneField.previewStates(hrZoneFieldConfig, userProfile, zoneConfig)
-                        }
-                    val speedPreviewStates =
-                        remember(speedFieldConfig, userProfile) {
-                            SpeedField.previewStates(speedFieldConfig, userProfile)
-                        }
-                    val cadencePreviewStates =
-                        remember(cadenceFieldConfig) {
-                            CadenceField.previewStates(cadenceFieldConfig)
-                        }
-                    val windPreviewStates =
-                        remember(windFieldConfig) { WindField.previewStates(windFieldConfig) }
-                    val avgPowerPreviewStates =
-                        remember(avgPowerFieldConfig, userProfile, zoneConfig) {
-                            AvgPowerField.previewStates(
-                                avgPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val npPreviewStates =
-                        remember(npFieldConfig, userProfile, zoneConfig) {
-                            NPField.previewStates(npFieldConfig, userProfile, zoneConfig)
-                        }
-                    val lapPowerPreviewStates =
-                        remember(lapPowerFieldConfig, userProfile, zoneConfig) {
-                            LapPowerField.previewStates(
-                                lapPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                                isLastLap = false,
-                            )
-                        }
-                    val lastLapPowerPreviewStates =
-                        remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
-                            LapPowerField.previewStates(
-                                lastLapPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                                isLastLap = true,
-                            )
-                        }
-                    val powerZonePreviewStates =
-                        remember(powerZoneFieldConfig, userProfile, zoneConfig) {
-                            PowerZoneField.previewStates(
-                                powerZoneFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val maxPowerPreviewStates =
-                        remember(maxPowerFieldConfig, userProfile, zoneConfig) {
-                            MaxPowerField.previewStates(
-                                maxPowerFieldConfig,
-                                userProfile,
-                                zoneConfig,
-                            )
-                        }
-                    val gradePreviewStates =
-                        remember(gradeFieldConfig, zoneConfig) {
-                            GradeField.previewStates(gradeFieldConfig, zoneConfig)
-                        }
-                    val effortPreviewStates =
-                        remember(effortFieldConfig, userProfile) {
-                            EffortField.previewStates(userProfile, effortFieldConfig.climbFirst)
-                        }
-
                     CollapsibleSection(
                         section = ConfigSection.DATA_FIELDS,
                         expanded = fieldsExpanded,
@@ -605,10 +534,123 @@ class MainActivity : ComponentActivity() {
                     ) {
                         var selectedDataField by remember { mutableStateOf<String?>(null) }
 
+                        val powerPreviewStates =
+                            remember(powerFieldConfig, userProfile, zoneConfig) {
+                                PowerField.previewStates(powerFieldConfig, userProfile, zoneConfig)
+                            }
+                        val hrPreviewStates =
+                            remember(hrFieldConfig, userProfile, zoneConfig) {
+                                HRField.previewStates(hrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val avgHrPreviewStates =
+                            remember(avgHrFieldConfig, userProfile, zoneConfig) {
+                                AvgHRField.previewStates(avgHrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val lapAvgHrPreviewStates =
+                            remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
+                                LapAvgHRField.previewStates(
+                                    lapAvgHrFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val lastLapAvgHrPreviewStates =
+                            remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
+                                LastLapAvgHRField.previewStates(
+                                    lastLapAvgHrFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val hrMaxPercentPreviewStates =
+                            remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
+                                HRMaxPercentField.previewStates(
+                                    hrMaxPercentFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val maxHrPreviewStates =
+                            remember(maxHrFieldConfig, userProfile, zoneConfig) {
+                                MaxHRField.previewStates(maxHrFieldConfig, userProfile, zoneConfig)
+                            }
+                        val hrZonePreviewStates =
+                            remember(hrZoneFieldConfig, userProfile, zoneConfig) {
+                                HRZoneField.previewStates(
+                                    hrZoneFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val speedPreviewStates =
+                            remember(speedFieldConfig, userProfile) {
+                                SpeedField.previewStates(speedFieldConfig, userProfile)
+                            }
+                        val cadencePreviewStates =
+                            remember(cadenceFieldConfig) {
+                                CadenceField.previewStates(cadenceFieldConfig)
+                            }
+                        val windPreviewStates =
+                            remember(windFieldConfig) { WindField.previewStates(windFieldConfig) }
+                        val avgPowerPreviewStates =
+                            remember(avgPowerFieldConfig, userProfile, zoneConfig) {
+                                AvgPowerField.previewStates(
+                                    avgPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val npPreviewStates =
+                            remember(npFieldConfig, userProfile, zoneConfig) {
+                                NPField.previewStates(npFieldConfig, userProfile, zoneConfig)
+                            }
+                        val lapPowerPreviewStates =
+                            remember(lapPowerFieldConfig, userProfile, zoneConfig) {
+                                LapPowerField.previewStates(
+                                    lapPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                    isLastLap = false,
+                                )
+                            }
+                        val lastLapPowerPreviewStates =
+                            remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
+                                LapPowerField.previewStates(
+                                    lastLapPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                    isLastLap = true,
+                                )
+                            }
+                        val powerZonePreviewStates =
+                            remember(powerZoneFieldConfig, userProfile, zoneConfig) {
+                                PowerZoneField.previewStates(
+                                    powerZoneFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val maxPowerPreviewStates =
+                            remember(maxPowerFieldConfig, userProfile, zoneConfig) {
+                                MaxPowerField.previewStates(
+                                    maxPowerFieldConfig,
+                                    userProfile,
+                                    zoneConfig,
+                                )
+                            }
+                        val gradePreviewStates =
+                            remember(gradeFieldConfig, zoneConfig) {
+                                GradeField.previewStates(gradeFieldConfig, zoneConfig)
+                            }
+                        val effortPreviewStates =
+                            remember(effortFieldConfig, userProfile) {
+                                EffortField.previewStates(userProfile, effortFieldConfig.climbFirst)
+                            }
+
                         ControlLabel("POWER")
                         FieldCard(
                             title = "POWER",
-                            typeId = "power",
+                            typeId = PowerField.TYPE_ID,
                             description = "Current power output",
                             previewFields = powerPreviewStates,
                             colorMode = powerFieldConfig.colorMode,
@@ -640,7 +682,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG POWER",
-                            typeId = "avg-power",
+                            typeId = AvgPowerField.TYPE_ID,
                             description = "Average power with zone coloring.",
                             previewFields = avgPowerPreviewStates,
                             colorMode = avgPowerFieldConfig.colorMode,
@@ -663,7 +705,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "NORMALIZED POWER",
-                            typeId = "np",
+                            typeId = NPField.TYPE_ID,
                             description = "Normalized power with zone coloring.",
                             previewFields = npPreviewStates,
                             colorMode = npFieldConfig.colorMode,
@@ -683,7 +725,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG POWER",
-                            typeId = "lap-power",
+                            typeId = LapPowerField.typeId(isLastLap = false),
                             description = "Average power this lap with zone coloring.",
                             previewFields = lapPowerPreviewStates,
                             colorMode = lapPowerFieldConfig.colorMode,
@@ -710,7 +752,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG POWER",
-                            typeId = "last-lap-power",
+                            typeId = LapPowerField.typeId(isLastLap = true),
                             description = "Average power from the previous lap with zone coloring.",
                             previewFields = lastLapPowerPreviewStates,
                             colorMode = lastLapPowerFieldConfig.colorMode,
@@ -738,7 +780,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "POWER ZONE",
-                            typeId = "power-zone",
+                            typeId = PowerZoneField.TYPE_ID,
                             description = "Current power zone, with zone coloring.",
                             previewFields = powerZonePreviewStates,
                             colorMode = powerZoneFieldConfig.colorMode,
@@ -772,7 +814,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX POWER",
-                            typeId = "max-power",
+                            typeId = MaxPowerField.TYPE_ID,
                             description = "Maximum power reached this ride, with zone coloring.",
                             previewFields = maxPowerPreviewStates,
                             colorMode = maxPowerFieldConfig.colorMode,
@@ -796,7 +838,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("HEART RATE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "HEART RATE",
-                            typeId = "hr",
+                            typeId = HRField.TYPE_ID,
                             description = "Current heart rate",
                             previewFields = hrPreviewStates,
                             colorMode = hrFieldConfig.colorMode,
@@ -819,7 +861,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG HR",
-                            typeId = "avg-hr",
+                            typeId = AvgHRField.TYPE_ID,
                             description = "Average heart rate with zone coloring.",
                             previewFields = avgHrPreviewStates,
                             colorMode = avgHrFieldConfig.colorMode,
@@ -842,7 +884,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG HR",
-                            typeId = "lap-avg-hr",
+                            typeId = LapAvgHRField.TYPE_ID,
                             description = "Average heart rate this lap with zone coloring.",
                             previewFields = lapAvgHrPreviewStates,
                             colorMode = lapAvgHrFieldConfig.colorMode,
@@ -865,7 +907,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG HR",
-                            typeId = "last-lap-avg-hr",
+                            typeId = LastLapAvgHRField.TYPE_ID,
                             description =
                                 "Average heart rate from the previous lap with zone coloring.",
                             previewFields = lastLapAvgHrPreviewStates,
@@ -894,7 +936,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "%MAX HR",
-                            typeId = "hr-percent-max",
+                            typeId = HRMaxPercentField.TYPE_ID,
                             description =
                                 "Current heart rate as a percentage of max HR, with zone coloring.",
                             previewFields = hrMaxPercentPreviewStates,
@@ -919,7 +961,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX HR",
-                            typeId = "max-hr",
+                            typeId = MaxHRField.TYPE_ID,
                             description =
                                 "Maximum heart rate reached this ride, with zone coloring.",
                             previewFields = maxHrPreviewStates,
@@ -941,7 +983,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "HR ZONE",
-                            typeId = "hr-zone",
+                            typeId = HRZoneField.TYPE_ID,
                             description = "Current heart rate zone, with zone coloring.",
                             previewFields = hrZonePreviewStates,
                             colorMode = hrZoneFieldConfig.colorMode,
@@ -975,7 +1017,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("SPEED", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "SPEED",
-                            typeId = "speed",
+                            typeId = SpeedField.TYPE_ID,
                             description = "Current speed",
                             previewFields = speedPreviewStates,
                             colorMode = speedFieldConfig.colorMode,
@@ -1004,11 +1046,11 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             SpeedThresholdControls(
-                                config = speedFieldConfig,
+                                config = speedFieldConfig.threshold,
                                 profile = userProfile,
                                 onConfigChange = { cfg ->
-                                    speedFieldConfig = cfg
-                                    lifecycleScope.launch { saveSpeedFieldConfig(cfg) }
+                                    speedFieldConfig = speedFieldConfig.copy(threshold = cfg)
+                                    lifecycleScope.launch { saveSpeedFieldConfig(speedFieldConfig) }
                                 },
                             )
                         }
@@ -1024,7 +1066,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG SPEED (TOTAL)",
-                            typeId = "avg-speed-total",
+                            typeId = AvgSpeedField.typeId(includePaused = true),
                             description = "Average speed including paused time.",
                             previewFields = avgTotalPreviewStates,
                             colorMode = avgTotalConfig.colorMode,
@@ -1045,12 +1087,12 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             AvgSpeedThresholdControls(
-                                config = avgTotalConfig,
+                                config = avgTotalConfig.threshold,
                                 profile = userProfile,
                                 onConfigChange = { cfg ->
-                                    avgTotalConfig = cfg
+                                    avgTotalConfig = avgTotalConfig.copy(threshold = cfg)
                                     lifecycleScope.launch {
-                                        saveAvgSpeedConfig(includePaused = true, cfg)
+                                        saveAvgSpeedConfig(includePaused = true, avgTotalConfig)
                                     }
                                 },
                             )
@@ -1067,7 +1109,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG SPEED (MOVING)",
-                            typeId = "avg-speed-moving",
+                            typeId = AvgSpeedField.typeId(includePaused = false),
                             description = "Average speed excluding paused time.",
                             previewFields = avgMovingPreviewStates,
                             colorMode = avgMovingConfig.colorMode,
@@ -1088,12 +1130,12 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             AvgSpeedThresholdControls(
-                                config = avgMovingConfig,
+                                config = avgMovingConfig.threshold,
                                 profile = userProfile,
                                 onConfigChange = { cfg ->
-                                    avgMovingConfig = cfg
+                                    avgMovingConfig = avgMovingConfig.copy(threshold = cfg)
                                     lifecycleScope.launch {
-                                        saveAvgSpeedConfig(includePaused = false, cfg)
+                                        saveAvgSpeedConfig(includePaused = false, avgMovingConfig)
                                     }
                                 },
                             )
@@ -1102,7 +1144,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CADENCE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "CADENCE",
-                            typeId = "cadence",
+                            typeId = CadenceField.TYPE_ID,
                             description = "Current cadence with threshold coloring.",
                             previewFields = cadencePreviewStates,
                             colorMode = cadenceFieldConfig.colorMode,
@@ -1149,7 +1191,7 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.alpha(if (headwindInstalled) 1f else 0.45f)) {
                             FieldCard(
                                 title = "WIND",
-                                typeId = "wind",
+                                typeId = WindField.TYPE_ID,
                                 description =
                                     "Headwind speed and direction, from the Headwind extension.",
                                 previewFields = windPreviewStates,
@@ -1197,7 +1239,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CLIMBING", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "GRADE",
-                            typeId = "grade",
+                            typeId = GradeField.TYPE_ID,
                             description = "Road gradient with color coding.",
                             previewFields = gradePreviewStates,
                             colorMode = gradeFieldConfig.colorMode,
@@ -1254,7 +1296,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("NAVIGATION", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "RIDE REMAINING",
-                            typeId = "remaining-effort",
+                            typeId = EffortField.TYPE_ID,
                             description = "Distance and ascent remaining, stacked.",
                             previewFields = effortPreviewStates,
                             colorMode = ZoneColorMode.NONE,
@@ -1356,7 +1398,38 @@ class MainActivity : ComponentActivity() {
                             lifecycleScope.launch { saveDataFieldDesignConfig(updated) }
                         }
                     } // end Data Field Design
-                    Spacer(modifier = Modifier.height(72.dp))
+                    CollapsibleSection(
+                        section = ConfigSection.KAROO_FILES,
+                        expanded = karooFilesExpanded,
+                        onToggle = { karooFilesExpanded = !karooFilesExpanded },
+                    ) {
+                        val saveKarooFiles: suspend (KarooFilesConfig) -> Unit = { updated ->
+                            karooFilesConfig = updated
+                            saveKarooFilesConfig(updated)
+                        }
+                        KarooFilesSection(
+                            config = karooFilesConfig,
+                            onUpdate = { updated ->
+                                lifecycleScope.launch { saveKarooFiles(updated) }
+                            },
+                            save = saveKarooFiles,
+                        )
+                    } // end Karoo files
+                    CollapsibleSection(
+                        section = ConfigSection.BUG_REPORT,
+                        expanded = bugReportExpanded,
+                        onToggle = { bugReportExpanded = !bugReportExpanded },
+                    ) {
+                        BugReportSection(
+                            config = developerConfig,
+                            onUpdate = { updated ->
+                                developerConfig = updated
+                                lifecycleScope.launch { saveDeveloperConfig(updated) }
+                            },
+                            model = { karooModel(karooSystem.hardwareType) },
+                        )
+                    } // end Report a bug
+                    ConfigFooter(screenshotMode)
                 }
                 if (!screenshotMode) {
                     // Hidden in screenshot mode so it never overlaps a field's config in a shot.
@@ -1698,6 +1771,48 @@ internal enum class ConfigSection(
         "Match Karoo's icon and label-size settings for Barberfish fields",
         R.drawable.ic_section_grid,
     ),
+    KAROO_FILES(
+        "Karoo files",
+        "karoo-files",
+        "Offline maps read from the Karoo",
+        R.drawable.ic_section_files,
+    ),
+    BUG_REPORT(
+        "Report a bug",
+        "bug-report",
+        "Debug log, kept on this Karoo",
+        R.drawable.ic_section_bug_report,
+    ),
+}
+
+/** Tells the rider a newer version is in their channel; a tap opens the extension store. */
+@Composable
+private fun UpdateCard(version: AvailableVersion, onOpen: () -> Unit) {
+    Column(
+        modifier =
+            Modifier.testTag("bf:update")
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(6.dp))
+                .background(BarberfishYellow)
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            "${stringResource(R.string.extension_name)} ${version.name} is available".uppercase(),
+            color = Color.Black,
+            style =
+                MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+        )
+        Text(
+            "Tap to update in the extension store.",
+            color = Color.Black,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }
 
 @Composable
@@ -2070,7 +2185,11 @@ private fun TimeFormatPills(selected: TimeFormat, onSelected: (TimeFormat) -> Un
 }
 
 @Composable
-internal fun PalettesSectionContent(zoneConfig: ZoneConfig, onUpdate: (ZoneConfig) -> Unit) {
+internal fun PalettesSectionContent(
+    zoneConfig: ZoneConfig,
+    profile: UserProfile,
+    onUpdate: (ZoneConfig) -> Unit,
+) {
     EnumDropdown(
         title = "Power zones",
         entries = ZonePalette.entries,
@@ -2078,7 +2197,11 @@ internal fun PalettesSectionContent(zoneConfig: ZoneConfig, onUpdate: (ZoneConfi
         label = ::zonePaletteLabel,
         onSelected = { palette -> onUpdate(zoneConfig.copy(powerPalette = palette)) },
     )
-    ZonePalettePreview(palette = zoneConfig.powerPalette, isHr = false)
+    ZonePalettePreview(
+        palette = zoneConfig.powerPalette,
+        isHr = false,
+        zoneCount = zoneLimit(profile.powerZones, DEFAULT_POWER_ZONES),
+    )
 
     EnumDropdown(
         title = "HR zones",
@@ -2087,7 +2210,11 @@ internal fun PalettesSectionContent(zoneConfig: ZoneConfig, onUpdate: (ZoneConfi
         label = ::zonePaletteLabel,
         onSelected = { palette -> onUpdate(zoneConfig.copy(hrPalette = palette)) },
     )
-    ZonePalettePreview(palette = zoneConfig.hrPalette, isHr = true)
+    ZonePalettePreview(
+        palette = zoneConfig.hrPalette,
+        isHr = true,
+        zoneCount = zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES),
+    )
 
     EnumDropdown(
         title = "Grade",
@@ -2163,7 +2290,8 @@ private fun zonePaletteLabel(palette: ZonePalette) =
     when (palette) {
         ZonePalette.KAROO -> "Karoo"
         ZonePalette.BARBERFISH -> "Barberfish"
-        ZonePalette.WAHOO -> "Wahoo"
+        ZonePalette.WAHOO_GEN3 -> "Wahoo"
+        ZonePalette.WAHOO_LEGACY -> "Wahoo (legacy)"
         ZonePalette.INTERVALS -> "Intervals.icu"
         ZonePalette.ZWIFT -> "Zwift"
         ZonePalette.HSLUV -> "HSLuv"
@@ -2174,19 +2302,20 @@ private fun zonePaletteLabel(palette: ZonePalette) =
 // dark bg, using the contrast-tuned variant. Bottom row (Fill): palette
 // color as cell fill with auto-picked text on top via bestTextOnBackground.
 @Composable
-private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean) {
-    val zoneCount = if (isHr) 5 else 7
+private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean, zoneCount: Int) {
     val labels = (1..zoneCount).map { "Z$it" }
     val isNightMode = isSystemInDarkTheme()
     val textColors =
         (1..zoneCount).map { z ->
-            if (isHr) hrZoneColor(z, palette, readable = true, isNightMode = isNightMode)
-            else powerZoneColor(z, palette, readable = true, isNightMode = isNightMode)
+            zoneColor(
+                FieldColor.Zone(z, zoneCount, palette, isHr),
+                readable = true,
+                isNightMode = isNightMode,
+            )
         }
     val fillColors =
         (1..zoneCount).map { z ->
-            if (isHr) hrZoneColor(z, palette, readable = false)
-            else powerZoneColor(z, palette, readable = false)
+            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), readable = false)
         }
     DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
 }
@@ -2296,9 +2425,13 @@ private class InputUnit(
     val keyboardType: KeyboardType,
 )
 
+/** A stored speed as a speed input shows it: display units, one decimal like the speed fields. */
+internal fun formatSpeedInput(valueKph: Double, profile: UserProfile): String =
+    "%.1f".format(Locale.ROOT, ConvertType.SPEED.toDisplay(valueKph, profile))
+
 private fun speedInputUnit(profile: UserProfile) =
     InputUnit(
-        format = { ConvertType.SPEED.toDisplay(it, profile).toString() },
+        format = { formatSpeedInput(it, profile) },
         parse = { ConvertType.SPEED.fromDisplay(it, profile) },
         keyboardType = KeyboardType.Decimal,
     )
@@ -2310,6 +2443,13 @@ private val RPM_INPUT_UNIT =
         keyboardType = KeyboardType.Number,
     )
 
+/**
+ * The text a number field stores when it loses focus, or null when the rider left [shown] as it
+ * was. The shown text is rounded for display, so parsing it back would move the stored value: 25
+ * km/h shows as 15.53 mph, which reads back as 24.99 km/h.
+ */
+internal fun textToCommit(shown: String, text: String): String? = text.takeIf { it != shown }
+
 /** A value where 0 means unset and shows as an empty field. */
 @Composable
 private fun NumberInput(
@@ -2318,11 +2458,14 @@ private fun NumberInput(
     placeholder: String,
     onValueChange: (Double) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(if (value == 0.0) "" else unit.format(value)) }
+    val shown = if (value == 0.0) "" else unit.format(value)
+    var text by remember(value) { mutableStateOf(shown) }
     CommitOnFocusLossTextField(
         text = text,
         onTextChange = { text = it },
-        onCommit = { onValueChange(unit.parse(text.toDoubleOrNull() ?: 0.0)) },
+        onCommit = {
+            textToCommit(shown, text)?.let { onValueChange(unit.parse(it.toDoubleOrNull() ?: 0.0)) }
+        },
         placeholder = placeholder,
         keyboardType = unit.keyboardType,
     )
@@ -2336,11 +2479,14 @@ private fun NullableNumberInput(
     placeholder: String,
     onValueChange: (Double?) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(value?.let(unit.format).orEmpty()) }
+    val shown = value?.let(unit.format).orEmpty()
+    var text by remember(value) { mutableStateOf(shown) }
     CommitOnFocusLossTextField(
         text = text,
         onTextChange = { text = it },
-        onCommit = { onValueChange(text.toDoubleOrNull()?.let(unit.parse)) },
+        onCommit = {
+            textToCommit(shown, text)?.let { onValueChange(it.toDoubleOrNull()?.let(unit.parse)) }
+        },
         placeholder = placeholder,
         keyboardType = unit.keyboardType,
     )
@@ -2397,9 +2543,9 @@ private val SPEED_THRESHOLD_SOURCE_OPTIONS =
 
 @Composable
 internal fun SpeedThresholdControls(
-    config: SpeedFieldConfig,
+    config: SpeedThresholdConfig,
     profile: UserProfile,
-    onConfigChange: (SpeedFieldConfig) -> Unit,
+    onConfigChange: (SpeedThresholdConfig) -> Unit,
 ) {
     ControlLabel("THRESHOLD SOURCE")
     SegmentedRow(
@@ -2427,9 +2573,9 @@ internal fun SpeedThresholdControls(
 
 @Composable
 internal fun AvgSpeedThresholdControls(
-    config: AvgSpeedConfig,
+    config: AvgSpeedThresholdConfig,
     profile: UserProfile,
-    onConfigChange: (AvgSpeedConfig) -> Unit,
+    onConfigChange: (AvgSpeedThresholdConfig) -> Unit,
 ) {
     ThresholdModeRow(mode = config.mode, onSelect = { onConfigChange(config.copy(mode = it)) })
     val speedUnit = ConvertType.SPEED.unit(profile)

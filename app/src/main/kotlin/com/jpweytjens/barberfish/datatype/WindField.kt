@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.flatMapLatest
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WindField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", "wind") {
+    BarberfishDataType("barberfish", TYPE_ID) {
 
     override fun liveFlow(context: Context): Flow<FieldState> =
         combine(context.streamWindFieldConfig(), karooSystem.streamUserProfile()) { cfg, profile ->
@@ -49,6 +49,7 @@ class WindField(private val karooSystem: KarooSystemService) :
         context.streamWindFieldConfig().flatMapLatest { cfg -> cyclePreview(previewStates(cfg)) }
 
     companion object {
+        const val TYPE_ID = "wind"
         private const val LABEL = "Wind"
         private val ICON = R.drawable.ic_air
 

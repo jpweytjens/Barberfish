@@ -1,7 +1,9 @@
 package com.jpweytjens.barberfish.extension
 
+import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.AvgHRField
@@ -37,13 +39,18 @@ import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.GRADE_MAP_REJOIN_CASING_ID
 import com.jpweytjens.barberfish.datatype.shared.GRADE_MAP_REJOIN_ID
+import com.jpweytjens.barberfish.datatype.shared.GradeMapLog
 import com.jpweytjens.barberfish.datatype.shared.GradeMapProgress
 import com.jpweytjens.barberfish.datatype.shared.GradeMapSpecs
 import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
+import com.jpweytjens.barberfish.datatype.shared.RejoinSpecs
 import com.jpweytjens.barberfish.datatype.shared.RerouteRed
 import com.jpweytjens.barberfish.datatype.shared.RideVisibility
+import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
 import com.jpweytjens.barberfish.datatype.shared.RouteIndex
 import com.jpweytjens.barberfish.datatype.shared.buildGradeMapSpecs
+import com.jpweytjens.barberfish.datatype.shared.buildGradedRejoinSpecs
 import com.jpweytjens.barberfish.datatype.shared.buildRejoinSpecs
 import com.jpweytjens.barberfish.datatype.shared.buildRouteIndex
 import com.jpweytjens.barberfish.datatype.shared.chevronIconLengthM
@@ -54,6 +61,7 @@ import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.datatype.shared.forecastClock
 import com.jpweytjens.barberfish.datatype.shared.gradeChevronDrawable
 import com.jpweytjens.barberfish.datatype.shared.gradeMapRejoinChevronId
+import com.jpweytjens.barberfish.datatype.shared.gradeMapRejoinSegmentId
 import com.jpweytjens.barberfish.datatype.shared.gradeMapRouteKey
 import com.jpweytjens.barberfish.datatype.shared.isForecastStale
 import com.jpweytjens.barberfish.datatype.shared.lineCapTrimM
@@ -66,6 +74,9 @@ import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.windAt
 import com.jpweytjens.barberfish.datatype.shared.windSockBands
 import com.jpweytjens.barberfish.datatype.shared.windSockSymbol
+import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.karooModel
+import com.jpweytjens.barberfish.log.logKarooContext
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
@@ -92,6 +103,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import timber.log.Timber
 
 // Chevron cadence: on-device-tunable placeholders driving placeChevronsByCadence's
@@ -122,7 +134,8 @@ private const val CHEVRON_LOOKAHEAD_PX = 800.0
 // Top-level so the instrumented preview-render harness can iterate every field.
 fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        HUDField(karooSystem),
+        HUDField(karooSystem, HUDField.TYPE_ID),
+        HUDField(karooSystem, HUDField.COMPACT_TYPE_ID),
         // Power
         PowerField(karooSystem),
         AvgPowerField(karooSystem),
@@ -170,6 +183,8 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DUSK),
     )
 
+// Most of the class is startMap, the whole grade map; it moves into its own class in v6.
+@Suppress("LargeClass")
 class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAME) {
 
     private lateinit var karooSystem: KarooSystemService
@@ -180,12 +195,14 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     // as the service, so swiping through the home-screen carousel discovers every profile.
     private val discoveryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var discoveryJob: Job? = null
+    private var karooContextJob: Job? = null
 
     override fun onCreate() {
         super.onCreate()
         karooSystem = KarooSystemService(applicationContext)
         karooSystem.connect {
-            Timber.d("Karoo system connected")
+            Timber.tag(LogComponent.APP.key)
+                .i("Karoo connected: %s", karooModel(karooSystem.hardwareType))
             if (discoveryJob?.isActive != true) {
                 discoveryJob = discoveryScope.launch {
                     karooSystem.streamActiveRideProfile().collect {
@@ -199,10 +216,97 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                     }
                 }
             }
+            if (karooContextJob?.isActive != true) {
+                karooContextJob = discoveryScope.launch {
+                    applicationContext.logKarooContext(
+                        karooSystem,
+                        (application as BarberfishApplication).debugLog,
+                    )
+                }
+            }
+            if (rejoinJob?.isActive != true) {
+                rejoinJob = roadScope.launch {
+                    rejoinWanted().collect { rejoinFollower.follow(it) }
+                }
+            }
+            if (updateJob == null) {
+                updateJob = discoveryScope.launch { checkForUpdate(karooSystem) }
+            }
         }
     }
 
+    // One update check per service start: the store binds the service at boot.
+    private var updateJob: Job? = null
+
+    // Matches the followed route to the road for the grade map. Lives as long as the service,
+    // so a map page reopened on the same route keeps the road already matched (a piece takes
+    // seconds), and matching carries on while the map page is closed.
+    private val roadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // One engine at a time: both followers take this one lock around every match.
+    private val oneMatch = Mutex()
+    private val roadFollower by lazy {
+        RoadFollower(
+            roadMatcherFactory(applicationContext),
+            roadScope,
+            roadWanted(),
+            oneMatch = oneMatch,
+        )
+    }
+
+    // The process's one writer of [rejoinRoad].
+    private val rejoinFollower by lazy {
+        RejoinFollower(roadMatcherFactory(applicationContext), roadScope, oneMatch)
+    }
+    private var rejoinJob: Job? = null
+
+    // The one statement of when the rejoin line is matched: while the rider is off a loaded route
+    // and Barberfish may read the Karoo's files, grade map on or off. Navigation is read only
+    // while files may be read, so with the switch off the service holds no consumer for it.
+    // The permissions are re-read only when the files config changes, which is enough: Android
+    // restarts the process when access is granted.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun rejoinWanted(): Flow<RejoinTarget?> =
+        applicationContext.streamKarooFilesConfig().flatMapLatest { files ->
+            if (!applicationContext.mayReadKarooFiles(files.enabled)) {
+                flowOf(null)
+            } else {
+                karooSystem.streamNavigationState().map { nav ->
+                    nav.state
+                        .followedRoute()
+                        ?.takeIf { it.destination == null }
+                        ?.let { route ->
+                            route.rejoinPolyline?.let {
+                                RejoinTarget(
+                                    rejoinPolyline = it,
+                                    route = RouteLine(route.polyline, route.reversed),
+                                    routeElevationPolyline = route.elevationPolyline,
+                                )
+                            }
+                        }
+                }
+            }
+        }
+
+    // The one statement of when a road is followed: the route being ridden, while the grade map
+    // is on and Barberfish may read the Karoo's files. The follower reads it in the service's own
+    // scope and stops when it names anything else, with a map page open or not.
+    private fun roadWanted(): Flow<RouteLine?> =
+        combine(
+            applicationContext.streamGradeMapConfig(),
+            applicationContext.streamKarooFilesConfig(),
+            karooSystem.streamNavigationState(),
+        ) { config, files, nav ->
+            nav.state
+                .followedRoute()
+                ?.takeIf { config.enabled && applicationContext.mayReadKarooFiles(files.enabled) }
+                ?.let { RouteLine(it.polyline, it.reversed) }
+        }
+
     override fun onDestroy() {
+        roadFollower.stop()
+        rejoinFollower.stop()
+        roadScope.cancel()
         discoveryScope.cancel()
         karooSystem.disconnect()
         super.onDestroy()
@@ -217,7 +321,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     private var visibility: RideVisibility? = null
 
     override fun startMap(emitter: Emitter<MapEffect>) {
-        Timber.d("grademap: startMap invoked")
+        Timber.tag(LogComponent.GRADEMAP.key).d("startMap invoked")
         val layerPlanner = GradeMapLayerPlanner()
         val chevronController = GradeMapChevronController()
         val rejoinController = GradeMapController(casingId = GRADE_MAP_REJOIN_CASING_ID)
@@ -234,8 +338,12 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
             var drawnIdSpans = applicationContext.streamGradeMapDrawnIdSpans().first()
             layerPlanner.assumeStale(drawnIdSpans.segments)
             chevronController.assumeStale(drawnIdSpans.chevrons)
-            // The rejoin fill has one fixed id; hiding it when nothing is painted is a no-op.
-            rejoinController.assumeStale(setOf(GRADE_MAP_REJOIN_ID))
+            // The solid rejoin fill has one fixed id; hiding it when nothing is painted is a
+            // no-op. The graded band's pieces are positional, bounded by their stored span.
+            rejoinController.assumeStale(
+                setOf(GRADE_MAP_REJOIN_ID) +
+                    (0 until drawnIdSpans.rejoinSegments).map(::gradeMapRejoinSegmentId)
+            )
             rejoinChevronController.assumeStale(drawnIdSpans.rejoinChevrons)
             // Invariant: the persisted spans always cover the painted ids, whatever instant
             // the process dies. Raised to the ceiling of old and new before a draw, settled
@@ -247,13 +355,20 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 }
             }
             // Branch A: config + nav (changes rarely — route load, settings edit).
+            // Seven flows: combine takes five with their types, so the Karoo files switch joins
+            // the grade map config first, and the rejoin line's road joins the route's.
             val configNavFlow =
                 combine(
-                    applicationContext.streamGradeMapConfig(),
+                    combine(
+                        applicationContext.streamGradeMapConfig(),
+                        applicationContext.streamKarooFilesConfig(),
+                        ::Pair,
+                    ),
                     applicationContext.streamFieldSparklineConfig(),
                     applicationContext.streamZoneConfig(),
                     karooSystem.streamNavigationState(),
-                ) { gradeMapCfg, sparklineCfg, zoneCfg, navEvent ->
+                    combine(roadFollower.line, rejoinRoad, ::Pair),
+                ) { (gradeMapCfg, filesCfg), sparklineCfg, zoneCfg, navEvent, (road, rejoin) ->
                     // Resolve sparkline-sync here so the signature() below hashes the
                     // effective tuning and a sparkline edit triggers a rebuild while synced.
                     val eff = resolveGradeMapTuning(gradeMapCfg, sparklineCfg, zoneCfg.gradePalette)
@@ -264,6 +379,9 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                         palette = zoneCfg.gradePalette,
                         tuning = eff,
                         route = navEvent.state.followedRoute(),
+                        followRoad = filesCfg.enabled,
+                        road = road.takeIf { filesCfg.enabled },
+                        rejoinRoad = rejoin,
                     )
                 }
             // Branch B: zoom + location (changes on every GPS tick / map interaction).
@@ -291,6 +409,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 }
 
             val progressLatch = GradeMapProgress()
+            val gradeMapLog = GradeMapLog()
             var lastRoute: FollowedRoute? = null
             // Distance samples carry no route identity, so a sample queued behind a route
             // change was computed against the old route; fed to the fresh latch it would
@@ -313,16 +432,20 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                 )
                 val pieces = d.specs.polylines.filter { d.visibility.pieceDrawable(it.visitKey) }
                 val batches = layerPlanner.plan(pieces, d.width.fillDp, d.width.casingDp)
-                Timber.d(
-                    "grademap: draw ${pieces.size}/${d.specs.polylines.size} pieces in " +
-                        "${batches.size} batches, " +
-                        "hidden visits=${d.visibility.hiddenVisits.size}"
+                gradeMapLog.draw(
+                    progressM = progressLatch.progressM,
+                    pieces = pieces.size,
+                    ofPieces = d.specs.polylines.size,
+                    batches = batches.size,
+                    hiddenVisits = d.visibility.hiddenVisits.size,
                 )
                 val emitStartMs = System.currentTimeMillis()
                 emitLayerBatches(emitter, batches)
-                Timber.d(
-                    "grademap: sent ${batches.sumOf { it.effects.size }} effects in " +
-                        "${System.currentTimeMillis() - emitStartMs} ms"
+                // Without the settle waits, which are there by design.
+                val settledMs = batches.count { it.settleAfter } * CASING_SETTLE_MS
+                gradeMapLog.sent(
+                    effects = batches.sumOf { it.effects.size },
+                    tookMs = System.currentTimeMillis() - emitStartMs - settledMs,
                 )
                 chevronController.emit(
                     emitter,
@@ -399,13 +522,18 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     route.distanceM,
                                 )
                             if (advanced) {
-                                Timber.d("grademap: progress=${progressLatch.progressM.toInt()}m")
+                                gradeMapLog.progress(progressLatch.progressM)
                                 drawing?.let { drawRoute(it) }
                             } else {
                                 progressLatch.heldM?.let {
-                                    Timber.d(
-                                        "grademap: progress held at ${it.toInt()}m (distanceToDestination=${event.distanceToDestinationM} onRoute=${event.onRoute} routeDist=${route.distanceM.toInt()})"
-                                    )
+                                    Timber.tag(LogComponent.GRADEMAP.key)
+                                        .d(
+                                            GRADEMAP_PROGRESS_HELD_LOG,
+                                            it.toInt(),
+                                            event.distanceToDestinationM,
+                                            event.onRoute,
+                                            route.distanceM.toInt(),
+                                        )
                                 }
                             }
                         }
@@ -455,16 +583,36 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                                     route.distanceM,
                                                     it.lengthM,
                                                 )
-                                            Timber.d(
-                                                "grademap: route index ${it.visits.size} visits, " +
-                                                    "${repeated.size} repeated, " +
-                                                    "deepest=${it.visits.maxOfOrNull { v -> v.depth }} " +
-                                                    "axisRatio=${route.distanceM / it.lengthM} " +
-                                                    "scaledEnd=${scaledEndM.toInt()}m " +
-                                                    "buildMs=$buildMs repeats=$repeatSummary"
-                                            )
+                                            Timber.tag(LogComponent.GRADEMAP.key)
+                                                .d(
+                                                    GRADEMAP_ROUTE_INDEX_LOG,
+                                                    it.visits.size,
+                                                    repeated.size,
+                                                    it.visits.maxOfOrNull { v -> v.depth },
+                                                    route.distanceM / it.lengthM,
+                                                    scaledEndM.toInt(),
+                                                    buildMs,
+                                                    repeatSummary,
+                                                )
                                         }
                                     }
+                            // The map page only ever starts the road being followed. Stopping is
+                            // the follower's own, from the settings and the navigation state, so
+                            // it also happens with no map page open. Matching begins at the rider.
+                            // Without storage access every piece would come back empty and the
+                            // route would end as "no offline map"; not starting leaves it to
+                            // the first redraw after access is granted.
+                            if (applicationContext.mayReadKarooFiles(inputs.followRoad)) {
+                                roadFollower.follow(
+                                    route.polyline,
+                                    route.reversed,
+                                    polylineAxisProgressM(
+                                        progressLatch.progressM,
+                                        route.distanceM,
+                                        index.lengthM,
+                                    ),
+                                )
+                            }
                             val ride = visibility ?: RideVisibility(index).also { visibility = it }
                             // Spacing/window are zoom-driven; latitude only scales the cos(lat)
                             // term. Before the first GPS fix viewport.lat is 0.0 (equator) — the
@@ -493,18 +641,21 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                 route.climbs.map {
                                     it.startDistance to (it.startDistance + it.length)
                                 }
+                            // Zoomed out, every width draws as narrow; a zoom across the boundary
+                            // changes the widths and so restacks the band.
+                            val width = inputs.width.atZoom(viewport.zoomLevel)
                             val routeLat =
                                 decodeGpsPolyline(route.polyline).firstOrNull()?.lat ?: viewport.lat
                             val capTrimM =
                                 lineCapTrimM(
-                                    inputs.width.fillDp,
+                                    width.fillDp,
                                     density,
                                     routeLat,
                                     viewport.zoomLevel,
                                 )
                             val casingCapTrimM =
                                 lineCapTrimM(
-                                    inputs.width.casingDp,
+                                    width.casingDp,
                                     density,
                                     routeLat,
                                     viewport.zoomLevel,
@@ -516,7 +667,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     palette = inputs.palette,
                                     readable = false,
                                     tuning = inputs.tuning,
-                                    includeChevrons = inputs.width.drawsChevrons,
+                                    includeChevrons = width.drawsChevrons,
                                     chevronBlend = inputs.chevronBlend,
                                     chevronGradeFullPct = CHEVRON_GRADE_FULL_PCT,
                                     chevronChangeWindowM = CHEVRON_CHANGE_WINDOW_M,
@@ -533,16 +684,45 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     reversed = route.reversed,
                                     metresPerPixel = metresPerPixel(viewport.zoomLevel),
                                     routeIndex = index,
+                                    matchedRoadLine = inputs.road,
                                 )
-                            Timber.d(
-                                "grademap: ${specs.polylines.size} polylines, ${specs.chevrons.size} chevrons (blend=${inputs.chevronBlend} window±${chevronWindow.toInt()}m collision=${chevronCollision.toInt()}m zoom=${viewport.zoomLevel} loc=${viewport.lat},${viewport.lng} bounds=$bounds palette=${inputs.palette} simpl=${inputs.tuning.simplification} climbEdge=${inputs.tuning.climbEdge} descentEdge=${inputs.tuning.descentEdge})"
-                            )
+                            Timber.tag(LogComponent.GRADEMAP.key)
+                                .d(
+                                    GRADEMAP_SPECS_LOG,
+                                    specs.polylines.size,
+                                    specs.chevrons.size,
+                                    inputs.chevronBlend,
+                                    chevronWindow.toInt(),
+                                    chevronCollision.toInt(),
+                                    viewport.zoomLevel,
+                                    inputs.palette,
+                                    inputs.tuning.simplification,
+                                    inputs.tuning.climbEdge,
+                                    inputs.tuning.descentEdge,
+                                )
                             if (BuildConfig.DEBUG) {
                                 val elev =
                                     decodeElevationPolyline(route.elevationPolyline.orEmpty())
-                                Timber.d(
-                                    "grademap: routeDist=${route.distanceM.toInt()}m rejoinDist=${route.rejoinDistanceM?.toInt()} reversed=${route.reversed} elevSpan=${elev.firstOrNull()?.first?.toInt()}..${elev.lastOrNull()?.first?.toInt()} climbs=${route.climbs.size} ranges=${climbRanges.map { "${it.first.toInt()}-${it.second.toInt()}" }}"
-                                )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        GRADEMAP_ROUTE_LOG,
+                                        route.distanceM.toInt(),
+                                        route.rejoinDistanceM?.toInt(),
+                                        route.reversed,
+                                        elev.firstOrNull()?.first?.toInt(),
+                                        elev.lastOrNull()?.first?.toInt(),
+                                        route.climbs.size,
+                                        climbRanges.map {
+                                            "${it.first.toInt()}-${it.second.toInt()}"
+                                        },
+                                    )
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        GRADEMAP_DIRECTION_LOG,
+                                        route.reversed,
+                                        elev.firstOrNull()?.second,
+                                        elev.lastOrNull()?.second,
+                                    )
                                 // Direction diagnostic. routePolyline always arrives in saved
                                 // order, so gpsFirst/gpsLast are identical forward and reversed;
                                 // segStart is what moves once the reversal is applied.
@@ -562,31 +742,78 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                             else cumulativeDistancesM(it).last()
                                         }
                                         .sorted()
-                                Timber.d(
-                                    "grademap: segment lengths (m) min=${segLen.firstOrNull()?.toInt()} median=${segLen.getOrNull(segLen.size / 2)?.toInt()} max=${segLen.lastOrNull()?.toInt()} <collision=${segLen.count { it < chevronCollision }}"
-                                )
-                            }
-                            // The reroute band: the path back to the route while off it, in the
-                            // rerouting red with chevrons at the route's sparse cadence.
-                            val rejoinSpecs =
-                                route.rejoinPolyline?.let {
-                                    buildRejoinSpecs(
-                                        rejoinPolyline = it,
-                                        colorArgb = RerouteRed.toArgb(),
-                                        chevronSpacingM =
-                                            CHEVRON_SPACING_MAX_PX *
-                                                metresPerPixel(viewport.zoomLevel),
-                                        chevronMinSpacingM = chevronCollision,
-                                        capTrimM = capTrimM,
-                                        casingCapTrimM = casingCapTrimM,
-                                        includeChevrons = inputs.width.drawsChevrons,
+                                Timber.tag(LogComponent.GRADEMAP.key)
+                                    .d(
+                                        GRADEMAP_SEGMENTS_LOG,
+                                        segLen.firstOrNull()?.toInt(),
+                                        segLen.getOrNull(segLen.size / 2)?.toInt(),
+                                        segLen.lastOrNull()?.toInt(),
+                                        segLen.count { it < chevronCollision },
                                     )
-                                }
+                            }
+                            // The reroute band: the path back to the route while off it. Graded on
+                            // the road when the rejoin line matched is this very line; old terrain
+                            // is never drawn on a new line.
+                            val gradedRejoinSpecs =
+                                inputs.currentRejoinRoad
+                                    ?.let { road ->
+                                        gradedRejoinBandOrNull {
+                                            buildGradedRejoinSpecs(
+                                                road = road,
+                                                palette = inputs.palette,
+                                                tuning = inputs.tuning,
+                                                includeChevrons = width.drawsChevrons,
+                                                chevronBlend = inputs.chevronBlend,
+                                                chevronGradeFullPct = CHEVRON_GRADE_FULL_PCT,
+                                                chevronChangeWindowM = CHEVRON_CHANGE_WINDOW_M,
+                                                chevronChangeFullPctPerM =
+                                                    CHEVRON_CHANGE_FULL_PCT_PER_M,
+                                                chevronSpacingMaxM =
+                                                    CHEVRON_SPACING_MAX_PX *
+                                                        metresPerPixel(viewport.zoomLevel),
+                                                chevronSpacingMinM =
+                                                    CHEVRON_SPACING_MIN_PX *
+                                                        metresPerPixel(viewport.zoomLevel),
+                                                chevronWindowHalfM = chevronWindow,
+                                                // No draw-time selection follows for the rejoin
+                                                // band, so chevrons are spaced apart here.
+                                                chevronMinSpacingM = chevronCollision,
+                                                capTrimM = capTrimM,
+                                                casingCapTrimM =
+                                                    lineCapTrimM(
+                                                        width.rejoinCasingDp,
+                                                        density,
+                                                        routeLat,
+                                                        viewport.zoomLevel,
+                                                    ),
+                                                metresPerPixel = metresPerPixel(viewport.zoomLevel),
+                                            )
+                                        }
+                                    }
+                                    ?.takeIf { it.fills.isNotEmpty() }
+                            // Otherwise in the rerouting red with chevrons at the route's sparse
+                            // cadence.
+                            val rejoinSpecs =
+                                gradedRejoinSpecs
+                                    ?: route.rejoinPolyline?.let {
+                                        buildRejoinSpecs(
+                                            rejoinPolyline = it,
+                                            colorArgb = RerouteRed.toArgb(),
+                                            chevronSpacingM =
+                                                CHEVRON_SPACING_MAX_PX *
+                                                    metresPerPixel(viewport.zoomLevel),
+                                            chevronMinSpacingM = chevronCollision,
+                                            capTrimM = capTrimM,
+                                            casingCapTrimM = casingCapTrimM,
+                                            includeChevrons = width.drawsChevrons,
+                                        )
+                                    }
                             val newSpans =
                                 GradeMapDrawnIdSpans(
                                     segments = specs.segmentIdSpan,
                                     chevrons = specs.chevronIdSpan,
-                                    rejoinChevrons = rejoinSpecs?.chevrons?.size ?: 0,
+                                    rejoinChevrons = rejoinSpecs?.chevronIdSpan ?: 0,
+                                    rejoinSegments = rejoinSpecs?.segmentIdSpan ?: 0,
                                 )
                             persistDrawnIdSpans(
                                 GradeMapDrawnIdSpans(
@@ -594,6 +821,8 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                     chevrons = maxOf(drawnIdSpans.chevrons, newSpans.chevrons),
                                     rejoinChevrons =
                                         maxOf(drawnIdSpans.rejoinChevrons, newSpans.rejoinChevrons),
+                                    rejoinSegments =
+                                        maxOf(drawnIdSpans.rejoinSegments, newSpans.rejoinSegments),
                                 )
                             )
                             val current =
@@ -608,22 +837,29 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                         CHEVRON_LOOKAHEAD_PX * metresPerPixel(viewport.zoomLevel),
                                     sdkRouteDistanceM = route.distanceM,
                                     iconRes = gradeChevronDrawable(inputs.palette),
-                                    width = inputs.width,
+                                    width = width,
                                 )
                             drawing = current
                             drawRoute(current)
                             if (rejoinSpecs != null) {
+                                val graded = gradedRejoinSpecs != null
                                 rejoinController.emit(
                                     emitter,
                                     casingEncoded = rejoinSpecs.casing,
-                                    specs = listOfNotNull(rejoinSpecs.fill),
-                                    fillWidth = inputs.width.fillDp,
-                                    casingWidth = inputs.width.casingDp,
+                                    specs = rejoinSpecs.fills,
+                                    fillWidth = width.fillDp,
+                                    casingWidth =
+                                        if (graded) width.rejoinCasingDp else width.casingDp,
+                                    casingColor = if (graded) RerouteRed.toArgb() else CASING_COLOR,
                                 )
                                 rejoinChevronController.emit(
                                     emitter,
                                     rejoinSpecs.chevrons,
-                                    R.drawable.ic_climber_chevron_f80000,
+                                    if (graded) {
+                                        gradeChevronDrawable(inputs.palette)
+                                    } else {
+                                        R.drawable.ic_climber_chevron_f80000
+                                    },
                                 )
                             } else {
                                 rejoinController.clearAll(emitter)
@@ -641,7 +877,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
             windSockSymbols(density).collect { symbol -> windSockController.emit(emitter, symbol) }
         }
         emitter.setCancellable {
-            Timber.d("grademap: startMap cancelled")
+            Timber.tag(LogComponent.GRADEMAP.key).d("startMap cancelled")
             job.cancel()
             windJob.cancel()
             scope.cancel()
@@ -678,11 +914,31 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                         }
                         .map { it.toSockSymbol(density) }
             }
+
+    internal companion object {
+        /** What matches a line to the road. Tests put a fake here; the engine needs a Karoo. */
+        internal var roadMatcherFactory: (Context) -> RoadMatcher = { ValhallaRoadMatcher(it) }
+    }
 }
 
 // How long progress ticks are held after a route change, while the distance stream may
 // still deliver samples computed against the previous route.
 private const val PROGRESS_SETTLE_MS = 2_000L
+
+// Debug lines of the grade map, formatted by Timber only when a tree keeps them.
+private const val GRADEMAP_PROGRESS_HELD_LOG =
+    "progress held at %sm (distanceToDestination=%s onRoute=%s routeDist=%s)"
+private const val GRADEMAP_ROUTE_INDEX_LOG =
+    "route index %s visits, %s repeated, deepest=%s axisRatio=%s scaledEnd=%sm " +
+        "buildMs=%s repeats=%s"
+private const val GRADEMAP_SPECS_LOG =
+    "%s polylines, %s chevrons (blend=%s window±%sm collision=%sm zoom=%s palette=%s " +
+        "simpl=%s climbEdge=%s descentEdge=%s)"
+private const val GRADEMAP_ROUTE_LOG =
+    "routeDist=%sm rejoinDist=%s reversed=%s elevSpan=%s..%s climbs=%s ranges=%s"
+private const val GRADEMAP_DIRECTION_LOG = "direction reversed=%s elevFirst=%s elevLast=%s"
+private const val GRADEMAP_SEGMENTS_LOG =
+    "segment lengths (m) min=%s median=%s max=%s <collision=%s"
 
 // The three event kinds the map collector consumes, one of which only stores the rider's fix,
 // merged into one serially-collected flow so the single-consumer controllers never see
@@ -730,9 +986,27 @@ internal data class GradeMapConfigInputs(
     // and the specs themselves — reads one already-effective tuning.
     val tuning: EffectiveGradeMapTuning,
     val route: FollowedRoute?,
+    val followRoad: Boolean = false,
+    // The road matched so far for the followed route, null unless [followRoad]. A new snapshot
+    // per matched piece.
+    val road: MatchedRoadLine? = null,
+    // The rejoin line as matched, for whichever line it was; the rebuild checks it is the
+    // current one.
+    val rejoinRoad: RejoinRoad? = null,
 ) {
+    /** [rejoinRoad] when it is for the current rejoin line, the one the rebuild draws. */
+    val currentRejoinRoad: RejoinRoad?
+        get() = rejoinRoad?.takeIf { it.rejoinPolyline == route?.rejoinPolyline }
+
     internal fun signature(): GradeMapConfigSignature =
         GradeMapConfigSignature(
+            followRoad = followRoad,
+            // Compared by identity: each matched piece gives a new snapshot, and that is what
+            // has to redraw the band.
+            road = road,
+            // By identity too: a result arriving or withdrawn redraws the rejoin band. Only a
+            // result for the current line counts, as only that one is drawn.
+            rejoinRoad = currentRejoinRoad,
             enabled = enabled,
             chevronBlend = chevronBlend,
             width = width,
@@ -741,6 +1015,8 @@ internal data class GradeMapConfigInputs(
             skipBands = tuning.skipBands,
             climbEdge = tuning.climbEdge,
             descentEdge = tuning.descentEdge,
+            // The hashes below read 0 for a missing route, and so does an empty polyline.
+            hasRoute = route != null,
             routeElevationHash = route?.elevationPolyline?.hashCode() ?: 0,
             routePolylineHash = route?.polyline?.hashCode() ?: 0,
             // Climbs stay out of the signature: buildGradeMapSpecs colours from the
@@ -766,13 +1042,28 @@ internal data class GradeMapConfigSignature(
     val skipBands: Int,
     val climbEdge: Double?,
     val descentEdge: Double?,
+    val hasRoute: Boolean,
     val routeElevationHash: Int,
     val routePolylineHash: Int,
     val reversed: Boolean,
     val rejoinBucket: Int,
     val rejoinHash: Int,
     val isDestination: Boolean,
+    val followRoad: Boolean,
+    val road: MatchedRoadLine?,
+    val rejoinRoad: RejoinRoad?,
 )
+
+// Suppressed: this runs in the service's process, which hosts every field. A graded rejoin band
+// that cannot be built, whatever the reason, leaves the solid band and costs nothing else.
+@Suppress("TooGenericExceptionCaught")
+private inline fun gradedRejoinBandOrNull(build: () -> RejoinSpecs): RejoinSpecs? =
+    try {
+        build()
+    } catch (e: RuntimeException) {
+        Timber.w(e, "could not grade the rejoin band")
+        null
+    }
 
 private data class ViewportInputs(
     val zoomLevel: Double,

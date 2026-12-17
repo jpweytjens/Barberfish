@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Rect
@@ -15,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.ASCENT_MARKER
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.ColorConfig
 import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
@@ -22,11 +22,13 @@ import com.jpweytjens.barberfish.datatype.shared.HeaderSpec
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.WIND_ARROW_GAP_DP
 import com.jpweytjens.barberfish.datatype.shared.WIND_REFERENCE_TEXT
+import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerBitmap
 import com.jpweytjens.barberfish.datatype.shared.headerHeightPx
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.headerReservedHeightPx
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.renderTwoRowValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderWindArrowValueBitmap
@@ -48,6 +50,9 @@ data class SparklineRender(
     val bitmap: Bitmap?,
     val showHeader: Boolean,
     val noRoute: Boolean = false,
+    // The lookahead pill's text while it shows after a tap, and the dot colour it wears.
+    val pillText: String? = null,
+    val dotColor: Int = BarberfishYellow.toArgb(),
 )
 
 private const val DEBUG_LAYOUT = false
@@ -66,20 +71,24 @@ private const val HEADER_BAND_MIN_DP = 22f
 // crop it, clipping right-aligned labels on the right.
 private const val HEADER_LABEL_CHROME_DP = 3f
 
+/**
+ * A field's views. [onValueSize] hears the size the value is drawn at, in sp, each render that
+ * draws a single-row value.
+ */
 fun barberfishFieldRemoteViews(
     field: FieldState,
     alignment: ViewConfig.Alignment,
     colorMode: ZoneColorMode,
     sizeConfig: ViewSizeConfig,
     preview: Boolean,
+    opaque: Boolean,
     context: Context,
+    onValueSize: ((sp: Int) -> Unit)? = null,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val paddingHPx = (sizeConfig.paddingH.value * dm.density).toInt()
     val displayLabel = field.label.replace("\n", " ")
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = field.color.toColorConfig(colorMode, isNightMode, field.liveIcon)
     val rv =
         makeFieldRemoteViews(
@@ -90,13 +99,14 @@ fun barberfishFieldRemoteViews(
             sizeConfig,
             paddingHPx,
             context,
+            onValueSize,
         )
 
-    // Background colour (zone / threshold / grade coloring in BACKGROUND mode)
+    // Background colour (zone / threshold / grade coloring in BACKGROUND mode), else the fill
     rv.setInt(
         R.id.field_root,
         "setBackgroundColor",
-        colors.background?.toArgb() ?: android.graphics.Color.TRANSPARENT,
+        fieldFillArgb(colors.background, isNightMode, opaque),
     )
 
     // Corner radius for config-screen preview (API 31+ / Karoo 3 is API 33)
@@ -143,9 +153,7 @@ fun applySparklineHeaderChrome(
 ) {
     val dm = context.resources.displayMetrics
     val density = dm.density
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = FieldColor.Default.toColorConfig(ZoneColorMode.NONE, isNightMode)
     val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
     val cellWidthPx =
@@ -184,9 +192,7 @@ fun applySparklineNoRoute(rv: RemoteViews, noRoute: Boolean, config: ViewConfig,
     val dm = context.resources.displayMetrics
     val density = dm.density
     val sizeConfig = config.toViewSizeConfig()
-    val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val isNightMode = context.isNightMode()
     val colors = FieldColor.StreamState.toColorConfig(ZoneColorMode.NONE, isNightMode)
     val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
     val cellWidthPx =
@@ -246,6 +252,7 @@ private fun makeFieldRemoteViews(
     sizeConfig: ViewSizeConfig,
     paddingHPx: Int,
     context: Context,
+    onValueSize: ((sp: Int) -> Unit)?,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val density = dm.density
@@ -368,6 +375,7 @@ private fun makeFieldRemoteViews(
                 row2Icon = if (primaryIsClimb) routeGlyph else arrowGlyph,
             )
         } else {
+            if (field.color !is FieldColor.StreamState) onValueSize?.invoke(fontSp)
             renderValueBitmap(
                 text = valueText,
                 fontSizePx = fontSp * density,
@@ -394,9 +402,9 @@ private fun makeFieldRemoteViews(
             streamStateTextSp(sizeConfig, cellWidthPx, density),
         )
         // Top: the reserved max-lines header band (labelLines is the layout's reserved
-        // line count, not the rendered count), matching native's placeholder anchor
-        // below its label band. Bottom: native's placeholder bottom margin
-        // (6dp), which nudges the centered placeholder up by half that.
+        // line count, not the rendered count), so the placeholder keeps its place whether
+        // the label takes one line or two. Bottom: 6dp, which nudges the centered
+        // placeholder up by half that.
         val actualHeaderPx = headerHeightPx(sizeConfig.headerFontSize.value, labelLines, density)
         rv.setViewPadding(R.id.stream_state_tv, 0, actualHeaderPx, 0, (6 * density).toInt())
     } else {
@@ -480,7 +488,7 @@ private fun applyHeaderChrome(
 
     // header_ref's bottom is the top of baseline_box, the region the value is centred in. Its
     // height is not the drawn header's: it is tuned so the centred value bitmap lands where native
-    // draws its value (docs/architecture.md, "header_ref + baseline_box centering").
+    // draws its value (site/pages/rendering.md, "Keeping the value in place").
     val headerMinHeightPx = (sizeConfig.headerMinHeightDp * density).toInt()
     rv.setInt(R.id.header_ref, "setMinimumHeight", headerMinHeightPx)
 
