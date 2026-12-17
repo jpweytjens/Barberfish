@@ -43,7 +43,42 @@ jobs:
       - name: Check the site's links
         run: uvx --with zensical==0.1.6 pytest site/test_prepare.py
 
+  # Whether test has anything to check. A pull request that touches only the docs and the other
+  # CI files cannot change the app, so it skips test; any other file runs it, this one included.
+  # Pushes and scheduled runs always run it.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      # A pull request checks out its merge commit, whose first parent is the base branch.
+      - name: Checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Look for files outside the docs and CI
+        id: diff
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only HEAD^1 HEAD)
+          printf '%s\n' "$files"
+          others=$(grep -vE '^(site|docs|\.github|\.githooks)/|^(README\.md|CHANGELOG\.md|LICENSE|prek\.toml)$' <<< "$files" || true)
+          if [[ -n "$others" ]] || grep -qx '.github/workflows/ci.yml' <<< "$files"; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # A skipped required check counts as passed, so skip only on an explicit false: should changes
+  # fail, test runs instead of passing unchecked.
   test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       # master saves the Gradle cache; pull requests only read it.
