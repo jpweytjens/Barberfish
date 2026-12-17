@@ -17,6 +17,7 @@ Native-feeling extensions for the Hammerhead Karoo: zone-colored data fields, th
 <p>
   <a href="https://barber.fish"><img src="docs/buttons/site.png" height="34" alt="Visit barber.fish"></a>
   <a href="https://github.com/jpweytjens/barberfish/releases/latest/download/barberfish.apk"><img src="docs/buttons/download.png" height="34" alt="Download APK"></a>
+  <a href="https://ko-fi.com/jpweytjens"><img src="docs/buttons/coffee.png" height="34" alt="Buy me a coffee on Ko-fi"></a>
 </p>
 
 <table>
