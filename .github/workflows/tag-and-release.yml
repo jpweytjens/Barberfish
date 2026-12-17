@@ -10,8 +10,11 @@ concurrency:
   group: "release"
   cancel-in-progress: false
 
+# No tests here: a pull request cannot merge into master until CI has passed on it.
 jobs:
   check:
+    # A manual run from another branch would release code that gate never saw.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
       VERSION: ${{ steps.detect_version.outputs.VERSION }}
@@ -72,38 +75,21 @@ jobs:
 
   # Each stable release ships twice: to this repo, and to Betafish, so that a rider on the beta
   # channel moves on to the next stable instead of staying on the last beta. The two builds
-  # differ only in the update channel baked into the APK and named in the manifest.
+  # differ only in the update channel baked into the APK and named in the manifest, so they share
+  # a job: the second reuses what the first compiled.
   build:
     runs-on: ubuntu-latest
     needs: check
     if: needs.check.outputs.VERSION
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - channel: main
-            repository: jpweytjens/barberfish
-            base_url: https://github.com/jpweytjens/barberfish/releases/latest/download
-          - channel: betafish
-            repository: jpweytjens/Betafish
-            base_url: https://github.com/jpweytjens/Betafish/releases/latest/download
-    env:
-      MANIFEST_URL: ${{ matrix.base_url }}/manifest.json
-      BASE_URL: ${{ matrix.base_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Extract release notes
-        id: release_notes
         run: |
           VERSION="${{ needs.check.outputs.VERSION }}"
-          notes=$(awk "/^## $VERSION/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md)
-          {
-            echo "NOTES<<EOF"
-            echo "$notes"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+          mkdir dist
+          awk "/^## $VERSION/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md > dist/notes.md
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -125,12 +111,6 @@ jobs:
           test -n "$NDK_VERSION"
           sdkmanager --install "ndk;$NDK_VERSION"
 
-      - name: Run unit tests
-        env:
-          USERNAME: ${{ github.actor }}
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon test
-
       - name: Inject signing config
         env:
           SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
@@ -143,19 +123,37 @@ jobs:
             echo "signing.key.password=${{ secrets.SIGNING_KEY_PASSWORD }}"
           } >> local.properties
 
-      - name: Assemble release APK
+      - name: Build both channels
         env:
           USERNAME: ${{ github.actor }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: .github/scripts/build-channels.sh dist
 
-      - name: Generate manifest
-        env:
-          RELEASE_NOTES: ${{ steps.release_notes.outputs.NOTES }}
-        run: ./gradlew --no-daemon generateManifest
+      - name: Upload the builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
 
-      - name: Rename APK
-        run: mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/barberfish.apk
+  # One job per repo, so that a failed upload is re-run alone, without a rebuild.
+  publish:
+    runs-on: ubuntu-latest
+    needs: [check, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - channel: main
+            repository: jpweytjens/barberfish
+          - channel: betafish
+            repository: jpweytjens/Betafish
+    steps:
+      - name: Download the builds
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
@@ -164,8 +162,6 @@ jobs:
           token: ${{ matrix.channel == 'betafish' && secrets.BETAFISH_TOKEN || secrets.GITHUB_TOKEN }}
           tag_name: ${{ needs.check.outputs.VERSION }}
           name: ${{ needs.check.outputs.VERSION }}
-          body: ${{ steps.release_notes.outputs.NOTES }}
-          files: |
-            app/build/outputs/apk/release/barberfish.apk
-            app/src/stable/res/drawable/ic_extension.png
-            app/manifest.json
+          body_path: dist/notes.md
+          fail_on_unmatched_files: true
+          files: dist/${{ matrix.channel }}/*
