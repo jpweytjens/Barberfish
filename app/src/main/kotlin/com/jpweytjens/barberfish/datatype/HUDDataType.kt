@@ -156,6 +156,7 @@ internal val HUDSlotField.typeId: String
             HUDSlotField.MaxHR -> MaxHRField.TYPE_ID
             HUDSlotField.HRZone -> HRZoneField.TYPE_ID
             HUDSlotField.Grade -> GradeField.TYPE_ID
+            HUDSlotField.Wind -> WindField.TYPE_ID
             HUDSlotField.Distance -> ValueKind.DISTANCE.typeId
             HUDSlotField.DistanceRemaining -> ValueKind.DISTANCE_REMAINING.typeId
             HUDSlotField.ElevationRemaining -> ValueKind.ELEVATION_REMAINING.typeId
