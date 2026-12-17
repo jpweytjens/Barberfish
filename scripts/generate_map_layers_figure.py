@@ -2,13 +2,15 @@
 Generate the exploded view of the map layers for site/pages/map-drawing.md.
 
 Two stacks side by side, Narrow and Wide, the same drawing with only the top
-sheet changed. Each pulls three sheets apart from the bottom up: the map, the
-Karoo's route line with one of its chevrons, and the grade map's line. Under
+two sheets changed. Each pulls four sheets apart from the bottom up: the map,
+the Karoo's route line with one of its chevrons, the grade map's line, and the
+grade map's chevrons, which the app draws as symbols above its lines. At Narrow
+that top sheet stays empty, since Narrow draws no chevrons of its own. Under
 each stack, in the same column, the layers lie flat as the rider sees them from
 above: at Narrow the chevron's wings show either side of the grade map's line,
-at Wide the line covers the chevron and draws its own, in the same place. A
-hairline and a wider gap set the views apart from the stacks, since they are
-not a fourth layer. The labels sit between
+at Wide the line covers the chevron and the grade map draws its own, in the
+same place. A hairline and a wider gap set the views apart from the stacks,
+since they are not another layer. The labels sit between
 the columns, on the rows they name, so the figure needs no legend.
 
 The sheets are tilted straight back in one-point perspective, the route running
@@ -101,9 +103,9 @@ LABEL_SIZE = 13
 CENTER_X = 200
 COLUMN_X = {"Narrow": CENTER_X - 130, "Wide": CENTER_X + 130}
 HEADER_Y = 16
-SHEET_Y = {"grade": 84, "karoo": 194, "map": 304}
-VIEW_Y = 500
-RULE_Y = 392  # between the stacks and the views from above, which are not a layer
+SHEET_Y = {"chevrons": 84, "grade": 194, "karoo": 304, "map": 414}
+VIEW_Y = 610
+RULE_Y = 502  # between the stacks and the views from above, which are not a layer
 VIEW_SCALE = 1.5
 VIEW_HALF = (40, 55)
 WIDTH = 2 * CENTER_X
@@ -211,11 +213,15 @@ def grade_line(project: Projection, setting: str) -> str:
         )
         for start, end, grade in GRADE_STRETCHES
     )
-    own = chevron(project, *OWN_CHEVRON) if setting == "Wide" else ""
     casing = polygon(
         capsule(width, ROUTE_HALF_LENGTH, -ROUTE_HALF_LENGTH), project, CASING
     )
-    return casing + stretches + own
+    return casing + stretches
+
+
+def own_chevrons(project: Projection, setting: str) -> str:
+    """The grade map's own chevrons, drawn only at Wide."""
+    return chevron(project, *OWN_CHEVRON) if setting == "Wide" else ""
 
 
 def sheet(
@@ -232,7 +238,7 @@ def sheet(
 
 
 def view(setting: str) -> str:
-    """The three layers flat, as the rider sees them from above."""
+    """The layers flat, as the rider sees them from above."""
     center = (COLUMN_X[setting], VIEW_Y)
     project = flat(center)
     half_w, half_h = VIEW_HALF
@@ -245,6 +251,7 @@ def view(setting: str) -> str:
         + road(project)
         + karoo_line(project)
         + grade_line(project, setting)
+        + own_chevrons(project, setting)
     )
     return (
         f'<clipPath id="{clip_id}"><rect {frame} /></clipPath>'
@@ -262,6 +269,11 @@ def stack(setting: str) -> str:
         + sheet(
             (x, SHEET_Y["grade"]),
             lambda project: grade_line(project, setting),
+            ground=None,
+        )
+        + sheet(
+            (x, SHEET_Y["chevrons"]),
+            lambda project: own_chevrons(project, setting),
             ground=None,
         )
         + view(setting)
@@ -285,6 +297,7 @@ def figure() -> str:
         stack("Narrow")
         + stack("Wide")
         + f'<line x1="0" y1="{RULE_Y}" x2="{WIDTH}" y2="{RULE_Y}" stroke="{LINE_INK}" stroke-width="1" />'
+        + label(["Grade map's", "chevrons"], SHEET_Y["chevrons"])
         + label(["Grade map's line"], SHEET_Y["grade"])
         + label(["Karoo's line", "and chevron"], SHEET_Y["karoo"])
         + label(["Map"], SHEET_Y["map"])
