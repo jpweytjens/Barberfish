@@ -138,7 +138,7 @@ The Grade field, the elevation profile and the grade map share one grade palette
   </tr>
 </table>
 
-The palettes differ in two ways, both at the bottom of the bar. First, only Barberfish and Turbo color descents. On the others a descent looks like flat road: the Grade field shows its value plain, the elevation profile leaves it unfilled, and the [grade map](grade-map.md#reading-the-band) draws it in its neutral. Over a summit, that decides whether the far side reads at all:
+The palettes differ in two ways, both at the bottom of the bar. First, only Barberfish and Turbo color descents. On the others a descent looks like flat road: the Grade field shows its value plain, the elevation profile leaves it unfilled, and the [grade map](grade-map.md#reading-the-grade-map) draws it in its neutral. Over a summit, that decides whether the far side reads at all:
 
 <table>
   <tr>
@@ -161,7 +161,7 @@ Emphasis picks the grades that take a color, so flat road stays quiet and the cl
 
 The two palette differences above set where the handles can go. A descent handle exists only on the palettes that color descents, Barberfish and Turbo. On Barberfish, whose flat band spans zero, the climb handle has one more stop, at the flat band's lower edge, where it meets the descent handle and puts every color of the palette on the road.
 
-The profile and the grade map treat the road left quiet differently: the profile leaves it unfilled, an outline over its silhouette, and the grade map draws it in [its neutral](grade-map.md#reading-the-band). The bars below show both, for the Barberfish palette with its handles met and at its default, then for the Karoo palette, which has no descent side:
+The profile and the grade map treat the road left quiet differently: the profile leaves it unfilled, an outline over its silhouette, and the grade map draws it in [its neutral](grade-map.md#reading-the-grade-map). The bars below show both, for the Barberfish palette with its handles met and at its default, then for the Karoo palette, which has no descent side:
 
 <table>
   <tr>

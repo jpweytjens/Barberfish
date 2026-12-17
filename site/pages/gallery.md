@@ -10,7 +10,7 @@ The [HUD](hud.md) and the [elevation profile](elevation-profile.md) each have a 
     <td align="center">HUD config: the preview follows every setting</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route drawn as a grade-colored band with chevrons up the Molenberg"></picture></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_sparkline_night.jpg"><img src="screenshots/hud_sparkline_day.jpg" alt="Map page with a 3-column HUD, the elevation profile, and the route colored by grade, with chevrons, up the Molenberg"></picture></td>
     <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/hud_config_night.jpg"><img src="screenshots/hud_config_day.jpg" alt="HUD config screen with a 4-column preview, the Power column selected, and its data field, smoothing, and zone color options below"></picture></td>
   </tr>
 </table>

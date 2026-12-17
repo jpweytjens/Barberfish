@@ -10,9 +10,9 @@ If you decline, the toggle goes back to off, and the next tap asks again. If you
 
 ## Following the road
 
-With Offline maps on, the grade map's band follows the road through a hairpin instead of cutting across it. The route the Karoo hands to an extension has a point every 40 m or so, joined by straight lines, and in a hairpin those lines leave the road the map shows; at the Narrow width they leave the Karoo's own line too.
+With Offline maps on, the grade map follows the road through a hairpin instead of cutting across it. The route the Karoo hands to an extension has a point every 40 m or so, joined by straight lines, and in a hairpin those lines leave the road the map shows; at the Narrow width they leave the Karoo's own line too.
 
-The band starts on the straight lines and moves onto the road a few seconds later, first around you and then along the rest of the route. Where no offline map is downloaded, or the route leaves the roads the map knows, that stretch keeps its straight lines. Colors, grades and distances are the same either way.
+The grade map starts on the straight lines and moves onto the road a few seconds later, first around you and then along the rest of the route. Where no offline map is downloaded, or the route leaves the roads the map knows, that stretch keeps its straight lines. Colors, grades and distances are the same either way.
 
 ## The way back to the route
 
