@@ -31,3 +31,4 @@ The app packages the software below, each under its own licence. Their notices, 
 Map data in the screenshots and the road data the grade map follows © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 [Hammerhead](https://www.hammerhead.io) and Karoo are trademarks of [SRAM, LLC](https://www.sram.com). Barberfish is not made, endorsed or supported by Hammerhead or SRAM. Other product names, such as those behind the color palettes, are trademarks of their owners, who have no part in Barberfish either. The device around the screenshots is an illustration of a Karoo drawn for this site, not Hammerhead artwork.
+
