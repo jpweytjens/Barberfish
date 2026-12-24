@@ -24,9 +24,9 @@ import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
+import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
-import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import com.jpweytjens.barberfish.profile.decodeElevationPolyline
@@ -111,7 +111,7 @@ class SparklineRejoinTest {
     fun tearDown() {
         BarberfishExtension.roadMatcherFactory = realFactory
         rejoinRoad.value = null
-        SparklineTapReceiver.hudTapSignal.value = 0L to 10
+        LookaheadTapReceiver.hudTapSignal.value = 0L to 10
     }
 
     // --- fixtures ---
@@ -218,7 +218,7 @@ class SparklineRejoinTest {
     private fun Bitmap.fill(): Int = getPixel(width - 4, height / 2)
 
     private fun ViewRecorder.tapForPill(): View {
-        SparklineTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
+        LookaheadTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
         RobolectricPump.advanceBy(1.seconds)
         return karoo.awaitValue { hud().takeIf { it.pill() != null } }
     }
@@ -326,12 +326,12 @@ class SparklineRejoinTest {
         // pill itself cannot be awaited there.)
         val hud = openHud()
         karoo.awaitValue { hud.hud().hudStrip() }
-        val tap = hud.tapForPill().let { SparklineTapReceiver.hudTapSignal.value }
+        val tap = hud.tapForPill().let { LookaheadTapReceiver.hudTapSignal.value }
 
         host.stopView(hud)
         RobolectricPump.advanceBy(1.seconds)
 
-        assertEquals(tap, SparklineTapReceiver.hudTapSignal.value)
+        assertEquals(tap, LookaheadTapReceiver.hudTapSignal.value)
     }
 
     @Test

@@ -98,7 +98,7 @@
     <ID>ReturnCount:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
     <ID>TooManyFunctions:ElevationSparkline.kt:com.jpweytjens.barberfish.profile.ElevationSparkline.kt</ID>
-    <ID>TooManyFunctions:Extensions.kt:com.jpweytjens.barberfish.extension.Extensions.kt</ID>
+    <ID>TooManyFunctions:KarooStreams.kt:com.jpweytjens.barberfish.extension.KarooStreams.kt</ID>
     <ID>TooManyFunctions:HUDConfigSection.kt:com.jpweytjens.barberfish.screens.HUDConfigSection.kt</ID>
     <ID>TooManyFunctions:MainActivity.kt:com.jpweytjens.barberfish.screens.MainActivity.kt</ID>
     <ID>TooManyFunctions:Settings.kt:com.jpweytjens.barberfish.extension.Settings.kt</ID>

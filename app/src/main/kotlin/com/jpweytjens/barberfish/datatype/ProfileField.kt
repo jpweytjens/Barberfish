@@ -5,7 +5,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.SparklineTapReceiver
+import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.streamFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.log.ViewLog
@@ -54,7 +54,7 @@ class ProfileField(private val karooSystem: KarooSystemService) :
                     combine(
                         frames,
                         lookaheadAnnouncements(
-                            SparklineTapReceiver.fieldTapSignal,
+                            LookaheadTapReceiver.fieldTapSignal,
                             System::currentTimeMillis,
                         ),
                         karooSystem.streamUserProfile(),
@@ -118,9 +118,9 @@ class ProfileField(private val karooSystem: KarooSystemService) :
         // left by an earlier frame, in case the host reapplies frames to the same view.
         if (!config.preview) {
             val pi =
-                SparklineTapReceiver.tapIntent(
+                LookaheadTapReceiver.tapIntent(
                         context,
-                        SparklineTapReceiver.SURFACE_FIELD,
+                        LookaheadTapReceiver.SURFACE_FIELD,
                         R.layout.barberfish_sparkline,
                     )
                     .takeUnless { state.noRoute }

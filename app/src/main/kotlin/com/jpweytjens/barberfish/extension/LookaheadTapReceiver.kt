@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
-class SparklineTapReceiver : BroadcastReceiver() {
+class LookaheadTapReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION = "com.jpweytjens.barberfish.SPARKLINE_TAP"
         const val EXTRA_SURFACE = "surface"
@@ -33,7 +33,7 @@ class SparklineTapReceiver : BroadcastReceiver() {
         fun tapIntent(context: Context, surface: String, requestCode: Int): PendingIntent =
             tapIntents.getOrPut(surface to requestCode) {
                 val intent =
-                    Intent(context, SparklineTapReceiver::class.java).apply {
+                    Intent(context, LookaheadTapReceiver::class.java).apply {
                         action = ACTION
                         putExtra(EXTRA_SURFACE, surface)
                     }

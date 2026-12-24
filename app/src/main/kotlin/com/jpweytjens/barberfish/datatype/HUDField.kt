@@ -29,13 +29,13 @@ import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
+import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.MaxPowerFieldConfig
 import com.jpweytjens.barberfish.extension.NPFieldConfig
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
 import com.jpweytjens.barberfish.extension.PowerZoneFieldConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
-import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.WindFieldConfig
@@ -105,7 +105,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             }
         val transitionFlow: Flow<Int?> =
             lookaheadAnnouncements(
-                SparklineTapReceiver.hudTapSignal,
+                LookaheadTapReceiver.hudTapSignal,
                 System::currentTimeMillis,
             )
         return hudRenderInputs(
@@ -151,9 +151,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         if (hudState.columns == 4) R.layout.barberfish_hud_four
                         else R.layout.barberfish_hud
                     val pi =
-                        SparklineTapReceiver.tapIntent(
+                        LookaheadTapReceiver.tapIntent(
                             context,
-                            SparklineTapReceiver.SURFACE_HUD,
+                            LookaheadTapReceiver.SURFACE_HUD,
                             layoutRes,
                         )
                     rv.setOnClickPendingIntent(R.id.hud_sparkline_container, pi)
