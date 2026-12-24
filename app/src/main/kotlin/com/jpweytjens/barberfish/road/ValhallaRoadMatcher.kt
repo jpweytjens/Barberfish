@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.extension
+package com.jpweytjens.barberfish.road
 
 import android.Manifest
 import android.content.Context
@@ -7,12 +7,8 @@ import android.os.Build
 import android.os.Environment
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
-import com.jpweytjens.barberfish.datatype.shared.ROAD_HEIGHT_INTERVAL_M
-import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.roadHeights
 import com.valhalla.valhalla.Valhalla
 import com.valhalla.valhalla.config.ValhallaConfigFactory
 import java.io.File

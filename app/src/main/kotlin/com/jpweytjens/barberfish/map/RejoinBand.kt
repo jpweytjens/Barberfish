@@ -6,7 +6,7 @@ import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.extractSubPolyline
 import com.jpweytjens.barberfish.extension.GradePalette
-import com.jpweytjens.barberfish.extension.RejoinRoad
+import com.jpweytjens.barberfish.road.RejoinRoad
 
 /** The reroute band's fill: the path back to the route, drawn in the rerouting red. */
 internal const val GRADE_MAP_REJOIN_ID = "barberfish-rejoin"

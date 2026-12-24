@@ -5,9 +5,9 @@ import com.jpweytjens.barberfish.datatype.shared.RejoinView
 import com.jpweytjens.barberfish.datatype.shared.rejoinView
 import com.jpweytjens.barberfish.datatype.shared.rejoinWindow
 import com.jpweytjens.barberfish.datatype.shared.sparklineInputs
-import com.jpweytjens.barberfish.extension.RejoinRoad
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
+import com.jpweytjens.barberfish.road.RejoinRoad
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType

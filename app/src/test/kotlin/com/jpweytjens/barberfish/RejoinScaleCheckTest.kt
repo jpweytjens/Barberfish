@@ -2,13 +2,13 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MAX_ROAD_HEIGHT_SLOPE
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
-import com.jpweytjens.barberfish.datatype.shared.ROAD_HEIGHT_FLOOR_M
-import com.jpweytjens.barberfish.datatype.shared.ROAD_HEIGHT_INTERVAL_M
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.heightsOnLine
-import com.jpweytjens.barberfish.datatype.shared.landingHeightAgrees
+import com.jpweytjens.barberfish.road.MAX_ROAD_HEIGHT_SLOPE
+import com.jpweytjens.barberfish.road.MatchedRoad
+import com.jpweytjens.barberfish.road.ROAD_HEIGHT_FLOOR_M
+import com.jpweytjens.barberfish.road.ROAD_HEIGHT_INTERVAL_M
+import com.jpweytjens.barberfish.road.heightsOnLine
+import com.jpweytjens.barberfish.road.landingHeightAgrees
 import kotlin.math.abs
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -3,10 +3,10 @@ package com.jpweytjens.barberfish.karoo
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.extension.ROAD_DATA_PERMISSIONS
-import com.jpweytjens.barberfish.extension.RoadFollowStatus
-import com.jpweytjens.barberfish.extension.hasRoadDataAccess
 import com.jpweytjens.barberfish.extension.mayReadKarooFiles
+import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
+import com.jpweytjens.barberfish.road.RoadFollowStatus
+import com.jpweytjens.barberfish.road.hasRoadDataAccess
 import com.jpweytjens.barberfish.screens.karooFilesHelp
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

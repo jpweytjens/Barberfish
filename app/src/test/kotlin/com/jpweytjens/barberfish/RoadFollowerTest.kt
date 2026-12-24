@@ -1,15 +1,15 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
-import com.jpweytjens.barberfish.extension.RoadFollowStatus
-import com.jpweytjens.barberfish.extension.RoadFollower
-import com.jpweytjens.barberfish.extension.RouteLine
+import com.jpweytjens.barberfish.road.MatchedRoad
+import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.road.RoadFollowStatus
+import com.jpweytjens.barberfish.road.RoadFollower
+import com.jpweytjens.barberfish.road.RoadMatcher
+import com.jpweytjens.barberfish.road.RouteLine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

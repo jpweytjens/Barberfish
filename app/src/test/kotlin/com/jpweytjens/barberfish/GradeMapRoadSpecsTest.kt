@@ -3,8 +3,6 @@ package com.jpweytjens.barberfish
 import com.jpweytjens.barberfish.RouteFixtures.M_PER_DEG
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.alignChords
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
@@ -19,6 +17,8 @@ import com.jpweytjens.barberfish.map.buildGradeMapSpecs
 import com.jpweytjens.barberfish.map.buildRouteIndex
 import com.jpweytjens.barberfish.map.placeChevronsByCadence
 import com.jpweytjens.barberfish.map.selectChevrons
+import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.road.alignChords
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

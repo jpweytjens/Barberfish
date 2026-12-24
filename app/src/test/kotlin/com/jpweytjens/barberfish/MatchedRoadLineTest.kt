@@ -2,13 +2,13 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MAX_ROAD_OFFSET_M
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.alignChords
-import com.jpweytjens.barberfish.datatype.shared.alignToRoad
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.extractSubPolyline
 import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
+import com.jpweytjens.barberfish.road.MAX_ROAD_OFFSET_M
+import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.road.alignChords
+import com.jpweytjens.barberfish.road.alignToRoad
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

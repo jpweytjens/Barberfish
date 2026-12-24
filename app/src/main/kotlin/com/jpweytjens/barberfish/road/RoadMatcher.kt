@@ -1,4 +1,6 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.road
+
+import com.jpweytjens.barberfish.datatype.shared.LatLng
 
 /**
  * The road under a line, as the Karoo's offline road data has it. [heights] are (distance m, height

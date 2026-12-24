@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
-import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
+import com.jpweytjens.barberfish.road.MatchedRoad
+import com.jpweytjens.barberfish.road.RoadMatcher
 
 // Records what it is asked; [answer] gets the call's number (from 0) and its points.
 internal class FakeMatcher(

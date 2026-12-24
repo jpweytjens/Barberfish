@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.road
 
 /** [points] is what is sent to be matched, overlap included; [chords] is what is kept. */
 internal data class MatchPiece(val points: IntRange, val chords: IntRange) {

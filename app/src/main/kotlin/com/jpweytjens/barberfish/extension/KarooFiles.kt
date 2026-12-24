@@ -1,6 +1,8 @@
 package com.jpweytjens.barberfish.extension
 
 import android.content.Context
+import com.jpweytjens.barberfish.road.hasRoadDataAccess
+import com.jpweytjens.barberfish.road.roadMatchingSupported
 
 /**
  * True when Barberfish may read the Karoo's files now: the rider has turned KAROO FILES on, the

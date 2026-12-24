@@ -15,11 +15,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.extension.ROAD_DATA_PERMISSIONS
-import com.jpweytjens.barberfish.extension.RoadFollowStatus
-import com.jpweytjens.barberfish.extension.hasRoadDataAccess
-import com.jpweytjens.barberfish.extension.roadFollowStatus
-import com.jpweytjens.barberfish.extension.roadMatchingSupported
+import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
+import com.jpweytjens.barberfish.road.RoadFollowStatus
+import com.jpweytjens.barberfish.road.hasRoadDataAccess
+import com.jpweytjens.barberfish.road.roadFollowStatus
+import com.jpweytjens.barberfish.road.roadMatchingSupported
 import java.io.IOException
 import kotlinx.coroutines.launch
 import timber.log.Timber

@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.extension.RoadFollowStatus
+import com.jpweytjens.barberfish.road.RoadFollowStatus
 import com.jpweytjens.barberfish.screens.karooFilesHelp
 import org.junit.Assert.assertEquals
 import org.junit.Test

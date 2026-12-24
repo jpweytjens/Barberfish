@@ -2,17 +2,17 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
-import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
-import com.jpweytjens.barberfish.extension.RejoinFollower
-import com.jpweytjens.barberfish.extension.RejoinRoad
-import com.jpweytjens.barberfish.extension.RejoinTarget
-import com.jpweytjens.barberfish.extension.RoadFollowStatus
-import com.jpweytjens.barberfish.extension.RoadFollower
-import com.jpweytjens.barberfish.extension.RouteLine
+import com.jpweytjens.barberfish.road.MatchedRoad
+import com.jpweytjens.barberfish.road.RejoinFollower
+import com.jpweytjens.barberfish.road.RejoinRoad
+import com.jpweytjens.barberfish.road.RejoinTarget
+import com.jpweytjens.barberfish.road.RoadFollowStatus
+import com.jpweytjens.barberfish.road.RoadFollower
+import com.jpweytjens.barberfish.road.RoadMatcher
+import com.jpweytjens.barberfish.road.RouteLine
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

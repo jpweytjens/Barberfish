@@ -38,9 +38,7 @@ import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.GradeMapLog
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
 import com.jpweytjens.barberfish.datatype.shared.RerouteRed
-import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
@@ -85,6 +83,15 @@ import com.jpweytjens.barberfish.map.resolveGradeMapTuning
 import com.jpweytjens.barberfish.map.selectChevrons
 import com.jpweytjens.barberfish.map.windSockBands
 import com.jpweytjens.barberfish.map.windSockSymbol
+import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.road.RejoinFollower
+import com.jpweytjens.barberfish.road.RejoinRoad
+import com.jpweytjens.barberfish.road.RejoinTarget
+import com.jpweytjens.barberfish.road.RoadFollower
+import com.jpweytjens.barberfish.road.RoadMatcher
+import com.jpweytjens.barberfish.road.RouteLine
+import com.jpweytjens.barberfish.road.ValhallaRoadMatcher
+import com.jpweytjens.barberfish.road.rejoinRoad
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
