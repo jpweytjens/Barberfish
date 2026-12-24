@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.extension.ChevronZoomBand
+import com.jpweytjens.barberfish.map.ChevronZoomBand
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

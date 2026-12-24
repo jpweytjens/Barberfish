@@ -2,12 +2,12 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.LatLngBounds
-import com.jpweytjens.barberfish.datatype.shared.RouteIndex
-import com.jpweytjens.barberfish.datatype.shared.buildRouteIndex
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.distanceToBoundsM
+import com.jpweytjens.barberfish.map.LatLngBounds
+import com.jpweytjens.barberfish.map.RouteIndex
+import com.jpweytjens.barberfish.map.buildRouteIndex
+import com.jpweytjens.barberfish.map.distanceToBoundsM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

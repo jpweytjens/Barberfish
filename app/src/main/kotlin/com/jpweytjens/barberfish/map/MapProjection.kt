@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.map
 
 import kotlin.math.PI
 import kotlin.math.ln

@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.GradeMapProgress
-import com.jpweytjens.barberfish.datatype.shared.gradeMapRouteKey
-import com.jpweytjens.barberfish.datatype.shared.polylineAxisProgressM
+import com.jpweytjens.barberfish.map.GradeMapProgress
+import com.jpweytjens.barberfish.map.gradeMapRouteKey
+import com.jpweytjens.barberfish.map.polylineAxisProgressM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

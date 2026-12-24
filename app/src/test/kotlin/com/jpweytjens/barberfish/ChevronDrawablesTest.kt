@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.gradeChevronDrawable
 import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.map.gradeChevronDrawable
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,4 +1,9 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.map
+
+import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
+import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
+import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
 
 /**
  * One pass of the route over one unit of ground. [key] is the visit's ordinal in route order, which

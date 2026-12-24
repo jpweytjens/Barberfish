@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.ClimbChevronSpec
-import com.jpweytjens.barberfish.datatype.shared.gradeMapChevronId
-import com.jpweytjens.barberfish.extension.GradeMapChevronController
+import com.jpweytjens.barberfish.map.ClimbChevronSpec
+import com.jpweytjens.barberfish.map.GradeMapChevronController
+import com.jpweytjens.barberfish.map.gradeMapChevronId
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.HideSymbols
 import io.hammerhead.karooext.models.MapEffect

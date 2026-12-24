@@ -1,5 +1,9 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.map
 
+import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.datatype.shared.groundResolution
+import com.jpweytjens.barberfish.datatype.shared.interpolateAt
+import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2

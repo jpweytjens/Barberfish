@@ -1,6 +1,5 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
@@ -11,6 +10,7 @@ import com.jpweytjens.barberfish.extension.GradeMapConfigInputs
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.RejoinRoad
+import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState
 import io.hammerhead.karooext.models.Symbol
 import io.kotest.property.Arb

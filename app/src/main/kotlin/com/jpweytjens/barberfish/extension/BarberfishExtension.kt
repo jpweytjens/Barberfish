@@ -35,48 +35,56 @@ import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.ValueField
 import com.jpweytjens.barberfish.datatype.ValueKind
 import com.jpweytjens.barberfish.datatype.WindField
-import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
-import com.jpweytjens.barberfish.datatype.shared.GRADE_MAP_REJOIN_CASING_ID
-import com.jpweytjens.barberfish.datatype.shared.GRADE_MAP_REJOIN_ID
 import com.jpweytjens.barberfish.datatype.shared.GradeMapLog
-import com.jpweytjens.barberfish.datatype.shared.GradeMapProgress
-import com.jpweytjens.barberfish.datatype.shared.GradeMapSpecs
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.RejoinSpecs
 import com.jpweytjens.barberfish.datatype.shared.RerouteRed
-import com.jpweytjens.barberfish.datatype.shared.RideVisibility
 import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
-import com.jpweytjens.barberfish.datatype.shared.RouteIndex
-import com.jpweytjens.barberfish.datatype.shared.buildGradeMapSpecs
-import com.jpweytjens.barberfish.datatype.shared.buildGradedRejoinSpecs
-import com.jpweytjens.barberfish.datatype.shared.buildRejoinSpecs
-import com.jpweytjens.barberfish.datatype.shared.buildRouteIndex
-import com.jpweytjens.barberfish.datatype.shared.chevronIconLengthM
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.datatype.shared.forecastClock
-import com.jpweytjens.barberfish.datatype.shared.gradeChevronDrawable
-import com.jpweytjens.barberfish.datatype.shared.gradeMapRejoinChevronId
-import com.jpweytjens.barberfish.datatype.shared.gradeMapRejoinSegmentId
-import com.jpweytjens.barberfish.datatype.shared.gradeMapRouteKey
 import com.jpweytjens.barberfish.datatype.shared.isForecastStale
-import com.jpweytjens.barberfish.datatype.shared.lineCapTrimM
-import com.jpweytjens.barberfish.datatype.shared.metresPerPixel
-import com.jpweytjens.barberfish.datatype.shared.nativeChevronWindowHalfM
-import com.jpweytjens.barberfish.datatype.shared.polylineAxisProgressM
-import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
-import com.jpweytjens.barberfish.datatype.shared.selectChevrons
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.windAt
-import com.jpweytjens.barberfish.datatype.shared.windSockBands
-import com.jpweytjens.barberfish.datatype.shared.windSockSymbol
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.karooModel
 import com.jpweytjens.barberfish.log.logKarooContext
+import com.jpweytjens.barberfish.map.CASING_COLOR
+import com.jpweytjens.barberfish.map.CASING_SETTLE_MS
+import com.jpweytjens.barberfish.map.ChevronZoomBand
+import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
+import com.jpweytjens.barberfish.map.GRADE_MAP_REJOIN_CASING_ID
+import com.jpweytjens.barberfish.map.GRADE_MAP_REJOIN_ID
+import com.jpweytjens.barberfish.map.GradeMapChevronController
+import com.jpweytjens.barberfish.map.GradeMapController
+import com.jpweytjens.barberfish.map.GradeMapLayerPlanner
+import com.jpweytjens.barberfish.map.GradeMapProgress
+import com.jpweytjens.barberfish.map.GradeMapSpecs
+import com.jpweytjens.barberfish.map.RejoinSpecs
+import com.jpweytjens.barberfish.map.RideVisibility
+import com.jpweytjens.barberfish.map.RouteIndex
+import com.jpweytjens.barberfish.map.WindSockController
+import com.jpweytjens.barberfish.map.buildGradeMapSpecs
+import com.jpweytjens.barberfish.map.buildGradedRejoinSpecs
+import com.jpweytjens.barberfish.map.buildRejoinSpecs
+import com.jpweytjens.barberfish.map.buildRouteIndex
+import com.jpweytjens.barberfish.map.chevronIconLengthM
+import com.jpweytjens.barberfish.map.emitLayerBatches
+import com.jpweytjens.barberfish.map.gradeChevronDrawable
+import com.jpweytjens.barberfish.map.gradeMapRejoinChevronId
+import com.jpweytjens.barberfish.map.gradeMapRejoinSegmentId
+import com.jpweytjens.barberfish.map.gradeMapRouteKey
+import com.jpweytjens.barberfish.map.lineCapTrimM
+import com.jpweytjens.barberfish.map.metresPerPixel
+import com.jpweytjens.barberfish.map.nativeChevronWindowHalfM
+import com.jpweytjens.barberfish.map.polylineAxisProgressM
+import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.map.selectChevrons
+import com.jpweytjens.barberfish.map.windSockBands
+import com.jpweytjens.barberfish.map.windSockSymbol
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
@@ -631,8 +639,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                             // between HideSymbols and ShowSymbols causes chevrons to vanish when
                             // the set shrinks rapidly (200 → 5). The bucketed distinctUntilChanged
                             // already prevents excessive rebuilds.
-                            val bounds: com.jpweytjens.barberfish.datatype.shared.LatLngBounds? =
-                                null
+                            val bounds: com.jpweytjens.barberfish.map.LatLngBounds? = null
                             // Diagnostic only — buildGradeMapSpecs colours from the elevation
                             // polyline and ignores climbs. Logged raw, matching what
                             // SparklineDataFlow consumes; the reference frame of reroute-time

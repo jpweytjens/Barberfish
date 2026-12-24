@@ -1,6 +1,5 @@
-package com.jpweytjens.barberfish.extension
+package com.jpweytjens.barberfish.map
 
-import com.jpweytjens.barberfish.datatype.shared.WIND_SOCK_ID
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.HideSymbols
 import io.hammerhead.karooext.models.MapEffect

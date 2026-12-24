@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.extension
+package com.jpweytjens.barberfish.map
 
 import kotlin.math.floor
 

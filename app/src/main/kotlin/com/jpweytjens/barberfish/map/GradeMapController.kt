@@ -1,8 +1,5 @@
-package com.jpweytjens.barberfish.extension
+package com.jpweytjens.barberfish.map
 
-import com.jpweytjens.barberfish.datatype.shared.GRADE_MAP_CASING_ID
-import com.jpweytjens.barberfish.datatype.shared.GradeMapPolylineSpec
-import com.jpweytjens.barberfish.datatype.shared.gradeMapSegmentId
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.HidePolyline
 import io.hammerhead.karooext.models.MapEffect

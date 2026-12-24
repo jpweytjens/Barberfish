@@ -1,5 +1,7 @@
 package com.jpweytjens.barberfish.datatype.shared
 
+import com.jpweytjens.barberfish.map.elevationAtM
+import com.jpweytjens.barberfish.map.profileToGpsScale
 import kotlin.math.abs
 
 /**

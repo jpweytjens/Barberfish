@@ -2,15 +2,15 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.WIND_SOCK_ID
-import com.jpweytjens.barberfish.datatype.shared.destinationLatLng
-import com.jpweytjens.barberfish.datatype.shared.formatHeadwind
 import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
-import com.jpweytjens.barberfish.datatype.shared.metresPerPixel
-import com.jpweytjens.barberfish.datatype.shared.windFieldColor
-import com.jpweytjens.barberfish.datatype.shared.windSockBands
-import com.jpweytjens.barberfish.datatype.shared.windSockSymbol
 import com.jpweytjens.barberfish.extension.ZoneColorMode
+import com.jpweytjens.barberfish.map.WIND_SOCK_ID
+import com.jpweytjens.barberfish.map.destinationLatLng
+import com.jpweytjens.barberfish.map.formatHeadwind
+import com.jpweytjens.barberfish.map.metresPerPixel
+import com.jpweytjens.barberfish.map.windFieldColor
+import com.jpweytjens.barberfish.map.windSockBands
+import com.jpweytjens.barberfish.map.windSockSymbol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

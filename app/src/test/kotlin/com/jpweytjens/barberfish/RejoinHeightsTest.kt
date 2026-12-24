@@ -6,8 +6,8 @@ import com.jpweytjens.barberfish.datatype.shared.MAX_UNSUPPORTED_END_M
 import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
 import com.jpweytjens.barberfish.datatype.shared.alignToRoad
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.elevationAtM
 import com.jpweytjens.barberfish.datatype.shared.heightsOnLine
+import com.jpweytjens.barberfish.map.elevationAtM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

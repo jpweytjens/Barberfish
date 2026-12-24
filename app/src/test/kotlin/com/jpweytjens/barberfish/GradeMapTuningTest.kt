@@ -1,18 +1,18 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
-import com.jpweytjens.barberfish.datatype.shared.REFERENCE_ZOOM
-import com.jpweytjens.barberfish.datatype.shared.effectiveMinAreaM2
 import com.jpweytjens.barberfish.datatype.shared.followedRoute
-import com.jpweytjens.barberfish.datatype.shared.lineCapTrimM
-import com.jpweytjens.barberfish.datatype.shared.metresPerPixel
-import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapConfigInputs
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
+import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
+import com.jpweytjens.barberfish.map.REFERENCE_ZOOM
+import com.jpweytjens.barberfish.map.effectiveMinAreaM2
+import com.jpweytjens.barberfish.map.lineCapTrimM
+import com.jpweytjens.barberfish.map.metresPerPixel
+import com.jpweytjens.barberfish.map.resolveGradeMapTuning
 import io.hammerhead.karooext.models.OnNavigationState
 import io.hammerhead.karooext.models.Symbol
 import org.junit.Assert.assertEquals

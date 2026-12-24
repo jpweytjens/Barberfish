@@ -1,8 +1,6 @@
-package com.jpweytjens.barberfish.extension
+package com.jpweytjens.barberfish.map
 
 import androidx.annotation.DrawableRes
-import com.jpweytjens.barberfish.datatype.shared.ClimbChevronSpec
-import com.jpweytjens.barberfish.datatype.shared.gradeMapChevronId
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.HideSymbols
 import io.hammerhead.karooext.models.MapEffect
