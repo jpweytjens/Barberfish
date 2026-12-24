@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.profile
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -7,6 +7,12 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
+import com.jpweytjens.barberfish.datatype.shared.HUD_UPDATE_INTERVAL_MS
+import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
+import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
+import com.jpweytjens.barberfish.datatype.shared.followedRoute
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamNavigationState
 import com.jpweytjens.barberfish.extension.streamRouteRemainingConfig

@@ -139,7 +139,6 @@ import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
 import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
 import com.jpweytjens.barberfish.datatype.shared.mapNeutral
-import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.shared.zoneColor
@@ -235,6 +234,7 @@ import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import com.jpweytjens.barberfish.log.karooModel
 import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.profile.overviewPreviewBitmap
 import de.timklge.headwind.client.HeadwindClient
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile

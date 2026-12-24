@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.profile
 
 // Per-climb difficulty scoring and the approach distance at which the climb-only
 // sparkline reveals before a climb foot. Pure math, no Android dependencies, so it

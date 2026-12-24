@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
+import com.jpweytjens.barberfish.profile.lookaheadAnnouncements
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch

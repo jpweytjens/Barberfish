@@ -18,13 +18,6 @@ import com.jpweytjens.barberfish.datatype.shared.GRADE_EDGE_OFF
 import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.lookaheadText
-import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
-import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
-import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
-import com.jpweytjens.barberfish.datatype.shared.rvvClimbsFixture
-import com.jpweytjens.barberfish.datatype.shared.rvvPoisFixture
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.ElevationZoom
@@ -41,6 +34,13 @@ import com.jpweytjens.barberfish.extension.dataStore
 import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.streamGradeFieldConfig
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.profile.lookaheadText
+import com.jpweytjens.barberfish.profile.overviewPreviewBitmap
+import com.jpweytjens.barberfish.profile.previewElevationFixture
+import com.jpweytjens.barberfish.profile.renderElevationSparkline
+import com.jpweytjens.barberfish.profile.rvvClimbsFixture
+import com.jpweytjens.barberfish.profile.rvvPoisFixture
+import com.jpweytjens.barberfish.profile.visvalingamWhyatt
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File

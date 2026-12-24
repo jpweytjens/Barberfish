@@ -1,12 +1,12 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
-import com.jpweytjens.barberfish.datatype.shared.RejoinView
-import com.jpweytjens.barberfish.datatype.shared.rejoinView
-import com.jpweytjens.barberfish.datatype.shared.rejoinWindow
-import com.jpweytjens.barberfish.datatype.shared.sparklineInputs
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
+import com.jpweytjens.barberfish.profile.RejoinView
+import com.jpweytjens.barberfish.profile.rejoinView
+import com.jpweytjens.barberfish.profile.rejoinWindow
+import com.jpweytjens.barberfish.profile.sparklineInputs
 import com.jpweytjens.barberfish.road.RejoinRoad
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import io.hammerhead.karooext.models.DataPoint

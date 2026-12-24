@@ -97,7 +97,7 @@
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
     <ID>ReturnCount:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
-    <ID>TooManyFunctions:ElevationSparkline.kt:com.jpweytjens.barberfish.datatype.shared.ElevationSparkline.kt</ID>
+    <ID>TooManyFunctions:ElevationSparkline.kt:com.jpweytjens.barberfish.profile.ElevationSparkline.kt</ID>
     <ID>TooManyFunctions:Extensions.kt:com.jpweytjens.barberfish.extension.Extensions.kt</ID>
     <ID>TooManyFunctions:HUDConfigSection.kt:com.jpweytjens.barberfish.screens.HUDConfigSection.kt</ID>
     <ID>TooManyFunctions:MainActivity.kt:com.jpweytjens.barberfish.screens.MainActivity.kt</ID>

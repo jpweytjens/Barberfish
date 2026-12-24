@@ -1,8 +1,21 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.profile
 
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
+import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
+import com.jpweytjens.barberfish.datatype.shared.HUD_UPDATE_INTERVAL_MS
+import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
+import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
+import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
+import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
+import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
+import com.jpweytjens.barberfish.datatype.shared.followedRoute
+import com.jpweytjens.barberfish.datatype.shared.isNightMode
+import com.jpweytjens.barberfish.datatype.shared.onRenderTick
+import com.jpweytjens.barberfish.datatype.shared.projectPoiAlongRoute
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode

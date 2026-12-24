@@ -10,14 +10,14 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
-import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
-import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.saveRouteRemainingConfig
+import com.jpweytjens.barberfish.profile.LookaheadPillSpec
+import com.jpweytjens.barberfish.profile.lookaheadPillBitmap
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.inflate

@@ -6,11 +6,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.RouteFixtures
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.globalPoiProjections
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.profile.globalPoiProjections
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.RejoinRoad
 import com.jpweytjens.barberfish.road.rejoinRoad

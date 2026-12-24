@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.profile
 
 import com.jpweytjens.barberfish.map.gradeMapRouteKey
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState.Climb

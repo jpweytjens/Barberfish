@@ -40,7 +40,7 @@ style:
       - '**/datatype/shared/ZoneColoring.kt'
       - '**/datatype/shared/ConvertType.kt'
       - '**/datatype/shared/ThresholdColoring.kt'
-      - '**/datatype/shared/ClimbScore.kt'
+      - '**/profile/ClimbScore.kt'
       - '**/map/MapProjection.kt'
       - '**/datatype/shared/GpsPolyline.kt'
       - '**/datatype/shared/ETA.kt'

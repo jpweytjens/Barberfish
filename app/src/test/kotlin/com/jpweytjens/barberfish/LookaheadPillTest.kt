@@ -7,10 +7,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
-import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
-import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
-import com.jpweytjens.barberfish.datatype.shared.lookaheadText
-import com.jpweytjens.barberfish.datatype.shared.pillContentColor
+import com.jpweytjens.barberfish.profile.LookaheadPillSpec
+import com.jpweytjens.barberfish.profile.lookaheadPillBitmap
+import com.jpweytjens.barberfish.profile.lookaheadText
+import com.jpweytjens.barberfish.profile.pillContentColor
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame

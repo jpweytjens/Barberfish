@@ -131,7 +131,7 @@
         errorLine1="        Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888).also {"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ElevationSparkline.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/profile/ElevationSparkline.kt"
             line="294"
             column="9"/>
     </issue>
@@ -142,7 +142,7 @@
         errorLine1="    val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)"
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/OverviewSparkline.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/profile/OverviewSparkline.kt"
             line="79"
             column="18"/>
     </issue>

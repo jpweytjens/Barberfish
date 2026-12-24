@@ -1,10 +1,21 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.profile
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
+import com.jpweytjens.barberfish.datatype.shared.CLIMBER_BLUE
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_CLIMB
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_OUTLINE
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_OVERLAY_DAY
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_OVERLAY_NIGHT
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_POI_FILL_DAY
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_POI_FILL_NIGHT
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_SILHOUETTE_DAY
+import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_SILHOUETTE_NIGHT
+import com.jpweytjens.barberfish.datatype.shared.gradeBandColor
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineMode
 

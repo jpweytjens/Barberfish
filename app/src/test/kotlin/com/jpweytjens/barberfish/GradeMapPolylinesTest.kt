@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.datatype.shared.FlatGrey
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.gradeBands
@@ -23,6 +22,7 @@ import com.jpweytjens.barberfish.map.buildRouteIndex
 import com.jpweytjens.barberfish.map.cutRunsByVisits
 import com.jpweytjens.barberfish.map.drawnExtent
 import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.profile.decodeElevationPolyline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -5,9 +5,9 @@ import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.ViewLog
-import com.jpweytjens.barberfish.datatype.shared.overviewBitmapFlow
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamRouteRemainingConfig
+import com.jpweytjens.barberfish.profile.overviewBitmapFlow
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.ExperimentalCoroutinesApi
