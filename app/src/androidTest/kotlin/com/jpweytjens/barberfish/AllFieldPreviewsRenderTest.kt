@@ -6,11 +6,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jpweytjens.barberfish.datatype.BarberfishBase
-import com.jpweytjens.barberfish.datatype.ElevationSparklineField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HUDDataType
 import com.jpweytjens.barberfish.datatype.HUDField
-import com.jpweytjens.barberfish.datatype.RouteRemainingField
+import com.jpweytjens.barberfish.datatype.OverviewField
+import com.jpweytjens.barberfish.datatype.ProfileField
 import com.jpweytjens.barberfish.datatype.SparklineRender
 import com.jpweytjens.barberfish.datatype.TimeField
 import com.jpweytjens.barberfish.datatype.TimeKind
@@ -192,7 +192,7 @@ class AllFieldPreviewsRenderTest {
         // Pinned Profile renders for docs: fixed positions on the RvV fixture so
         // recaptures never move the windows. 3 km in, the default 5 km lookahead
         // frames the Oude Kwaremont and the Paterberg with their summit POIs.
-        val sparkline = types.filterIsInstance<ElevationSparklineField>().single()
+        val sparkline = types.filterIsInstance<ProfileField>().single()
         // Descents uncolored: the doc renders are about climbs, and on the ridden side a
         // compressed steep descent otherwise leaves a dimmed sliver of fill.
         val sparkCfg = SparklineConfig(descentEdge = -GRADE_EDGE_OFF)
@@ -305,7 +305,7 @@ class AllFieldPreviewsRenderTest {
 
         // Overview pinned render for docs: the whole fixture route with the dot
         // at the default 45% position, at the field's default simplification.
-        val overviewField = types.filterIsInstance<RouteRemainingField>().single()
+        val overviewField = types.filterIsInstance<OverviewField>().single()
         val routeCfg = RouteRemainingConfig()
         val (ovWidth, ovHeight) = sparklineImageSize(cellConfig, context, routeCfg.showHeader)
         val ovBitmap =

@@ -14,7 +14,6 @@ import com.jpweytjens.barberfish.datatype.CadenceField
 import com.jpweytjens.barberfish.datatype.ETAField
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.EffortField
-import com.jpweytjens.barberfish.datatype.ElevationSparklineField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
@@ -26,9 +25,10 @@ import com.jpweytjens.barberfish.datatype.LastLapAvgHRField
 import com.jpweytjens.barberfish.datatype.MaxHRField
 import com.jpweytjens.barberfish.datatype.MaxPowerField
 import com.jpweytjens.barberfish.datatype.NPField
+import com.jpweytjens.barberfish.datatype.OverviewField
 import com.jpweytjens.barberfish.datatype.PowerField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
-import com.jpweytjens.barberfish.datatype.RouteRemainingField
+import com.jpweytjens.barberfish.datatype.ProfileField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.TimeField
 import com.jpweytjens.barberfish.datatype.TimeKind
@@ -175,14 +175,14 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         CadenceField(karooSystem),
         WindField(karooSystem),
         GradeField(karooSystem),
-        ElevationSparklineField(karooSystem),
+        ProfileField(karooSystem),
         // Distance & route-remaining
         ValueField(karooSystem, ValueKind.DISTANCE),
         ValueField(karooSystem, ValueKind.DISTANCE_REMAINING),
         ValueField(karooSystem, ValueKind.ELEVATION_REMAINING),
         ValueField(karooSystem, ValueKind.DESCENT_REMAINING),
         EffortField(karooSystem),
-        RouteRemainingField(karooSystem),
+        OverviewField(karooSystem),
         // Time
         TimeField(karooSystem, TimeKind.TOTAL),
         TimeField(karooSystem, TimeKind.RIDING),

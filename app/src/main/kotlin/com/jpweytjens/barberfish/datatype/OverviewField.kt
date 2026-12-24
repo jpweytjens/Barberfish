@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class RouteRemainingField(private val karooSystem: KarooSystemService) :
+class OverviewField(private val karooSystem: KarooSystemService) :
     BarberfishBase<SparklineRender>("barberfish", TYPE_ID) {
 
     private fun bitmapFlow(

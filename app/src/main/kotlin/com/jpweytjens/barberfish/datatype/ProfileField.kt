@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ElevationSparklineField(private val karooSystem: KarooSystemService) :
+class ProfileField(private val karooSystem: KarooSystemService) :
     BarberfishBase<SparklineRender>("barberfish", TYPE_ID) {
 
     private fun bitmapFlow(
