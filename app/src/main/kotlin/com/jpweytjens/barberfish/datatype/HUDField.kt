@@ -10,7 +10,6 @@ import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
@@ -50,6 +49,7 @@ import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamTimeConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.log.ViewLog
 import com.jpweytjens.barberfish.profile.LookaheadPillSpec
 import com.jpweytjens.barberfish.profile.SparklineFrame
 import com.jpweytjens.barberfish.profile.lookaheadAnnouncements

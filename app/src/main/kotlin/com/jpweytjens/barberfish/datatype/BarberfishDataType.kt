@@ -5,7 +5,6 @@ import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
@@ -14,6 +13,7 @@ import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.ViewLog
 import io.hammerhead.karooext.extension.DataTypeImpl
 import io.hammerhead.karooext.internal.ViewEmitter
 import io.hammerhead.karooext.models.UpdateGraphicConfig

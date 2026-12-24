@@ -7,7 +7,6 @@ import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
 import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.slots
@@ -15,6 +14,7 @@ import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
+import com.jpweytjens.barberfish.log.ViewLog
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.flow.Flow
 

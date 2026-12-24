@@ -1,6 +1,5 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.log
 
-import com.jpweytjens.barberfish.log.LogComponent
 import timber.log.Timber
 
 private const val PROGRESS_LOG_M = 1_000.0

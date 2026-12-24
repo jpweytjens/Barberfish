@@ -5,7 +5,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.ZoneColorMode
@@ -17,6 +16,7 @@ import com.jpweytjens.barberfish.karoo.clearBarberfishSettings
 import com.jpweytjens.barberfish.karoo.fieldValue
 import com.jpweytjens.barberfish.karoo.fieldValueVisible
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.ValueSizeLog
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
 import fi.nikosavola.karooext.testing.robolectric.RobolectricPump
 import io.hammerhead.karooext.models.DataPoint

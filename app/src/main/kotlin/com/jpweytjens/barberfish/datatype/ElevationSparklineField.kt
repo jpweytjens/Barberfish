@@ -4,11 +4,11 @@ import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.streamFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
+import com.jpweytjens.barberfish.log.ViewLog
 import com.jpweytjens.barberfish.profile.LookaheadPillSpec
 import com.jpweytjens.barberfish.profile.lookaheadAnnouncements
 import com.jpweytjens.barberfish.profile.lookaheadPillBitmap

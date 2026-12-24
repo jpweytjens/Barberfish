@@ -11,7 +11,6 @@ import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.FieldStateKind
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SlotState
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.kind
 import com.jpweytjens.barberfish.datatype.typeId
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
@@ -21,6 +20,7 @@ import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.TALL_FIELD_CONFIG
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.ViewLog
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import io.hammerhead.karooext.KarooSystemService
 import org.junit.After

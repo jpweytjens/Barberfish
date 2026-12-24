@@ -1,4 +1,6 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.log
+
+import com.jpweytjens.barberfish.datatype.shared.FieldStateLog
 
 /**
  * What one view of a field of [typeId] last wrote to the log: its value size and state, for the

@@ -36,7 +36,6 @@ import com.jpweytjens.barberfish.datatype.ValueField
 import com.jpweytjens.barberfish.datatype.ValueKind
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
-import com.jpweytjens.barberfish.datatype.shared.GradeMapLog
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.RerouteRed
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
@@ -46,6 +45,7 @@ import com.jpweytjens.barberfish.datatype.shared.forecastClock
 import com.jpweytjens.barberfish.datatype.shared.isForecastStale
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.windAt
+import com.jpweytjens.barberfish.log.GradeMapLog
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.karooModel
 import com.jpweytjens.barberfish.log.logKarooContext
