@@ -4,44 +4,35 @@
   <CurrentIssues>
     <ID>ComplexCondition:GradeMapProgress.kt:GradeMapProgress$routeKey == null || !onRoute || distanceToDestinationM == null || routeDistanceM &lt;= 0.0</ID>
     <ID>ComplexCondition:HUDConfigSection.kt:boxWidthPx &lt;= 0 || boxHeightPx &lt;= 0 || !reveal.visible || reveal.counterText != null || !spaceReserved</ID>
-    <ID>ComplexCondition:HUDConfigSection.kt:slot.field == HUDSlotField.Power || slot.field == HUDSlotField.AvgPower || slot.field == HUDSlotField.NP || slot.field == HUDSlotField.LapPower || slot.field == HUDSlotField.LastLapPower || slot.field == HUDSlotField.PowerZone || slot.field == HUDSlotField.MaxPower || slot.field == HUDSlotField.HR || slot.field == HUDSlotField.AvgHR || slot.field == HUDSlotField.LapAvgHR || slot.field == HUDSlotField.LastLapAvgHR || slot.field == HUDSlotField.HRMaxPercent || slot.field == HUDSlotField.MaxHR || slot.field == HUDSlotField.HRZone || slot.field == HUDSlotField.Grade || slot.field == HUDSlotField.Wind || slot.field == HUDSlotField.Cadence</ID>
-    <ID>CyclomaticComplexMethod:AvgSpeedField.kt:internal fun avgSpeedFieldState: FieldState</ID>
-    <ID>CyclomaticComplexMethod:GradeMap.kt:GradeMap$fun start</ID>
     <ID>CyclomaticComplexMethod:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
-    <ID>CyclomaticComplexMethod:CadenceField.kt:internal fun cadenceFieldColor: FieldColor</ID>
     <ID>CyclomaticComplexMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>CyclomaticComplexMethod:LineSimplification.kt:private fun vwSimplify: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:FieldColors.kt:internal fun FieldColor.toColorConfig: ColorConfig</ID>
     <ID>CyclomaticComplexMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
     <ID>CyclomaticComplexMethod:GradeBands.kt:private fun gradeThresholdColors: List&lt;Pair&lt;Double, Color&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:GradeMap.kt:GradeMap$fun start</ID>
     <ID>CyclomaticComplexMethod:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@Composable internal fun SparklinePreview</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun HUDConfigSection</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDFieldTypeDropdown</ID>
     <ID>CyclomaticComplexMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDSlotFieldCard</ID>
-    <ID>CyclomaticComplexMethod:HUDField.kt:HUDField$@OptIn(FlowPreview::class) override fun views: Flow&lt;RemoteViews&gt;</ID>
     <ID>CyclomaticComplexMethod:HUDField.kt:HUDField$private fun slotFlow: Flow&lt;FieldState&gt;</ID>
     <ID>CyclomaticComplexMethod:HUDField.kt:HUDField.Companion$fun previewStates: List&lt;HUDState&gt;</ID>
+    <ID>CyclomaticComplexMethod:LineSimplification.kt:private fun vwSimplify: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:MainActivity$@OptIn(ExperimentalComposeUiApi::class) @Composable private fun ConfigScreen</ID>
     <ID>CyclomaticComplexMethod:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
     <ID>CyclomaticComplexMethod:SparklineDataFlow.kt:internal fun sparklineBitmapFlow: Flow&lt;SparklineFrame&gt;</ID>
     <ID>CyclomaticComplexMethod:ViewSizeConfig.kt:fun ViewConfig.toViewSizeConfig: ViewSizeConfig</ID>
-    <ID>CyclomaticComplexMethod:ZoneColoring.kt:fun hrZoneColor: Color</ID>
-    <ID>CyclomaticComplexMethod:ZoneColoring.kt:fun powerZoneColor: Color</ID>
     <ID>LargeClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
-    <ID>LongMethod:GradeMap.kt:GradeMap$fun start</ID>
     <ID>LongMethod:BarberfishView.kt:internal fun applyHeaderChrome: Int</ID>
     <ID>LongMethod:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>LongMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun rvvElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>LongMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
+    <ID>LongMethod:GradeMap.kt:GradeMap$fun start</ID>
     <ID>LongMethod:GradeMapPreview.kt:private fun DrawScope.drawSyntheticMap</ID>
     <ID>LongMethod:HUDConfigSection.kt:@Composable internal fun SparklineCard</ID>
     <ID>LongMethod:HUDConfigSection.kt:@Composable internal fun SparklineOptionsControls</ID>
     <ID>LongMethod:HUDConfigSection.kt:@Composable internal fun SparklinePreview</ID>
     <ID>LongMethod:HUDConfigSection.kt:@Composable private fun HUDPreview</ID>
-    <ID>LongMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun HUDConfigSection</ID>
     <ID>LongMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDFieldTypeDropdown</ID>
     <ID>LongMethod:HUDConfigSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun HUDSlotFieldCard</ID>
     <ID>LongMethod:HUDField.kt:HUDField$@OptIn(FlowPreview::class) override fun views: Flow&lt;RemoteViews&gt;</ID>
@@ -52,39 +43,38 @@
     <ID>LongMethod:MainActivity.kt:@Composable internal fun GradeMapCard</ID>
     <ID>LongMethod:MainActivity.kt:MainActivity$@OptIn(ExperimentalComposeUiApi::class) @Composable private fun ConfigScreen</ID>
     <ID>LongMethod:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
+    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
+    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun rvvElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>LongMethod:SparklineDataFlow.kt:internal fun sparklineBitmapFlow: Flow&lt;SparklineFrame&gt;</ID>
-    <ID>LongMethod:ViewSizeConfig.kt:fun ViewConfig.toViewSizeConfig: ViewSizeConfig</ID>
     <ID>LongParameterList:AvgHRField.kt:AvgHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>LongParameterList:AvgHRField.kt:AvgHRField.Companion$fun toFieldState: FieldState</ID>
     <ID>LongParameterList:BarberfishView.kt:@Suppress("CyclomaticComplexMethod", "LongMethod") private fun makeFieldRemoteViews: RemoteViews</ID>
-    <ID>LongParameterList:GraphicalFieldView.kt:fun applySparklineHeaderChrome</ID>
     <ID>LongParameterList:BarberfishView.kt:fun barberfishFieldRemoteViews: RemoteViews</ID>
     <ID>LongParameterList:BarberfishView.kt:internal fun applyHeaderChrome: Int</ID>
-    <ID>LongParameterList:BitmapValue.kt:fun renderHeaderBitmap: Bitmap</ID>
     <ID>LongParameterList:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
     <ID>LongParameterList:BitmapValue.kt:fun renderValueBitmap: Bitmap</ID>
     <ID>LongParameterList:ChevronPlacement.kt:internal fun placeChevronsByCadence: List&lt;ChevronPlacement&gt;</ID>
     <ID>LongParameterList:DynamicFontSp.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
-    <ID>LongParameterList:ProfileWindow.kt:internal fun buildWarpedXMapper: (Float) -&gt; Float</ID>
     <ID>LongParameterList:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>LongParameterList:ProfileWindow.kt:internal fun lookaheadWindow: Pair&lt;Float, Float&gt;</ID>
     <ID>LongParameterList:GradeBands.kt:internal fun gradeBandColor: Color</ID>
     <ID>LongParameterList:GradeMapPolylines.kt:internal fun resampleRunsToCells: List&lt;GradeRun&gt;</ID>
+    <ID>LongParameterList:GraphicalFieldView.kt:fun applySparklineHeaderChrome</ID>
     <ID>LongParameterList:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>LongParameterList:OverviewSparkline.kt:fun renderOverviewSparkline: Bitmap?</ID>
+    <ID>LongParameterList:ProfileWindow.kt:internal fun buildWarpedXMapper: (Float) -&gt; Float</ID>
+    <ID>LongParameterList:ProfileWindow.kt:internal fun lookaheadWindow: Pair&lt;Float, Float&gt;</ID>
     <ID>LongParameterList:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
     <ID>LongParameterList:SparklineDataFlow.kt:internal fun sparklineBitmapFlow: Flow&lt;SparklineFrame&gt;</ID>
     <ID>LongParameterList:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
     <ID>LongParameterList:ValueField.kt:ValueKind</ID>
     <ID>LongParameterList:ZoneFieldFlow.kt:@OptIn(ExperimentalCoroutinesApi::class) internal fun &lt;Cfg&gt; zoneFieldLiveFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>LoopWithTooManyJumpStatements:ElevationSparkline.kt:for</ID>
     <ID>LoopWithTooManyJumpStatements:ElevationPolyline.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:ElevationSparkline.kt:for</ID>
     <ID>LoopWithTooManyJumpStatements:LineSimplification.kt:while</ID>
-    <ID>MatchingDeclarationName:GraphicalFieldView.kt:SparklineRender</ID>
     <ID>MatchingDeclarationName:GpsPolyline.kt:LatLng</ID>
     <ID>MatchingDeclarationName:GradeMapTuning.kt:EffectiveGradeMapTuning</ID>
+    <ID>MatchingDeclarationName:GraphicalFieldView.kt:SparklineRender</ID>
     <ID>MatchingDeclarationName:SpeedWindBitmap.kt:SpeedWindGeometry</ID>
-    <ID>MaxLineLength:BarberfishDataType.kt:BarberfishBase$"density=$density cellH=${cellHeightDp}dp cellW=${cellWidthPx}px textSize=${config.textSize}sp gridSize=${config.gridSize} typeId=$typeId"</ID>
     <ID>MaxLineLength:GradeMap.kt:GradeMap$"grademap: direction name=${route.name} reversed=${route.reversed} gpsFirst=${gpsPts.firstOrNull()} gpsLast=${gpsPts.lastOrNull()} segStart=$segStart elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"</ID>
     <ID>MaxLineLength:MainActivity.kt:MainActivity$"Initial average speed (${ConvertType.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. "</ID>
     <ID>NestedBlockDepth:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
@@ -97,12 +87,12 @@
     <ID>ReturnCount:ETAField.kt:ETAField.Companion$private fun extractDistToDest: Double?</ID>
     <ID>ReturnCount:EffortField.kt:EffortField.Companion$private fun onRouteValue: Double?</ID>
     <ID>ReturnCount:ElevationPolyline.kt:internal fun elevationAt: Float?</ID>
+    <ID>ReturnCount:ElevationPolyline.kt:internal fun elevationAtM: Double</ID>
     <ID>ReturnCount:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>ReturnCount:GpsPolyline.kt:internal fun extractSubPolyline: List&lt;LatLng&gt;</ID>
     <ID>ReturnCount:GpsPolyline.kt:internal fun interpolateAt: LatLng</ID>
     <ID>ReturnCount:GradeBandSelector.kt:internal fun pressSide: Boolean?</ID>
     <ID>ReturnCount:GradeBands.kt:internal fun gradeBandColor: Color</ID>
-    <ID>ReturnCount:ElevationPolyline.kt:internal fun elevationAtM: Double</ID>
     <ID>ReturnCount:GradeMapPreview.kt:private fun dropFromStart: List&lt;Offset&gt;</ID>
     <ID>ReturnCount:GradeMapProgress.kt:GradeMapProgress$fun advance: Boolean</ID>
     <ID>ReturnCount:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>
@@ -118,10 +108,168 @@
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
     <ID>ReturnCount:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
-    <ID>TooManyFunctions:ElevationSparkline.kt:com.jpweytjens.barberfish.profile.ElevationSparkline.kt</ID>
-    <ID>TooManyFunctions:KarooStreams.kt:com.jpweytjens.barberfish.extension.KarooStreams.kt</ID>
     <ID>TooManyFunctions:HUDConfigSection.kt:com.jpweytjens.barberfish.screens.HUDConfigSection.kt</ID>
+    <ID>TooManyFunctions:KarooStreams.kt:com.jpweytjens.barberfish.extension.KarooStreams.kt</ID>
     <ID>TooManyFunctions:MainActivity.kt:com.jpweytjens.barberfish.screens.MainActivity.kt</ID>
     <ID>TooManyFunctions:Settings.kt:com.jpweytjens.barberfish.extension.Settings.kt</ID>
+    <ID>UndocumentedPublicClass:AvgHRField.kt:AvgHRField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:AvgPowerField.kt:AvgPowerField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:AvgSpeedField.kt:AvgSpeedField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:BarberfishApplication.kt:BarberfishApplication : Application</ID>
+    <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishBase&lt;T&gt; : DataTypeImpl</ID>
+    <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishDataType : BarberfishBase</ID>
+    <ID>UndocumentedPublicClass:BarberfishExtension.kt:BarberfishExtension : KarooExtension</ID>
+    <ID>UndocumentedPublicClass:CadenceField.kt:CadenceField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:ConfigReceiver.kt:ConfigReceiver : BroadcastReceiver</ID>
+    <ID>UndocumentedPublicClass:ConvertType.kt:ConvertType</ID>
+    <ID>UndocumentedPublicClass:DataFieldDesignReceiver.kt:DataFieldDesignReceiver : BroadcastReceiver</ID>
+    <ID>UndocumentedPublicClass:ETA.kt:AvgSpeedPrior</ID>
+    <ID>UndocumentedPublicClass:ETA.kt:ETAInput</ID>
+    <ID>UndocumentedPublicClass:ETA.kt:ETAState</ID>
+    <ID>UndocumentedPublicClass:ETAField.kt:ETAField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:ETAField.kt:ETAKind</ID>
+    <ID>UndocumentedPublicClass:EffortField.kt:EffortField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:FieldColors.kt:ColorConfig</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$DangerZone : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Default : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Error : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Grade : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Muted : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$StreamState : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Threshold : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Zone : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldState.kt:FieldState</ID>
+    <ID>UndocumentedPublicClass:GradeField.kt:GradeField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:GradeReading.kt:GradeReading</ID>
+    <ID>UndocumentedPublicClass:HRField.kt:HRField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:HRMaxPercentField.kt:HRMaxPercentField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:HRZoneField.kt:HRZoneField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:HUDDataType.kt:HUDDataType : BarberfishBase</ID>
+    <ID>UndocumentedPublicClass:HUDField.kt:HUDField : HUDDataType</ID>
+    <ID>UndocumentedPublicClass:HardwareActionReceiver.kt:HardwareActionReceiver : BroadcastReceiver</ID>
+    <ID>UndocumentedPublicClass:HudState.kt:HUDState</ID>
+    <ID>UndocumentedPublicClass:LapAvgHRField.kt:LapAvgHRField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:LapPowerField.kt:LapPowerField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:LastLapAvgHRField.kt:LastLapAvgHRField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:LookaheadTapReceiver.kt:LookaheadTapReceiver : BroadcastReceiver</ID>
+    <ID>UndocumentedPublicClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
+    <ID>UndocumentedPublicClass:MaxHRField.kt:MaxHRField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:MaxPowerField.kt:MaxPowerField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:NPField.kt:NPField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:OverviewField.kt:OverviewField : BarberfishBase</ID>
+    <ID>UndocumentedPublicClass:PowerField.kt:PowerField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:PowerZoneField.kt:PowerZoneField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:ProfileField.kt:ProfileField : BarberfishBase</ID>
+    <ID>UndocumentedPublicClass:SpeedField.kt:SpeedField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:TimeField.kt:TimeField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:TimeField.kt:TimeKind</ID>
+    <ID>UndocumentedPublicClass:ValueField.kt:ValueField : BarberfishDataType</ID>
+    <ID>UndocumentedPublicClass:ViewSizeConfig.kt:ViewSizeConfig</ID>
+    <ID>UndocumentedPublicClass:ZonePalette.kt:ZonePalette</ID>
+    <ID>UndocumentedPublicFunction:AvgHRField.kt:AvgHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:AvgHRField.kt:AvgHRField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:AvgPowerField.kt:AvgPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:AvgPowerField.kt:AvgPowerField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun avgSpeedRawMsFlow: Flow&lt;Double&gt;</ID>
+    <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun typeId: String</ID>
+    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishBase$abstract fun liveFlow: Flow&lt;T&gt;</ID>
+    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishBase$abstract fun previewFlow: Flow&lt;T&gt;</ID>
+    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun liveFlow: Flow&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun previewFlow: Flow&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun cadenceLabel</ID>
+    <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:ConvertType.kt:ConvertType$fun apply: Double</ID>
+    <ID>UndocumentedPublicFunction:ConvertType.kt:ConvertType$fun unit: String</ID>
+    <ID>UndocumentedPublicFunction:Delay.kt:fun &lt;T&gt; cyclePreview: Flow&lt;T&gt;</ID>
+    <ID>UndocumentedPublicFunction:DeveloperLog.kt:DeveloperLog$fun onConfig</ID>
+    <ID>UndocumentedPublicFunction:ETA.kt:fun blendedSpeed: Double</ID>
+    <ID>UndocumentedPublicFunction:ETA.kt:fun computeRidingETA: Long</ID>
+    <ID>UndocumentedPublicFunction:ETA.kt:fun initETAState: ETAState</ID>
+    <ID>UndocumentedPublicFunction:ETA.kt:fun updateETAState: ETAState</ID>
+    <ID>UndocumentedPublicFunction:ETAField.kt:ETAField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:EffortField.kt:EffortField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:EffortField.kt:EffortField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:FieldList.kt:fun barberfishDataTypes: List&lt;BarberfishBase&lt;*&gt;&gt;</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun idle</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun needs30sPower</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun noGps</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun noLapsYet</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun noRoute</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun noSensor</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun notAvailable</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun offRoute</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun searching</ID>
+    <ID>UndocumentedPublicFunction:FieldState.kt:fun zoneFieldColor: FieldColor</ID>
+    <ID>UndocumentedPublicFunction:FieldStateLog.kt:FieldStateLog$@Synchronized fun record</ID>
+    <ID>UndocumentedPublicFunction:FileTree.kt:FileTree$fun clear</ID>
+    <ID>UndocumentedPublicFunction:GradeField.kt:GradeField.Companion$fun gradeOlsFlow: Flow&lt;GradeReading&gt;</ID>
+    <ID>UndocumentedPublicFunction:GradeField.kt:GradeField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:GradeField.kt:GradeField.Companion$fun toGradeFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:GradeSmoother.kt:GradeSmoother$fun update: Float?</ID>
+    <ID>UndocumentedPublicFunction:HRField.kt:HRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:HRField.kt:HRField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:HRZoneField.kt:HRZoneField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:HRZoneField.kt:HRZoneField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:HUDDataType.kt:HUDDataType$abstract fun liveFlow: Flow&lt;HUDState&gt;</ID>
+    <ID>UndocumentedPublicFunction:HUDDataType.kt:HUDDataType$abstract fun previewFlow: Flow&lt;HUDState&gt;</ID>
+    <ID>UndocumentedPublicFunction:HUDField.kt:HUDField.Companion$fun previewStates: List&lt;HUDState&gt;</ID>
+    <ID>UndocumentedPublicFunction:KarooContext.kt:KarooContext$fun message: String</ID>
+    <ID>UndocumentedPublicFunction:KarooContext.kt:fun karooContext: KarooContext</ID>
+    <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamDataFlow: Flow&lt;StreamState&gt;</ID>
+    <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamNavigationState: Flow&lt;OnNavigationState&gt;</ID>
+    <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamRideState: Flow&lt;RideState&gt;</ID>
+    <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamUserProfile: Flow&lt;UserProfile&gt;</ID>
+    <ID>UndocumentedPublicFunction:KarooStreams.kt:inline fun &lt;reified T : KarooEvent&gt; KarooSystemService.consumerFlow: Flow&lt;T&gt;</ID>
+    <ID>UndocumentedPublicFunction:LapAvgHRField.kt:LapAvgHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun typeId: String</ID>
+    <ID>UndocumentedPublicFunction:LastLapAvgHRField.kt:LastLapAvgHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:LogComponent.kt:LogComponent.Companion$fun fromKey: LogComponent?</ID>
+    <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun delete</ID>
+    <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun size: Long</ID>
+    <ID>UndocumentedPublicFunction:MaxHRField.kt:MaxHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:MaxHRField.kt:MaxHRField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:MaxPowerField.kt:MaxPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:MaxPowerField.kt:MaxPowerField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:NPField.kt:NPField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:NPField.kt:NPField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
+    <ID>UndocumentedPublicFunction:PowerField.kt:PowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:PowerField.kt:PowerField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:PowerZoneField.kt:PowerZoneField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:RemoteViewsBitmap.kt:fun remoteViewsToBitmap: Bitmap</ID>
+    <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun apply: FieldState</ID>
+    <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun reset</ID>
+    <ID>UndocumentedPublicFunction:SpeedField.kt:SpeedField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:SpeedField.kt:SpeedField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun extractSeconds: Long</ID>
+    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun liveIconFlow: Flow&lt;Boolean&gt;</ID>
+    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun secondsFlow: Flow&lt;Long&gt;</ID>
+    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:TimeField.kt:fun formatTime: String</ID>
+    <ID>UndocumentedPublicFunction:UpdateNotice.kt:suspend fun Context.checkForUpdate</ID>
+    <ID>UndocumentedPublicFunction:ValueField.kt:ValueField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
+    <ID>UndocumentedPublicFunction:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:ValueSizeLog.kt:ValueSizeLog$@Synchronized fun record</ID>
+    <ID>UndocumentedPublicFunction:ValueSizeLog.kt:ValueSizeLog$fun record</ID>
+    <ID>UndocumentedPublicFunction:ViewSizeConfig.kt:fun ViewConfig.toViewSizeConfig: ViewSizeConfig</ID>
+    <ID>UndocumentedPublicFunction:ViewSizeConfig.kt:fun ViewSizeConfig.withDesign: ViewSizeConfig</ID>
+    <ID>UndocumentedPublicFunction:WindArrowGeometry.kt:WindArrowGeometry$fun shaftPx: Float</ID>
+    <ID>UndocumentedPublicFunction:WindArrowGeometry.kt:WindArrowGeometry$fun strokePx: Float</ID>
+    <ID>UndocumentedPublicFunction:WindSockGeometry.kt:WindSockGeometry$fun lengthDp: Float</ID>
+    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun hrZone: Int</ID>
+    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun powerZone: Int</ID>
+    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun zoneColor: Color</ID>
   </CurrentIssues>
 </SmellBaseline>

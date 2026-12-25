@@ -3,6 +3,17 @@
 # baseline.xml (detekt) and baseline-debug.xml (detektDebug, with type
 # resolution); new code is held to the full set.
 
+comments:
+  # Public declarations carry KDoc. Settings.kt is left out: its stream and save
+  # pairs would only repeat their names.
+  UndocumentedPublicClass:
+    active: true
+    excludes: &undocumented ['**/test/**', '**/androidTest/**', '**/extension/Settings.kt']
+    ignoreDefaultCompanionObject: true
+  UndocumentedPublicFunction:
+    active: true
+    excludes: *undocumented
+
 complexity:
   # Composables routinely take many parameters by design.
   LongParameterList:
