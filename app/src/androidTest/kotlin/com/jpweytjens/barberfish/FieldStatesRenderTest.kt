@@ -10,11 +10,11 @@ import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.BarberfishBase
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
+import com.jpweytjens.barberfish.datatype.GradeReading
 import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.avgSpeedFieldState
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig

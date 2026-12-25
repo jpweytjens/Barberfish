@@ -11,6 +11,7 @@ import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.BarberfishBase
 import com.jpweytjens.barberfish.datatype.GradeField
+import com.jpweytjens.barberfish.datatype.GradeReading
 import com.jpweytjens.barberfish.datatype.HUDDataType
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.OverviewField
@@ -18,7 +19,6 @@ import com.jpweytjens.barberfish.datatype.ProfileField
 import com.jpweytjens.barberfish.datatype.SparklineRender
 import com.jpweytjens.barberfish.datatype.TimeField
 import com.jpweytjens.barberfish.datatype.TimeKind
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig

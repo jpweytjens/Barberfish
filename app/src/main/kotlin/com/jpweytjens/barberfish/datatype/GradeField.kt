@@ -7,11 +7,9 @@ import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.GradeSmoother
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
-import com.jpweytjens.barberfish.datatype.shared.gradeReadingReducer
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
@@ -32,6 +30,26 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import timber.log.Timber
+
+/** What the grade smoother last delivered. */
+sealed interface GradeReading {
+    /** No value yet — initial warm-up or stream not Streaming and never has been. */
+    data object Unavailable : GradeReading
+
+    /** Last known value, but the smoother is currently greyed. */
+    data class Stale(val percent: Float) : GradeReading
+
+    /** Current value from the smoother. */
+    data class Fresh(val percent: Float) : GradeReading
+}
+
+/** Pure scan reducer used by `gradeOlsFlow`. Visible for testing. */
+internal fun gradeReadingReducer(acc: GradeReading, fresh: Float?): GradeReading =
+    when {
+        fresh != null -> GradeReading.Fresh(fresh)
+        acc is GradeReading.Fresh -> GradeReading.Stale(acc.percent)
+        else -> acc
+    }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GradeField(private val karooSystem: KarooSystemService) :

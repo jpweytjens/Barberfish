@@ -120,7 +120,6 @@
     <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Zone : FieldColor</ID>
     <ID>UndocumentedPublicClass:FieldState.kt:FieldState</ID>
     <ID>UndocumentedPublicClass:GradeField.kt:GradeField : BarberfishDataType</ID>
-    <ID>UndocumentedPublicClass:GradeReading.kt:GradeReading</ID>
     <ID>UndocumentedPublicClass:HRField.kt:HRField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:HRMaxPercentField.kt:HRMaxPercentField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:HRZoneField.kt:HRZoneField : BarberfishDataType</ID>
