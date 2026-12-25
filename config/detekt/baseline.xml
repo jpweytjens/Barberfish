@@ -125,7 +125,7 @@
     <ID>UndocumentedPublicClass:HRZoneField.kt:HRZoneField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:HUDDataType.kt:HUDDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:HUDField.kt:HUDField : HUDDataType</ID>
-    <ID>UndocumentedPublicClass:HudState.kt:HUDState</ID>
+    <ID>UndocumentedPublicClass:HUDState.kt:HUDState</ID>
     <ID>UndocumentedPublicClass:LapAvgHRField.kt:LapAvgHRField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LapPowerField.kt:LapPowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LastLapAvgHRField.kt:LastLapAvgHRField : BarberfishDataType</ID>
