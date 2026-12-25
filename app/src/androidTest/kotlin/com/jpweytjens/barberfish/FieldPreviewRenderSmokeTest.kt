@@ -7,8 +7,8 @@ import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
@@ -31,7 +31,7 @@ class FieldPreviewRenderSmokeTest {
         val baseContext = instrumentation.targetContext
         val widthPx = 240
         val heightPx = 160
-        val sizeConfig = ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
+        val sizing = CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
 
         val powerZone5 =
             FieldState(
@@ -60,7 +60,7 @@ class FieldPreviewRenderSmokeTest {
                         field = powerZone5,
                         alignment = ViewConfig.Alignment.RIGHT,
                         colorMode = colorMode,
-                        sizeConfig = sizeConfig,
+                        sizing = sizing,
                         preview = true,
                         opaque = false,
                         context = context,

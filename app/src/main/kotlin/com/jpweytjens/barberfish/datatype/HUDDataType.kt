@@ -10,7 +10,7 @@ import com.jpweytjens.barberfish.color.fieldFillArgb
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.slots
-import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toHUDSlotSizing
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -67,9 +67,9 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
         // than the screen, so the colSpan-based fallback width overshoots and the label
         // bitmap gets cropped (scaleType=center). Pass the real slot width instead.
         val slotWidthPx = hudSlotWidthPx(config.viewSize.first, visible.size, density)
-        val sizeConfig =
+        val sizing =
             config
-                .toHudSlotSizeConfig(visible.size, design)
+                .toHUDSlotSizing(visible.size, design)
                 .copy(cellWidthPxOverride = slotWidthPx.takeIf { it > 0f })
         val layoutRes =
             if (state.columns == 4) R.layout.barberfish_hud_four else R.layout.barberfish_hud
@@ -114,7 +114,7 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     field = slot.field,
                     alignment = config.alignment,
                     colorMode = slot.colorMode,
-                    sizeConfig = sizeConfig,
+                    sizing = sizing,
                     preview = false,
                     opaque = false,
                     context = context,

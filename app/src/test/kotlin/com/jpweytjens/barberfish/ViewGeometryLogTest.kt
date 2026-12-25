@@ -6,7 +6,7 @@ import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.awaitDrawnFrame
@@ -80,12 +80,12 @@ class ViewGeometryLogTest {
     }
 
     private fun render(text: String, sizes: ValueSizeLog) {
-        val sizeConfig = FIELD_CONFIG.toViewSizeConfig().copy(cellWidthPxOverride = 120f)
+        val sizing = FIELD_CONFIG.toCellSizing().copy(cellWidthPxOverride = 120f)
         barberfishFieldRemoteViews(
             FieldState(text, "Speed", FieldColor.Default),
             FIELD_CONFIG.alignment,
             ZoneColorMode.TEXT,
-            sizeConfig,
+            sizing,
             preview = false,
             opaque = false,
             context = app,

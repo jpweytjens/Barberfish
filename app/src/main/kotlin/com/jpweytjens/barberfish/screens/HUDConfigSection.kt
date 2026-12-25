@@ -65,10 +65,10 @@ import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.hudSlotWidthPx
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
@@ -656,7 +656,7 @@ private fun HUDPreviewCell(
     columns: Int = 3,
     reserveSparklineSpace: Boolean = true,
 ) {
-    val baseConfig = if (columns == 4) ViewSizeConfig.HUD_FOUR else ViewSizeConfig.HUD_THREE
+    val baseConfig = if (columns == 4) CellSizing.HUD_FOUR else CellSizing.HUD_THREE
     BoxWithConstraints(
         modifier =
             modifier
@@ -695,7 +695,7 @@ private fun HUDPreviewCell(
                 .coerceAtLeast(1)
         val renderHeightPx =
             (slotHeightPx.toLong() * liveWidthPx / widthPx.coerceAtLeast(1)).toInt()
-        val sizeConfig =
+        val sizing =
             remember(baseConfig, liveWidthPx, renderHeightPx, sparklineMarginPx, design) {
                 baseConfig.copy(
                     cellWidthPxOverride = liveWidthPx.toFloat(),
@@ -703,7 +703,7 @@ private fun HUDPreviewCell(
                 )
             }
         val bitmap =
-            rememberFieldPreviewBitmap(field, colorMode, sizeConfig, liveWidthPx, renderHeightPx)
+            rememberFieldPreviewBitmap(field, colorMode, sizing, liveWidthPx, renderHeightPx)
         Image(
             bitmap = bitmap.asImageBitmap(),
             contentDescription = null,
@@ -1140,9 +1140,8 @@ internal fun SparklineCard(
                             .background(if (isNight) Color.Black else Color.White)
                 ) {
                     val widthPx = (maxWidth.value * density).toInt().coerceAtLeast(1)
-                    val sizeConfig =
-                        ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
-                    val headerPx = sparklineHeaderPx(sizeConfig, density)
+                    val sizing = CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
+                    val headerPx = sparklineHeaderPx(sizing, density)
                     // Header drawn by the same chrome the live cell uses, so the preview's icon
                     // and label match the data field exactly; the body below stays the animated
                     // Compose sparkline.
@@ -1153,7 +1152,7 @@ internal fun SparklineCard(
                                 rv,
                                 context.getString(R.string.elevation_sparkline_name),
                                 R.drawable.ic_grade,
-                                sizeConfig,
+                                sizing,
                                 ViewConfig.Alignment.RIGHT,
                                 context,
                             )

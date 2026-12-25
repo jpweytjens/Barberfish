@@ -111,7 +111,7 @@ release, where they are known to work together.
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
 | `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradePalette`, `ZonePalette`, `ZoneColorMode`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay` |
+| `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `CellSizing`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay` |
 | `route/` | `GpsPolyline`, `ElevationPolyline` |
 | `wind/` | `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |

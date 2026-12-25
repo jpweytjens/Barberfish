@@ -25,11 +25,11 @@ internal fun twoColLabelSp(large: Boolean): Float = if (large) 17.6f else 15.5f
 internal fun twoColValueBase(large: Boolean): Int = if (large) 41 else 47
 
 // Per-layout label sp mirrors the native field-header sizes measured on-device.
-fun ViewConfig.toViewSizeConfig(
+fun ViewConfig.toCellSizing(
     colSpanOverride: Int? = null,
     textSizeOverride: Int? = null,
     design: DataFieldDesignConfig = DataFieldDesignConfig(),
-): ViewSizeConfig {
+): CellSizing {
     val colSpan = colSpanOverride ?: gridSize.first
     val rowSpan = gridSize.second
     val textSizeEff = textSizeOverride ?: textSize
@@ -79,7 +79,7 @@ fun ViewConfig.toViewSizeConfig(
             colSpan == ONE_COL && rowSpan == FIVE_ROWS -> -3 // 5×1
             else -> 0
         }
-    return ViewSizeConfig.STANDARD.copy(
+    return CellSizing.STANDARD.copy(
         colSpan = colSpan,
         rowSpan = rowSpan,
         paddingH = paddingH,
@@ -104,26 +104,26 @@ fun ViewConfig.toViewSizeConfig(
  * whose value size is the measured native one since the SDK only sizes the whole strip. One is the
  * whole strip, so the SDK's own [ViewConfig.textSize] applies unchanged.
  */
-fun ViewConfig.toHudSlotSizeConfig(
+fun ViewConfig.toHUDSlotSizing(
     visibleColumns: Int,
     design: DataFieldDesignConfig,
-): ViewSizeConfig =
+): CellSizing =
     when (visibleColumns) {
-        4 -> ViewSizeConfig.HUD_FOUR.copy(showIcons = design.showIcons)
-        3 -> ViewSizeConfig.HUD_THREE.copy(showIcons = design.showIcons)
+        4 -> CellSizing.HUD_FOUR.copy(showIcons = design.showIcons)
+        3 -> CellSizing.HUD_THREE.copy(showIcons = design.showIcons)
         2 ->
-            toViewSizeConfig(
+            toCellSizing(
                 colSpanOverride = TWO_COLS,
                 textSizeOverride = twoColValueBase(design.labelSize == LabelSize.LARGE),
                 design = design,
             )
-        else -> toViewSizeConfig(design = design)
+        else -> toCellSizing(design = design)
     }
 
-// Preview-only: apply the design settings to a fixed preview ViewSizeConfig.
+// Preview-only: apply the design settings to a fixed preview CellSizing.
 // On-device the value font follows ViewConfig.textSize; previews have no SDK textSize,
 // so for 2-col preview cells we also set the value base to the native Small/Large value.
-fun ViewSizeConfig.withDesign(design: DataFieldDesignConfig): ViewSizeConfig {
+fun CellSizing.withDesign(design: DataFieldDesignConfig): CellSizing {
     val large = design.labelSize == LabelSize.LARGE
     val labelSp = twoColLabelSp(large)
     val labelBandDp =
@@ -140,7 +140,7 @@ fun ViewSizeConfig.withDesign(design: DataFieldDesignConfig): ViewSizeConfig {
     )
 }
 
-data class ViewSizeConfig(
+data class CellSizing(
     val colSpan: Int,
     val rowSpan: Int,
     val paddingH: Dp,
@@ -160,7 +160,7 @@ data class ViewSizeConfig(
 ) {
     companion object {
         val STANDARD =
-            ViewSizeConfig(
+            CellSizing(
                 colSpan = TWO_COLS,
                 rowSpan = FOUR_ROWS,
                 paddingH = 4.dp,
@@ -175,7 +175,7 @@ data class ViewSizeConfig(
 
         // On-device HUD 3-column slots (colSpan=20)
         val HUD_THREE =
-            ViewSizeConfig(
+            CellSizing(
                 colSpan = THREE_COLS,
                 rowSpan = FIVE_ROWS,
                 paddingH = 2.dp,
@@ -192,7 +192,7 @@ data class ViewSizeConfig(
 
         // On-device HUD 4-column slots (colSpan=15)
         val HUD_FOUR =
-            ViewSizeConfig(
+            CellSizing(
                 colSpan = FOUR_COLS,
                 rowSpan = FIVE_ROWS,
                 paddingH = 2.dp,

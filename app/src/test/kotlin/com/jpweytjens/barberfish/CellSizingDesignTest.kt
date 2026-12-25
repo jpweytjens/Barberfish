@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
-import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
+import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.LabelSize
@@ -11,7 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ViewSizeConfigDesignTest {
+class CellSizingDesignTest {
 
     private fun viewConfig(colSpan: Int, rowSpan: Int, textSize: Int = 41) =
         ViewConfig(
@@ -29,19 +29,19 @@ class ViewSizeConfigDesignTest {
         val large = DataFieldDesignConfig(labelSize = LabelSize.LARGE)
         assertEquals(
             17.6f,
-            viewConfig(30, 15).toViewSizeConfig(design = small).headerFontSize.value,
+            viewConfig(30, 15).toCellSizing(design = small).headerFontSize.value,
         )
         assertEquals(
             17.6f,
-            viewConfig(30, 15).toViewSizeConfig(design = large).headerFontSize.value,
+            viewConfig(30, 15).toCellSizing(design = large).headerFontSize.value,
         )
         assertEquals(
             17.6f,
-            viewConfig(30, 20).toViewSizeConfig(design = small).headerFontSize.value,
+            viewConfig(30, 20).toCellSizing(design = small).headerFontSize.value,
         )
         assertEquals(
             17.6f,
-            viewConfig(30, 30).toViewSizeConfig(design = small).headerFontSize.value,
+            viewConfig(30, 30).toCellSizing(design = small).headerFontSize.value,
         )
     }
 
@@ -51,11 +51,11 @@ class ViewSizeConfigDesignTest {
         val large = DataFieldDesignConfig(labelSize = LabelSize.LARGE)
         assertEquals(
             15.5f,
-            viewConfig(30, 12).toViewSizeConfig(design = small).headerFontSize.value,
+            viewConfig(30, 12).toCellSizing(design = small).headerFontSize.value,
         )
         assertEquals(
             17.6f,
-            viewConfig(30, 12).toViewSizeConfig(design = large).headerFontSize.value,
+            viewConfig(30, 12).toCellSizing(design = large).headerFontSize.value,
         )
     }
 
@@ -63,10 +63,10 @@ class ViewSizeConfigDesignTest {
     fun `1-col header is unaffected by label size`() {
         val small =
             viewConfig(60, 15)
-                .toViewSizeConfig(design = DataFieldDesignConfig(labelSize = LabelSize.SMALL))
+                .toCellSizing(design = DataFieldDesignConfig(labelSize = LabelSize.SMALL))
         val large =
             viewConfig(60, 15)
-                .toViewSizeConfig(design = DataFieldDesignConfig(labelSize = LabelSize.LARGE))
+                .toCellSizing(design = DataFieldDesignConfig(labelSize = LabelSize.LARGE))
         assertEquals(small.headerFontSize.value, large.headerFontSize.value, 0.001f)
     }
 
@@ -74,7 +74,7 @@ class ViewSizeConfigDesignTest {
     fun `header icon size tracks header font size`() {
         val large =
             viewConfig(30, 12)
-                .toViewSizeConfig(design = DataFieldDesignConfig(labelSize = LabelSize.LARGE))
+                .toCellSizing(design = DataFieldDesignConfig(labelSize = LabelSize.LARGE))
         assertEquals(17.6f, large.headerIconSize.value)
     }
 
@@ -82,25 +82,25 @@ class ViewSizeConfigDesignTest {
     fun `showIcons propagates from design`() {
         assertFalse(
             viewConfig(30, 12)
-                .toViewSizeConfig(design = DataFieldDesignConfig(showIcons = false))
+                .toCellSizing(design = DataFieldDesignConfig(showIcons = false))
                 .showIcons
         )
         assertTrue(
             viewConfig(30, 12)
-                .toViewSizeConfig(design = DataFieldDesignConfig(showIcons = true))
+                .toCellSizing(design = DataFieldDesignConfig(showIcons = true))
                 .showIcons
         )
     }
 
     @Test
     fun `default design keeps icons on`() {
-        assertTrue(viewConfig(30, 12).toViewSizeConfig().showIcons)
+        assertTrue(viewConfig(30, 12).toCellSizing().showIcons)
     }
 
     @Test
     fun `withDesign Large sets header 17_6 and value base 41`() {
         val designed =
-            ViewSizeConfig.STANDARD.withDesign(DataFieldDesignConfig(labelSize = LabelSize.LARGE))
+            CellSizing.STANDARD.withDesign(DataFieldDesignConfig(labelSize = LabelSize.LARGE))
         assertEquals(17.6f, designed.headerFontSize.value, 0.001f)
         assertEquals(41, designed.valueFontSizeBase)
     }
@@ -108,7 +108,7 @@ class ViewSizeConfigDesignTest {
     @Test
     fun `withDesign Small sets header 15_5 and value base 47`() {
         val designed =
-            ViewSizeConfig.STANDARD.withDesign(DataFieldDesignConfig(labelSize = LabelSize.SMALL))
+            CellSizing.STANDARD.withDesign(DataFieldDesignConfig(labelSize = LabelSize.SMALL))
         assertEquals(15.5f, designed.headerFontSize.value, 0.001f)
         assertEquals(47, designed.valueFontSizeBase)
     }
@@ -116,7 +116,7 @@ class ViewSizeConfigDesignTest {
     @Test
     fun `withDesign propagates showIcons`() {
         assertFalse(
-            ViewSizeConfig.STANDARD.withDesign(DataFieldDesignConfig(showIcons = false)).showIcons
+            CellSizing.STANDARD.withDesign(DataFieldDesignConfig(showIcons = false)).showIcons
         )
     }
 }

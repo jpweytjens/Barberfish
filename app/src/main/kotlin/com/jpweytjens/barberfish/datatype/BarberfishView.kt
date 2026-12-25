@@ -19,9 +19,9 @@ import com.jpweytjens.barberfish.color.fieldFillArgb
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.color.toColorConfig
 import com.jpweytjens.barberfish.datatype.shared.ASCENT_MARKER
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HeaderSpec
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerBitmap
 import com.jpweytjens.barberfish.datatype.shared.headerHeightPx
@@ -62,14 +62,14 @@ fun barberfishFieldRemoteViews(
     field: FieldState,
     alignment: ViewConfig.Alignment,
     colorMode: ZoneColorMode,
-    sizeConfig: ViewSizeConfig,
+    sizing: CellSizing,
     preview: Boolean,
     opaque: Boolean,
     context: Context,
     onValueSize: ((sp: Int) -> Unit)? = null,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
-    val paddingHPx = (sizeConfig.paddingH.value * dm.density).toInt()
+    val paddingHPx = (sizing.paddingH.value * dm.density).toInt()
     val displayLabel = field.label.replace("\n", " ")
     val isNightMode = context.isNightMode()
     val colors = field.color.toColorConfig(colorMode, isNightMode, field.liveIcon)
@@ -79,7 +79,7 @@ fun barberfishFieldRemoteViews(
             displayLabel,
             alignment,
             colors,
-            sizeConfig,
+            sizing,
             paddingHPx,
             context,
             onValueSize,
@@ -109,28 +109,28 @@ private fun makeFieldRemoteViews(
     displayLabel: String,
     alignment: ViewConfig.Alignment,
     colors: ColorConfig,
-    sizeConfig: ViewSizeConfig,
+    sizing: CellSizing,
     paddingHPx: Int,
     context: Context,
     onValueSize: ((sp: Int) -> Unit)?,
 ): RemoteViews {
     val dm = context.resources.displayMetrics
     val density = dm.density
-    val layoutRes = layoutRes(alignment, sizeConfig.valueTranslationDp)
+    val layoutRes = layoutRes(alignment, sizing.valueTranslationDp)
     val cellWidthPx =
-        sizeConfig.cellWidthPxOverride?.let { it - 2 * paddingHPx }
-            ?: (dm.widthPixels.toFloat() * sizeConfig.colSpan / 60f - 2 * paddingHPx)
+        sizing.cellWidthPxOverride?.let { it - 2 * paddingHPx }
+            ?: (dm.widthPixels.toFloat() * sizing.colSpan / 60f - 2 * paddingHPx)
     // Match the native Karoo fields, which always show a dot decimal regardless of locale.
     // Value strings are numeric/time only (no grouping separators), so the only comma a
     // locale can introduce is the decimal separator — safe to normalize to a dot here, the
     // single point every field value (standalone, HUD slot, preview) flows through.
     val valueText = field.primary.replace(',', '.')
-    val bitmapHeightPx = (sizeConfig.valueBitmapHeightDp * density).toInt()
+    val bitmapHeightPx = (sizing.valueBitmapHeightDp * density).toInt()
     // The wind arrow takes a square box on the left, sized once here for the number's width and
     // the drawing; the number gets the rest and shrinks only if that is not enough.
     // The arrow centres on full-size digits, so a shrunk number does not move it either.
     val windGapPx = (WIND_ARROW_GAP_DP * density).toInt()
-    val fullSizePaint = valuePaint(sizeConfig.valueFontSizeBase * density)
+    val fullSizePaint = valuePaint(sizing.valueFontSizeBase * density)
     val arrowBoxPx =
         windArrowBoxPx(
             bitmapHeightPx,
@@ -144,18 +144,18 @@ private fun makeFieldRemoteViews(
     val (fontSp, _) =
         fontSizeForCell(
             valueText,
-            sizeConfig.valueFontSizeBase,
+            sizing.valueFontSizeBase,
             valueWidthPx.coerceAtLeast(1f),
             density,
-            wrapThresholdSp = sizeConfig.wrapThresholdSp,
+            wrapThresholdSp = sizing.wrapThresholdSp,
         )
 
     if (DEBUG_LAYOUT) {
         Timber.d(
             "makeFieldRemoteViews: label='$displayLabel' text='${field.primary}'" +
-                " fontSp=$fontSp valueFontSizeBase=${sizeConfig.valueFontSizeBase}" +
+                " fontSp=$fontSp valueFontSizeBase=${sizing.valueFontSizeBase}" +
                 " cellWidthPx=$cellWidthPx" +
-                " headerFontSp=${sizeConfig.headerFontSize.value} headerIconSizeDp=${sizeConfig.headerIconSize.value}" +
+                " headerFontSp=${sizing.headerFontSize.value} headerIconSizeDp=${sizing.headerIconSize.value}" +
                 " alignment=$alignment paddingHPx=$paddingHPx"
         )
     }
@@ -176,7 +176,7 @@ private fun makeFieldRemoteViews(
             displayLabel,
             alignment,
             colors,
-            sizeConfig,
+            sizing,
             density,
             cellWidthPx,
         )
@@ -259,13 +259,13 @@ private fun makeFieldRemoteViews(
         rv.setTextViewTextSize(
             R.id.stream_state_tv,
             TypedValue.COMPLEX_UNIT_SP,
-            streamStateTextSp(sizeConfig, cellWidthPx, density),
+            streamStateTextSp(sizing, cellWidthPx, density),
         )
         // Top: the reserved max-lines header band (labelLines is the layout's reserved
         // line count, not the rendered count), so the placeholder keeps its place whether
         // the label takes one line or two. Bottom: 6dp, which nudges the centered
         // placeholder up by half that.
-        val actualHeaderPx = headerHeightPx(sizeConfig.headerFontSize.value, labelLines, density)
+        val actualHeaderPx = headerHeightPx(sizing.headerFontSize.value, labelLines, density)
         rv.setViewPadding(R.id.stream_state_tv, 0, actualHeaderPx, 0, (6 * density).toInt())
     } else {
         rv.setViewVisibility(R.id.field_value, View.VISIBLE)
@@ -280,14 +280,14 @@ private fun makeFieldRemoteViews(
  * "No GPS signal" fits on one line in the placeholders' font (fontFamily in the layouts).
  */
 internal fun streamStateTextSp(
-    sizeConfig: ViewSizeConfig,
+    sizing: CellSizing,
     cellWidthPx: Float,
     density: Float,
 ): Float {
     val (stateFont, _) =
         fontSizeForCell(
             FieldState.noGps().primary,
-            sizeConfig.valueFontSizeBase,
+            sizing.valueFontSizeBase,
             cellWidthPx,
             density,
             wrapThresholdSp = 0,
@@ -300,9 +300,9 @@ internal fun streamStateTextSp(
 }
 
 /**
- * Applies the Barberfish field header (icon[s] + label) to [rv], sized from [sizeConfig]. Shared by
- * the numeric field layout and the graphical (sparkline) field layout, which use the same header
- * view ids. Returns the layout's reserved label line count, used to anchor the stream-state overlay
+ * Applies the Barberfish field header (icon[s] + label) to [rv], sized from [sizing]. Shared by the
+ * numeric field layout and the graphical (sparkline) field layout, which use the same header view
+ * ids. Returns the layout's reserved label line count, used to anchor the stream-state overlay
  * below the header band.
  */
 /**
@@ -311,16 +311,16 @@ internal fun streamStateTextSp(
  */
 internal fun hudHeaderFontSp(
     displayLabel: String,
-    sizeConfig: ViewSizeConfig,
+    sizing: CellSizing,
     labelAvailableWidthPx: Float,
     density: Float,
 ): Int =
     fontSizeForCell(
             displayLabel.uppercase(),
-            sizeConfig.headerFontSize.value.toInt(),
+            sizing.headerFontSize.value.toInt(),
             labelAvailableWidthPx,
             density,
-            wrapThresholdSp = sizeConfig.wrapThresholdSp,
+            wrapThresholdSp = sizing.wrapThresholdSp,
             paint = headerPaint(0f),
         )
         .first
@@ -331,25 +331,24 @@ internal fun applyHeaderChrome(
     displayLabel: String,
     alignment: ViewConfig.Alignment,
     colors: ColorConfig,
-    sizeConfig: ViewSizeConfig,
+    sizing: CellSizing,
     density: Float,
     cellWidthPx: Float,
 ): Int {
     val labelArgb = colors.headerText.toArgb()
     val numIcons =
-        if (!sizeConfig.showIcons) 0
+        if (!sizing.showIcons) 0
         else (if (field.iconRes != null) 1 else 0) + (if (field.secondaryIconRes != null) 1 else 0)
     val iconWidthPx =
         if (numIcons > 0)
-            (numIcons * sizeConfig.headerIconSize.value + sizeConfig.headerIconLabelGap.value) *
-                density
+            (numIcons * sizing.headerIconSize.value + sizing.headerIconLabelGap.value) * density
         else 0f
     val labelAvailableWidthPx = cellWidthPx - iconWidthPx - HEADER_LABEL_CHROME_DP * density
 
     // header_ref's bottom is the top of baseline_box, the region the value is centred in. Its
     // height is not the drawn header's: it is tuned so the centred value bitmap lands where native
     // draws its value (site/pages/rendering.md, "Keeping the value in place").
-    val headerMinHeightPx = (sizeConfig.headerMinHeightDp * density).toInt()
+    val headerMinHeightPx = (sizing.headerMinHeightDp * density).toInt()
     rv.setInt(R.id.header_ref, "setMinimumHeight", headerMinHeightPx)
 
     if (LAYOUT_PROBE_MODE) {
@@ -358,14 +357,14 @@ internal fun applyHeaderChrome(
     }
 
     // HUD slots size labels dynamically from headerFontSize, measured as drawn (capitals, in
-    // headerPaint); regular cells use the per-layout values from sizeConfig.
+    // headerPaint); regular cells use the per-layout values from sizing.
     val labelFontSp: Float
-    val labelLines = sizeConfig.labelMaxLines
-    if (sizeConfig.colSpan < 30) {
+    val labelLines = sizing.labelMaxLines
+    if (sizing.colSpan < 30) {
         labelFontSp =
-            hudHeaderFontSp(displayLabel, sizeConfig, labelAvailableWidthPx, density).toFloat()
+            hudHeaderFontSp(displayLabel, sizing, labelAvailableWidthPx, density).toFloat()
     } else {
-        labelFontSp = sizeConfig.headerFontSize.value
+        labelFontSp = sizing.headerFontSize.value
     }
     val headerBitmap =
         headerBitmap(
@@ -376,8 +375,8 @@ internal fun applyHeaderChrome(
                 availableWidthPx = labelAvailableWidthPx.toInt().coerceAtLeast(1),
                 color = labelArgb,
                 alignment = alignment,
-                lineSpacingMult = sizeConfig.headerLineSpacingMult,
-                translationYPx = sizeConfig.headerTranslationPx,
+                lineSpacingMult = sizing.headerLineSpacingMult,
+                translationYPx = sizing.headerTranslationPx,
             )
         )
     rv.setImageViewBitmap(R.id.field_label, headerBitmap)
@@ -387,9 +386,9 @@ internal fun applyHeaderChrome(
     rv.setInt(R.id.field_header, "setMinimumHeight", headerBandPx)
 
     // Icons
-    val gapPx = (sizeConfig.headerIconLabelGap.value * density).toInt()
-    val iconSizePx = (sizeConfig.headerIconSize.value * density).toInt()
-    if (sizeConfig.showIcons && field.iconRes != null) {
+    val gapPx = (sizing.headerIconLabelGap.value * density).toInt()
+    val iconSizePx = (sizing.headerIconSize.value * density).toInt()
+    if (sizing.showIcons && field.iconRes != null) {
         rv.setViewVisibility(R.id.field_icon, View.VISIBLE)
         rv.setImageViewResource(R.id.field_icon, field.iconRes)
         rv.setInt(R.id.field_icon, "setColorFilter", colors.iconTint.toArgb())
@@ -398,7 +397,7 @@ internal fun applyHeaderChrome(
     } else {
         rv.setViewVisibility(R.id.field_icon, View.GONE)
     }
-    if (sizeConfig.showIcons && field.secondaryIconRes != null) {
+    if (sizing.showIcons && field.secondaryIconRes != null) {
         rv.setViewVisibility(R.id.field_icon_secondary, View.VISIBLE)
         rv.setImageViewResource(R.id.field_icon_secondary, field.secondaryIconRes)
         rv.setInt(R.id.field_icon_secondary, "setColorFilter", colors.iconTint.toArgb())

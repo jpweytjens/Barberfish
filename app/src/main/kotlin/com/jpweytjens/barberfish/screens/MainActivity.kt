@@ -136,12 +136,12 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.shared.zoneLimit
@@ -1907,9 +1907,9 @@ private fun FieldPreviewBox(previewFields: List<FieldState>, colorMode: ZoneColo
     val widthPx = (FIELD_PREVIEW_WIDTH.value * densityValue).toInt()
     val heightPx = (FIELD_PREVIEW_HEIGHT.value * densityValue).toInt()
     val design = LocalDataFieldDesign.current
-    val sizeConfig =
+    val sizing =
         remember(widthPx, design) {
-            ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat()).withDesign(design)
+            CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat()).withDesign(design)
         }
     var index by remember { mutableIntStateOf(0) }
     val screenshotMode = LocalScreenshotMode.current
@@ -1923,7 +1923,7 @@ private fun FieldPreviewBox(previewFields: List<FieldState>, colorMode: ZoneColo
         }
     }
     val field = previewFields[index.coerceAtMost(previewFields.size - 1)]
-    val bitmap = rememberFieldPreviewBitmap(field, colorMode, sizeConfig, widthPx, heightPx)
+    val bitmap = rememberFieldPreviewBitmap(field, colorMode, sizing, widthPx, heightPx)
     Image(
         bitmap = bitmap.asImageBitmap(),
         contentDescription = null,
@@ -1969,8 +1969,8 @@ private fun OverviewPreviewBox(targetCount: Int, showHeader: Boolean) {
     val bitmap =
         remember(widthPx, heightPx, isNight, targetCount, step, showHeader) {
             val positionFraction = step / OVERVIEW_PREVIEW_STEPS.toFloat()
-            val sizeConfig = ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
-            val headerPx = if (showHeader) sparklineHeaderPx(sizeConfig, density) else 0
+            val sizing = CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
+            val headerPx = if (showHeader) sparklineHeaderPx(sizing, density) else 0
             val imgH = (heightPx - headerPx).coerceAtLeast(1)
             val spark = overviewPreviewBitmap(widthPx, imgH, isNight, targetCount, positionFraction)
             val rv = RemoteViews(context.packageName, R.layout.barberfish_sparkline)
@@ -1979,7 +1979,7 @@ private fun OverviewPreviewBox(targetCount: Int, showHeader: Boolean) {
                     rv,
                     context.getString(R.string.route_remaining_name),
                     R.drawable.ic_landscape,
-                    sizeConfig,
+                    sizing,
                     ViewConfig.Alignment.RIGHT,
                     context,
                 )

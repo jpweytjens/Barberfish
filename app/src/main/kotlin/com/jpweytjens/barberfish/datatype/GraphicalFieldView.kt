@@ -12,11 +12,11 @@ import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.color.toColorConfig
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.headerReservedHeightPx
-import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import io.hammerhead.karooext.models.ViewConfig
 
 /**
@@ -49,19 +49,17 @@ fun applySparklineHeaderChrome(
         rv,
         label,
         iconRes,
-        config.toViewSizeConfig(),
+        config.toCellSizing(),
         config.alignment,
         context,
     )
 
-/**
- * Overload taking a [ViewSizeConfig] directly, for config-screen previews with no live ViewConfig.
- */
+/** Overload taking a [CellSizing] directly, for config-screen previews with no live ViewConfig. */
 fun applySparklineHeaderChrome(
     rv: RemoteViews,
     label: String,
     iconRes: Int,
-    sizeConfig: ViewSizeConfig,
+    sizing: CellSizing,
     alignment: ViewConfig.Alignment,
     context: Context,
 ) {
@@ -69,10 +67,10 @@ fun applySparklineHeaderChrome(
     val density = dm.density
     val isNightMode = context.isNightMode()
     val colors = FieldColor.Default.toColorConfig(ZoneColorMode.NONE, isNightMode)
-    val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
+    val paddingHPx = (sizing.paddingH.value * density).toInt()
     val cellWidthPx =
-        sizeConfig.cellWidthPxOverride?.let { it - 2 * paddingHPx }
-            ?: (dm.widthPixels.toFloat() * sizeConfig.colSpan / 60f - 2 * paddingHPx)
+        sizing.cellWidthPxOverride?.let { it - 2 * paddingHPx }
+            ?: (dm.widthPixels.toFloat() * sizing.colSpan / 60f - 2 * paddingHPx)
     // Numeric fields inset field_root by paddingHPx (makeFieldRemoteViews); the graphical image
     // stays full-bleed, so inset only the header to align the icon/label with the numeric fields.
     // The +1dp mirrors the header's XML paddingStart/End that the numeric path keeps on top of the
@@ -87,7 +85,7 @@ fun applySparklineHeaderChrome(
         label.replace("\n", " "),
         alignment,
         colors,
-        sizeConfig,
+        sizing,
         density,
         cellWidthPx,
     )
@@ -105,13 +103,13 @@ fun applySparklineNoRoute(rv: RemoteViews, noRoute: Boolean, config: ViewConfig,
     }
     val dm = context.resources.displayMetrics
     val density = dm.density
-    val sizeConfig = config.toViewSizeConfig()
+    val sizing = config.toCellSizing()
     val isNightMode = context.isNightMode()
     val colors = FieldColor.StreamState.toColorConfig(ZoneColorMode.NONE, isNightMode)
-    val paddingHPx = (sizeConfig.paddingH.value * density).toInt()
+    val paddingHPx = (sizing.paddingH.value * density).toInt()
     val cellWidthPx =
-        sizeConfig.cellWidthPxOverride?.let { it - 2 * paddingHPx }
-            ?: (dm.widthPixels.toFloat() * sizeConfig.colSpan / 60f - 2 * paddingHPx)
+        sizing.cellWidthPxOverride?.let { it - 2 * paddingHPx }
+            ?: (dm.widthPixels.toFloat() * sizing.colSpan / 60f - 2 * paddingHPx)
     rv.setViewVisibility(R.id.sparkline_image, View.GONE)
     rv.setViewVisibility(R.id.sparkline_state_tv, View.VISIBLE)
     rv.setTextViewText(R.id.sparkline_state_tv, FieldState.noRoute().primary)
@@ -119,7 +117,7 @@ fun applySparklineNoRoute(rv: RemoteViews, noRoute: Boolean, config: ViewConfig,
     rv.setTextViewTextSize(
         R.id.sparkline_state_tv,
         TypedValue.COMPLEX_UNIT_SP,
-        streamStateTextSp(sizeConfig, cellWidthPx, density),
+        streamStateTextSp(sizing, cellWidthPx, density),
     )
 }
 
@@ -127,13 +125,13 @@ fun applySparklineNoRoute(rv: RemoteViews, noRoute: Boolean, config: ViewConfig,
  * Height in px the sparkline field's header takes above its image: the label's reserved lines,
  * floored at the one-line band. The same height [applyHeaderChrome] gives `field_header`.
  */
-fun sparklineHeaderPx(sizeConfig: ViewSizeConfig, density: Float): Int =
+fun sparklineHeaderPx(sizing: CellSizing, density: Float): Int =
     maxOf(
         (HEADER_BAND_MIN_DP * density).toInt(),
         headerReservedHeightPx(
-            headerPaint(sizeConfig.headerFontSize.value * density),
-            sizeConfig.labelMaxLines,
-            sizeConfig.headerLineSpacingMult,
+            headerPaint(sizing.headerFontSize.value * density),
+            sizing.labelMaxLines,
+            sizing.headerLineSpacingMult,
         ),
     )
 
@@ -149,7 +147,7 @@ fun sparklineImageSize(
     showHeader: Boolean = true,
 ): Pair<Int, Int> {
     val density = context.resources.displayMetrics.density
-    val headerPx = if (showHeader) sparklineHeaderPx(config.toViewSizeConfig(), density) else 0
+    val headerPx = if (showHeader) sparklineHeaderPx(config.toCellSizing(), density) else 0
     val widthPx = config.viewSize.first.coerceAtLeast(1)
     val heightPx = (config.viewSize.second - headerPx).coerceAtLeast(1)
     return widthPx to heightPx

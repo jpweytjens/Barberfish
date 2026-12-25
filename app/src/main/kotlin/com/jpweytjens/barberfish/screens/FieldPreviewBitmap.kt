@@ -6,8 +6,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import io.hammerhead.karooext.models.ViewConfig
 
@@ -19,18 +19,18 @@ import io.hammerhead.karooext.models.ViewConfig
 internal fun rememberFieldPreviewBitmap(
     field: FieldState,
     colorMode: ZoneColorMode,
-    sizeConfig: ViewSizeConfig,
+    sizing: CellSizing,
     widthPx: Int,
     heightPx: Int,
 ): Bitmap {
     val context = LocalContext.current
-    return remember(field, colorMode, sizeConfig, widthPx, heightPx) {
+    return remember(field, colorMode, sizing, widthPx, heightPx) {
         val rv =
             barberfishFieldRemoteViews(
                 field = field,
                 alignment = ViewConfig.Alignment.RIGHT,
                 colorMode = colorMode,
-                sizeConfig = sizeConfig,
+                sizing = sizing,
                 preview = true,
                 opaque = false,
                 context = context,

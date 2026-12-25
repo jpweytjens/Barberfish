@@ -51,7 +51,7 @@ The Karoo suggests a value size for each cell, and that is the largest size Barb
 it fits the width. So `239` is drawn at full size, and `1:23:45` may be smaller in the same cell.
 
 The other sizes, such as the header, the icons and the padding, depend on how many columns and rows
-the page has. They are all in [`ViewSizeConfig`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ViewSizeConfig.kt).
+the page has. They are all in [`CellSizing`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/CellSizing.kt).
 
 Decimals always use a dot, as in the native fields, whatever the language of the Karoo.
 
