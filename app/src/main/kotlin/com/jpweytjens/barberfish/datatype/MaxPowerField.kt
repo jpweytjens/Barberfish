@@ -7,7 +7,7 @@ import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
 
 /** The highest power of the ride. */
-val maxPower =
+val maxPowerField =
     Field(
         typeId = "max-power",
         label = "Max Power",

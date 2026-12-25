@@ -90,8 +90,8 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
-import com.jpweytjens.barberfish.datatype.maxHR
-import com.jpweytjens.barberfish.datatype.maxPower
+import com.jpweytjens.barberfish.datatype.maxHRField
+import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
@@ -515,7 +515,7 @@ class MainActivity : ComponentActivity() {
                             }
                         val maxHrPreviewStates =
                             remember(maxHrFieldConfig, userProfile, zoneConfig) {
-                                maxHR.samples(
+                                maxHRField.samples(
                                     maxHrFieldConfig.colorMode,
                                     Rider(userProfile, zoneConfig),
                                 )
@@ -580,7 +580,7 @@ class MainActivity : ComponentActivity() {
                             }
                         val maxPowerPreviewStates =
                             remember(maxPowerFieldConfig, userProfile, zoneConfig) {
-                                maxPower.samples(
+                                maxPowerField.samples(
                                     maxPowerFieldConfig.colorMode,
                                     Rider(userProfile, zoneConfig),
                                 )
@@ -761,7 +761,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX POWER",
-                            typeId = maxPower.typeId,
+                            typeId = maxPowerField.typeId,
                             description = "Maximum power reached this ride, with zone coloring.",
                             previewFields = maxPowerPreviewStates,
                             colorMode = maxPowerFieldConfig.colorMode,
@@ -908,7 +908,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX HR",
-                            typeId = maxHR.typeId,
+                            typeId = maxHRField.typeId,
                             description =
                                 "Maximum heart rate reached this ride, with zone coloring.",
                             previewFields = maxHrPreviewStates,

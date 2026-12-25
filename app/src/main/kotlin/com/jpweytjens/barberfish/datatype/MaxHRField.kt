@@ -7,7 +7,7 @@ import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
 
 /** The highest heart rate of the ride. */
-val maxHR =
+val maxHRField =
     Field(
         typeId = "max-hr",
         label = "Max HR",

@@ -170,8 +170,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 Triple(cfg, zones, profile)
             }
             .flatMapLatest { (cfg, zones, profile) ->
+                val rider = Rider(profile, zones)
                 hudStates(cfg, profile) { slot ->
-                    slotFlow(slot, zones, profile, context).ratchet(slot.field, SensorRatchet.live)
+                    slotFlow(slot, rider, context).ratchet(slot.field, SensorRatchet.live)
                 }
             }
             .resetOnRideEnd(karooSystem.streamRideState(), SensorRatchet.live)
@@ -194,8 +195,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
 
     private fun slotFlow(
         slot: HUDSlotConfig,
-        zones: ZoneConfig,
-        profile: UserProfile,
+        rider: Rider,
         context: Context,
     ): Flow<FieldState> =
         when (slot.field) {
@@ -204,15 +204,21 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     context,
                     karooSystem,
                     SpeedFieldConfig(slot.speedSmoothing, slot.speedThreshold, slot.colorMode),
-                    Rider(profile, zones),
+                    rider,
                 )
             HUDSlotField.HR ->
                 karooSystem.streamDataFlow(DataType.Type.HEART_RATE).map {
-                    HRField.toFieldState(it, profile, zones, slot.colorMode)
+                    HRField.toFieldState(it, rider.profile, rider.palettes, slot.colorMode)
                 }
             HUDSlotField.Power ->
                 karooSystem.streamDataFlow(slot.powerSmoothing.typeId).map {
-                    PowerField.toFieldState(it, slot.powerSmoothing, profile, zones, slot.colorMode)
+                    PowerField.toFieldState(
+                        it,
+                        slot.powerSmoothing,
+                        rider.profile,
+                        rider.palettes,
+                        slot.colorMode,
+                    )
                 }
             HUDSlotField.Cadence ->
                 karooSystem.streamDataFlow(slot.cadenceSmoothing.typeId).map {
@@ -220,18 +226,18 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 }
             HUDSlotField.AvgPower ->
                 karooSystem.streamDataFlow(DataType.Type.AVERAGE_POWER).map {
-                    AvgPowerField.toFieldState(it, profile, zones, slot.colorMode)
+                    AvgPowerField.toFieldState(it, rider.profile, rider.palettes, slot.colorMode)
                 }
             HUDSlotField.NP ->
                 karooSystem.streamDataFlow(DataType.Type.NORMALIZED_POWER).map {
-                    NPField.toFieldState(it, profile, zones, slot.colorMode)
+                    NPField.toFieldState(it, rider.profile, rider.palettes, slot.colorMode)
                 }
             HUDSlotField.LapPower ->
                 karooSystem.streamDataFlow(DataType.Type.POWER_LAP).map {
                     LapPowerField.toFieldState(
                         it,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                         isLastLap = false,
                     )
@@ -243,8 +249,8 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 ) { state, lapState ->
                     LapPowerField.toFieldState(
                         state,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                         isLastLap = true,
                         lapNumber = lapNumberFrom(lapState),
@@ -254,20 +260,19 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 karooSystem.streamDataFlow(DataType.Type.POWER_ZONE).map {
                     PowerZoneField.toFieldState(
                         it,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                         slot.zoneDisplayMode,
                     )
                 }
-            HUDSlotField.MaxPower ->
-                maxPower.live(context, karooSystem, slot.colorMode, Rider(profile, zones))
+            HUDSlotField.MaxPower -> maxPowerField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.AvgHR ->
                 karooSystem.streamDataFlow(DataType.Type.AVERAGE_HR).map {
                     AvgHRField.toFieldState(
                         it,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                         "Avg HR",
                         R.drawable.ic_avg_hr,
@@ -277,8 +282,8 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 karooSystem.streamDataFlow(DataType.Type.AVERAGE_LAP_HR).map {
                     AvgHRField.toFieldState(
                         it,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                         "Lap Avg HR",
                         R.drawable.ic_lap,
@@ -292,8 +297,8 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 ) { state, lapState ->
                     AvgHRField.toFieldState(
                         state,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                         "LL Avg HR",
                         R.drawable.ic_last_lap,
@@ -310,19 +315,18 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HRMaxPercentField.toFieldState(
                         percentState,
                         hrState,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                     )
                 }
-            HUDSlotField.MaxHR ->
-                maxHR.live(context, karooSystem, slot.colorMode, Rider(profile, zones))
+            HUDSlotField.MaxHR -> maxHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.HRZone ->
                 karooSystem.streamDataFlow(DataType.Type.HR_ZONE).map {
                     HRZoneField.toFieldState(
                         it,
-                        profile,
-                        zones,
+                        rider.profile,
+                        rider.palettes,
                         slot.colorMode,
                         slot.zoneDisplayMode,
                     )
@@ -336,7 +340,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             slot.gradePrecision,
                             slot.gradeShowPercentSign,
                         ),
-                        zones.gradePalette,
+                        rider.palettes.gradePalette,
                     )
                 }
             HUDSlotField.Wind ->
@@ -344,30 +348,30 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         context,
                         karooSystem,
                         WindFieldConfig(slot.colorMode),
-                        Rider(profile, zones),
+                        rider,
                     )
-                    .withSpeed(slot, karooSystem, profile)
+                    .withSpeed(slot, karooSystem, rider.profile)
             HUDSlotField.Distance ->
                 karooSystem.streamDataFlow(ValueKind.DISTANCE.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DISTANCE, profile)
+                    ValueField.toFieldState(it, ValueKind.DISTANCE, rider.profile)
                 }
             HUDSlotField.DistanceRemaining ->
                 karooSystem.streamDataFlow(ValueKind.DISTANCE_REMAINING.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DISTANCE_REMAINING, profile)
+                    ValueField.toFieldState(it, ValueKind.DISTANCE_REMAINING, rider.profile)
                 }
             HUDSlotField.ElevationRemaining ->
                 karooSystem.streamDataFlow(ValueKind.ELEVATION_REMAINING.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.ELEVATION_REMAINING, profile)
+                    ValueField.toFieldState(it, ValueKind.ELEVATION_REMAINING, rider.profile)
                 }
             HUDSlotField.DescentRemaining ->
                 karooSystem.streamDataFlow(ValueKind.DESCENT_REMAINING.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DESCENT_REMAINING, profile)
+                    ValueField.toFieldState(it, ValueKind.DESCENT_REMAINING, rider.profile)
                 }
             is HUDSlotField.AvgSpeed ->
                 AvgSpeedField.streamFlow(
                     karooSystem,
                     AvgSpeedFieldConfig(slot.avgSpeedThreshold, slot.colorMode),
-                    profile,
+                    rider.profile,
                     slot.field.includePaused,
                 )
             is HUDSlotField.Time ->
@@ -427,6 +431,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             profile: UserProfile,
             zones: ZoneConfig,
         ): List<HUDState> {
+            val rider = Rider(profile, zones)
             fun slot(slotCfg: HUDSlotConfig): List<FieldState> =
                 when (val field = slotCfg.field) {
                     HUDSlotField.Power ->
@@ -444,7 +449,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                                 slotCfg.speedThreshold,
                                 slotCfg.colorMode,
                             ),
-                            Rider(profile, zones),
+                            rider,
                         )
                     HUDSlotField.Cadence ->
                         CadenceField.previewStates(
@@ -484,8 +489,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             profile,
                             zones,
                         )
-                    HUDSlotField.MaxPower ->
-                        maxPower.samples(slotCfg.colorMode, Rider(profile, zones))
+                    HUDSlotField.MaxPower -> maxPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.AvgHR ->
                         AvgHRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
                     HUDSlotField.LapAvgHR ->
@@ -506,7 +510,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             profile,
                             zones,
                         )
-                    HUDSlotField.MaxHR -> maxHR.samples(slotCfg.colorMode, Rider(profile, zones))
+                    HUDSlotField.MaxHR -> maxHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.HRZone ->
                         HRZoneField.previewStates(
                             HRZoneFieldConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),
@@ -525,9 +529,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.Wind ->
                         WindField.samples(
                                 WindFieldConfig(slotCfg.colorMode),
-                                Rider(profile, zones),
+                                rider,
                             )
-                            .withSpeedPreview(slotCfg, Rider(profile, zones))
+                            .withSpeedPreview(slotCfg, rider)
                     HUDSlotField.Distance -> ValueField.previewStates(ValueKind.DISTANCE, profile)
                     HUDSlotField.DistanceRemaining ->
                         ValueField.previewStates(ValueKind.DISTANCE_REMAINING, profile)

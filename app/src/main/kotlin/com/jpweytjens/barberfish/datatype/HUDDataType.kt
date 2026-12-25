@@ -148,12 +148,12 @@ internal val HUDSlotField.typeId: String
             HUDSlotField.LapPower -> LapPowerField.typeId(isLastLap = false)
             HUDSlotField.LastLapPower -> LapPowerField.typeId(isLastLap = true)
             HUDSlotField.PowerZone -> PowerZoneField.TYPE_ID
-            HUDSlotField.MaxPower -> maxPower.typeId
+            HUDSlotField.MaxPower -> maxPowerField.typeId
             HUDSlotField.AvgHR -> AvgHRField.TYPE_ID
             HUDSlotField.LapAvgHR -> LapAvgHRField.TYPE_ID
             HUDSlotField.LastLapAvgHR -> LastLapAvgHRField.TYPE_ID
             HUDSlotField.HRMaxPercent -> HRMaxPercentField.TYPE_ID
-            HUDSlotField.MaxHR -> maxHR.typeId
+            HUDSlotField.MaxHR -> maxHRField.typeId
             HUDSlotField.HRZone -> HRZoneField.TYPE_ID
             HUDSlotField.Grade -> GradeField.TYPE_ID
             HUDSlotField.Wind -> WindField.typeId

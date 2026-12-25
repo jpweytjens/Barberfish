@@ -28,8 +28,8 @@ import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.ValueField
 import com.jpweytjens.barberfish.datatype.ValueKind
 import com.jpweytjens.barberfish.datatype.WindField
-import com.jpweytjens.barberfish.datatype.maxHR
-import com.jpweytjens.barberfish.datatype.maxPower
+import com.jpweytjens.barberfish.datatype.maxHRField
+import com.jpweytjens.barberfish.datatype.maxPowerField
 import io.hammerhead.karooext.KarooSystemService
 import kotlinx.coroutines.flow.map
 
@@ -46,7 +46,7 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         LapPowerField(karooSystem, isLastLap = false),
         LapPowerField(karooSystem, isLastLap = true),
         PowerZoneField(karooSystem),
-        FieldDataType(karooSystem, maxPower) { context ->
+        FieldDataType(karooSystem, maxPowerField) { context ->
             context.streamMaxPowerFieldConfig().map { it.colorMode }
         },
         // HR
@@ -55,7 +55,7 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         LapAvgHRField(karooSystem),
         LastLapAvgHRField(karooSystem),
         HRMaxPercentField(karooSystem),
-        FieldDataType(karooSystem, maxHR) { context ->
+        FieldDataType(karooSystem, maxHRField) { context ->
             context.streamMaxHRFieldConfig().map { it.colorMode }
         },
         HRZoneField(karooSystem),
