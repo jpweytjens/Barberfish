@@ -1,9 +1,9 @@
 package com.jpweytjens.barberfish
 
 import android.util.Log
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.zoneColor
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZonePalette
+import com.jpweytjens.barberfish.color.zoneColor
 import com.jpweytjens.barberfish.log.LogComponent
 import org.junit.After
 import org.junit.Assert.assertEquals

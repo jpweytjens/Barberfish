@@ -9,7 +9,7 @@ import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
+import com.jpweytjens.barberfish.color.BarberfishYellow
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig

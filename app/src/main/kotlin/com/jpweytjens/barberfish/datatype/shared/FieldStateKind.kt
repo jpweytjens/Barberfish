@@ -1,5 +1,7 @@
 package com.jpweytjens.barberfish.datatype.shared
 
+import com.jpweytjens.barberfish.color.FieldColor
+
 /**
  * What a field shows, without the value itself: a value, nothing ([BLANK]), the error colour, or
  * one of the [FieldState] placeholders, each its own kind.

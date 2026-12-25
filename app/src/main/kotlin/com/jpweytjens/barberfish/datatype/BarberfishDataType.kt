@@ -3,10 +3,10 @@ package com.jpweytjens.barberfish.datatype
 import android.content.Context
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.fieldFillArgb
+import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
-import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
-import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder

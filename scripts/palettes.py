@@ -31,14 +31,13 @@ import hsluv
 # Paths
 # ---------------------------------------------------------------------------
 
-_SHARED = (
-    Path(__file__).parent.parent
-    / "app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared"
+_COLOR = (
+    Path(__file__).parent.parent / "app/src/main/kotlin/com/jpweytjens/barberfish/color"
 )
 
-ZONE_COLORS_KT = _SHARED / "ZoneColors.kt"
-NAMED_COLORS_KT = _SHARED / "NamedColors.kt"
-GRADE_BANDS_KT = _SHARED / "GradeBands.kt"
+ZONE_COLORS_KT = _COLOR / "ZoneColors.kt"
+NAMED_COLORS_KT = _COLOR / "NamedColors.kt"
+GRADE_BANDS_KT = _COLOR / "GradeBands.kt"
 
 # ---------------------------------------------------------------------------
 # Constants

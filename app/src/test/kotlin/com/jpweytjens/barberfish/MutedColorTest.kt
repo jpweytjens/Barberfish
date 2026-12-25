@@ -1,11 +1,11 @@
 package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.MutedFillGrey
-import com.jpweytjens.barberfish.datatype.shared.MutedTextGrey
-import com.jpweytjens.barberfish.datatype.shared.apcaContrast
-import com.jpweytjens.barberfish.datatype.shared.toColorConfig
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.MutedFillGrey
+import com.jpweytjens.barberfish.color.MutedTextGrey
+import com.jpweytjens.barberfish.color.apcaContrast
+import com.jpweytjens.barberfish.color.toColorConfig
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import kotlin.math.abs
 import org.junit.Assert.assertEquals

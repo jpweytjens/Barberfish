@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import io.hammerhead.karooext.models.UserProfile
 import kotlin.math.ceil

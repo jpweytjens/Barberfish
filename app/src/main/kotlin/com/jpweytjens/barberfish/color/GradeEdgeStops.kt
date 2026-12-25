@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.color
 
 import com.jpweytjens.barberfish.extension.GradePalette
 import kotlin.math.abs

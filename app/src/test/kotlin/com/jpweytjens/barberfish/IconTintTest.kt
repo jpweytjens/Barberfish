@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.ICON_TINT_TEAL
-import com.jpweytjens.barberfish.datatype.shared.ICON_TINT_TEAL_DAY
-import com.jpweytjens.barberfish.datatype.shared.toColorConfig
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ICON_TINT_TEAL
+import com.jpweytjens.barberfish.color.ICON_TINT_TEAL_DAY
+import com.jpweytjens.barberfish.color.toColorConfig
 import com.jpweytjens.barberfish.extension.ZoneColorMode
 import org.junit.Assert.assertEquals
 import org.junit.Test

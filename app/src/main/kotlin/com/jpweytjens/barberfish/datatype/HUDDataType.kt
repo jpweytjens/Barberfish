@@ -6,9 +6,9 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.fieldFillArgb
+import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
-import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns

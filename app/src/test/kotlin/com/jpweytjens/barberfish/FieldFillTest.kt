@@ -2,7 +2,7 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
+import com.jpweytjens.barberfish.color.fieldFillArgb
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

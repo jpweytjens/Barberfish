@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish.map
 
+import com.jpweytjens.barberfish.color.snapGradeEdges
 import com.jpweytjens.barberfish.datatype.shared.groundResolution
-import com.jpweytjens.barberfish.datatype.shared.snapGradeEdges
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradePalette

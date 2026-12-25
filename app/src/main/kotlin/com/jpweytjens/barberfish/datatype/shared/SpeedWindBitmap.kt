@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
+import com.jpweytjens.barberfish.color.ColorConfig
 import io.hammerhead.karooext.models.ViewConfig
 
 /** Where the speed-over-wind stack puts things, in px. */

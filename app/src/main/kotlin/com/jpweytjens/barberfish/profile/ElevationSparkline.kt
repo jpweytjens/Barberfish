@@ -5,18 +5,18 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.ui.graphics.toArgb
-import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
-import com.jpweytjens.barberfish.datatype.shared.CLIMBER_BLUE
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_CLIMB
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_OUTLINE
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_OVERLAY_DAY
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_PAST_OVERLAY_NIGHT
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_POI_FILL_DAY
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_POI_FILL_NIGHT
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_SILHOUETTE_DAY
-import com.jpweytjens.barberfish.datatype.shared.SPARKLINE_SILHOUETTE_NIGHT
+import com.jpweytjens.barberfish.color.BarberfishYellow
+import com.jpweytjens.barberfish.color.CLIMBER_BLUE
+import com.jpweytjens.barberfish.color.SPARKLINE_PAST_CLIMB
+import com.jpweytjens.barberfish.color.SPARKLINE_PAST_OUTLINE
+import com.jpweytjens.barberfish.color.SPARKLINE_PAST_OVERLAY_DAY
+import com.jpweytjens.barberfish.color.SPARKLINE_PAST_OVERLAY_NIGHT
+import com.jpweytjens.barberfish.color.SPARKLINE_POI_FILL_DAY
+import com.jpweytjens.barberfish.color.SPARKLINE_POI_FILL_NIGHT
+import com.jpweytjens.barberfish.color.SPARKLINE_SILHOUETTE_DAY
+import com.jpweytjens.barberfish.color.SPARKLINE_SILHOUETTE_NIGHT
+import com.jpweytjens.barberfish.color.gradeBandColor
 import com.jpweytjens.barberfish.datatype.shared.elevationAt
-import com.jpweytjens.barberfish.datatype.shared.gradeBandColor
 import com.jpweytjens.barberfish.extension.GradePalette
 
 /**

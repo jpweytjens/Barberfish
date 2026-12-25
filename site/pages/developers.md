@@ -92,7 +92,7 @@ Karoo is in day or night mode.
 | `Zone` | A heart rate or power zone |
 | `Grade` | The gradient of the road |
 
-[`ThresholdColoring.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ThresholdColoring.kt) has functions that work out
+[`ThresholdColoring.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/color/ThresholdColoring.kt) has functions that work out
 `Threshold` and `DangerZone` from a value and its limits.
 
 ### No value to show
@@ -110,7 +110,8 @@ release, where they are known to work together.
 | From | Copy |
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColor`, `NamedColors`, `GradeBands`, `ZoneColors`, `Zones`, `Contrast`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode`, `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap`, `GpsPolyline`, `ElevationPolyline` |
+| `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradeEdgeStops`, `ZonePalette`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
+| `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap`, `GpsPolyline`, `ElevationPolyline` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneColorMode`, `GradePalette`, `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
 | `log/` | `LogComponent`, `ViewLog`, `ValueSizeLog`, `FieldStateLog` |
 | `res/layout/` | The six `barberfish_field` layouts |
@@ -137,7 +138,8 @@ with the code, and note which files you changed.
 Fixes and new fields are welcome. Each field has its own file in `datatype/`, and
 [`CadenceField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
 fields goes in `datatype/shared/`, and everything that reads or saves settings goes in
-`Settings.kt`. The map drawing is in `map/`, the elevation profile in `profile/`, and matching a
+`Settings.kt`. Colors and palettes are in
+`color/`, the map drawing in `map/`, the elevation profile in `profile/`, and matching a
 route to the road in `road/`. If you want to change the drawing itself, read [How a field is drawn](rendering.md)
 first.
 

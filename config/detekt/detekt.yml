@@ -48,11 +48,11 @@ style:
   ForbiddenImport:
     active: true
     includes:
-      - '**/datatype/shared/ZoneColors.kt'
+      - '**/color/ZoneColors.kt'
       - '**/datatype/shared/Zones.kt'
-      - '**/datatype/shared/Contrast.kt'
+      - '**/color/Contrast.kt'
       - '**/datatype/shared/ConvertType.kt'
-      - '**/datatype/shared/ThresholdColoring.kt'
+      - '**/color/ThresholdColoring.kt'
       - '**/profile/ClimbScore.kt'
       - '**/map/MapProjection.kt'
       - '**/datatype/shared/GpsPolyline.kt'

@@ -2,40 +2,40 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.MAX_ZONES
+import com.jpweytjens.barberfish.color.ZonePalette
+import com.jpweytjens.barberfish.color.apcaContrast
+import com.jpweytjens.barberfish.color.barberfishHrColors
+import com.jpweytjens.barberfish.color.barberfishHrColorsReadableDark
+import com.jpweytjens.barberfish.color.barberfishHrColorsReadableLight
+import com.jpweytjens.barberfish.color.barberfishPowerColors
+import com.jpweytjens.barberfish.color.barberfishPowerColorsReadableDark
+import com.jpweytjens.barberfish.color.barberfishPowerColorsReadableLight
+import com.jpweytjens.barberfish.color.bestTextOnBackground
+import com.jpweytjens.barberfish.color.gradeColor
+import com.jpweytjens.barberfish.color.intervalsHrColorsReadableDark
+import com.jpweytjens.barberfish.color.intervalsHrColorsReadableLight
+import com.jpweytjens.barberfish.color.intervalsPowerColorsReadableDark
+import com.jpweytjens.barberfish.color.intervalsPowerColorsReadableLight
+import com.jpweytjens.barberfish.color.karooHrColorsReadableDark
+import com.jpweytjens.barberfish.color.karooHrColorsReadableLight
+import com.jpweytjens.barberfish.color.karooPowerColorsReadableDark
+import com.jpweytjens.barberfish.color.karooPowerColorsReadableLight
+import com.jpweytjens.barberfish.color.wahooLegacyHrColorsReadableDark
+import com.jpweytjens.barberfish.color.wahooLegacyHrColorsReadableLight
+import com.jpweytjens.barberfish.color.wahooLegacyPowerColorsReadableDark
+import com.jpweytjens.barberfish.color.wahooLegacyPowerColorsReadableLight
+import com.jpweytjens.barberfish.color.zoneColor
+import com.jpweytjens.barberfish.color.zoneSelection
+import com.jpweytjens.barberfish.color.zwiftHrColorsReadableDark
+import com.jpweytjens.barberfish.color.zwiftHrColorsReadableLight
+import com.jpweytjens.barberfish.color.zwiftPowerColorsReadableDark
+import com.jpweytjens.barberfish.color.zwiftPowerColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.MAX_ZONES
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.apcaContrast
-import com.jpweytjens.barberfish.datatype.shared.barberfishHrColors
-import com.jpweytjens.barberfish.datatype.shared.barberfishHrColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.barberfishHrColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.barberfishPowerColors
-import com.jpweytjens.barberfish.datatype.shared.barberfishPowerColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.barberfishPowerColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
-import com.jpweytjens.barberfish.datatype.shared.gradeColor
 import com.jpweytjens.barberfish.datatype.shared.hrZone
-import com.jpweytjens.barberfish.datatype.shared.intervalsHrColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.intervalsHrColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.intervalsPowerColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.intervalsPowerColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.karooHrColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.karooHrColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.karooPowerColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.karooPowerColorsReadableLight
 import com.jpweytjens.barberfish.datatype.shared.powerZone
-import com.jpweytjens.barberfish.datatype.shared.wahooLegacyHrColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.wahooLegacyHrColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.wahooLegacyPowerColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.wahooLegacyPowerColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.zoneColor
-import com.jpweytjens.barberfish.datatype.shared.zoneSelection
-import com.jpweytjens.barberfish.datatype.shared.zwiftHrColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.zwiftHrColorsReadableLight
-import com.jpweytjens.barberfish.datatype.shared.zwiftPowerColorsReadableDark
-import com.jpweytjens.barberfish.datatype.shared.zwiftPowerColorsReadableLight
 import com.jpweytjens.barberfish.extension.GradePalette
 import io.hammerhead.karooext.models.UserProfile
 import kotlin.math.abs
@@ -346,7 +346,7 @@ class ZoneColorsTest {
     }
 
     // --- bestTextOnBackground picker ---
-    // The runtime rule in FieldColors.toColorConfig: in BACKGROUND mode, pick the
+    // The runtime rule in FieldColor.toColorConfig: in BACKGROUND mode, pick the
     // text color (white vs black) with max APCA |Lc| against the fill color.
 
     private fun assertPickReadable(name: String, bg: Color, threshold: Double = 45.0) {
