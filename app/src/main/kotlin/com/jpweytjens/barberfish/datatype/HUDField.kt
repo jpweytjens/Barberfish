@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
+import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
@@ -30,7 +31,6 @@ import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
-import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.MaxPowerFieldConfig
 import com.jpweytjens.barberfish.extension.NPFieldConfig
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
@@ -318,9 +318,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     )
                 }
             HUDSlotField.MaxHR ->
-                karooSystem.streamDataFlow(DataType.Type.MAX_HR).map {
-                    MaxHRField.toFieldState(it, profile, zones, slot.colorMode)
-                }
+                maxHR.live(context, karooSystem, slot.colorMode, Rider(profile, zones))
             HUDSlotField.HRZone ->
                 karooSystem.streamDataFlow(DataType.Type.HR_ZONE).map {
                     HRZoneField.toFieldState(
@@ -509,12 +507,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             profile,
                             zones,
                         )
-                    HUDSlotField.MaxHR ->
-                        MaxHRField.previewStates(
-                            MaxHRFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                        )
+                    HUDSlotField.MaxHR -> maxHR.samples(slotCfg.colorMode, Rider(profile, zones))
                     HUDSlotField.HRZone ->
                         HRZoneField.previewStates(
                             HRZoneFieldConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),

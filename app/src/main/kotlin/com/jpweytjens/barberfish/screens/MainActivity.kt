@@ -83,7 +83,6 @@ import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.LapAvgHRField
 import com.jpweytjens.barberfish.datatype.LapPowerField
 import com.jpweytjens.barberfish.datatype.LastLapAvgHRField
-import com.jpweytjens.barberfish.datatype.MaxHRField
 import com.jpweytjens.barberfish.datatype.MaxPowerField
 import com.jpweytjens.barberfish.datatype.NPField
 import com.jpweytjens.barberfish.datatype.PowerField
@@ -92,9 +91,11 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
+import com.jpweytjens.barberfish.datatype.maxHR
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
+import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
@@ -514,7 +515,10 @@ class MainActivity : ComponentActivity() {
                             }
                         val maxHrPreviewStates =
                             remember(maxHrFieldConfig, userProfile, zoneConfig) {
-                                MaxHRField.previewStates(maxHrFieldConfig, userProfile, zoneConfig)
+                                maxHR.samples(
+                                    maxHrFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
+                                )
                             }
                         val hrZonePreviewStates =
                             remember(hrZoneFieldConfig, userProfile, zoneConfig) {
@@ -903,7 +907,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX HR",
-                            typeId = MaxHRField.TYPE_ID,
+                            typeId = maxHR.typeId,
                             description =
                                 "Maximum heart rate reached this ride, with zone coloring.",
                             previewFields = maxHrPreviewStates,

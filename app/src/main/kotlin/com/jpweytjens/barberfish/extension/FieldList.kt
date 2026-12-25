@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.datatype.CadenceField
 import com.jpweytjens.barberfish.datatype.ETAField
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.EffortField
+import com.jpweytjens.barberfish.datatype.FieldDataType
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
@@ -16,7 +17,6 @@ import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.LapAvgHRField
 import com.jpweytjens.barberfish.datatype.LapPowerField
 import com.jpweytjens.barberfish.datatype.LastLapAvgHRField
-import com.jpweytjens.barberfish.datatype.MaxHRField
 import com.jpweytjens.barberfish.datatype.MaxPowerField
 import com.jpweytjens.barberfish.datatype.NPField
 import com.jpweytjens.barberfish.datatype.OverviewField
@@ -29,7 +29,9 @@ import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.ValueField
 import com.jpweytjens.barberfish.datatype.ValueKind
 import com.jpweytjens.barberfish.datatype.WindField
+import com.jpweytjens.barberfish.datatype.maxHR
 import io.hammerhead.karooext.KarooSystemService
+import kotlinx.coroutines.flow.map
 
 // Order matches extension_info.xml — keep in sync when adding fields.
 // Top-level so the instrumented preview-render harness can iterate every field.
@@ -51,7 +53,9 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         LapAvgHRField(karooSystem),
         LastLapAvgHRField(karooSystem),
         HRMaxPercentField(karooSystem),
-        MaxHRField(karooSystem),
+        FieldDataType(karooSystem, maxHR) { context ->
+            context.streamMaxHRFieldConfig().map { it.colorMode }
+        },
         HRZoneField(karooSystem),
         // Speed
         SpeedField(karooSystem),
