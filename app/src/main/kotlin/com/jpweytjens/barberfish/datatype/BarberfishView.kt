@@ -14,6 +14,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.ColorConfig
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.MutedTextGrey
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.fieldFillArgb
 import com.jpweytjens.barberfish.color.isNightMode
@@ -212,14 +213,13 @@ private fun makeFieldRemoteViews(
         } else if (field.secondary != null) {
             // Two stacked rows share the single-row value height (same footprint as the numeric
             // fields); the renderer splits it into two equal bands and sizes the font to fit. Each
-            // row gets an inline icon tinted to the value color: the route glyph before the
-            // distance
-            // and the ascent arrow before the climb (the row carrying the ASCENT_MARKER prefix).
-            val tint = colors.valueText.toArgb()
+            // row gets an inline icon, grey so the numbers stand out: the route glyph before the
+            // distance and the ascent arrow before the climb (the row carrying the ASCENT_MARKER
+            // prefix).
             fun glyph(res: Int) =
                 ContextCompat.getDrawable(context, res)
                     ?.mutate()
-                    ?.apply { setTint(tint) }
+                    ?.apply { setTint(MutedTextGrey.toArgb()) }
                     ?.toBitmap(bitmapHeightPx, bitmapHeightPx)
             val arrowGlyph = glyph(R.drawable.ic_arrow_outward)
             val routeGlyph = glyph(R.drawable.ic_route)
@@ -229,7 +229,7 @@ private fun makeFieldRemoteViews(
                 row2 = field.secondary.replace(',', '.'),
                 bitmapHeightPx = bitmapHeightPx,
                 cellWidthPx = cellWidthPx,
-                color = tint,
+                color = colors.valueText.toArgb(),
                 alignment = alignment,
                 row1Icon = if (primaryIsClimb) arrowGlyph else routeGlyph,
                 row2Icon = if (primaryIsClimb) routeGlyph else arrowGlyph,
