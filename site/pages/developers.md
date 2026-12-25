@@ -110,19 +110,21 @@ release, where they are known to work together.
 | From | Copy |
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColors`, `GradeBands`, `ZoneColoring`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode` |
+| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColors`, `GradeBands`, `ZoneColoring`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode`, `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap`, `GpsPolyline`, `ElevationPolyline` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneColorMode`, `GradePalette`, `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
 | `log/` | `LogComponent`, `ViewLog`, `ValueSizeLog`, `FieldStateLog` |
 | `res/layout/` | The six `barberfish_field` layouts |
 | `res/drawable/` | `ic_arrow_outward`, `ic_route` |
 | `res/values/strings.xml` | `header_probe` |
 
-Two things to change after copying:
+Three things to change after copying:
 
 - Update the package names and the `R` imports to your own.
 - `BarberfishDataType` reads the label size and icon settings from Barberfish's storage. Replace
   `streamDataFieldDesignConfig()` with your own settings, or with `flowOf(DataFieldDesignConfig())`
   for the defaults.
+- `KarooStreams` reads the wind from the Headwind extension. Add its client library,
+  `de.timklge.headwind:client`, or delete `streamHeadwindSnapshots()` if you don't need the wind.
 
 If you only want the drawing, call `barberfishFieldRemoteViews` in `BarberfishView` yourself. Keep
 it to one update a second, because the Karoo drops updates that come faster.
