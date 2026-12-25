@@ -9,8 +9,8 @@ Wind (needs the Headwind extension):
 - The Wind HUD slot can show your speed above the wind: turn on Show speed on the slot, with its own speed smoothing. Thanks to Aryeh95 for the contribution.
 
 Distance fields:
-- Distance, Distance Remaining and Ride Remaining show two decimals below 100, as the Karoo's own fields do: the last 50 m of a route no longer reads 0.0
-- The two icons in Ride Remaining are grey, line up, and stay in place as the numbers get shorter
+- Distance, Distance Remaining and Ride Remaining show two decimals below 100, like the Karoo's own fields
+- Ride Remaining's icons are grey and line up
 
 ## 5.0 Polished
 
