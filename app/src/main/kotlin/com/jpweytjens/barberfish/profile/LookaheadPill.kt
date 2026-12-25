@@ -12,7 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.KAROO_REJOIN_RED
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import io.hammerhead.karooext.models.UserProfile
 import kotlin.math.ceil
@@ -33,7 +33,7 @@ data class LookaheadPillSpec(val text: String, val fillColor: Int, val density: 
 
 /** The pill's text for [lookahead] in the rider's distance unit: "10 km", "10 mi". */
 internal fun lookaheadText(lookahead: Int, profile: UserProfile): String =
-    "$lookahead ${ConvertType.DISTANCE.unit(profile)}"
+    "$lookahead ${UnitConversion.DISTANCE.unit(profile)}"
 
 /** White on the rerouting red, black on the yellow and purple dots. */
 internal fun pillContentColor(fillColor: Int): Int =

@@ -66,9 +66,9 @@ import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.hudSlotWidthPx
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
@@ -1050,7 +1050,8 @@ internal fun SparklineOptionsControls(
     if (config.hudMode != SparklineMode.CLIMBS) {
         ChoiceRow(
             label = "LOOKAHEAD",
-            options = LOOKAHEAD_OPTIONS.map { it to "$it ${ConvertType.DISTANCE.unit(profile)}" },
+            options =
+                LOOKAHEAD_OPTIONS.map { it to "$it ${UnitConversion.DISTANCE.unit(profile)}" },
             selected = config.lookahead,
             onSelect = { onUpdate(config.copy(lookahead = it)) },
             help = "Distance shown ahead of your position.",

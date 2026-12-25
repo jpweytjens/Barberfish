@@ -56,7 +56,7 @@
     <ID>MatchingDeclarationName:GraphicalFieldView.kt:SparklineRender</ID>
     <ID>MatchingDeclarationName:SpeedWindBitmap.kt:SpeedWindGeometry</ID>
     <ID>MaxLineLength:GradeMap.kt:GradeMap$"grademap: direction name=${route.name} reversed=${route.reversed} gpsFirst=${gpsPts.firstOrNull()} gpsLast=${gpsPts.lastOrNull()} segStart=$segStart elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"</ID>
-    <ID>MaxLineLength:MainActivity.kt:MainActivity$"Initial average speed (${ConvertType.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. "</ID>
+    <ID>MaxLineLength:MainActivity.kt:MainActivity$"Initial average speed (${UnitConversion.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. "</ID>
     <ID>NestedBlockDepth:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>NestedBlockDepth:GradeThresholdTest.kt:GradeThresholdTest$@Test fun every_offered_count_names_the_grade_the_renderer_paints_from</ID>
     <ID>ReturnCount:AvgHRField.kt:AvgHRField.Companion$fun toFieldState: FieldState</ID>
@@ -101,7 +101,7 @@
     <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:BarberfishExtension.kt:BarberfishExtension : KarooExtension</ID>
     <ID>UndocumentedPublicClass:CadenceField.kt:CadenceField : BarberfishDataType</ID>
-    <ID>UndocumentedPublicClass:ConvertType.kt:ConvertType</ID>
+    <ID>UndocumentedPublicClass:UnitConversion.kt:UnitConversion</ID>
     <ID>UndocumentedPublicClass:ETA.kt:AvgSpeedPrior</ID>
     <ID>UndocumentedPublicClass:ETA.kt:ETAInput</ID>
     <ID>UndocumentedPublicClass:ETA.kt:ETAState</ID>
@@ -159,8 +159,8 @@
     <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun cadenceLabel</ID>
     <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun toFieldState: FieldState</ID>
-    <ID>UndocumentedPublicFunction:ConvertType.kt:ConvertType$fun apply: Double</ID>
-    <ID>UndocumentedPublicFunction:ConvertType.kt:ConvertType$fun unit: String</ID>
+    <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun apply: Double</ID>
+    <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun unit: String</ID>
     <ID>UndocumentedPublicFunction:Delay.kt:fun &lt;T&gt; cyclePreview: Flow&lt;T&gt;</ID>
     <ID>UndocumentedPublicFunction:DeveloperLog.kt:DeveloperLog$fun onConfig</ID>
     <ID>UndocumentedPublicFunction:ETA.kt:fun blendedSpeed: Double</ID>

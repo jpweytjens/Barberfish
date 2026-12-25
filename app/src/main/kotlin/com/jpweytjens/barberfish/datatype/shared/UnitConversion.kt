@@ -27,7 +27,7 @@ fun distanceUnitM(profile: UserProfile): Double =
 // The SDK provides UpdateNumericConfig(formatDataTypeId) to auto-format standard
 // numeric fields, but custom Glance views render themselves, so we convert manually.
 // SDK has no .speed sub-property on PreferredUnit; .distance drives the system choice.
-enum class ConvertType {
+enum class UnitConversion {
     NONE,
     TIME,
     SPEED,

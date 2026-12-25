@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.screens.formatSpeedInput
 import com.jpweytjens.barberfish.screens.textToCommit
 import io.hammerhead.karooext.models.UserProfile
@@ -55,7 +55,7 @@ class NumberInputCommitTest {
     fun `a speed threshold survives focus without an edit on an imperial profile`() {
         val shown = formatSpeedInput(25.0, imperial)
         assertEquals("15.5", shown)
-        assertEquals(24.94, ConvertType.SPEED.fromDisplay(shown.toDouble(), imperial), 0.0)
+        assertEquals(24.94, UnitConversion.SPEED.fromDisplay(shown.toDouble(), imperial), 0.0)
         assertNull(textToCommit(shown = shown, text = shown))
     }
 
@@ -72,7 +72,7 @@ class NumberInputCommitTest {
         runBlocking<Unit> {
             checkAll(Arb.int(0..3000), Arb.of(metric, imperial)) { tenths, profile ->
                 val typed = "%.1f".format(Locale.ROOT, tenths / 10.0)
-                val stored = ConvertType.SPEED.fromDisplay(typed.toDouble(), profile)
+                val stored = UnitConversion.SPEED.fromDisplay(typed.toDouble(), profile)
                 assertEquals(typed, formatSpeedInput(stored, profile))
             }
         }

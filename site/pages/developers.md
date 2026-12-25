@@ -63,7 +63,7 @@ a ride, and `previewFlow` supplies the sample values the rider sees while editin
 
 The Karoo sends meters, meters per second and milliseconds, whatever units the rider has chosen.
 For a speed, a distance or a time, convert the value before you format it;
-[`ConvertType`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ConvertType.kt) has the conversions.
+[`UnitConversion`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/UnitConversion.kt) has the conversions.
 
 Register the field in your own extension as you would any other.
 
@@ -111,7 +111,7 @@ release, where they are known to work together.
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
 | `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradePalette`, `ZonePalette`, `ZoneColorMode`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `ConvertType`, `Delay` |
+| `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
 | `route/` | `GpsPolyline`, `ElevationPolyline` |
 | `wind/` | `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |

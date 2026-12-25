@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.UserProfile.PreferredUnit.UnitType
 import io.kotest.property.Arb
@@ -40,18 +40,19 @@ private val twoDecimal: Arb<Double> = Arb.long(0L..100_000L).map { it / 100.0 }
 // One decimal, 0.0 to 300.0: the grid a displayed speed is on.
 private val oneDecimal: Arb<Double> = Arb.long(0L..3000L).map { it / 10.0 }
 
-private fun onDisplayGrid(type: ConvertType): Arb<Double> =
-    if (type == ConvertType.SPEED) oneDecimal else twoDecimal
+private fun onDisplayGrid(type: UnitConversion): Arb<Double> =
+    if (type == UnitConversion.SPEED) oneDecimal else twoDecimal
 
 private val unitSystem: Arb<UnitType> = Arb.enum<UnitType>()
 
 // The two types toDisplay and fromDisplay convert; the rest pass through.
-private val displayConverted: Arb<ConvertType> = Arb.of(ConvertType.SPEED, ConvertType.DISTANCE)
+private val displayConverted: Arb<UnitConversion> =
+    Arb.of(UnitConversion.SPEED, UnitConversion.DISTANCE)
 
-private val passedThrough: Arb<ConvertType> =
-    Arb.of(ConvertType.NONE, ConvertType.TIME, ConvertType.ELEVATION)
+private val passedThrough: Arb<UnitConversion> =
+    Arb.of(UnitConversion.NONE, UnitConversion.TIME, UnitConversion.ELEVATION)
 
-class ConvertTypePropertyTest {
+class UnitConversionPropertyTest {
 
     @Test
     fun `display to metric and back returns the display value`() =
@@ -69,7 +70,7 @@ class ConvertTypePropertyTest {
     fun `metric display conversion is the identity on the display grid`() =
         runBlocking<Unit> {
             val metric = profile(UnitType.METRIC)
-            ConvertType.entries.forEach { type ->
+            UnitConversion.entries.forEach { type ->
                 checkAll(onDisplayGrid(type)) { value ->
                     assertEquals(value, type.toDisplay(value, metric), 0.0)
                     assertEquals(value, type.fromDisplay(value, metric), 0.0)
@@ -81,7 +82,7 @@ class ConvertTypePropertyTest {
     fun `a speed in display units has one decimal`() =
         runBlocking<Unit> {
             checkAll(unitSystem, Arb.numericDouble(0.0, 500.0)) { units, storedKph ->
-                val shown = ConvertType.SPEED.toDisplay(storedKph, profile(units))
+                val shown = UnitConversion.SPEED.toDisplay(storedKph, profile(units))
                 assertEquals(shown, (shown * 10.0).roundToLong() / 10.0, 0.0)
             }
         }
@@ -93,8 +94,8 @@ class ConvertTypePropertyTest {
                 val p = profile(units)
                 val toOneDecimal = (typed * 10.0).roundToLong() / 10.0
                 assertEquals(
-                    ConvertType.SPEED.fromDisplay(toOneDecimal, p),
-                    ConvertType.SPEED.fromDisplay(typed, p),
+                    UnitConversion.SPEED.fromDisplay(toOneDecimal, p),
+                    UnitConversion.SPEED.fromDisplay(typed, p),
                     0.0,
                 )
             }
@@ -118,7 +119,7 @@ class ConvertTypePropertyTest {
     fun `apply preserves order`() =
         runBlocking<Unit> {
             checkAll(
-                Arb.enum<ConvertType>(),
+                Arb.enum<UnitConversion>(),
                 unitSystem,
                 unitSystem,
                 Arb.numericDouble(),

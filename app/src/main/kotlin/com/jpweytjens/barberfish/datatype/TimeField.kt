@@ -3,9 +3,9 @@ package com.jpweytjens.barberfish.datatype
 import android.content.Context
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.TimeFormat
@@ -84,7 +84,7 @@ class TimeField(private val karooSystem: KarooSystemService, private val kind: T
 
         fun extractSeconds(state: StreamState, fieldKey: String): Long =
             (state as? StreamState.Streaming)?.dataPoint?.values?.get(fieldKey)?.let {
-                ConvertType.TIME.apply(it).toLong()
+                UnitConversion.TIME.apply(it).toLong()
             } ?: 0L
 
         fun toFieldState(

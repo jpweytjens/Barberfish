@@ -3,8 +3,8 @@ package com.jpweytjens.barberfish.datatype
 import android.content.Context
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.extension.RiderFix
 import com.jpweytjens.barberfish.extension.WindFieldConfig
@@ -119,7 +119,7 @@ class WindField(private val karooSystem: KarooSystemService) :
             val angleDeg = relativeWindDeg(wind.fromDeg, courseDeg)
             val headwindMs = headwindComponent(wind.speedMs, angleDeg)
             return FieldState(
-                primary = formatHeadwind(ConvertType.SPEED.apply(headwindMs, profile)),
+                primary = formatHeadwind(UnitConversion.SPEED.apply(headwindMs, profile)),
                 label = LABEL,
                 color = if (stale) FieldColor.Muted else windFieldColor(headwindMs, cfg.colorMode),
                 iconRes = ICON,

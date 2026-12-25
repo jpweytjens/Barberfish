@@ -51,7 +51,7 @@ style:
       - '**/color/ZoneColors.kt'
       - '**/datatype/shared/Zones.kt'
       - '**/color/Contrast.kt'
-      - '**/datatype/shared/ConvertType.kt'
+      - '**/datatype/shared/UnitConversion.kt'
       - '**/color/ThresholdColoring.kt'
       - '**/profile/ClimbScore.kt'
       - '**/map/MapProjection.kt'

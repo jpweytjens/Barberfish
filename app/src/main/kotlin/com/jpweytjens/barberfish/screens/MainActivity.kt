@@ -137,11 +137,11 @@ import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.shared.zoneLimit
@@ -1360,13 +1360,13 @@ class MainActivity : ComponentActivity() {
                     ) {
                         ControlLabel("PRIOR SPEED")
                         HelperText(
-                            "Initial average speed (${ConvertType.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. " +
+                            "Initial average speed (${UnitConversion.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. " +
                                 "Set to 0 to disable."
                         )
                         NumberInput(
                             value = etaConfig.priorSpeedKph,
                             unit = speedInputUnit(userProfile),
-                            placeholder = "Speed (${ConvertType.SPEED.unit(userProfile)})",
+                            placeholder = "Speed (${UnitConversion.SPEED.unit(userProfile)})",
                             onValueChange = { kph ->
                                 etaConfig = ETAConfig(priorSpeedKph = kph)
                                 lifecycleScope.launch { saveETAConfig(etaConfig) }
@@ -2416,12 +2416,12 @@ private class InputUnit(
 
 /** A stored speed as a speed input shows it: display units, one decimal like the speed fields. */
 internal fun formatSpeedInput(valueKph: Double, profile: UserProfile): String =
-    "%.1f".format(Locale.ROOT, ConvertType.SPEED.toDisplay(valueKph, profile))
+    "%.1f".format(Locale.ROOT, UnitConversion.SPEED.toDisplay(valueKph, profile))
 
 private fun speedInputUnit(profile: UserProfile) =
     InputUnit(
         format = { formatSpeedInput(it, profile) },
-        parse = { ConvertType.SPEED.fromDisplay(it, profile) },
+        parse = { UnitConversion.SPEED.fromDisplay(it, profile) },
         keyboardType = KeyboardType.Decimal,
     )
 
@@ -2542,7 +2542,7 @@ internal fun SpeedThresholdControls(
         selected = config.source,
         onSelect = { onConfigChange(config.copy(source = it)) },
     )
-    val speedUnit = ConvertType.SPEED.unit(profile)
+    val speedUnit = UnitConversion.SPEED.unit(profile)
     if (config.source == SpeedThresholdSource.FIXED) {
         ControlLabel("TARGET (${speedUnit.uppercase()})")
         NumberInput(
@@ -2567,7 +2567,7 @@ internal fun AvgSpeedThresholdControls(
     onConfigChange: (AvgSpeedThresholdConfig) -> Unit,
 ) {
     ThresholdModeRow(mode = config.mode, onSelect = { onConfigChange(config.copy(mode = it)) })
-    val speedUnit = ConvertType.SPEED.unit(profile)
+    val speedUnit = UnitConversion.SPEED.unit(profile)
     val unit = speedInputUnit(profile)
     if (config.mode == ThresholdMode.TARGET) {
         ControlLabel("TARGET (${speedUnit.uppercase()})")
