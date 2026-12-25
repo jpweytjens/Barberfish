@@ -13,6 +13,9 @@ fun formatFixed(value: Double, decimals: Int): String =
 /** The most characters [formatDistance] writes, the decimal point included. */
 internal const val DISTANCE_MAX_CHARS = 5
 
+/** A text as wide as the widest [formatDistance] writes: all digits but for the decimal point. */
+internal val WIDEST_DISTANCE = "0".repeat(DISTANCE_MAX_CHARS - 1) + "."
+
 /**
  * A distance in the rider's unit as the Karoo's own fields write it: two decimals, cut (not
  * rounded) to [DISTANCE_MAX_CHARS] characters, so the decimals make room from 100 up.

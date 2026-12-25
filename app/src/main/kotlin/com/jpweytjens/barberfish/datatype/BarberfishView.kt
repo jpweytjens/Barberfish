@@ -22,6 +22,7 @@ import com.jpweytjens.barberfish.datatype.shared.ASCENT_MARKER
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HeaderSpec
+import com.jpweytjens.barberfish.datatype.shared.WIDEST_DISTANCE
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerBitmap
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
@@ -232,6 +233,7 @@ private fun makeFieldRemoteViews(
                 alignment = alignment,
                 row1Icon = if (primaryIsClimb) arrowGlyph else routeGlyph,
                 row2Icon = if (primaryIsClimb) routeGlyph else arrowGlyph,
+                columnText = WIDEST_DISTANCE,
             )
         } else {
             if (field.color !is FieldColor.StreamState) onValueSize?.invoke(fontSp)
