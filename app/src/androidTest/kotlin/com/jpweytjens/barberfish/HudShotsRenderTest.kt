@@ -7,7 +7,6 @@ import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.applyHudStrip
-import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -24,6 +23,7 @@ import com.jpweytjens.barberfish.profile.resolveClimbReveal
 import com.jpweytjens.barberfish.profile.rvvClimbsFixture
 import com.jpweytjens.barberfish.profile.rvvPoisFixture
 import com.jpweytjens.barberfish.route.visvalingamWhyatt
+import com.jpweytjens.barberfish.screens.remoteViewsToBitmap
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig

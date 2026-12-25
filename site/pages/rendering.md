@@ -13,7 +13,7 @@ alignment, the color mode and a set of sizes, and returns the `RemoteViews` that
 It reads no streams and no settings.
 
 The settings screens call the same function and turn the result into an image with
-[`remoteViewsToBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/RemoteViewsBitmap.kt), so previews and
+[`remoteViewsToBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/screens/FieldPreviewBitmap.kt), so previews and
 fields share one drawing path. The elevation fields draw their own image and share only the header.
 
 ```

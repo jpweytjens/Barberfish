@@ -153,7 +153,7 @@
         errorLine1="    val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)"
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/RemoteViewsBitmap.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/screens/FieldPreviewBitmap.kt"
             line="22"
             column="18"/>
     </issue>

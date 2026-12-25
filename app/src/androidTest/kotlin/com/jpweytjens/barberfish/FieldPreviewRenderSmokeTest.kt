@@ -9,7 +9,7 @@ import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
+import com.jpweytjens.barberfish.screens.remoteViewsToBitmap
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
 import org.junit.Test

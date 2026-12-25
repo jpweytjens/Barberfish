@@ -244,7 +244,7 @@
     <ID>UndocumentedPublicFunction:PowerField.kt:PowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:PowerZoneField.kt:PowerZoneField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
-    <ID>UndocumentedPublicFunction:RemoteViewsBitmap.kt:fun remoteViewsToBitmap: Bitmap</ID>
+    <ID>UndocumentedPublicFunction:FieldPreviewBitmap.kt:fun remoteViewsToBitmap: Bitmap</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun apply: FieldState</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun reset</ID>
     <ID>UndocumentedPublicFunction:SpeedField.kt:SpeedField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>

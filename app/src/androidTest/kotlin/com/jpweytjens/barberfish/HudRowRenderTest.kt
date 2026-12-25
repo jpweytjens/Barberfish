@@ -9,7 +9,7 @@ import android.widget.RemoteViews
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jpweytjens.barberfish.datatype.HUDField
-import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
+import com.jpweytjens.barberfish.screens.remoteViewsToBitmap
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.aidl.IHandler
 import io.hammerhead.karooext.internal.Emitter
