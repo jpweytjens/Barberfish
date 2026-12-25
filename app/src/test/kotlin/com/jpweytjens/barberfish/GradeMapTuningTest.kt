@@ -3,11 +3,11 @@ package com.jpweytjens.barberfish
 import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradeMapConfigInputs
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
+import com.jpweytjens.barberfish.map.GradeMapConfigInputs
 import com.jpweytjens.barberfish.map.REFERENCE_ZOOM
 import com.jpweytjens.barberfish.map.effectiveMinAreaM2
 import com.jpweytjens.barberfish.map.lineCapTrimM

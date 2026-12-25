@@ -5,10 +5,10 @@ import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.ElevationSimplification
-import com.jpweytjens.barberfish.extension.GradeMapConfigInputs
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
+import com.jpweytjens.barberfish.map.GradeMapConfigInputs
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.RejoinRoad
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState

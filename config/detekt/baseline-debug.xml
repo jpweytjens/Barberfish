@@ -6,7 +6,7 @@
     <ID>ComplexCondition:HUDConfigSection.kt:boxWidthPx &lt;= 0 || boxHeightPx &lt;= 0 || !reveal.visible || reveal.counterText != null || !spaceReserved</ID>
     <ID>ComplexCondition:HUDConfigSection.kt:slot.field == HUDSlotField.Power || slot.field == HUDSlotField.AvgPower || slot.field == HUDSlotField.NP || slot.field == HUDSlotField.LapPower || slot.field == HUDSlotField.LastLapPower || slot.field == HUDSlotField.PowerZone || slot.field == HUDSlotField.MaxPower || slot.field == HUDSlotField.HR || slot.field == HUDSlotField.AvgHR || slot.field == HUDSlotField.LapAvgHR || slot.field == HUDSlotField.LastLapAvgHR || slot.field == HUDSlotField.HRMaxPercent || slot.field == HUDSlotField.MaxHR || slot.field == HUDSlotField.HRZone || slot.field == HUDSlotField.Grade || slot.field == HUDSlotField.Wind || slot.field == HUDSlotField.Cadence</ID>
     <ID>CyclomaticComplexMethod:AvgSpeedField.kt:internal fun avgSpeedFieldState: FieldState</ID>
-    <ID>CyclomaticComplexMethod:BarberfishExtension.kt:BarberfishExtension$override fun startMap</ID>
+    <ID>CyclomaticComplexMethod:GradeMap.kt:GradeMap$fun start</ID>
     <ID>CyclomaticComplexMethod:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
     <ID>CyclomaticComplexMethod:CadenceField.kt:internal fun cadenceFieldColor: FieldColor</ID>
     <ID>CyclomaticComplexMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
@@ -29,7 +29,7 @@
     <ID>CyclomaticComplexMethod:ZoneColoring.kt:fun hrZoneColor: Color</ID>
     <ID>CyclomaticComplexMethod:ZoneColoring.kt:fun powerZoneColor: Color</ID>
     <ID>LargeClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
-    <ID>LongMethod:BarberfishExtension.kt:BarberfishExtension$override fun startMap</ID>
+    <ID>LongMethod:GradeMap.kt:GradeMap$fun start</ID>
     <ID>LongMethod:BarberfishView.kt:internal fun applyHeaderChrome: Int</ID>
     <ID>LongMethod:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
     <ID>LongMethod:ProfilePreviewFixture.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
@@ -85,7 +85,7 @@
     <ID>MatchingDeclarationName:GradeMapTuning.kt:EffectiveGradeMapTuning</ID>
     <ID>MatchingDeclarationName:SpeedWindBitmap.kt:SpeedWindGeometry</ID>
     <ID>MaxLineLength:BarberfishDataType.kt:BarberfishBase$"density=$density cellH=${cellHeightDp}dp cellW=${cellWidthPx}px textSize=${config.textSize}sp gridSize=${config.gridSize} typeId=$typeId"</ID>
-    <ID>MaxLineLength:BarberfishExtension.kt:BarberfishExtension$"grademap: direction name=${route.name} reversed=${route.reversed} gpsFirst=${gpsPts.firstOrNull()} gpsLast=${gpsPts.lastOrNull()} segStart=$segStart elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"</ID>
+    <ID>MaxLineLength:GradeMap.kt:GradeMap$"grademap: direction name=${route.name} reversed=${route.reversed} gpsFirst=${gpsPts.firstOrNull()} gpsLast=${gpsPts.lastOrNull()} segStart=$segStart elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"</ID>
     <ID>MaxLineLength:MainActivity.kt:MainActivity$"Initial average speed (${ConvertType.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. "</ID>
     <ID>NestedBlockDepth:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>ReturnCount:AvgHRField.kt:AvgHRField.Companion$fun toFieldState: FieldState</ID>
