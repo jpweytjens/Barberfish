@@ -18,7 +18,7 @@
         errorLine1="    labelModifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/screens/MainActivity.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/screens/Components.kt"
             line="1403"
             column="5"/>
     </issue>
@@ -29,7 +29,7 @@
         errorLine1="    labelModifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/screens/MainActivity.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/screens/Components.kt"
             line="1403"
             column="5"/>
     </issue>
@@ -40,7 +40,7 @@
         errorLine1="    labelModifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/screens/MainActivity.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/screens/Components.kt"
             line="1422"
             column="5"/>
     </issue>
@@ -51,7 +51,7 @@
         errorLine1="    labelModifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/screens/MainActivity.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/screens/Components.kt"
             line="1422"
             column="5"/>
     </issue>

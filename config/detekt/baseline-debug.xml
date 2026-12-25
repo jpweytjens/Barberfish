@@ -38,8 +38,8 @@
     <ID>LongMethod:HUDField.kt:HUDField$@OptIn(FlowPreview::class) override fun views: Flow&lt;RemoteViews&gt;</ID>
     <ID>LongMethod:HUDField.kt:HUDField$private fun slotFlow: Flow&lt;FieldState&gt;</ID>
     <ID>LongMethod:HUDField.kt:HUDField.Companion$fun slot: List&lt;FieldState&gt;</ID>
-    <ID>LongMethod:MainActivity.kt:@Composable internal fun &lt;T&gt; SmoothingSlider</ID>
-    <ID>LongMethod:MainActivity.kt:@Composable internal fun CollapsibleSection</ID>
+    <ID>LongMethod:Components.kt:@Composable internal fun &lt;T&gt; SmoothingSlider</ID>
+    <ID>LongMethod:Components.kt:@Composable internal fun CollapsibleSection</ID>
     <ID>LongMethod:MainActivity.kt:@Composable internal fun GradeMapCard</ID>
     <ID>LongMethod:MainActivity.kt:MainActivity$@OptIn(ExperimentalComposeUiApi::class) @Composable private fun ConfigScreen</ID>
     <ID>LongMethod:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
@@ -108,6 +108,7 @@
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
     <ID>ReturnCount:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
+    <ID>TooManyFunctions:Components.kt:com.jpweytjens.barberfish.screens.Components.kt</ID>
     <ID>TooManyFunctions:HUDConfigSection.kt:com.jpweytjens.barberfish.screens.HUDConfigSection.kt</ID>
     <ID>TooManyFunctions:KarooStreams.kt:com.jpweytjens.barberfish.extension.KarooStreams.kt</ID>
     <ID>TooManyFunctions:MainActivity.kt:com.jpweytjens.barberfish.screens.MainActivity.kt</ID>
