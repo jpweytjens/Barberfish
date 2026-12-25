@@ -7,8 +7,8 @@ band in ``GradeBands.kt``, HSLuv lightness is moved (hue and saturation
 kept fixed) via binary search until ``|Lc| >= 45`` against the target
 background. The result is printed as ready-to-paste Kotlin:
 
-    internal val karooPowerColorsTextOnDark = listOf(...)
-    internal val karooPowerColorsTextOnLight = listOf(...)
+    internal val karooZoneColorsTextOnDark = listOf(...)
+    internal val karooZoneColorsTextOnLight = listOf(...)
     ...
     private val WAHOO_GRADE_BANDS_TEXT_ON_DARK = listOf(...)
     private val WAHOO_GRADE_BANDS_TEXT_ON_LIGHT = listOf(...)
@@ -16,10 +16,8 @@ background. The result is printed as ready-to-paste Kotlin:
 Skipped:
 
 - HSLuv palettes (already perceptually designed; one variant fits both modes).
-- HR palettes (derived from power palettes in Kotlin via ``.take(N)`` /
-  ``listOf(...).map { it }``).
 - KAROO grade bands (reference ``karooPowerColors*[i]`` — updates flow
-  through from the power palette).
+  through from the zone palette).
 
 Usage
 -----
@@ -45,12 +43,12 @@ _GRADE_SKIP = {"KAROO", "HSLUV"}
 
 
 def _emit_palette(name: str, colors: list[str], bg: str, suffix: str) -> None:
-    """Print a corrected Kotlin power-palette block.
+    """Print a corrected Kotlin zone-palette block.
 
     Parameters
     ----------
     name : str
-        Source Kotlin variable name (e.g. ``karooPowerColors``).
+        Source Kotlin variable name (e.g. ``karooZoneColors``).
     colors : list[str]
         Source colors as ``#RRGGBB``.
     bg : str
@@ -102,7 +100,7 @@ def _emit_grade_bands(
 
 def main() -> None:
     """Emit Kotlin blocks for night- and day-mode palette variants for text."""
-    power_names = base_palette_names("Power")
+    zone_names = base_palette_names()
     grade_names = [
         n for n in grade_band_names() if not any(s in n for s in _GRADE_SKIP)
     ]
@@ -113,7 +111,7 @@ def main() -> None:
     ]:
         print(f"// {label}")
         print()
-        for name in power_names:
+        for name in zone_names:
             _emit_palette(name, PALETTES_BY_KOTLIN_NAME[name], bg, suffix)
         for name in grade_names:
             _emit_grade_bands(

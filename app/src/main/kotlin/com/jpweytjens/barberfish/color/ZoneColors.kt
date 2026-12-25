@@ -43,9 +43,8 @@ internal val karooZoneSelection =
         listOf(0, 1, 2, 3, 4, 5, 6, 7, 8),
     )
 
-// The seven- and five-zone rows by name, for the grade bands and the palette previews.
+// The seven-zone row by name, for the grade bands.
 internal val karooPowerColors = listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColors[it] }
-internal val karooHrColors = listOf(1, 2, 3, 5, 7).map { karooZoneColors[it] }
 
 // Barberfish zone colors, low to high — the Barberfish grade gradient sliced into zones: two
 // of its descent blues, its flat band and its six climb bands. An even-progression sibling of
@@ -65,9 +64,6 @@ internal val barberfishZoneColors =
 
 // Barberfish power zones (7 zones) — the flat band is Zone 1, the climb bands are Zones 2–7
 internal val barberfishPowerColors = listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColors[it] }
-
-// Barberfish HR zones (5 zones) — the five-zone row below
-internal val barberfishHrColors = listOf(0, 1, 2, 3, 5).map { barberfishPowerColors[it] }
 
 // Barberfish follows the Karoo's pick up to seven zones, with its own colors. Eight zones add
 // the azure below the flat green and nine the blue below that, the order the grade gradient
@@ -113,10 +109,6 @@ internal val wahooZoneSelection =
         listOf(0, 1, 2, 3, 4, 5, 6, 6, 6),
     )
 
-// The seven- and five-zone rows by name, for the palette previews.
-internal val wahooPowerColors = wahooZoneColors.take(7)
-internal val wahooHrColors = listOf(0, 2, 3, 4, 6).map { wahooZoneColors[it] }
-
 // Wahoo Legacy power zones (7 zones, low to high): the colors of the older ELEMNT companion
 // app
 internal val wahooLegacyPowerColors =
@@ -129,9 +121,6 @@ internal val wahooLegacyPowerColors =
         Color(0xFFE96D2D), // Zone 6 – Climbing Repeats  (orange)
         Color(0xFFE43226), // Zone 7 – Power Intervals   (red)
     )
-
-// Wahoo Legacy HR zones (5 zones) — the [0,1,3,5,6] subset of power
-internal val wahooLegacyHrColors = listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColors[it] }
 
 // Power zones take the colors in order, as the app does for six and seven zones.
 internal val wahooLegacyPowerSelection =
@@ -174,9 +163,6 @@ internal val intervalsPowerColors =
         Color(0xFF504861), // Zone 7 – Neuromuscular     (grey-purple)
     )
 
-// Intervals.icu HR zones (5 zones — first 5 of power palette)
-internal val intervalsHrColors = intervalsPowerColors.take(5)
-
 // Intervals.icu colors power and HR zones alike: from five zones in order, and with four or
 // three zones a shorter set without the teal. It has no zones past seven.
 internal val intervalsZoneSelection =
@@ -203,9 +189,6 @@ internal val zwiftPowerColors =
         Color(0xFFFF2F00), // Zone 6 – Anaerobic         (red)
         Color(0xFFFF2F00), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
-
-// Zwift HR zones (5 zones) — the power colors without the grey, blue to red
-internal val zwiftHrColors = listOf(1, 2, 3, 4, 5).map { zwiftPowerColors[it] }
 
 // Zwift has six power zones; any above take its red.
 internal val zwiftPowerSelection =
@@ -279,14 +262,12 @@ internal val hsluvZoneSelection =
         listOf(0, 1, 5, 8, 11, 14, 17, 21, 22),
     )
 
-// The seven- and five-zone rows by name, for the grade bands and the palette previews.
+// The seven-zone row by name, for the grade bands.
 internal val hsluvPowerColors = listOf(0, 3, 7, 11, 15, 19, 22).map { hsluvZoneColors[it] }
-internal val hsluvHrColors = listOf(0, 5, 11, 17, 22).map { hsluvZoneColors[it] }
 
 // Palettes for text: HSLuv-corrected to |Lc| ≥ 45 against the datafield
 // background. Dark variants target #000000 (night mode); Light variants
 // target #FFFFFF (day mode). Pre-computed via scripts/apca_hsluv.py.
-// HR palettes are index subsets of their power palette.
 internal val karooZoneColorsTextOnDark =
     listOf(
         Color(0xFF2998F5), // blue, was #2386D9
@@ -301,7 +282,6 @@ internal val karooZoneColorsTextOnDark =
     )
 internal val karooPowerColorsTextOnDark =
     listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColorsTextOnDark[it] }
-internal val karooHrColorsTextOnDark = listOf(1, 2, 3, 5, 7).map { karooZoneColorsTextOnDark[it] }
 
 internal val barberfishZoneColorsTextOnDark =
     listOf(
@@ -317,8 +297,6 @@ internal val barberfishZoneColorsTextOnDark =
     )
 internal val barberfishPowerColorsTextOnDark =
     listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsTextOnDark[it] }
-internal val barberfishHrColorsTextOnDark =
-    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsTextOnDark[it] }
 
 internal val wahooZoneColorsTextOnDark =
     listOf(
@@ -330,8 +308,6 @@ internal val wahooZoneColorsTextOnDark =
         Color(0xFFFB8B04), // orange
         Color(0xFFFF5959), // red, was #DD0000
     )
-internal val wahooPowerColorsTextOnDark = wahooZoneColorsTextOnDark.take(7)
-internal val wahooHrColorsTextOnDark = listOf(0, 2, 3, 4, 6).map { wahooZoneColorsTextOnDark[it] }
 internal val wahooLegacyPowerColorsTextOnDark =
     listOf(
         Color(0xFFE6E6E8), // Zone 1 – Recovery Miles    (grey)
@@ -342,8 +318,6 @@ internal val wahooLegacyPowerColorsTextOnDark =
         Color(0xFFEC6F2E), // Zone 6 – Climbing Repeats  (orange), was #E96D2D
         Color(0xFFF6635D), // Zone 7 – Power Intervals   (red), was #E43226
     )
-internal val wahooLegacyHrColorsTextOnDark =
-    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsTextOnDark[it] }
 
 internal val intervalsPowerColorsTextOnDark =
     listOf(
@@ -355,7 +329,6 @@ internal val intervalsPowerColorsTextOnDark =
         Color(0xFF9D85EB), // Zone 6 – Anaerobic         (purple), was #6633CC
         Color(0xFF9992AA), // Zone 7 – Neuromuscular     (grey-purple), was #504861
     )
-internal val intervalsHrColorsTextOnDark = intervalsPowerColorsTextOnDark.take(5)
 
 internal val zwiftPowerColorsTextOnDark =
     listOf(
@@ -367,7 +340,6 @@ internal val zwiftPowerColorsTextOnDark =
         Color(0xFFFF5A4D), // Zone 6 – Anaerobic         (red), was #FF2F00
         Color(0xFFFF5A4D), // Zone 7 – Neuromuscular     (red, same as zone 6), was #FF2F00
     )
-internal val zwiftHrColorsTextOnDark = listOf(1, 2, 3, 4, 5).map { zwiftPowerColorsTextOnDark[it] }
 
 internal val karooZoneColorsTextOnLight =
     listOf(
@@ -383,7 +355,6 @@ internal val karooZoneColorsTextOnLight =
     )
 internal val karooPowerColorsTextOnLight =
     listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColorsTextOnLight[it] }
-internal val karooHrColorsTextOnLight = listOf(1, 2, 3, 5, 7).map { karooZoneColorsTextOnLight[it] }
 
 internal val barberfishZoneColorsTextOnLight =
     listOf(
@@ -399,8 +370,6 @@ internal val barberfishZoneColorsTextOnLight =
     )
 internal val barberfishPowerColorsTextOnLight =
     listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsTextOnLight[it] }
-internal val barberfishHrColorsTextOnLight =
-    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsTextOnLight[it] }
 
 internal val wahooZoneColorsTextOnLight =
     listOf(
@@ -412,8 +381,6 @@ internal val wahooZoneColorsTextOnLight =
         Color(0xFFFB8B04), // orange
         Color(0xFFDD0000), // red
     )
-internal val wahooPowerColorsTextOnLight = wahooZoneColorsTextOnLight.take(7)
-internal val wahooHrColorsTextOnLight = listOf(0, 2, 3, 4, 6).map { wahooZoneColorsTextOnLight[it] }
 internal val wahooLegacyPowerColorsTextOnLight =
     listOf(
         Color(0xFFABABB2), // Zone 1 – Recovery Miles    (grey), was #E6E6E8
@@ -424,8 +391,6 @@ internal val wahooLegacyPowerColorsTextOnLight =
         Color(0xFFE96D2D), // Zone 6 – Climbing Repeats  (orange)
         Color(0xFFE43226), // Zone 7 – Power Intervals   (red)
     )
-internal val wahooLegacyHrColorsTextOnLight =
-    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsTextOnLight[it] }
 
 internal val intervalsPowerColorsTextOnLight =
     listOf(
@@ -437,7 +402,6 @@ internal val intervalsPowerColorsTextOnLight =
         Color(0xFF6633CC), // Zone 6 – Anaerobic         (purple)
         Color(0xFF504861), // Zone 7 – Neuromuscular     (grey-purple)
     )
-internal val intervalsHrColorsTextOnLight = intervalsPowerColorsTextOnLight.take(5)
 
 internal val zwiftPowerColorsTextOnLight =
     listOf(
@@ -449,8 +413,6 @@ internal val zwiftPowerColorsTextOnLight =
         Color(0xFFFF2F00), // Zone 6 – Anaerobic         (red)
         Color(0xFFFF2F00), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
-internal val zwiftHrColorsTextOnLight =
-    listOf(1, 2, 3, 4, 5).map { zwiftPowerColorsTextOnLight[it] }
 
 // The palette's colors, low to high. When forText = true, isNightMode picks between the
 // dark-bg-corrected (#000000) and light-bg-corrected (#FFFFFF) variant of the palette.

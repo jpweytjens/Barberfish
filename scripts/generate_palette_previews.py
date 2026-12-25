@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Literal
 
 from figure_style import outlined_text, setup
 from palettes import (
@@ -33,33 +34,11 @@ from palettes import (
     HR_ZONE_LABELS,
     PALETTES_BY_KOTLIN_NAME,
     POWER_ZONE_LABELS,
+    ZONE_PALETTES,
     adjust_for_readability,
     best_text_on_background,
+    select_zones,
 )
-
-# ---------------------------------------------------------------------------
-# README palette order — (slug, kotlin_power_name)
-# ---------------------------------------------------------------------------
-
-POWER_PALETTE_ORDER: list[tuple[str, str]] = [
-    ("karoo", "karooPowerColors"),
-    ("barberfish", "barberfishPowerColors"),
-    ("wahoo", "wahooPowerColors"),
-    ("wahoo-legacy", "wahooLegacyPowerColors"),
-    ("zwift", "zwiftPowerColors"),
-    ("intervals", "intervalsPowerColors"),
-    ("hsluv", "hsluvPowerColors"),
-]
-
-HR_PALETTE_ORDER: list[tuple[str, str]] = [
-    ("karoo", "karooHrColors"),
-    ("barberfish", "barberfishHrColors"),
-    ("wahoo", "wahooHrColors"),
-    ("wahoo-legacy", "wahooLegacyHrColors"),
-    ("zwift", "zwiftHrColors"),
-    ("intervals", "intervalsHrColors"),
-    ("hsluv", "hsluvHrColors"),
-]
 
 # Grade palette text variants are keyed by *_GRADE_BANDS. None means
 # "single variant" (HSLUV is perceptually designed; Turbo, Karoo bands
@@ -298,12 +277,12 @@ def render_grade_palette_svg(
 # ---------------------------------------------------------------------------
 
 
-def _text_variant(power_kotlin_name: str, suffix: str) -> str:
-    """``karooPowerColors`` + ``Dark`` → ``karooPowerColorsTextOnDark``."""
-    return power_kotlin_name.replace("Colors", f"ColorsTextOn{suffix}")
+def _text_variant(kotlin_name: str, suffix: str) -> str:
+    """``karooZoneColors`` + ``Dark`` → ``karooZoneColorsTextOnDark``."""
+    return kotlin_name.replace("Colors", f"ColorsTextOn{suffix}")
 
 
-def _text_palette(power_kotlin_name: str, bg: str) -> list[str]:
+def _text_palette(kotlin_name: str, bg: str) -> list[str]:
     """Return text-mode palette hexes for the given background.
 
     Resolution order:
@@ -311,14 +290,14 @@ def _text_palette(power_kotlin_name: str, bg: str) -> list[str]:
     2. On-the-fly APCA correction from the base palette.
     """
     suffix = "Dark" if bg == DATAFIELD_BG_DARK else "Light"
-    cached = _text_variant(power_kotlin_name, suffix)
+    cached = _text_variant(kotlin_name, suffix)
     if cached in PALETTES_BY_KOTLIN_NAME:
         return PALETTES_BY_KOTLIN_NAME[cached]
-    base = PALETTES_BY_KOTLIN_NAME[power_kotlin_name]
+    base = PALETTES_BY_KOTLIN_NAME[kotlin_name]
     return [adjust_for_readability(c, bg) for c in base]
 
 
-def _grade_text_bands(power_kotlin_name: str, fills: list[str], bg: str) -> list[str]:
+def _grade_text_bands(kotlin_name: str, fills: list[str], bg: str) -> list[str]:
     """Return text-mode band colors for the given background.
 
     For grade bands the Kotlin text variants live under
@@ -327,7 +306,7 @@ def _grade_text_bands(power_kotlin_name: str, fills: list[str], bg: str) -> list
     Falls back to on-the-fly correction otherwise.
     """
     suffix = "TEXT_ON_DARK" if bg == DATAFIELD_BG_DARK else "TEXT_ON_LIGHT"
-    cached_name = f"{power_kotlin_name}_{suffix}"
+    cached_name = f"{kotlin_name}_{suffix}"
     if cached_name in GRADE_BANDS_BY_KOTLIN_NAME:
         return [hex_ for _, hex_ in GRADE_BANDS_BY_KOTLIN_NAME[cached_name]]
     return [adjust_for_readability(c, bg) for c in fills]
@@ -340,17 +319,21 @@ def _grade_text_bands(power_kotlin_name: str, fills: list[str], bg: str) -> list
 
 def _write_zone_palettes(
     out_dir: Path,
-    order: list[tuple[str, str]],
+    kind: Literal["Power", "Hr"],
     labels: list[str],
-    file_prefix: str,
 ) -> list[Path]:
     written: list[Path] = []
-    for slug, kotlin_name in order:
-        fills = PALETTES_BY_KOTLIN_NAME[kotlin_name]
-        text_dark = _text_palette(kotlin_name, DATAFIELD_BG_DARK)
-        text_light = _text_palette(kotlin_name, DATAFIELD_BG_LIGHT)
+    for slug, (kotlin_name, _, _) in ZONE_PALETTES.items():
+        fills, text_dark, text_light = (
+            select_zones(slug, kind, colors)
+            for colors in (
+                PALETTES_BY_KOTLIN_NAME[kotlin_name],
+                _text_palette(kotlin_name, DATAFIELD_BG_DARK),
+                _text_palette(kotlin_name, DATAFIELD_BG_LIGHT),
+            )
+        )
         svg = render_palette_svg(fills, text_dark, text_light, labels)
-        path = out_dir / f"palette-{file_prefix}-{slug}.svg"
+        path = out_dir / f"palette-{kind.lower()}-{slug}.svg"
         path.write_text(svg, encoding="utf-8")
         written.append(path)
     return written
@@ -385,12 +368,8 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     written: list[Path] = []
-    written.extend(
-        _write_zone_palettes(out_dir, POWER_PALETTE_ORDER, POWER_ZONE_LABELS, "power")
-    )
-    written.extend(
-        _write_zone_palettes(out_dir, HR_PALETTE_ORDER, HR_ZONE_LABELS, "hr")
-    )
+    written.extend(_write_zone_palettes(out_dir, "Power", POWER_ZONE_LABELS))
+    written.extend(_write_zone_palettes(out_dir, "Hr", HR_ZONE_LABELS))
     written.extend(_write_grade_palettes(out_dir))
 
     for path in written:

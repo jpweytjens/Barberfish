@@ -399,6 +399,20 @@ def parse_palettes(path: Path = ZONE_COLORS_KT) -> dict[str, list[str]]:
     return {name: colors for name, colors in palettes.items() if colors}
 
 
+_SELECTION_RE = re.compile(
+    r"internal val (\w+Selection) =\n    listOf\(\n((?:        listOf\([\d, ]+\),\n)+)"
+)
+_ROW_RE = re.compile(r"listOf\(([\d, ]+)\),")
+
+
+def parse_zone_selections(path: Path = ZONE_COLORS_KT) -> dict[str, list[list[int]]]:
+    """Parse every `*Selection` table: row n lists the color indices for n zones."""
+    return {
+        name: [[int(i) for i in row.split(",")] for row in _ROW_RE.findall(body)]
+        for name, body in _SELECTION_RE.findall(path.read_text(encoding="utf-8"))
+    }
+
+
 # ---------------------------------------------------------------------------
 # Grade bands
 # ---------------------------------------------------------------------------
@@ -539,37 +553,62 @@ _ALL_GRADE_BANDS: dict[str, list[tuple[float, str]]] = parse_grade_bands(
 )
 
 
-def _display_name(kotlin_name: str) -> str:
-    """Map Kotlin variable name → human label for legacy script keys.
+ZONE_SELECTIONS: dict[str, list[list[int]]] = parse_zone_selections()
 
-    Examples
-    --------
-    karooPowerColors                  -> "Karoo"
-    karooPowerColorsTextOnDark      -> "Karoo (text on dark)"
-    karooPowerColorsTextOnLight     -> "Karoo (text on light)"
+# Each zone palette as `zonePaletteColors` and `zoneSelection` pair it up: the full
+# color list, then the selection tables for power and for HR zones.
+ZONE_PALETTES: dict[str, tuple[str, str, str]] = {
+    "karoo": ("karooZoneColors", "karooZoneSelection", "karooZoneSelection"),
+    "barberfish": (
+        "barberfishZoneColors",
+        "barberfishZoneSelection",
+        "barberfishZoneSelection",
+    ),
+    "wahoo": ("wahooZoneColors", "wahooZoneSelection", "wahooZoneSelection"),
+    "wahoo-legacy": (
+        "wahooLegacyPowerColors",
+        "wahooLegacyPowerSelection",
+        "wahooLegacyHrSelection",
+    ),
+    "zwift": ("zwiftPowerColors", "zwiftPowerSelection", "zwiftHrSelection"),
+    "intervals": (
+        "intervalsPowerColors",
+        "intervalsZoneSelection",
+        "intervalsZoneSelection",
+    ),
+    "hsluv": ("hsluvZoneColors", "hsluvZoneSelection", "hsluvZoneSelection"),
+}
+
+
+def select_zones(
+    slug: str, kind: Literal["Power", "Hr"], colors: list[str]
+) -> list[str]:
+    """The colors of a palette's zones at the default count: 7 for power, 5 for HR.
+
+    ``colors`` is the palette's full list or one of its text variants.
     """
-    name = kotlin_name
-    # Strip the *Colors / *PowerColors / *HrColors suffix tail.
-    name = re.sub(r"(Power|Hr)Colors", "Colors", name)
-    if name.endswith("ColorsTextOnDark"):
-        base = name[: -len("ColorsTextOnDark")]
-        suffix = " (text on dark)"
-    elif name.endswith("ColorsTextOnLight"):
-        base = name[: -len("ColorsTextOnLight")]
-        suffix = " (text on light)"
-    elif name.endswith("Colors"):
-        base = name[: -len("Colors")]
-        suffix = ""
-    else:
-        base, suffix = name, ""
-    return base[:1].upper() + base[1:] + suffix
+    _, power_table, hr_table = ZONE_PALETTES[slug]
+    table, count = (
+        (power_table, len(POWER_ZONE_LABELS))
+        if kind == "Power"
+        else (hr_table, len(HR_ZONE_LABELS))
+    )
+    return [colors[i] for i in ZONE_SELECTIONS[table][count - 1]]
 
 
 def _by_kind(kind: Literal["Power", "Hr"]) -> dict[str, list[str]]:
+    """Each palette's zones by label, as designed and in its text variants."""
     out: dict[str, list[str]] = {}
-    for kotlin_name, colors in _ALL_PALETTES.items():
-        if kind in kotlin_name:
-            out[_display_name(kotlin_name)] = colors
+    for variant, suffix in (
+        ("", ""),
+        ("TextOnDark", " (text on dark)"),
+        ("TextOnLight", " (text on light)"),
+    ):
+        for slug, (name, _, _) in ZONE_PALETTES.items():
+            colors = _ALL_PALETTES.get(name + variant)
+            if colors:
+                label = "".join(word.capitalize() for word in slug.split("-"))
+                out[label + suffix] = select_zones(slug, kind, colors)
     return out
 
 
@@ -579,13 +618,9 @@ PALETTES_BY_KOTLIN_NAME: dict[str, list[str]] = dict(_ALL_PALETTES)
 GRADE_BANDS_BY_KOTLIN_NAME: dict[str, list[tuple[float, str]]] = dict(_ALL_GRADE_BANDS)
 
 
-def base_palette_names(kind: Literal["Power", "Hr"]) -> list[str]:
-    """Return Kotlin variable names of base (as designed, non-HSLuv) palettes."""
-    return [
-        n
-        for n in _ALL_PALETTES
-        if kind in n and "TextOn" not in n and "hsluv" not in n.lower()
-    ]
+def base_palette_names() -> list[str]:
+    """Return Kotlin variable names of the full (as designed, non-HSLuv) palettes."""
+    return [name for slug, (name, _, _) in ZONE_PALETTES.items() if slug != "hsluv"]
 
 
 def grade_band_names() -> list[str]:

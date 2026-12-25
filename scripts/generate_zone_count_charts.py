@@ -20,12 +20,15 @@ uv run scripts/generate_zone_count_charts.py
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from figure_style import outlined_text, setup
-from palettes import PALETTES_BY_KOTLIN_NAME, ZONE_COLORS_KT, best_text_on_background
+from palettes import (
+    PALETTES_BY_KOTLIN_NAME,
+    ZONE_SELECTIONS,
+    best_text_on_background,
+)
 
 # (slug, colors, selection table)
 CHARTS: list[tuple[str, str, str]] = [
@@ -65,19 +68,6 @@ NARROW = Layout(cell_w=32, gap=2, label_w=54, codes=False)
 
 # Mid grey reads on both the light and the dark GitHub theme.
 LABEL_COLOR = "#888888"
-
-_SELECTION_RE = re.compile(
-    r"internal val (\w+Selection) =\n    listOf\(\n((?:        listOf\([\d, ]+\),\n)+)"
-)
-_ROW_RE = re.compile(r"listOf\(([\d, ]+)\),")
-
-
-def parse_zone_selections(path: Path = ZONE_COLORS_KT) -> dict[str, list[list[int]]]:
-    """Parse every `*Selection` table: row n lists the color indices for n zones."""
-    return {
-        name: [[int(i) for i in row.split(",")] for row in _ROW_RE.findall(body)]
-        for name, body in _SELECTION_RE.findall(path.read_text(encoding="utf-8"))
-    }
 
 
 def _cell(x: float, y: int, width: float, color: str, zone: int, code: str = "") -> str:
@@ -169,10 +159,12 @@ def main() -> None:
     setup()
     out_dir = Path(__file__).parent.parent / "docs" / "palettes"
     out_dir.mkdir(parents=True, exist_ok=True)
-    selections = parse_zone_selections()
     for slug, colors_name, table_name in CHARTS:
         render = render_stretched if slug in STRETCHED else render_by_color
-        colors, table = PALETTES_BY_KOTLIN_NAME[colors_name], selections[table_name]
+        colors, table = (
+            PALETTES_BY_KOTLIN_NAME[colors_name],
+            ZONE_SELECTIONS[table_name],
+        )
         layouts = {"": NARROW} if slug in PAIRED else {"": WIDE, "_phone": NARROW}
         for suffix, layout in layouts.items():
             path = out_dir / f"palette-zones-{slug}{suffix}.svg"
