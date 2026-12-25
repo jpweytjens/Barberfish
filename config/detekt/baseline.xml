@@ -41,7 +41,7 @@
     <ID>LongMethod:HUDField.kt:HUDField.Companion$fun slot: List&lt;FieldState&gt;</ID>
     <ID>LongMethod:Components.kt:@Composable internal fun &lt;T&gt; SmoothingSlider</ID>
     <ID>LongMethod:Components.kt:@Composable internal fun CollapsibleSection</ID>
-    <ID>LongMethod:MainActivity.kt:@Composable internal fun GradeMapCard</ID>
+    <ID>LongMethod:MapSection.kt:@Composable internal fun GradeMapCard</ID>
     <ID>LongMethod:MainActivity.kt:MainActivity$@OptIn(ExperimentalComposeUiApi::class) @Composable private fun ConfigScreen</ID>
     <ID>LongMethod:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
     <ID>LongMethod:ProfilePreviewFixture.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>

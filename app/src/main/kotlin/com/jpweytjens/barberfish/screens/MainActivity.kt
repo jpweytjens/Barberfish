@@ -19,9 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,15 +29,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -76,16 +67,10 @@ import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.BackButtonTint
 import com.jpweytjens.barberfish.color.BarberfishYellow
-import com.jpweytjens.barberfish.color.FieldColor
-import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.Grey100
 import com.jpweytjens.barberfish.color.Grey200
 import com.jpweytjens.barberfish.color.OceanBlue
 import com.jpweytjens.barberfish.color.ZoneColorMode
-import com.jpweytjens.barberfish.color.ZonePalette
-import com.jpweytjens.barberfish.color.bestTextOnBackground
-import com.jpweytjens.barberfish.color.mapNeutral
-import com.jpweytjens.barberfish.color.zoneColor
 import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
@@ -108,28 +93,22 @@ import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
-import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
-import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.withDesign
-import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
 import com.jpweytjens.barberfish.extension.AvailableVersion
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
-import com.jpweytjens.barberfish.extension.ChevronEmphasis
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.EffortFieldConfig
-import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.HRFieldConfig
 import com.jpweytjens.barberfish.extension.HRFieldKind
 import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
@@ -139,7 +118,6 @@ import com.jpweytjens.barberfish.extension.HUDOverride
 import com.jpweytjens.barberfish.extension.HUDScope
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.extension.LabelSize
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.MaxPowerFieldConfig
@@ -198,7 +176,6 @@ import com.jpweytjens.barberfish.extension.streamUpdateRecord
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import com.jpweytjens.barberfish.log.karooModel
-import com.jpweytjens.barberfish.map.resolveGradeMapTuning
 import com.jpweytjens.barberfish.profile.overviewPreviewBitmap
 import de.timklge.headwind.client.HeadwindClient
 import io.hammerhead.karooext.KarooSystemService
@@ -1422,119 +1399,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val GRADE_MAP_TUNING_OPTIONS = listOf(true to "Sync", false to "Independent")
-
-@Composable
-internal fun GradeMapCard(
-    config: GradeMapConfig,
-    sparklineConfig: SparklineConfig,
-    gradePalette: GradePalette,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    onUpdate: (GradeMapConfig) -> Unit,
-) {
-    ExpandableCard(
-        title = "GRADE MAP",
-        selected = selected,
-        onSelect = onSelect,
-        headerExtra = {
-            HelperText("Gradient-colour upcoming climbs along the route on the map.")
-        },
-    ) {
-        BoolToggleRow(
-            label = "ENABLED",
-            value = config.enabled,
-            onChange = { onUpdate(config.copy(enabled = it)) },
-        )
-
-        // Always shown: when off it draws the route the way the Karoo map does, so the toggle
-        // compares the two looks in place.
-        GradeMapPreview(
-            config = config,
-            sparklineConfig = sparklineConfig,
-            gradePalette = gradePalette,
-        )
-
-        if (config.enabled) {
-            ChoiceRow(
-                label = "TUNING",
-                options = GRADE_MAP_TUNING_OPTIONS,
-                selected = config.syncWithSparkline,
-                onSelect = { onUpdate(config.copy(syncWithSparkline = it)) },
-                help = "Tune the map with the Profile field in Data fields, or set it on its own.",
-            )
-
-            if (config.syncWithSparkline) {
-                // Display only: the edges are the sparkline's, resolved exactly as the overlay
-                // renders them, so the bar shows which bands the map paints and which fall
-                // back to the map neutral.
-                val effTuning = resolveGradeMapTuning(config, sparklineConfig, gradePalette)
-                GradeBandSlider(
-                    palette = gradePalette,
-                    climbEdge = effTuning.climbEdge,
-                    descentEdge = effTuning.descentEdge,
-                    onClimbEdgeChange = {},
-                    onDescentEdgeChange = {},
-                    neutral = mapNeutral(gradePalette, forText = false),
-                    enabled = false,
-                )
-            } else {
-                // Effective edges, not the map's own resolution: per resolveGradeMapTuning's
-                // contract the unsynced overlay keeps following the sparkline's descent edge
-                // until something deliberately writes GradeMapConfig.descentEdge. The handles
-                // sit at the grades the fill actually starts at, and each side is written only
-                // when its own handle moves, so dragging the climb handle never pins the
-                // descent side.
-                val effTuning = resolveGradeMapTuning(config, sparklineConfig, gradePalette)
-                LabeledHelper("EMPHASIS") {
-                    HelperText(
-                        "Filter out gentle grades so meaningful climbs and descents stand out. " +
-                            "Grades between the handles keep the map's neutral colour."
-                    )
-                }
-                GradeBandSlider(
-                    palette = gradePalette,
-                    climbEdge = effTuning.climbEdge,
-                    descentEdge = effTuning.descentEdge,
-                    onClimbEdgeChange = { onUpdate(config.copy(climbEdge = it)) },
-                    onDescentEdgeChange = { onUpdate(config.copy(descentEdge = it)) },
-                    neutral = mapNeutral(gradePalette, forText = false),
-                )
-
-                LabeledHelper("SIMPLIFICATION") {
-                    HelperText("Merges small elevation wiggles into larger same-colour blocks.")
-                }
-                SegmentedRow(
-                    options = ElevationSimplification.entries.map { it to it.label },
-                    selected = config.simplification,
-                    onSelect = { onUpdate(config.copy(simplification = it)) },
-                )
-            }
-
-            ChoiceRow(
-                label = "WIDTH",
-                options = GradeMapWidth.entries.map { it to it.label },
-                selected = config.width,
-                onSelect = { onUpdate(config.copy(width = it)) },
-                help =
-                    "Narrow leaves the Karoo's arrows in view. Medium covers most of them " +
-                        "with its own chevrons. Wide covers them all.",
-            )
-
-            // The narrow band draws no chevrons, so their spacing has nothing to act on.
-            if (config.width.drawsChevrons) {
-                ChoiceRow(
-                    label = "CHEVRON SPACING",
-                    options = ChevronEmphasis.entries.map { it to it.label },
-                    selected = ChevronEmphasis.nearest(config.chevronBlend),
-                    onSelect = { onUpdate(config.copy(chevronBlend = it.alpha)) },
-                    help = "Bunch chevrons on the steepest ramps, or where the gradient shifts.",
-                )
-            }
-        }
-    }
-}
-
 // The config screen's seven sections, in on-screen order. Titles, tags, descriptions,
 // and icons live here once; ConfigScreen and the screenshot render test both draw from it.
 internal enum class ConfigSection(
@@ -1792,174 +1656,6 @@ private fun TimeFormatPills(selected: TimeFormat, onSelected: (TimeFormat) -> Un
         onSelect = onSelected,
         trackColor = Grey100,
     )
-}
-
-@Composable
-internal fun PalettesSectionContent(
-    zoneConfig: ZoneConfig,
-    profile: UserProfile,
-    onUpdate: (ZoneConfig) -> Unit,
-) {
-    EnumDropdown(
-        title = "Power zones",
-        entries = ZonePalette.entries,
-        selected = zoneConfig.powerPalette,
-        label = ZonePalette::label,
-        onSelected = { palette -> onUpdate(zoneConfig.copy(powerPalette = palette)) },
-    )
-    ZonePalettePreview(
-        palette = zoneConfig.powerPalette,
-        isHr = false,
-        zoneCount = zoneLimit(profile.powerZones, DEFAULT_POWER_ZONES),
-    )
-
-    EnumDropdown(
-        title = "HR zones",
-        entries = ZonePalette.entries,
-        selected = zoneConfig.hrPalette,
-        label = ZonePalette::label,
-        onSelected = { palette -> onUpdate(zoneConfig.copy(hrPalette = palette)) },
-    )
-    ZonePalettePreview(
-        palette = zoneConfig.hrPalette,
-        isHr = true,
-        zoneCount = zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES),
-    )
-
-    EnumDropdown(
-        title = "Grade",
-        entries = GradePalette.entries,
-        selected = zoneConfig.gradePalette,
-        label = { it.label },
-        onSelected = { palette -> onUpdate(zoneConfig.copy(gradePalette = palette)) },
-    )
-    GradePalettePreview(palette = zoneConfig.gradePalette)
-}
-
-@Composable
-internal fun DataFieldDesignSectionContent(
-    config: DataFieldDesignConfig,
-    onUpdate: (DataFieldDesignConfig) -> Unit,
-) {
-    BoolToggleRow(
-        label = "DATA ICONS",
-        value = config.showIcons,
-        onChange = { on -> onUpdate(config.copy(showIcons = on)) },
-        help = "Show the icon in each field header.",
-        trackColor = Grey100,
-        labelModifier = Modifier.testTag("bf:dfd:data-icons"),
-    )
-
-    ControlLabel("LABEL SIZE")
-    HelperText("Header label size on dense (2-column) pages.")
-    SegmentedRow(
-        options = LabelSize.entries.map { it to it.label },
-        selected = config.labelSize,
-        onSelect = { size -> onUpdate(config.copy(labelSize = size)) },
-        modifier = Modifier.testTag("bf:dfd:label-size"),
-        trackColor = Grey100,
-    )
-}
-
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
-private fun <T> EnumDropdown(
-    title: String,
-    entries: List<T>,
-    selected: T,
-    label: (T) -> String,
-    onSelected: (T) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = label(selected),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(title) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier =
-                Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            entries.forEach { entry ->
-                DropdownMenuItem(
-                    text = { Text(label(entry)) },
-                    onClick = {
-                        onSelected(entry)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
-}
-
-// Two-row preview demonstrating how the selected palette renders in each
-// color mode. Top row (Text): palette color drawn as text on the datafield
-// dark bg, using the contrast-tuned variant. Bottom row (Fill): palette
-// color as cell fill with auto-picked text on top via bestTextOnBackground.
-@Composable
-private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean, zoneCount: Int) {
-    val labels = (1..zoneCount).map { "Z$it" }
-    val isNightMode = isSystemInDarkTheme()
-    val textColors =
-        (1..zoneCount).map { z ->
-            zoneColor(
-                FieldColor.Zone(z, zoneCount, palette, isHr),
-                forText = true,
-                isNightMode = isNightMode,
-            )
-        }
-    val fillColors =
-        (1..zoneCount).map { z ->
-            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), forText = false)
-        }
-    DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
-}
-
-@Composable
-private fun GradePalettePreview(palette: GradePalette) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Caption("Text mode (top) · Fill mode (bottom)")
-        Spacer(modifier = Modifier.height(2.dp))
-        ProportionalGradePreview(palette)
-    }
-}
-
-@Composable
-private fun DualRowPalettePreview(
-    labels: List<String>,
-    textRowColors: List<Color>,
-    fillRowColors: List<Color>,
-) {
-    val textRowBg = if (isSystemInDarkTheme()) Color.Black else Color.White
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Caption("Text mode (top) · Fill mode (bottom)")
-        Spacer(modifier = Modifier.height(2.dp))
-        Row(modifier = Modifier.fillMaxWidth().height(28.dp).background(textRowBg)) {
-            labels.forEachIndexed { i, label ->
-                PreviewSwatch(label = label, bg = textRowBg, text = textRowColors[i])
-            }
-        }
-        Row(modifier = Modifier.fillMaxWidth().height(28.dp)) {
-            labels.forEachIndexed { i, label ->
-                val fill = fillRowColors[i]
-                PreviewSwatch(label = label, bg = fill, text = bestTextOnBackground(fill))
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.PreviewSwatch(label: String, bg: Color, text: Color) {
-    Box(
-        modifier = Modifier.weight(1f).fillMaxHeight().background(bg),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = label, fontSize = 10.sp, color = text, fontWeight = FontWeight.Bold)
-    }
 }
 
 @Composable
