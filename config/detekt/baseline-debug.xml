@@ -65,7 +65,7 @@
     <ID>LongParameterList:ProfileWindow.kt:internal fun lookaheadWindow: Pair&lt;Float, Float&gt;</ID>
     <ID>LongParameterList:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
     <ID>LongParameterList:SparklineDataFlow.kt:internal fun sparklineBitmapFlow: Flow&lt;SparklineFrame&gt;</ID>
-    <ID>LongParameterList:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
+    <ID>LongParameterList:SpeedField.kt:SpeedField$fun toFieldState: FieldState</ID>
     <ID>LongParameterList:ValueField.kt:ValueKind</ID>
     <ID>LongParameterList:ZoneFieldFlow.kt:@OptIn(ExperimentalCoroutinesApi::class) internal fun &lt;Cfg&gt; zoneFieldLiveFlow: Flow&lt;FieldState&gt;</ID>
     <ID>LoopWithTooManyJumpStatements:ElevationPolyline.kt:while</ID>
@@ -100,13 +100,11 @@
     <ID>ReturnCount:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:HRZoneField.kt:HRZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
-    <ID>ReturnCount:MaxHRField.kt:MaxHRField.Companion$fun toFieldState: FieldState</ID>
-    <ID>ReturnCount:MaxPowerField.kt:MaxPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:NPField.kt:NPField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:PowerField.kt:PowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
-    <ID>ReturnCount:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
+    <ID>ReturnCount:SpeedField.kt:SpeedField$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
     <ID>TooManyFunctions:Components.kt:com.jpweytjens.barberfish.screens.Components.kt</ID>
     <ID>TooManyFunctions:HUDConfigSection.kt:com.jpweytjens.barberfish.screens.HUDConfigSection.kt</ID>
@@ -154,14 +152,11 @@
     <ID>UndocumentedPublicClass:LastLapAvgHRField.kt:LastLapAvgHRField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LookaheadTapReceiver.kt:LookaheadTapReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
-    <ID>UndocumentedPublicClass:MaxHRField.kt:MaxHRField : BarberfishDataType</ID>
-    <ID>UndocumentedPublicClass:MaxPowerField.kt:MaxPowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:NPField.kt:NPField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:OverviewField.kt:OverviewField : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:PowerField.kt:PowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:PowerZoneField.kt:PowerZoneField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:ProfileField.kt:ProfileField : BarberfishBase</ID>
-    <ID>UndocumentedPublicClass:SpeedField.kt:SpeedField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:TimeField.kt:TimeField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:TimeField.kt:TimeKind</ID>
     <ID>UndocumentedPublicClass:ValueField.kt:ValueField : BarberfishDataType</ID>
@@ -234,10 +229,6 @@
     <ID>UndocumentedPublicFunction:LogComponent.kt:LogComponent.Companion$fun fromKey: LogComponent?</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun delete</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun size: Long</ID>
-    <ID>UndocumentedPublicFunction:MaxHRField.kt:MaxHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:MaxHRField.kt:MaxHRField.Companion$fun toFieldState: FieldState</ID>
-    <ID>UndocumentedPublicFunction:MaxPowerField.kt:MaxPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:MaxPowerField.kt:MaxPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:NPField.kt:NPField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:NPField.kt:NPField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
@@ -248,9 +239,6 @@
     <ID>UndocumentedPublicFunction:FieldPreviewBitmap.kt:fun remoteViewsToBitmap: Bitmap</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun apply: FieldState</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun reset</ID>
-    <ID>UndocumentedPublicFunction:SpeedField.kt:SpeedField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:SpeedField.kt:SpeedField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:SpeedField.kt:SpeedField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun extractSeconds: Long</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun liveIconFlow: Flow&lt;Boolean&gt;</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>

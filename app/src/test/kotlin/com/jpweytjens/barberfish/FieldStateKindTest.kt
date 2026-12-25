@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.ETAKind
+import com.jpweytjens.barberfish.datatype.FieldDataType
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.TimeKind
@@ -17,6 +18,7 @@ import com.jpweytjens.barberfish.datatype.typeId
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
+import com.jpweytjens.barberfish.extension.streamSpeedFieldConfig
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.TALL_FIELD_CONFIG
 import com.jpweytjens.barberfish.log.LogComponent
@@ -79,7 +81,7 @@ class FieldStateKindTest {
 
     @Test
     fun a_field_logs_each_change_of_kind_and_never_its_value() {
-        val field = SpeedField(karooSystem)
+        val field = FieldDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() }
         val log = ViewLog(field.typeId)
         for (state in listOf(value("12.3"), value("12.4"), FieldState.searching(), value("12.5"))) {
             field.renderState(state, DataFieldDesignConfig(), FIELD_CONFIG, app, log)

@@ -139,7 +139,7 @@ private fun RemoteViews.fillHudRoot(isNightMode: Boolean) =
 internal val HUDSlotField.typeId: String
     get() =
         when (this) {
-            HUDSlotField.Speed -> SpeedField.TYPE_ID
+            HUDSlotField.Speed -> SpeedField.typeId
             HUDSlotField.HR -> HRField.TYPE_ID
             HUDSlotField.Power -> PowerField.TYPE_ID
             HUDSlotField.Cadence -> CadenceField.TYPE_ID
@@ -156,7 +156,7 @@ internal val HUDSlotField.typeId: String
             HUDSlotField.MaxHR -> maxHR.typeId
             HUDSlotField.HRZone -> HRZoneField.TYPE_ID
             HUDSlotField.Grade -> GradeField.TYPE_ID
-            HUDSlotField.Wind -> WindField.TYPE_ID
+            HUDSlotField.Wind -> WindField.typeId
             HUDSlotField.Distance -> ValueKind.DISTANCE.typeId
             HUDSlotField.DistanceRemaining -> ValueKind.DISTANCE_REMAINING.typeId
             HUDSlotField.ElevationRemaining -> ValueKind.ELEVATION_REMAINING.typeId

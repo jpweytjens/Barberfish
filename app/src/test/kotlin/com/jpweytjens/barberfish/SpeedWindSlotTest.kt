@@ -6,6 +6,7 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
+import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.TWO_ROW_GAP_PX
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
@@ -18,6 +19,7 @@ import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.WindFieldConfig
+import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.wind.Wind
 import com.jpweytjens.barberfish.wind.speedWindGeometry
 import io.hammerhead.karooext.models.DataPoint
@@ -155,18 +157,21 @@ class SpeedWindSlotTest {
 
     @Test
     fun preview_unchanged_when_off() {
-        val frames = WindField.previewStates(cfg)
+        val frames = WindField.samples(cfg, Rider(metric, ZoneConfig()))
         assertEquals(
             frames,
-            frames.withSpeedPreview(HUDSlotConfig(field = HUDSlotField.Wind), metric),
+            frames.withSpeedPreview(
+                HUDSlotConfig(field = HUDSlotField.Wind),
+                Rider(metric, ZoneConfig()),
+            ),
         )
     }
 
     @Test
     fun preview_stacks_every_wind_frame_when_on() {
-        val frames = WindField.previewStates(cfg)
+        val frames = WindField.samples(cfg, Rider(metric, ZoneConfig()))
         val slot = HUDSlotConfig(field = HUDSlotField.Wind, windShowSpeed = true)
-        val stacked = frames.withSpeedPreview(slot, metric)
+        val stacked = frames.withSpeedPreview(slot, Rider(metric, ZoneConfig()))
         assertEquals(frames.size, stacked.size)
         assertTrue(stacked.all { it.speedRow != null })
         assertNull(stacked.first().windArrowDeg) // the calm frame

@@ -60,12 +60,12 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         },
         HRZoneField(karooSystem),
         // Speed
-        SpeedField(karooSystem),
+        FieldDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() },
         AvgSpeedField(karooSystem, includePaused = true),
         AvgSpeedField(karooSystem, includePaused = false),
         // Other
         CadenceField(karooSystem),
-        WindField(karooSystem),
+        FieldDataType(karooSystem, WindField) { it.streamWindFieldConfig() },
         GradeField(karooSystem),
         ProfileField(karooSystem),
         // Distance & route-remaining

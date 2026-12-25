@@ -529,15 +529,17 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         val speedPreviewStates =
-                            remember(speedFieldConfig, userProfile) {
-                                SpeedField.previewStates(speedFieldConfig, userProfile)
+                            remember(speedFieldConfig, userProfile, zoneConfig) {
+                                SpeedField.samples(speedFieldConfig, Rider(userProfile, zoneConfig))
                             }
                         val cadencePreviewStates =
                             remember(cadenceFieldConfig) {
                                 CadenceField.previewStates(cadenceFieldConfig)
                             }
                         val windPreviewStates =
-                            remember(windFieldConfig) { WindField.previewStates(windFieldConfig) }
+                            remember(windFieldConfig, userProfile, zoneConfig) {
+                                WindField.samples(windFieldConfig, Rider(userProfile, zoneConfig))
+                            }
                         val avgPowerPreviewStates =
                             remember(avgPowerFieldConfig, userProfile, zoneConfig) {
                                 AvgPowerField.previewStates(
@@ -962,7 +964,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("SPEED", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "SPEED",
-                            typeId = SpeedField.TYPE_ID,
+                            typeId = SpeedField.typeId,
                             description = "Current speed",
                             previewFields = speedPreviewStates,
                             colorMode = speedFieldConfig.colorMode,
@@ -1136,7 +1138,7 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.alpha(if (headwindInstalled) 1f else 0.45f)) {
                             FieldCard(
                                 title = "WIND",
-                                typeId = WindField.TYPE_ID,
+                                typeId = WindField.typeId,
                                 description =
                                     "Headwind speed and direction, from the Headwind extension.",
                                 previewFields = windPreviewStates,

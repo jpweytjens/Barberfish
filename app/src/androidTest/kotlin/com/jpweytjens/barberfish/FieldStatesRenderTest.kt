@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.BarberfishBase
+import com.jpweytjens.barberfish.datatype.BarberfishDataType
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.GradeReading
@@ -61,7 +62,8 @@ class FieldStatesRenderTest {
     fun rendersFieldStatePngs() {
         val baseContext = InstrumentationRegistry.getInstrumentation().targetContext
         val types = barberfishDataTypes(KarooSystemService(baseContext))
-        val speed = types.filterIsInstance<SpeedField>().single()
+        val speed =
+            types.filterIsInstance<BarberfishDataType>().single { it.typeId == SpeedField.typeId }
         val avgMoving =
             types.filterIsInstance<AvgSpeedField>().single {
                 it.typeId == AvgSpeedField.typeId(includePaused = false)

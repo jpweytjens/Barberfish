@@ -200,10 +200,11 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
     ): Flow<FieldState> =
         when (slot.field) {
             HUDSlotField.Speed ->
-                SpeedField.streamFlow(
+                SpeedField.live(
+                    context,
                     karooSystem,
                     SpeedFieldConfig(slot.speedSmoothing, slot.speedThreshold, slot.colorMode),
-                    profile,
+                    Rider(profile, zones),
                 )
             HUDSlotField.HR ->
                 karooSystem.streamDataFlow(DataType.Type.HEART_RATE).map {
@@ -339,7 +340,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     )
                 }
             HUDSlotField.Wind ->
-                WindField.liveStates(context, karooSystem, profile, WindFieldConfig(slot.colorMode))
+                WindField.live(
+                        context,
+                        karooSystem,
+                        WindFieldConfig(slot.colorMode),
+                        Rider(profile, zones),
+                    )
                     .withSpeed(slot, karooSystem, profile)
             HUDSlotField.Distance ->
                 karooSystem.streamDataFlow(ValueKind.DISTANCE.sourceType).map {
@@ -432,13 +438,13 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.HR ->
                         HRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
                     HUDSlotField.Speed ->
-                        SpeedField.previewStates(
+                        SpeedField.samples(
                             SpeedFieldConfig(
                                 slotCfg.speedSmoothing,
                                 slotCfg.speedThreshold,
                                 slotCfg.colorMode,
                             ),
-                            profile,
+                            Rider(profile, zones),
                         )
                     HUDSlotField.Cadence ->
                         CadenceField.previewStates(
@@ -517,8 +523,11 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             zones,
                         )
                     HUDSlotField.Wind ->
-                        WindField.previewStates(WindFieldConfig(slotCfg.colorMode))
-                            .withSpeedPreview(slotCfg, profile)
+                        WindField.samples(
+                                WindFieldConfig(slotCfg.colorMode),
+                                Rider(profile, zones),
+                            )
+                            .withSpeedPreview(slotCfg, Rider(profile, zones))
                     HUDSlotField.Distance -> ValueField.previewStates(ValueKind.DISTANCE, profile)
                     HUDSlotField.DistanceRemaining ->
                         ValueField.previewStates(ValueKind.DISTANCE_REMAINING, profile)
