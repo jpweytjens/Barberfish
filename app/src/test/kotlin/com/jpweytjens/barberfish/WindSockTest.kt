@@ -4,13 +4,13 @@ import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.map.WIND_SOCK_ID
 import com.jpweytjens.barberfish.map.destinationLatLng
-import com.jpweytjens.barberfish.map.formatHeadwind
 import com.jpweytjens.barberfish.map.metresPerPixel
-import com.jpweytjens.barberfish.map.windFieldColor
-import com.jpweytjens.barberfish.map.windSockBands
 import com.jpweytjens.barberfish.map.windSockSymbol
 import com.jpweytjens.barberfish.route.LatLng
 import com.jpweytjens.barberfish.route.latLngDistanceM
+import com.jpweytjens.barberfish.wind.formatHeadwind
+import com.jpweytjens.barberfish.wind.windFieldColor
+import com.jpweytjens.barberfish.wind.windSockBands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

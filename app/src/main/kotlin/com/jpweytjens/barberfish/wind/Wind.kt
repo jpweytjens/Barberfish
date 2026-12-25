@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.wind
 
 import com.jpweytjens.barberfish.route.LatLng
 import com.jpweytjens.barberfish.route.latLngDistanceM
@@ -8,6 +8,7 @@ import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,16 @@ import kotlinx.coroutines.flow.flow
 
 /** Wind as forecasts state it: where it blows from (degrees, 0 = north) and its speed in m/s. */
 internal data class Wind(val fromDeg: Double, val speedMs: Double)
+
+/** One sock band: 3 knots, in m/s. */
+private const val BAND_MS = 3 * 1852.0 / 3600.0
+
+/** The bands a full sock stands. */
+const val WIND_SOCK_MAX_BANDS = 5
+
+/** Standing bands for [speedMs]: one per 3 knots, five at most, calm below half a band. */
+fun windSockBands(speedMs: Double): Int =
+    (speedMs / BAND_MS).roundToInt().coerceIn(0, WIND_SOCK_MAX_BANDS)
 
 /** How often the blend moves on with the clock; Headwind recomputes its own fields as often. */
 private const val FORECAST_CLOCK_MS = 60_000L

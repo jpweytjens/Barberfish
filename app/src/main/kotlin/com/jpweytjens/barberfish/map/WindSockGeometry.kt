@@ -1,5 +1,7 @@
 package com.jpweytjens.barberfish.map
 
+import com.jpweytjens.barberfish.wind.WIND_SOCK_MAX_BANDS
+
 /**
  * The windsock glyph's fixed geometry, in dp. The drawables in res/drawable/ic_wind_sock_N.xml are
  * generated from the same numbers by scripts/gen_wind_sock_drawables.py; WindSockDrawablesTest pins
@@ -7,7 +9,7 @@ package com.jpweytjens.barberfish.map
  * the band count change.
  */
 object WindSockGeometry {
-    const val MAX_BANDS = 5
+    const val MAX_BANDS = WIND_SOCK_MAX_BANDS
     const val BAND_LENGTH_DP = 9f
     const val MOUTH_HALF_WIDTH_DP = 7.4f
     const val TIP_HALF_WIDTH_DP = 1.8f

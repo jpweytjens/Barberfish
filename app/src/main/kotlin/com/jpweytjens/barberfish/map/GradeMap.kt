@@ -7,10 +7,7 @@ import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.RerouteRed
-import com.jpweytjens.barberfish.datatype.shared.forecastClock
-import com.jpweytjens.barberfish.datatype.shared.isForecastStale
 import com.jpweytjens.barberfish.datatype.shared.whileOn
-import com.jpweytjens.barberfish.datatype.shared.windAt
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapDrawnIdSpans
 import com.jpweytjens.barberfish.extension.GradeMapWidth
@@ -40,6 +37,10 @@ import com.jpweytjens.barberfish.route.decodeElevationPolyline
 import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import com.jpweytjens.barberfish.route.followedRoute
 import com.jpweytjens.barberfish.route.routeKey
+import com.jpweytjens.barberfish.wind.forecastClock
+import com.jpweytjens.barberfish.wind.isForecastStale
+import com.jpweytjens.barberfish.wind.windAt
+import com.jpweytjens.barberfish.wind.windSockBands
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.DataType

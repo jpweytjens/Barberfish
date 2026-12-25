@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.wind
 
 /**
  * The Wind field's arrow, as fractions of the square box it turns in: one stroke for the shaft, two

@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.wind
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -12,6 +12,9 @@ import androidx.core.graphics.withRotation
 import androidx.core.graphics.withTranslation
 import com.jpweytjens.barberfish.color.ColorConfig
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
+import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
+import com.jpweytjens.barberfish.datatype.shared.valuePaint
 import io.hammerhead.karooext.models.ViewConfig
 
 /** Gap between the arrow box and the number, in dp. */

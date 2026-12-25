@@ -22,19 +22,19 @@ import com.jpweytjens.barberfish.datatype.shared.ASCENT_MARKER
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HeaderSpec
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
-import com.jpweytjens.barberfish.datatype.shared.WIND_ARROW_GAP_DP
-import com.jpweytjens.barberfish.datatype.shared.WIND_REFERENCE_TEXT
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerBitmap
 import com.jpweytjens.barberfish.datatype.shared.headerHeightPx
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.renderTwoRowValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
-import com.jpweytjens.barberfish.datatype.shared.renderWindArrowValueBitmap
-import com.jpweytjens.barberfish.datatype.shared.speedWindValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.valuePaint
-import com.jpweytjens.barberfish.datatype.shared.windArrowArgb
-import com.jpweytjens.barberfish.datatype.shared.windArrowBoxPx
+import com.jpweytjens.barberfish.wind.WIND_ARROW_GAP_DP
+import com.jpweytjens.barberfish.wind.WIND_REFERENCE_TEXT
+import com.jpweytjens.barberfish.wind.renderWindArrowValueBitmap
+import com.jpweytjens.barberfish.wind.speedWindValueBitmap
+import com.jpweytjens.barberfish.wind.windArrowArgb
+import com.jpweytjens.barberfish.wind.windArrowBoxPx
 import io.hammerhead.karooext.models.ViewConfig
 import timber.log.Timber
 

@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.wind
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -8,6 +8,10 @@ import android.graphics.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import com.jpweytjens.barberfish.color.ColorConfig
+import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.TWO_ROW_DIGIT_FILL
+import com.jpweytjens.barberfish.datatype.shared.TWO_ROW_GAP_PX
+import com.jpweytjens.barberfish.datatype.shared.valuePaint
 import io.hammerhead.karooext.models.ViewConfig
 
 /** Where the speed-over-wind stack puts things, in px. */
