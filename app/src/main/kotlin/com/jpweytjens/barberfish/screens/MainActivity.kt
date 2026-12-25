@@ -2194,7 +2194,7 @@ internal fun PalettesSectionContent(
         title = "Power zones",
         entries = ZonePalette.entries,
         selected = zoneConfig.powerPalette,
-        label = ::zonePaletteLabel,
+        label = ZonePalette::label,
         onSelected = { palette -> onUpdate(zoneConfig.copy(powerPalette = palette)) },
     )
     ZonePalettePreview(
@@ -2207,7 +2207,7 @@ internal fun PalettesSectionContent(
         title = "HR zones",
         entries = ZonePalette.entries,
         selected = zoneConfig.hrPalette,
-        label = ::zonePaletteLabel,
+        label = ZonePalette::label,
         onSelected = { palette -> onUpdate(zoneConfig.copy(hrPalette = palette)) },
     )
     ZonePalettePreview(
@@ -2285,17 +2285,6 @@ private fun <T> EnumDropdown(
         }
     }
 }
-
-private fun zonePaletteLabel(palette: ZonePalette) =
-    when (palette) {
-        ZonePalette.KAROO -> "Karoo"
-        ZonePalette.BARBERFISH -> "Barberfish"
-        ZonePalette.WAHOO_GEN3 -> "Wahoo"
-        ZonePalette.WAHOO_LEGACY -> "Wahoo (legacy)"
-        ZonePalette.INTERVALS -> "Intervals.icu"
-        ZonePalette.ZWIFT -> "Zwift"
-        ZonePalette.HSLUV -> "HSLuv"
-    }
 
 // Two-row preview demonstrating how the selected palette renders in each
 // color mode. Top row (Text): palette color drawn as text on the datafield
