@@ -24,7 +24,6 @@ import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HeaderSpec
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerBitmap
-import com.jpweytjens.barberfish.datatype.shared.headerHeightPx
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.renderTwoRowValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
@@ -265,7 +264,8 @@ private fun makeFieldRemoteViews(
         // line count, not the rendered count), so the placeholder keeps its place whether
         // the label takes one line or two. Bottom: 6dp, which nudges the centered
         // placeholder up by half that.
-        val actualHeaderPx = headerHeightPx(sizing.headerFontSize.value, labelLines, density)
+        val actualHeaderPx =
+            placeholderTopPaddingPx(sizing.headerFontSize.value, labelLines, density)
         rv.setViewPadding(R.id.stream_state_tv, 0, actualHeaderPx, 0, (6 * density).toInt())
     } else {
         rv.setViewVisibility(R.id.field_value, View.VISIBLE)
@@ -273,6 +273,27 @@ private fun makeFieldRemoteViews(
     }
 
     return rv
+}
+
+/**
+ * Top padding (px) that places the stream-state placeholder below a header of [lines] lines at
+ * [headerFontSizeSp], floored at 22 dp. The two-line factor 1.7 is tuned for the placeholder's
+ * position, not taken from the drawn header; for the height of the header as drawn, use
+ * `sparklineHeaderPx`.
+ */
+private fun placeholderTopPaddingPx(headerFontSizeSp: Float, lines: Int, density: Float): Int {
+    val paint =
+        Paint().apply {
+            typeface = Typeface.create("ibm-plex-sans-condensed", Typeface.NORMAL)
+            textSize = headerFontSizeSp * density
+        }
+    val fm = paint.fontMetrics
+    val lineHeight = fm.descent - fm.ascent // ascent is negative
+    // The 0.7 line spacing adds height between lines only, so one line keeps its height.
+    val factor = if (lines == 1) 1.0f else 1.7f // 1 + 0.7 for 2 lines
+    val textHeight = (factor * lineHeight).toInt()
+    val minHeightPx = (22 * density).toInt()
+    return maxOf(textHeight, minHeightPx)
 }
 
 /**

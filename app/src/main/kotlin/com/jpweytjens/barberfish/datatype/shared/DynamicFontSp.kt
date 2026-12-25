@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.datatype.shared
 
 import android.graphics.Paint
-import android.graphics.Typeface
 
 /**
  * Returns (fontSizeSp, maxLines).
@@ -45,27 +44,6 @@ fun fontSizeForCell(
     // Try 2-line: split at word boundary nearest midpoint, size so both halves fit.
     val (line1, line2) = splitNearMidpoint(text) ?: return Pair(singleSp, 1)
     return Pair(minOf(measureSp(line1), measureSp(line2)), 2)
-}
-
-/**
- * Top padding (px) that places the stream-state placeholder below a header of [lines] lines at
- * [headerFontSizeSp], floored at 22 dp. The two-line factor 1.7 is tuned for the placeholder's
- * position, not taken from the drawn header; for the height of the header as drawn, use
- * `sparklineHeaderPx`.
- */
-fun headerHeightPx(headerFontSizeSp: Float, lines: Int, density: Float): Int {
-    val paint =
-        Paint().apply {
-            typeface = Typeface.create("ibm-plex-sans-condensed", Typeface.NORMAL)
-            textSize = headerFontSizeSp * density
-        }
-    val fm = paint.fontMetrics
-    val lineHeight = fm.descent - fm.ascent // ascent is negative
-    // The 0.7 line spacing adds height between lines only, so one line keeps its height.
-    val factor = if (lines == 1) 1.0f else 1.7f // 1 + 0.7 for 2 lines
-    val textHeight = (factor * lineHeight).toInt()
-    val minHeightPx = (22 * density).toInt()
-    return maxOf(textHeight, minHeightPx)
 }
 
 /**
