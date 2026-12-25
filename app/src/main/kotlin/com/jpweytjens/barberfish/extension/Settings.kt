@@ -205,7 +205,7 @@ internal fun edgesFromSkipBands(
     palette: GradePalette,
 ): Pair<Double?, Double?> {
     val stops = gradeBandStops(palette)
-    val floor = if (zeroStraddlingBand(palette, readable = false) != null) 1 else 0
+    val floor = if (zeroStraddlingBand(palette, forText = false) != null) 1 else 0
     return stops.climb.stopAt(maxOf(skipBands, floor)) to
         stops.descent.stopAt(maxOf(skipBandsDescent, floor))
 }

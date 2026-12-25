@@ -353,7 +353,7 @@ class RejoinWindowRenderTest {
                 heightPx = 48,
                 density = 1f,
                 palette = GradePalette.KAROO,
-                readable = false,
+                forText = false,
                 lookaheadM = 10_000f,
                 dotColor = dotColor,
                 logWarpK = warp.k,

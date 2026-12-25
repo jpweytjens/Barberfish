@@ -8,31 +8,31 @@ import com.jpweytjens.barberfish.color.MAX_ZONES
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.color.apcaContrast
 import com.jpweytjens.barberfish.color.barberfishHrColors
-import com.jpweytjens.barberfish.color.barberfishHrColorsReadableDark
-import com.jpweytjens.barberfish.color.barberfishHrColorsReadableLight
+import com.jpweytjens.barberfish.color.barberfishHrColorsTextOnDark
+import com.jpweytjens.barberfish.color.barberfishHrColorsTextOnLight
 import com.jpweytjens.barberfish.color.barberfishPowerColors
-import com.jpweytjens.barberfish.color.barberfishPowerColorsReadableDark
-import com.jpweytjens.barberfish.color.barberfishPowerColorsReadableLight
+import com.jpweytjens.barberfish.color.barberfishPowerColorsTextOnDark
+import com.jpweytjens.barberfish.color.barberfishPowerColorsTextOnLight
 import com.jpweytjens.barberfish.color.bestTextOnBackground
 import com.jpweytjens.barberfish.color.gradeColor
-import com.jpweytjens.barberfish.color.intervalsHrColorsReadableDark
-import com.jpweytjens.barberfish.color.intervalsHrColorsReadableLight
-import com.jpweytjens.barberfish.color.intervalsPowerColorsReadableDark
-import com.jpweytjens.barberfish.color.intervalsPowerColorsReadableLight
-import com.jpweytjens.barberfish.color.karooHrColorsReadableDark
-import com.jpweytjens.barberfish.color.karooHrColorsReadableLight
-import com.jpweytjens.barberfish.color.karooPowerColorsReadableDark
-import com.jpweytjens.barberfish.color.karooPowerColorsReadableLight
-import com.jpweytjens.barberfish.color.wahooLegacyHrColorsReadableDark
-import com.jpweytjens.barberfish.color.wahooLegacyHrColorsReadableLight
-import com.jpweytjens.barberfish.color.wahooLegacyPowerColorsReadableDark
-import com.jpweytjens.barberfish.color.wahooLegacyPowerColorsReadableLight
+import com.jpweytjens.barberfish.color.intervalsHrColorsTextOnDark
+import com.jpweytjens.barberfish.color.intervalsHrColorsTextOnLight
+import com.jpweytjens.barberfish.color.intervalsPowerColorsTextOnDark
+import com.jpweytjens.barberfish.color.intervalsPowerColorsTextOnLight
+import com.jpweytjens.barberfish.color.karooHrColorsTextOnDark
+import com.jpweytjens.barberfish.color.karooHrColorsTextOnLight
+import com.jpweytjens.barberfish.color.karooPowerColorsTextOnDark
+import com.jpweytjens.barberfish.color.karooPowerColorsTextOnLight
+import com.jpweytjens.barberfish.color.wahooLegacyHrColorsTextOnDark
+import com.jpweytjens.barberfish.color.wahooLegacyHrColorsTextOnLight
+import com.jpweytjens.barberfish.color.wahooLegacyPowerColorsTextOnDark
+import com.jpweytjens.barberfish.color.wahooLegacyPowerColorsTextOnLight
 import com.jpweytjens.barberfish.color.zoneColor
 import com.jpweytjens.barberfish.color.zoneSelection
-import com.jpweytjens.barberfish.color.zwiftHrColorsReadableDark
-import com.jpweytjens.barberfish.color.zwiftHrColorsReadableLight
-import com.jpweytjens.barberfish.color.zwiftPowerColorsReadableDark
-import com.jpweytjens.barberfish.color.zwiftPowerColorsReadableLight
+import com.jpweytjens.barberfish.color.zwiftHrColorsTextOnDark
+import com.jpweytjens.barberfish.color.zwiftHrColorsTextOnLight
+import com.jpweytjens.barberfish.color.zwiftPowerColorsTextOnDark
+import com.jpweytjens.barberfish.color.zwiftPowerColorsTextOnLight
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.hrZone
@@ -86,195 +86,195 @@ class ZoneColorsTest {
 
     @Test
     fun `Karoo Z1 readable on karoo dark`() =
-        assertReadable("Karoo Z1", karooPowerColorsReadableDark[0])
+        assertReadable("Karoo Z1", karooPowerColorsTextOnDark[0])
 
     @Test
     fun `Karoo Z2 readable on karoo dark`() =
-        assertReadable("Karoo Z2", karooPowerColorsReadableDark[1])
+        assertReadable("Karoo Z2", karooPowerColorsTextOnDark[1])
 
     @Test
     fun `Karoo Z3 readable on karoo dark`() =
-        assertReadable("Karoo Z3", karooPowerColorsReadableDark[2])
+        assertReadable("Karoo Z3", karooPowerColorsTextOnDark[2])
 
     @Test
     fun `Karoo Z4 readable on karoo dark`() =
-        assertReadable("Karoo Z4", karooPowerColorsReadableDark[3])
+        assertReadable("Karoo Z4", karooPowerColorsTextOnDark[3])
 
     @Test
     fun `Karoo Z5 readable on karoo dark`() =
-        assertReadable("Karoo Z5", karooPowerColorsReadableDark[4])
+        assertReadable("Karoo Z5", karooPowerColorsTextOnDark[4])
 
     @Test
     fun `Karoo Z6 readable on karoo dark`() =
-        assertReadable("Karoo Z6", karooPowerColorsReadableDark[5])
+        assertReadable("Karoo Z6", karooPowerColorsTextOnDark[5])
 
     @Test
     fun `Karoo Z7 readable on karoo dark`() =
-        assertReadable("Karoo Z7", karooPowerColorsReadableDark[6])
+        assertReadable("Karoo Z7", karooPowerColorsTextOnDark[6])
 
     @Test
     fun `Karoo HR Z1 readable on karoo dark`() =
-        assertReadable("Karoo HR Z1", karooHrColorsReadableDark[0])
+        assertReadable("Karoo HR Z1", karooHrColorsTextOnDark[0])
 
     @Test
     fun `Karoo HR Z2 readable on karoo dark`() =
-        assertReadable("Karoo HR Z2", karooHrColorsReadableDark[1])
+        assertReadable("Karoo HR Z2", karooHrColorsTextOnDark[1])
 
     @Test
     fun `Karoo HR Z3 readable on karoo dark`() =
-        assertReadable("Karoo HR Z3", karooHrColorsReadableDark[2])
+        assertReadable("Karoo HR Z3", karooHrColorsTextOnDark[2])
 
     @Test
     fun `Karoo HR Z4 readable on karoo dark`() =
-        assertReadable("Karoo HR Z4", karooHrColorsReadableDark[3])
+        assertReadable("Karoo HR Z4", karooHrColorsTextOnDark[3])
 
     @Test
     fun `Karoo HR Z5 readable on karoo dark`() =
-        assertReadable("Karoo HR Z5", karooHrColorsReadableDark[4])
+        assertReadable("Karoo HR Z5", karooHrColorsTextOnDark[4])
 
     @Test
     fun `Wahoo Z1 readable on karoo dark`() =
-        assertReadable("Wahoo Z1", wahooLegacyPowerColorsReadableDark[0])
+        assertReadable("Wahoo Z1", wahooLegacyPowerColorsTextOnDark[0])
 
     @Test
     fun `Wahoo Z2 readable on karoo dark`() =
-        assertReadable("Wahoo Z2", wahooLegacyPowerColorsReadableDark[1])
+        assertReadable("Wahoo Z2", wahooLegacyPowerColorsTextOnDark[1])
 
     @Test
     fun `Wahoo Z3 readable on karoo dark`() =
-        assertReadable("Wahoo Z3", wahooLegacyPowerColorsReadableDark[2])
+        assertReadable("Wahoo Z3", wahooLegacyPowerColorsTextOnDark[2])
 
     @Test
     fun `Wahoo Z4 readable on karoo dark`() =
-        assertReadable("Wahoo Z4", wahooLegacyPowerColorsReadableDark[3])
+        assertReadable("Wahoo Z4", wahooLegacyPowerColorsTextOnDark[3])
 
     @Test
     fun `Wahoo Z5 readable on karoo dark`() =
-        assertReadable("Wahoo Z5", wahooLegacyPowerColorsReadableDark[4])
+        assertReadable("Wahoo Z5", wahooLegacyPowerColorsTextOnDark[4])
 
     @Test
     fun `Wahoo Z6 readable on karoo dark`() =
-        assertReadable("Wahoo Z6", wahooLegacyPowerColorsReadableDark[5])
+        assertReadable("Wahoo Z6", wahooLegacyPowerColorsTextOnDark[5])
 
     @Test
     fun `Wahoo Z7 readable on karoo dark`() =
-        assertReadable("Wahoo Z7", wahooLegacyPowerColorsReadableDark[6])
+        assertReadable("Wahoo Z7", wahooLegacyPowerColorsTextOnDark[6])
 
     @Test
     fun `Wahoo HR Z1 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z1", wahooLegacyHrColorsReadableDark[0])
+        assertReadable("Wahoo HR Z1", wahooLegacyHrColorsTextOnDark[0])
 
     @Test
     fun `Wahoo HR Z2 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z2", wahooLegacyHrColorsReadableDark[1])
+        assertReadable("Wahoo HR Z2", wahooLegacyHrColorsTextOnDark[1])
 
     @Test
     fun `Wahoo HR Z3 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z3", wahooLegacyHrColorsReadableDark[2])
+        assertReadable("Wahoo HR Z3", wahooLegacyHrColorsTextOnDark[2])
 
     @Test
     fun `Wahoo HR Z4 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z4", wahooLegacyHrColorsReadableDark[3])
+        assertReadable("Wahoo HR Z4", wahooLegacyHrColorsTextOnDark[3])
 
     @Test
     fun `Wahoo HR Z5 readable on karoo dark`() =
-        assertReadable("Wahoo HR Z5", wahooLegacyHrColorsReadableDark[4])
+        assertReadable("Wahoo HR Z5", wahooLegacyHrColorsTextOnDark[4])
 
     @Test
     fun `Intervals Z1 readable on karoo dark`() =
-        assertReadable("Intervals Z1", intervalsPowerColorsReadableDark[0])
+        assertReadable("Intervals Z1", intervalsPowerColorsTextOnDark[0])
 
     @Test
     fun `Intervals Z2 readable on karoo dark`() =
-        assertReadable("Intervals Z2", intervalsPowerColorsReadableDark[1])
+        assertReadable("Intervals Z2", intervalsPowerColorsTextOnDark[1])
 
     @Test
     fun `Intervals Z3 readable on karoo dark`() =
-        assertReadable("Intervals Z3", intervalsPowerColorsReadableDark[2])
+        assertReadable("Intervals Z3", intervalsPowerColorsTextOnDark[2])
 
     @Test
     fun `Intervals Z4 readable on karoo dark`() =
-        assertReadable("Intervals Z4", intervalsPowerColorsReadableDark[3])
+        assertReadable("Intervals Z4", intervalsPowerColorsTextOnDark[3])
 
     @Test
     fun `Intervals Z5 readable on karoo dark`() =
-        assertReadable("Intervals Z5", intervalsPowerColorsReadableDark[4])
+        assertReadable("Intervals Z5", intervalsPowerColorsTextOnDark[4])
 
     @Test
     fun `Intervals Z6 readable on karoo dark`() =
-        assertReadable("Intervals Z6", intervalsPowerColorsReadableDark[5])
+        assertReadable("Intervals Z6", intervalsPowerColorsTextOnDark[5])
 
     @Test
     fun `Intervals Z7 readable on karoo dark`() =
-        assertReadable("Intervals Z7", intervalsPowerColorsReadableDark[6])
+        assertReadable("Intervals Z7", intervalsPowerColorsTextOnDark[6])
 
     @Test
     fun `Intervals HR Z1 readable on karoo dark`() =
-        assertReadable("Intervals HR Z1", intervalsHrColorsReadableDark[0])
+        assertReadable("Intervals HR Z1", intervalsHrColorsTextOnDark[0])
 
     @Test
     fun `Intervals HR Z2 readable on karoo dark`() =
-        assertReadable("Intervals HR Z2", intervalsHrColorsReadableDark[1])
+        assertReadable("Intervals HR Z2", intervalsHrColorsTextOnDark[1])
 
     @Test
     fun `Intervals HR Z3 readable on karoo dark`() =
-        assertReadable("Intervals HR Z3", intervalsHrColorsReadableDark[2])
+        assertReadable("Intervals HR Z3", intervalsHrColorsTextOnDark[2])
 
     @Test
     fun `Intervals HR Z4 readable on karoo dark`() =
-        assertReadable("Intervals HR Z4", intervalsHrColorsReadableDark[3])
+        assertReadable("Intervals HR Z4", intervalsHrColorsTextOnDark[3])
 
     @Test
     fun `Intervals HR Z5 readable on karoo dark`() =
-        assertReadable("Intervals HR Z5", intervalsHrColorsReadableDark[4])
+        assertReadable("Intervals HR Z5", intervalsHrColorsTextOnDark[4])
 
     @Test
     fun `Zwift Z1 readable on karoo dark`() =
-        assertReadable("Zwift Z1", zwiftPowerColorsReadableDark[0])
+        assertReadable("Zwift Z1", zwiftPowerColorsTextOnDark[0])
 
     @Test
     fun `Zwift Z2 readable on karoo dark`() =
-        assertReadable("Zwift Z2", zwiftPowerColorsReadableDark[1])
+        assertReadable("Zwift Z2", zwiftPowerColorsTextOnDark[1])
 
     @Test
     fun `Zwift Z3 readable on karoo dark`() =
-        assertReadable("Zwift Z3", zwiftPowerColorsReadableDark[2])
+        assertReadable("Zwift Z3", zwiftPowerColorsTextOnDark[2])
 
     @Test
     fun `Zwift Z4 readable on karoo dark`() =
-        assertReadable("Zwift Z4", zwiftPowerColorsReadableDark[3])
+        assertReadable("Zwift Z4", zwiftPowerColorsTextOnDark[3])
 
     @Test
     fun `Zwift Z5 readable on karoo dark`() =
-        assertReadable("Zwift Z5", zwiftPowerColorsReadableDark[4])
+        assertReadable("Zwift Z5", zwiftPowerColorsTextOnDark[4])
 
     @Test
     fun `Zwift Z6 readable on karoo dark`() =
-        assertReadable("Zwift Z6", zwiftPowerColorsReadableDark[5])
+        assertReadable("Zwift Z6", zwiftPowerColorsTextOnDark[5])
 
     @Test
     fun `Zwift Z7 readable on karoo dark`() =
-        assertReadable("Zwift Z7", zwiftPowerColorsReadableDark[6])
+        assertReadable("Zwift Z7", zwiftPowerColorsTextOnDark[6])
 
     @Test
     fun `Zwift HR Z1 readable on karoo dark`() =
-        assertReadable("Zwift HR Z1", zwiftHrColorsReadableDark[0])
+        assertReadable("Zwift HR Z1", zwiftHrColorsTextOnDark[0])
 
     @Test
     fun `Zwift HR Z2 readable on karoo dark`() =
-        assertReadable("Zwift HR Z2", zwiftHrColorsReadableDark[1])
+        assertReadable("Zwift HR Z2", zwiftHrColorsTextOnDark[1])
 
     @Test
     fun `Zwift HR Z3 readable on karoo dark`() =
-        assertReadable("Zwift HR Z3", zwiftHrColorsReadableDark[2])
+        assertReadable("Zwift HR Z3", zwiftHrColorsTextOnDark[2])
 
     @Test
     fun `Zwift HR Z4 readable on karoo dark`() =
-        assertReadable("Zwift HR Z4", zwiftHrColorsReadableDark[3])
+        assertReadable("Zwift HR Z4", zwiftHrColorsTextOnDark[3])
 
     @Test
     fun `Zwift HR Z5 readable on karoo dark`() =
-        assertReadable("Zwift HR Z5", zwiftHrColorsReadableDark[4])
+        assertReadable("Zwift HR Z5", zwiftHrColorsTextOnDark[4])
 
     // --- Readability audit: light-mode palettes vs white (#FFFFFF) datafield background ---
 
@@ -289,14 +289,14 @@ class ZoneColorsTest {
     }
 
     @Test
-    fun `every light-readable power palette zone meets contrast on white`() {
+    fun `every text-on-light power palette zone meets contrast on white`() {
         val palettes =
             mapOf(
-                "Karoo" to karooPowerColorsReadableLight,
-                "Barberfish" to barberfishPowerColorsReadableLight,
-                "Wahoo" to wahooLegacyPowerColorsReadableLight,
-                "Intervals" to intervalsPowerColorsReadableLight,
-                "Zwift" to zwiftPowerColorsReadableLight,
+                "Karoo" to karooPowerColorsTextOnLight,
+                "Barberfish" to barberfishPowerColorsTextOnLight,
+                "Wahoo" to wahooLegacyPowerColorsTextOnLight,
+                "Intervals" to intervalsPowerColorsTextOnLight,
+                "Zwift" to zwiftPowerColorsTextOnLight,
             )
         for ((name, colors) in palettes) {
             colors.forEachIndexed { i, c -> assertReadableOnWhite("$name Z${i + 1}", c) }
@@ -304,14 +304,14 @@ class ZoneColorsTest {
     }
 
     @Test
-    fun `every light-readable hr palette zone meets contrast on white`() {
+    fun `every text-on-light hr palette zone meets contrast on white`() {
         val palettes =
             mapOf(
-                "Karoo HR" to karooHrColorsReadableLight,
-                "Barberfish HR" to barberfishHrColorsReadableLight,
-                "Wahoo HR" to wahooLegacyHrColorsReadableLight,
-                "Intervals HR" to intervalsHrColorsReadableLight,
-                "Zwift HR" to zwiftHrColorsReadableLight,
+                "Karoo HR" to karooHrColorsTextOnLight,
+                "Barberfish HR" to barberfishHrColorsTextOnLight,
+                "Wahoo HR" to wahooLegacyHrColorsTextOnLight,
+                "Intervals HR" to intervalsHrColorsTextOnLight,
+                "Zwift HR" to zwiftHrColorsTextOnLight,
             )
         for ((name, colors) in palettes) {
             colors.forEachIndexed { i, c -> assertReadableOnWhite("$name Z${i + 1}", c) }
@@ -321,11 +321,11 @@ class ZoneColorsTest {
     // --- Barberfish palette (improved-progression sibling of Karoo) ---
 
     @Test
-    fun `every Barberfish readable-dark zone meets contrast on black`() {
-        barberfishPowerColorsReadableDark.forEachIndexed { i, c ->
+    fun `every Barberfish text-on-dark zone meets contrast on black`() {
+        barberfishPowerColorsTextOnDark.forEachIndexed { i, c ->
             assertReadable("Barberfish Z${i + 1}", c)
         }
-        barberfishHrColorsReadableDark.forEachIndexed { i, c ->
+        barberfishHrColorsTextOnDark.forEachIndexed { i, c ->
             assertReadable("Barberfish HR Z${i + 1}", c)
         }
     }
@@ -336,12 +336,12 @@ class ZoneColorsTest {
         val subset = listOf(0, 1, 2, 3, 5)
         assertEquals(subset.map { barberfishPowerColors[it] }, barberfishHrColors)
         assertEquals(
-            subset.map { barberfishPowerColorsReadableDark[it] },
-            barberfishHrColorsReadableDark,
+            subset.map { barberfishPowerColorsTextOnDark[it] },
+            barberfishHrColorsTextOnDark,
         )
         assertEquals(
-            subset.map { barberfishPowerColorsReadableLight[it] },
-            barberfishHrColorsReadableLight,
+            subset.map { barberfishPowerColorsTextOnLight[it] },
+            barberfishHrColorsTextOnLight,
         )
     }
 
@@ -367,10 +367,10 @@ class ZoneColorsTest {
     @Test
     fun `picker yields readable contrast on every zone of every count`() {
         forEveryZone { name, palette, isHr, count, zone ->
-            for (readable in listOf(true, false)) {
+            for (forText in listOf(true, false)) {
                 assertPickReadable(
-                    "$name readable=$readable",
-                    zoneColor(FieldColor.Zone(zone, count, palette, isHr), readable),
+                    "$name forText=$forText",
+                    zoneColor(FieldColor.Zone(zone, count, palette, isHr), forText),
                 )
             }
         }
@@ -381,12 +381,12 @@ class ZoneColorsTest {
         // Sweep grades wide enough to hit every band on every palette (incl. Turbo's negatives).
         val grades = generateSequence(-15.0) { if (it >= 30.0) null else it + 0.5 }.toList()
         for (palette in GradePalette.entries) {
-            for (readable in listOf(true, false)) {
+            for (forText in listOf(true, false)) {
                 val seen = mutableSetOf<ULong>()
                 for (g in grades) {
-                    val bg = gradeColor(g, palette, readable) ?: continue
+                    val bg = gradeColor(g, palette, forText) ?: continue
                     if (!seen.add(bg.value)) continue
-                    assertPickReadable("$palette grade=$g readable=$readable", bg)
+                    assertPickReadable("$palette grade=$g forText=$forText", bg)
                 }
             }
         }
@@ -486,7 +486,7 @@ class ZoneColorsTest {
     }
 
     private fun fills(palette: ZonePalette, isHr: Boolean, count: Int) =
-        (1..count).map { zoneColor(FieldColor.Zone(it, count, palette, isHr), readable = false) }
+        (1..count).map { zoneColor(FieldColor.Zone(it, count, palette, isHr), forText = false) }
 
     private val blue = Color(0xFF2386D9)
     private val mint = Color(0xFF60EEB2)
@@ -543,8 +543,8 @@ class ZoneColorsTest {
     // zones and the blue of -6 to -10 at nine.
     @Test
     fun `Barberfish adds its grade descent blues at eight and nine zones`() {
-        val azure = gradeColor(-4.0, GradePalette.BARBERFISH, readable = false)!!
-        val blue = gradeColor(-8.0, GradePalette.BARBERFISH, readable = false)!!
+        val azure = gradeColor(-4.0, GradePalette.BARBERFISH, forText = false)!!
+        val blue = gradeColor(-8.0, GradePalette.BARBERFISH, forText = false)!!
         for (isHr in listOf(true, false)) {
             assertEquals(
                 listOf(azure) + barberfishPowerColors,
@@ -706,7 +706,7 @@ class ZoneColorsTest {
 
     // HSLuv colors are designed for |Lc| ≥ 43 and are not corrected per theme.
     @Test
-    fun `every readable zone color meets contrast on its theme`() {
+    fun `every zone color for text meets contrast on its theme`() {
         forEveryZone { name, palette, isHr, count, zone ->
             val threshold = if (palette == ZonePalette.HSLUV) 43.0 else 45.0
             assertReadable(

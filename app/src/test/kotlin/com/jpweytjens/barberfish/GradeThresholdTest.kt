@@ -95,7 +95,7 @@ class GradeThresholdTest {
                             climbEdge = climbEdge,
                             descentEdge = descentEdge,
                             neutral = neutral,
-                            readable = false,
+                            forText = false,
                         )
                     val at = "$palette climb=$climbCount descent=$descentCount"
                     if (climbEdge != null) {

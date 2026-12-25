@@ -79,7 +79,7 @@ class GradeMapPolylinesTest {
                 routePolyline = "",
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
             )
         assertTrue(overlay.polylines.isEmpty())
@@ -93,7 +93,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = null,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
             )
         assertTrue(overlay.polylines.isEmpty())
@@ -107,7 +107,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = "",
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
             )
         assertTrue(overlay.polylines.isEmpty())
@@ -126,7 +126,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = elevationPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 )
                 .polylines
@@ -158,7 +158,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = twoBandsPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 )
                 .polylines
@@ -184,7 +184,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = elevationPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning =
                         GradeMapConfig(
                                 enabled = true,
@@ -226,7 +226,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = dipPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning =
                         GradeMapConfig(
                                 enabled = true,
@@ -264,7 +264,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = noisyPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning =
                         GradeMapConfig(
                                 enabled = true,
@@ -279,7 +279,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = noisyPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning =
                         GradeMapConfig(
                                 enabled = true,
@@ -304,7 +304,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 includeChevrons = false,
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
@@ -332,7 +332,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = dipPolyline,
                     palette = GradePalette.BARBERFISH,
-                    readable = false,
+                    forText = false,
                     tuning = noneCfg.resolvedFor(GradePalette.BARBERFISH),
                 )
                 .polylines
@@ -363,7 +363,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = dipPolyline,
                     palette = GradePalette.BARBERFISH,
-                    readable = false,
+                    forText = false,
                     tuning =
                         EffectiveGradeMapTuning(
                             skipBands = 1,
@@ -387,7 +387,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -417,7 +417,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = longClimb,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -427,7 +427,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = longClimb,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -464,7 +464,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = tooShort,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -474,7 +474,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = longEnough,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -498,7 +498,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
             )
         val trimmed =
@@ -506,7 +506,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 casingCapTrimM = 15.0,
             )
@@ -528,7 +528,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = elevationPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 )
                 .polylines
@@ -548,7 +548,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = elevationPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 )
                 .polylines
@@ -557,7 +557,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = elevationPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                     capTrimM = 20.0,
                 )
@@ -593,7 +593,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = dipPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 )
                 .polylines
@@ -602,7 +602,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = dipPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                     capTrimM = 15.0,
                 )
@@ -629,7 +629,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = elevationPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                     chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                     chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -640,7 +640,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = elevationPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                     chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                     chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -662,7 +662,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -682,7 +682,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 includeChevrons = false,
             )
@@ -720,7 +720,7 @@ class GradeMapPolylinesTest {
                     routePolyline = route,
                     routeElevationPolyline = elevation,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 )
                 .polylines
@@ -738,7 +738,7 @@ class GradeMapPolylinesTest {
                     routePolyline = route,
                     routeElevationPolyline = elevation,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                     chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                     chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -764,7 +764,7 @@ class GradeMapPolylinesTest {
                     routePolyline = TranquiloFixture.routePolyline,
                     routeElevationPolyline = TranquiloFixture.elevationPolyline,
                     palette = GradePalette.BARBERFISH,
-                    readable = false,
+                    forText = false,
                     tuning =
                         GradeMapConfig(climbEdge = 2.0, descentEdge = -2.0)
                             .resolvedFor(GradePalette.BARBERFISH),
@@ -774,7 +774,7 @@ class GradeMapPolylinesTest {
 
         // Every band below the descent edge, i.e. the ones only a descent can reach.
         val descentArgbs =
-            gradeBands(GradePalette.BARBERFISH, readable = false)
+            gradeBands(GradePalette.BARBERFISH, forText = false)
                 .filter { band -> band.hi?.let { it <= -2.0 } == true }
                 .map { it.color.toArgb() }
                 .toSet()
@@ -802,7 +802,7 @@ class GradeMapPolylinesTest {
                     routePolyline = routePolyline,
                     routeElevationPolyline = dipPolyline,
                     palette = GradePalette.KAROO,
-                    readable = true,
+                    forText = true,
                     tuning =
                         GradeMapConfig(climbEdge = 12.0, descentEdge = -20.0)
                             .resolvedFor(GradePalette.KAROO),
@@ -819,7 +819,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 reversed = true,
             )
@@ -838,7 +838,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
             )
         assertTrue(overlay.polylines.isNotEmpty())
@@ -856,7 +856,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -866,7 +866,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -885,7 +885,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
             )
         val reversed =
@@ -893,7 +893,7 @@ class GradeMapPolylinesTest {
                 routePolyline = routePolyline,
                 routeElevationPolyline = elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 reversed = true,
             )
@@ -910,7 +910,7 @@ class GradeMapPolylinesTest {
                 routePolyline = straightRoute2kmPolyline(),
                 routeElevationPolyline = linearElevationPolyline(gradePct = 3.0, lengthM = 2000.0),
                 palette = GradePalette.BARBERFISH,
-                readable = false,
+                forText = false,
                 tuning = fullyOnTuning(),
                 chevronBlend = 0.0,
                 chevronSpacingMaxM = 200.0,
@@ -923,7 +923,7 @@ class GradeMapPolylinesTest {
                 routePolyline = straightRoute2kmPolyline(),
                 routeElevationPolyline = linearElevationPolyline(gradePct = 12.0, lengthM = 2000.0),
                 palette = GradePalette.BARBERFISH,
-                readable = false,
+                forText = false,
                 tuning = fullyOnTuning(),
                 chevronBlend = 0.0,
                 chevronSpacingMaxM = 200.0,
@@ -943,7 +943,7 @@ class GradeMapPolylinesTest {
                 routePolyline = RouteFixtures.encoded(route),
                 routeElevationPolyline = RouteFixtures.flatElevation(600.0),
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 includeChevrons = false,
             )
@@ -972,7 +972,7 @@ class GradeMapPolylinesTest {
                 routePolyline = RouteFixtures.encoded(route),
                 routeElevationPolyline = elevation,
                 palette = GradePalette.KAROO,
-                readable = true,
+                forText = true,
                 tuning = noneCfg.resolvedFor(GradePalette.KAROO),
                 includeChevrons = false,
             )
@@ -1039,7 +1039,7 @@ class GradeMapPolylinesTest {
             routePolyline = straightRoute2kmPolyline(),
             routeElevationPolyline = routeElevationPolyline,
             palette = GradePalette.KAROO,
-            readable = false,
+            forText = false,
             tuning = fullyOnTuning(),
             chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
             chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,
@@ -1066,7 +1066,7 @@ class GradeMapPolylinesTest {
                 routePolyline = straightRoute2kmPolyline(),
                 routeElevationPolyline = flatThenClimbElevation,
                 palette = GradePalette.KAROO,
-                readable = false,
+                forText = false,
                 tuning = fullyOnTuning(),
                 chevronSpacingMaxM = FIXED_CHEVRON_SPACING_M,
                 chevronSpacingMinM = FIXED_CHEVRON_SPACING_M,

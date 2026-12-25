@@ -205,7 +205,7 @@ internal fun resampleRunsToCells(
     climbEdge: Double?,
     descentEdge: Double?,
     neutral: Color,
-    readable: Boolean,
+    forText: Boolean,
 ): List<GradeRun> {
     // The loop advances by `startM = endM`, and for a cell short enough against the route that
     // addition is a no-op in double precision, so the loop never ends. Bounding the cell
@@ -243,7 +243,7 @@ internal fun resampleRunsToCells(
                     climbEdge = climbEdge,
                     descentEdge = descentEdge,
                     neutral = neutral,
-                    readable = readable,
+                    forText = forText,
                 )
                 .toArgb()
         val last = runs.lastOrNull()
@@ -300,7 +300,7 @@ internal fun buildGradeMapSpecs(
     routePolyline: String,
     routeElevationPolyline: String?,
     palette: GradePalette,
-    readable: Boolean,
+    forText: Boolean,
     tuning: EffectiveGradeMapTuning,
     includeChevrons: Boolean = true,
     chevronBlend: Double = 0.5,
@@ -361,8 +361,8 @@ internal fun buildGradeMapSpecs(
             palette = palette,
             climbEdge = tuning.climbEdge,
             descentEdge = tuning.descentEdge,
-            neutral = mapNeutral(palette, readable),
-            readable = readable,
+            neutral = mapNeutral(palette, forText),
+            forText = forText,
         )
 
     // The band tiles the whole route: a run inside the emphasis edges draws in the map neutral

@@ -453,7 +453,7 @@ internal class GradeMap(
                                     routePolyline = route.polyline,
                                     routeElevationPolyline = route.elevationPolyline,
                                     palette = inputs.palette,
-                                    readable = false,
+                                    forText = false,
                                     tuning = inputs.tuning,
                                     includeChevrons = width.drawsChevrons,
                                     chevronBlend = inputs.chevronBlend,

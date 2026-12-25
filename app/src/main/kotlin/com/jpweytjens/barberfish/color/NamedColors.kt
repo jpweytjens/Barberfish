@@ -35,14 +35,14 @@ internal val RDYLGN_GREEN = Color(0xFF1A9850)
 // Danger zone color map (min/max mode) — light amber so the whitish gradient reads clearly
 internal val DANGER_ORANGE = Color(0xFFFFA726)
 
-// Text-mode readable variants: HSLuv lightness moved until APCA |Lc| >= 45 against the
+// Text-mode variants: HSLuv lightness moved until APCA |Lc| >= 45 against the
 // theme background (same pipeline as the zone palettes; scripts/palettes.py
 // adjust_for_readability). Colors that already pass keep the brand value: orange passes
 // on dark, red and green pass on light. Fill mode keeps the brand colors everywhere —
 // its overlay text is APCA-picked per cell instead.
-internal val RDYLGN_RED_READABLE_DARK = Color(0xFFF5645F)
-internal val RDYLGN_GREEN_READABLE_DARK = Color(0xFF1EAA5A)
-internal val DANGER_ORANGE_READABLE_LIGHT = Color(0xFFED9800)
+internal val RDYLGN_RED_TEXT_ON_DARK = Color(0xFFF5645F)
+internal val RDYLGN_GREEN_TEXT_ON_DARK = Color(0xFF1EAA5A)
+internal val DANGER_ORANGE_TEXT_ON_LIGHT = Color(0xFFED9800)
 
 // Sparkline palette — used by ElevationSparkline rendering. Call sites pass to Paint.color
 // via .toArgb() since android.graphics.Paint expects an Int, not a Compose Color.

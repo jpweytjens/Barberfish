@@ -370,7 +370,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
             GradePalette.BARBERFISH,
             climbEdge = -2.0,
             descentEdge = -2.0,
-            neutral = mapNeutral(GradePalette.BARBERFISH, readable = false),
+            neutral = mapNeutral(GradePalette.BARBERFISH, forText = false),
         )
 
     @Test
@@ -380,7 +380,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
             GradePalette.BARBERFISH,
             climbEdge = 2.0,
             descentEdge = -2.0,
-            neutral = mapNeutral(GradePalette.BARBERFISH, readable = false),
+            neutral = mapNeutral(GradePalette.BARBERFISH, forText = false),
         )
 
     @Test
@@ -390,7 +390,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
             GradePalette.KAROO,
             climbEdge = 5.0,
             descentEdge = null,
-            neutral = mapNeutral(GradePalette.KAROO, readable = false),
+            neutral = mapNeutral(GradePalette.KAROO, forText = false),
         )
 
     @Test

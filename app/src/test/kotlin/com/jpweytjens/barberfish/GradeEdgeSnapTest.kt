@@ -138,7 +138,7 @@ class GradeEdgeSnapTest {
                 climbEdge = climb,
                 descentEdge = descent,
                 neutral = Color.Unspecified,
-                readable = false,
+                forText = false,
             )
         assertNotEquals(Color.Unspecified, color)
     }

@@ -218,7 +218,7 @@ class HudShotsRenderTest {
                     heightPx = stripHeightPx(context),
                     density = context.resources.displayMetrics.density,
                     palette = palette,
-                    readable = false,
+                    forText = false,
                     lookaheadM = lookaheadM,
                     climbEdge = edges.first,
                     descentEdge = edges.second,

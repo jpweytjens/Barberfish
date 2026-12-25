@@ -55,17 +55,17 @@ private val ZWIFT_GRADE_BANDS =
         0.0 to Color(0xFF39A7D6), //  0–3%   — blue
     )
 
-// Readable grade bands — HSLuv-corrected to |Lc| ≥ 45 against the datafield
+// Grade bands for text — HSLuv-corrected to |Lc| ≥ 45 against the datafield
 // background. Dark variants target #000000 (night mode); Light variants
 // target #FFFFFF (day mode). Pre-computed via scripts/apca_hsluv.py.
-private val ZWIFT_GRADE_BANDS_READABLE_DARK =
+private val ZWIFT_GRADE_BANDS_TEXT_ON_DARK =
     listOf(
         9.0 to Color(0xFFEB6D66), //  9%+    — red
         6.0 to Color(0xFFFE8253), //  6–9%   — orange
         3.0 to Color(0xFFF2C510), //  3–6%   — yellow
         0.0 to Color(0xFF39A7D6), //  0–3%   — blue
     )
-private val WAHOO_GRADE_BANDS_READABLE_DARK =
+private val WAHOO_GRADE_BANDS_TEXT_ON_DARK =
     listOf(
         20.0 to Color(0xFFFF5959), // 20%+
         12.0 to Color(0xFFFF5958), // 12–19.9%
@@ -73,7 +73,7 @@ private val WAHOO_GRADE_BANDS_READABLE_DARK =
         4.0 to Color(0xFFFEFF00), //  4–7.9%
         0.0 to Color(0xFF04FE00), //  0–3.9%
     )
-private val GARMIN_GRADE_BANDS_READABLE_DARK =
+private val GARMIN_GRADE_BANDS_TEXT_ON_DARK =
     listOf(
         12.0 to Color(0xFFFA5E60), // >12%  HC
         9.0 to Color(0xFFF36C72), //  9–12% Cat 1
@@ -81,19 +81,19 @@ private val GARMIN_GRADE_BANDS_READABLE_DARK =
         3.0 to Color(0xFFF9EE44), //  3–6%  Cat 3
         0.0 to Color(0xFF6EBE43), //  0–3%  Cat 4
     )
-private val KAROO_GRADE_BANDS_READABLE_DARK =
+private val KAROO_GRADE_BANDS_TEXT_ON_DARK =
     listOf(
-        20.0 to karooPowerColorsReadableDark[6], // >20%      — purple
-        14.0 to karooPowerColorsReadableDark[5], // 14–19.9%  — red
-        11.0 to karooPowerColorsReadableDark[4], // 11–13.9%  — orange
-        8.0 to karooPowerColorsReadableDark[3], //  8–10.9%  — salmon
-        5.0 to karooPowerColorsReadableDark[2], //  5–7.9%   — yellow
-        2.0 to karooPowerColorsReadableDark[1], //  2–4.9%   — green
-        0.0 to karooPowerColorsReadableDark[0], //  <2%      — mint green
+        20.0 to karooPowerColorsTextOnDark[6], // >20%      — purple
+        14.0 to karooPowerColorsTextOnDark[5], // 14–19.9%  — red
+        11.0 to karooPowerColorsTextOnDark[4], // 11–13.9%  — orange
+        8.0 to karooPowerColorsTextOnDark[3], //  8–10.9%  — salmon
+        5.0 to karooPowerColorsTextOnDark[2], //  5–7.9%   — yellow
+        2.0 to karooPowerColorsTextOnDark[1], //  2–4.9%   — green
+        0.0 to karooPowerColorsTextOnDark[0], //  <2%      — mint green
     )
 
 // Turbo grade bands — like Barberfish, colors negative grades as well. Fill
-// values are designed for visual distinction; the readable variants
+// values are designed for visual distinction; the text variants
 // brighten the darkest blue/purple descent bands for legibility in text
 // mode (night) and tone down the lighter bands for legibility on white
 // (day).
@@ -130,7 +130,7 @@ private val BARBERFISH_GRADE_BANDS =
         -10.0 to barberfishZoneColors[0], // [-10, -6) — blue
         Double.NEGATIVE_INFINITY to Color(0xFF104F89), // (-∞, -10) — navy
     )
-private val TURBO_GRADE_BANDS_READABLE_DARK =
+private val TURBO_GRADE_BANDS_TEXT_ON_DARK =
     listOf(
         15.0 to Color(0xFFFF5950),
         12.0 to Color(0xFFFF5A45),
@@ -143,28 +143,28 @@ private val TURBO_GRADE_BANDS_READABLE_DARK =
         -9.0 to Color(0xFF7092EC),
         Double.NEGATIVE_INFINITY to Color(0xFFBF79D9),
     )
-private val BARBERFISH_GRADE_BANDS_READABLE_DARK =
+private val BARBERFISH_GRADE_BANDS_TEXT_ON_DARK =
     listOf(
-        20.0 to barberfishPowerColorsReadableDark[6],
-        14.0 to barberfishPowerColorsReadableDark[5],
-        11.0 to barberfishPowerColorsReadableDark[4],
-        8.0 to barberfishPowerColorsReadableDark[3],
-        5.0 to barberfishPowerColorsReadableDark[2],
-        2.0 to barberfishPowerColorsReadableDark[1],
-        -2.0 to barberfishPowerColorsReadableDark[0],
-        -6.0 to barberfishZoneColorsReadableDark[1],
-        -10.0 to barberfishZoneColorsReadableDark[0],
+        20.0 to barberfishPowerColorsTextOnDark[6],
+        14.0 to barberfishPowerColorsTextOnDark[5],
+        11.0 to barberfishPowerColorsTextOnDark[4],
+        8.0 to barberfishPowerColorsTextOnDark[3],
+        5.0 to barberfishPowerColorsTextOnDark[2],
+        2.0 to barberfishPowerColorsTextOnDark[1],
+        -2.0 to barberfishPowerColorsTextOnDark[0],
+        -6.0 to barberfishZoneColorsTextOnDark[1],
+        -10.0 to barberfishZoneColorsTextOnDark[0],
         Double.NEGATIVE_INFINITY to Color(0xFF3397FA), // , was #104F89
     )
 
-private val ZWIFT_GRADE_BANDS_READABLE_LIGHT =
+private val ZWIFT_GRADE_BANDS_TEXT_ON_LIGHT =
     listOf(
         9.0 to Color(0xFFEA5147),
         6.0 to Color(0xFFFE8253),
         3.0 to Color(0xFFCDA70C),
         0.0 to Color(0xFF39A7D6),
     )
-private val WAHOO_GRADE_BANDS_READABLE_LIGHT =
+private val WAHOO_GRADE_BANDS_TEXT_ON_LIGHT =
     listOf(
         20.0 to Color(0xFF540000),
         12.0 to Color(0xFFAA0200),
@@ -172,7 +172,7 @@ private val WAHOO_GRADE_BANDS_READABLE_LIGHT =
         4.0 to Color(0xFFB1B100),
         0.0 to Color(0xFF02C500),
     )
-private val GARMIN_GRADE_BANDS_READABLE_LIGHT =
+private val GARMIN_GRADE_BANDS_TEXT_ON_LIGHT =
     listOf(
         12.0 to Color(0xFFED1B24),
         9.0 to Color(0xFFF36C72),
@@ -180,17 +180,17 @@ private val GARMIN_GRADE_BANDS_READABLE_LIGHT =
         3.0 to Color(0xFFB7AE2F),
         0.0 to Color(0xFF6EBE43),
     )
-private val KAROO_GRADE_BANDS_READABLE_LIGHT =
+private val KAROO_GRADE_BANDS_TEXT_ON_LIGHT =
     listOf(
-        20.0 to karooPowerColorsReadableLight[6],
-        14.0 to karooPowerColorsReadableLight[5],
-        11.0 to karooPowerColorsReadableLight[4],
-        8.0 to karooPowerColorsReadableLight[3],
-        5.0 to karooPowerColorsReadableLight[2],
-        2.0 to karooPowerColorsReadableLight[1],
-        0.0 to karooPowerColorsReadableLight[0],
+        20.0 to karooPowerColorsTextOnLight[6],
+        14.0 to karooPowerColorsTextOnLight[5],
+        11.0 to karooPowerColorsTextOnLight[4],
+        8.0 to karooPowerColorsTextOnLight[3],
+        5.0 to karooPowerColorsTextOnLight[2],
+        2.0 to karooPowerColorsTextOnLight[1],
+        0.0 to karooPowerColorsTextOnLight[0],
     )
-private val TURBO_GRADE_BANDS_READABLE_LIGHT =
+private val TURBO_GRADE_BANDS_TEXT_ON_LIGHT =
     listOf(
         15.0 to Color(0xFF8E1201),
         12.0 to Color(0xFFBC2900),
@@ -203,17 +203,17 @@ private val TURBO_GRADE_BANDS_READABLE_LIGHT =
         -9.0 to Color(0xFF5783E9),
         Double.NEGATIVE_INFINITY to Color(0xFF401C4C),
     )
-private val BARBERFISH_GRADE_BANDS_READABLE_LIGHT =
+private val BARBERFISH_GRADE_BANDS_TEXT_ON_LIGHT =
     listOf(
-        20.0 to barberfishPowerColorsReadableLight[6],
-        14.0 to barberfishPowerColorsReadableLight[5],
-        11.0 to barberfishPowerColorsReadableLight[4],
-        8.0 to barberfishPowerColorsReadableLight[3],
-        5.0 to barberfishPowerColorsReadableLight[2],
-        2.0 to barberfishPowerColorsReadableLight[1],
-        -2.0 to barberfishPowerColorsReadableLight[0],
-        -6.0 to barberfishZoneColorsReadableLight[1],
-        -10.0 to barberfishZoneColorsReadableLight[0],
+        20.0 to barberfishPowerColorsTextOnLight[6],
+        14.0 to barberfishPowerColorsTextOnLight[5],
+        11.0 to barberfishPowerColorsTextOnLight[4],
+        8.0 to barberfishPowerColorsTextOnLight[3],
+        5.0 to barberfishPowerColorsTextOnLight[2],
+        2.0 to barberfishPowerColorsTextOnLight[1],
+        -2.0 to barberfishPowerColorsTextOnLight[0],
+        -6.0 to barberfishZoneColorsTextOnLight[1],
+        -10.0 to barberfishZoneColorsTextOnLight[0],
         Double.NEGATIVE_INFINITY to Color(0xFF104F89),
     )
 
@@ -221,46 +221,46 @@ private val BARBERFISH_GRADE_BANDS_READABLE_LIGHT =
 // tables gradeColor used to switch on directly.
 private fun gradeThresholdColors(
     palette: GradePalette,
-    readable: Boolean,
+    forText: Boolean,
     isNightMode: Boolean,
 ): List<Pair<Double, Color>> =
     when (palette) {
         GradePalette.BARBERFISH ->
             when {
-                !readable -> BARBERFISH_GRADE_BANDS
-                isNightMode -> BARBERFISH_GRADE_BANDS_READABLE_DARK
-                else -> BARBERFISH_GRADE_BANDS_READABLE_LIGHT
+                !forText -> BARBERFISH_GRADE_BANDS
+                isNightMode -> BARBERFISH_GRADE_BANDS_TEXT_ON_DARK
+                else -> BARBERFISH_GRADE_BANDS_TEXT_ON_LIGHT
             }
         GradePalette.WAHOO ->
             when {
-                !readable -> WAHOO_GRADE_BANDS
-                isNightMode -> WAHOO_GRADE_BANDS_READABLE_DARK
-                else -> WAHOO_GRADE_BANDS_READABLE_LIGHT
+                !forText -> WAHOO_GRADE_BANDS
+                isNightMode -> WAHOO_GRADE_BANDS_TEXT_ON_DARK
+                else -> WAHOO_GRADE_BANDS_TEXT_ON_LIGHT
             }
         GradePalette.GARMIN ->
             when {
-                !readable -> GARMIN_GRADE_BANDS
-                isNightMode -> GARMIN_GRADE_BANDS_READABLE_DARK
-                else -> GARMIN_GRADE_BANDS_READABLE_LIGHT
+                !forText -> GARMIN_GRADE_BANDS
+                isNightMode -> GARMIN_GRADE_BANDS_TEXT_ON_DARK
+                else -> GARMIN_GRADE_BANDS_TEXT_ON_LIGHT
             }
         GradePalette.KAROO ->
             when {
-                !readable -> KAROO_GRADE_BANDS
-                isNightMode -> KAROO_GRADE_BANDS_READABLE_DARK
-                else -> KAROO_GRADE_BANDS_READABLE_LIGHT
+                !forText -> KAROO_GRADE_BANDS
+                isNightMode -> KAROO_GRADE_BANDS_TEXT_ON_DARK
+                else -> KAROO_GRADE_BANDS_TEXT_ON_LIGHT
             }
         GradePalette.HSLUV -> HSLUV_GRADE_BANDS
         GradePalette.ZWIFT ->
             when {
-                !readable -> ZWIFT_GRADE_BANDS
-                isNightMode -> ZWIFT_GRADE_BANDS_READABLE_DARK
-                else -> ZWIFT_GRADE_BANDS_READABLE_LIGHT
+                !forText -> ZWIFT_GRADE_BANDS
+                isNightMode -> ZWIFT_GRADE_BANDS_TEXT_ON_DARK
+                else -> ZWIFT_GRADE_BANDS_TEXT_ON_LIGHT
             }
         GradePalette.TURBO ->
             when {
-                !readable -> TURBO_GRADE_BANDS
-                isNightMode -> TURBO_GRADE_BANDS_READABLE_DARK
-                else -> TURBO_GRADE_BANDS_READABLE_LIGHT
+                !forText -> TURBO_GRADE_BANDS
+                isNightMode -> TURBO_GRADE_BANDS_TEXT_ON_DARK
+                else -> TURBO_GRADE_BANDS_TEXT_ON_LIGHT
             }
     }
 
@@ -285,10 +285,10 @@ internal data class GradeBandStops(
  */
 internal fun gradeBands(
     palette: GradePalette,
-    readable: Boolean = true,
+    forText: Boolean = true,
     isNightMode: Boolean = true,
 ): List<GradeBand> {
-    val descending = gradeThresholdColors(palette, readable, isNightMode)
+    val descending = gradeThresholdColors(palette, forText, isNightMode)
     val ascending = descending.reversed()
     return ascending.mapIndexed { i, (threshold, color) ->
         GradeBand(
@@ -300,7 +300,7 @@ internal fun gradeBands(
 }
 
 internal fun gradeBandStops(palette: GradePalette): GradeBandStops {
-    val bands = gradeBands(palette, readable = false)
+    val bands = gradeBands(palette, forText = false)
     val stops = bands.mapNotNull { it.lo }
     return GradeBandStops(
         climb = stops.filter { it > 0.0 }.sorted(),
@@ -316,10 +316,10 @@ internal fun gradeBandStops(palette: GradePalette): GradeBandStops {
  */
 internal fun zeroStraddlingBand(
     palette: GradePalette,
-    readable: Boolean = true,
+    forText: Boolean = true,
     isNightMode: Boolean = true,
 ): GradeBand? =
-    gradeBands(palette, readable, isNightMode).firstOrNull {
+    gradeBands(palette, forText, isNightMode).firstOrNull {
         it.lo != null && it.lo < 0.0 && (it.hi ?: Double.POSITIVE_INFINITY) > 0.0
     }
 
@@ -330,9 +330,9 @@ internal fun zeroStraddlingBand(
  */
 internal fun mapNeutral(
     palette: GradePalette,
-    readable: Boolean = true,
+    forText: Boolean = true,
     isNightMode: Boolean = true,
-): Color = zeroStraddlingBand(palette, readable, isNightMode)?.color ?: FlatGrey
+): Color = zeroStraddlingBand(palette, forText, isNightMode)?.color ?: FlatGrey
 
 /**
  * The palette's lowest explicit threshold (e.g. 0.0 for one-sided palettes,
@@ -342,9 +342,9 @@ internal fun mapNeutral(
  */
 internal fun gradeFloor(
     palette: GradePalette,
-    readable: Boolean = true,
+    forText: Boolean = true,
     isNightMode: Boolean = true,
-): Double = gradeThresholdColors(palette, readable, isNightMode).last().first
+): Double = gradeThresholdColors(palette, forText, isNightMode).last().first
 
 /**
  * The band's own colour for [grade], or [neutral] when the grade falls inside the edges.
@@ -363,7 +363,7 @@ internal fun gradeBandColor(
     climbEdge: Double?,
     descentEdge: Double?,
     neutral: Color,
-    readable: Boolean = true,
+    forText: Boolean = true,
     isNightMode: Boolean = true,
 ): Color {
     // Sign-agnostic on purpose: a crossover edge (climb at a flat band's lo, descent at its
@@ -376,14 +376,14 @@ internal fun gradeBandColor(
     // each side to this palette's own fully-on limit: a no-op for every edge this palette's
     // stops can produce, and exactly the old sign-split behaviour for stale cross-zero
     // values.
-    val flat = zeroStraddlingBand(palette, readable, isNightMode)
+    val flat = zeroStraddlingBand(palette, forText, isNightMode)
     val climb = climbEdge?.coerceAtLeast(flat?.lo ?: 0.0)
     val descent = descentEdge?.coerceAtMost(flat?.hi ?: 0.0)
     val coloured = (climb != null && grade >= climb) || (descent != null && grade <= descent)
     if (!coloured) return neutral
-    if (grade < gradeFloor(palette, readable, isNightMode)) return neutral
+    if (grade < gradeFloor(palette, forText, isNightMode)) return neutral
     val band =
-        gradeBands(palette, readable, isNightMode).firstOrNull {
+        gradeBands(palette, forText, isNightMode).firstOrNull {
             (it.lo == null || grade >= it.lo) && (it.hi == null || grade < it.hi)
         }
     return band?.color ?: neutral

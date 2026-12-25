@@ -283,11 +283,11 @@ internal val hsluvZoneSelection =
 internal val hsluvPowerColors = listOf(0, 3, 7, 11, 15, 19, 22).map { hsluvZoneColors[it] }
 internal val hsluvHrColors = listOf(0, 5, 11, 17, 22).map { hsluvZoneColors[it] }
 
-// Readable palettes: HSLuv-corrected to |Lc| ≥ 45 against the datafield
+// Palettes for text: HSLuv-corrected to |Lc| ≥ 45 against the datafield
 // background. Dark variants target #000000 (night mode); Light variants
 // target #FFFFFF (day mode). Pre-computed via scripts/apca_hsluv.py.
 // HR palettes are index subsets of their power palette.
-internal val karooZoneColorsReadableDark =
+internal val karooZoneColorsTextOnDark =
     listOf(
         Color(0xFF2998F5), // blue, was #2386D9
         Color(0xFF60EEB2), // mint green
@@ -299,12 +299,11 @@ internal val karooZoneColorsReadableDark =
         Color(0xFFFE5A5A), // red, was #D60404
         Color(0xFFFF26E3), // purple, was #B700A2
     )
-internal val karooPowerColorsReadableDark =
-    listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColorsReadableDark[it] }
-internal val karooHrColorsReadableDark =
-    listOf(1, 2, 3, 5, 7).map { karooZoneColorsReadableDark[it] }
+internal val karooPowerColorsTextOnDark =
+    listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColorsTextOnDark[it] }
+internal val karooHrColorsTextOnDark = listOf(1, 2, 3, 5, 7).map { karooZoneColorsTextOnDark[it] }
 
-internal val barberfishZoneColorsReadableDark =
+internal val barberfishZoneColorsTextOnDark =
     listOf(
         Color(0xFF269AEB), // blue, was #1A74B3
         Color(0xFF359FCC), // azure, was #3298C4
@@ -316,12 +315,12 @@ internal val barberfishZoneColorsReadableDark =
         Color(0xFFFE5A5B), // red, was #D7040A
         Color(0xFFC06FFE), // purple, was #7404A8
     )
-internal val barberfishPowerColorsReadableDark =
-    listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsReadableDark[it] }
-internal val barberfishHrColorsReadableDark =
-    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableDark[it] }
+internal val barberfishPowerColorsTextOnDark =
+    listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsTextOnDark[it] }
+internal val barberfishHrColorsTextOnDark =
+    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsTextOnDark[it] }
 
-internal val wahooZoneColorsReadableDark =
+internal val wahooZoneColorsTextOnDark =
     listOf(
         Color(0xFFB3B3B3), // grey
         Color(0xFF47A0B6), // teal, was #307080
@@ -331,10 +330,9 @@ internal val wahooZoneColorsReadableDark =
         Color(0xFFFB8B04), // orange
         Color(0xFFFF5959), // red, was #DD0000
     )
-internal val wahooPowerColorsReadableDark = wahooZoneColorsReadableDark.take(7)
-internal val wahooHrColorsReadableDark =
-    listOf(0, 2, 3, 4, 6).map { wahooZoneColorsReadableDark[it] }
-internal val wahooLegacyPowerColorsReadableDark =
+internal val wahooPowerColorsTextOnDark = wahooZoneColorsTextOnDark.take(7)
+internal val wahooHrColorsTextOnDark = listOf(0, 2, 3, 4, 6).map { wahooZoneColorsTextOnDark[it] }
+internal val wahooLegacyPowerColorsTextOnDark =
     listOf(
         Color(0xFFE6E6E8), // Zone 1 – Recovery Miles    (grey)
         Color(0xFF7692E1), // Zone 2 – Foundation Miles  (navy), was #213665
@@ -344,10 +342,10 @@ internal val wahooLegacyPowerColorsReadableDark =
         Color(0xFFEC6F2E), // Zone 6 – Climbing Repeats  (orange), was #E96D2D
         Color(0xFFF6635D), // Zone 7 – Power Intervals   (red), was #E43226
     )
-internal val wahooLegacyHrColorsReadableDark =
-    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsReadableDark[it] }
+internal val wahooLegacyHrColorsTextOnDark =
+    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsTextOnDark[it] }
 
-internal val intervalsPowerColorsReadableDark =
+internal val intervalsPowerColorsTextOnDark =
     listOf(
         Color(0xFF00A787), // Zone 1 – Active Recovery   (teal), was #009E80
         Color(0xFF00AC00), // Zone 2 – Endurance         (green), was #009E00
@@ -357,9 +355,9 @@ internal val intervalsPowerColorsReadableDark =
         Color(0xFF9D85EB), // Zone 6 – Anaerobic         (purple), was #6633CC
         Color(0xFF9992AA), // Zone 7 – Neuromuscular     (grey-purple), was #504861
     )
-internal val intervalsHrColorsReadableDark = intervalsPowerColorsReadableDark.take(5)
+internal val intervalsHrColorsTextOnDark = intervalsPowerColorsTextOnDark.take(5)
 
-internal val zwiftPowerColorsReadableDark =
+internal val zwiftPowerColorsTextOnDark =
     listOf(
         Color(0xFF959595), // Zone 1 – Active Recovery   (grey), was #7F7F7F
         Color(0xFF5193FF), // Zone 2 – Endurance         (blue), was #2C88FF
@@ -369,10 +367,9 @@ internal val zwiftPowerColorsReadableDark =
         Color(0xFFFF5A4D), // Zone 6 – Anaerobic         (red), was #FF2F00
         Color(0xFFFF5A4D), // Zone 7 – Neuromuscular     (red, same as zone 6), was #FF2F00
     )
-internal val zwiftHrColorsReadableDark =
-    listOf(1, 2, 3, 4, 5).map { zwiftPowerColorsReadableDark[it] }
+internal val zwiftHrColorsTextOnDark = listOf(1, 2, 3, 4, 5).map { zwiftPowerColorsTextOnDark[it] }
 
-internal val karooZoneColorsReadableLight =
+internal val karooZoneColorsTextOnLight =
     listOf(
         Color(0xFF2386D9), // blue
         Color(0xFF4BBE8E), // mint green, was #60EEB2
@@ -384,12 +381,11 @@ internal val karooZoneColorsReadableLight =
         Color(0xFFD60404), // red
         Color(0xFFB700A2), // purple
     )
-internal val karooPowerColorsReadableLight =
-    listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColorsReadableLight[it] }
-internal val karooHrColorsReadableLight =
-    listOf(1, 2, 3, 5, 7).map { karooZoneColorsReadableLight[it] }
+internal val karooPowerColorsTextOnLight =
+    listOf(1, 2, 3, 5, 6, 7, 8).map { karooZoneColorsTextOnLight[it] }
+internal val karooHrColorsTextOnLight = listOf(1, 2, 3, 5, 7).map { karooZoneColorsTextOnLight[it] }
 
-internal val barberfishZoneColorsReadableLight =
+internal val barberfishZoneColorsTextOnLight =
     listOf(
         Color(0xFF1A74B3), // blue
         Color(0xFF3298C4), // azure
@@ -401,12 +397,12 @@ internal val barberfishZoneColorsReadableLight =
         Color(0xFFD7040A), // red
         Color(0xFF7404A8), // purple
     )
-internal val barberfishPowerColorsReadableLight =
-    listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsReadableLight[it] }
-internal val barberfishHrColorsReadableLight =
-    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsReadableLight[it] }
+internal val barberfishPowerColorsTextOnLight =
+    listOf(2, 3, 4, 5, 6, 7, 8).map { barberfishZoneColorsTextOnLight[it] }
+internal val barberfishHrColorsTextOnLight =
+    listOf(0, 1, 2, 3, 5).map { barberfishPowerColorsTextOnLight[it] }
 
-internal val wahooZoneColorsReadableLight =
+internal val wahooZoneColorsTextOnLight =
     listOf(
         Color(0xFFABABAB), // grey, was #B3B3B3
         Color(0xFF307080), // teal
@@ -416,10 +412,9 @@ internal val wahooZoneColorsReadableLight =
         Color(0xFFFB8B04), // orange
         Color(0xFFDD0000), // red
     )
-internal val wahooPowerColorsReadableLight = wahooZoneColorsReadableLight.take(7)
-internal val wahooHrColorsReadableLight =
-    listOf(0, 2, 3, 4, 6).map { wahooZoneColorsReadableLight[it] }
-internal val wahooLegacyPowerColorsReadableLight =
+internal val wahooPowerColorsTextOnLight = wahooZoneColorsTextOnLight.take(7)
+internal val wahooHrColorsTextOnLight = listOf(0, 2, 3, 4, 6).map { wahooZoneColorsTextOnLight[it] }
+internal val wahooLegacyPowerColorsTextOnLight =
     listOf(
         Color(0xFFABABB2), // Zone 1 – Recovery Miles    (grey), was #E6E6E8
         Color(0xFF213665), // Zone 2 – Foundation Miles  (navy)
@@ -429,10 +424,10 @@ internal val wahooLegacyPowerColorsReadableLight =
         Color(0xFFE96D2D), // Zone 6 – Climbing Repeats  (orange)
         Color(0xFFE43226), // Zone 7 – Power Intervals   (red)
     )
-internal val wahooLegacyHrColorsReadableLight =
-    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsReadableLight[it] }
+internal val wahooLegacyHrColorsTextOnLight =
+    listOf(0, 1, 3, 5, 6).map { wahooLegacyPowerColorsTextOnLight[it] }
 
-internal val intervalsPowerColorsReadableLight =
+internal val intervalsPowerColorsTextOnLight =
     listOf(
         Color(0xFF009E80), // Zone 1 – Active Recovery   (teal)
         Color(0xFF009E00), // Zone 2 – Endurance         (green)
@@ -442,9 +437,9 @@ internal val intervalsPowerColorsReadableLight =
         Color(0xFF6633CC), // Zone 6 – Anaerobic         (purple)
         Color(0xFF504861), // Zone 7 – Neuromuscular     (grey-purple)
     )
-internal val intervalsHrColorsReadableLight = intervalsPowerColorsReadableLight.take(5)
+internal val intervalsHrColorsTextOnLight = intervalsPowerColorsTextOnLight.take(5)
 
-internal val zwiftPowerColorsReadableLight =
+internal val zwiftPowerColorsTextOnLight =
     listOf(
         Color(0xFF7F7F7F), // Zone 1 – Active Recovery   (grey)
         Color(0xFF2C88FF), // Zone 2 – Endurance         (blue)
@@ -454,52 +449,52 @@ internal val zwiftPowerColorsReadableLight =
         Color(0xFFFF2F00), // Zone 6 – Anaerobic         (red)
         Color(0xFFFF2F00), // Zone 7 – Neuromuscular     (red, same as zone 6)
     )
-internal val zwiftHrColorsReadableLight =
-    listOf(1, 2, 3, 4, 5).map { zwiftPowerColorsReadableLight[it] }
+internal val zwiftHrColorsTextOnLight =
+    listOf(1, 2, 3, 4, 5).map { zwiftPowerColorsTextOnLight[it] }
 
-// The palette's colors, low to high. When readable = true, isNightMode picks between the
+// The palette's colors, low to high. When forText = true, isNightMode picks between the
 // dark-bg-corrected (#000000) and light-bg-corrected (#FFFFFF) variant of the palette.
-// readable = false ignores isNightMode and returns the original fill palette — BACKGROUND mode
+// forText = false ignores isNightMode and returns the original fill palette — BACKGROUND mode
 // renders this color as the cell fill and lets bestTextOnBackground handle text contrast on top.
 private fun zonePaletteColors(
     palette: ZonePalette,
-    readable: Boolean,
+    forText: Boolean,
     isNightMode: Boolean,
 ): List<Color> {
     val (fill, dark, light) =
         when (palette) {
             ZonePalette.KAROO ->
-                Triple(karooZoneColors, karooZoneColorsReadableDark, karooZoneColorsReadableLight)
+                Triple(karooZoneColors, karooZoneColorsTextOnDark, karooZoneColorsTextOnLight)
             ZonePalette.BARBERFISH ->
                 Triple(
                     barberfishZoneColors,
-                    barberfishZoneColorsReadableDark,
-                    barberfishZoneColorsReadableLight,
+                    barberfishZoneColorsTextOnDark,
+                    barberfishZoneColorsTextOnLight,
                 )
             ZonePalette.WAHOO_GEN3 ->
-                Triple(wahooZoneColors, wahooZoneColorsReadableDark, wahooZoneColorsReadableLight)
+                Triple(wahooZoneColors, wahooZoneColorsTextOnDark, wahooZoneColorsTextOnLight)
             ZonePalette.WAHOO_LEGACY ->
                 Triple(
                     wahooLegacyPowerColors,
-                    wahooLegacyPowerColorsReadableDark,
-                    wahooLegacyPowerColorsReadableLight,
+                    wahooLegacyPowerColorsTextOnDark,
+                    wahooLegacyPowerColorsTextOnLight,
                 )
             ZonePalette.INTERVALS ->
                 Triple(
                     intervalsPowerColors,
-                    intervalsPowerColorsReadableDark,
-                    intervalsPowerColorsReadableLight,
+                    intervalsPowerColorsTextOnDark,
+                    intervalsPowerColorsTextOnLight,
                 )
             ZonePalette.ZWIFT ->
                 Triple(
                     zwiftPowerColors,
-                    zwiftPowerColorsReadableDark,
-                    zwiftPowerColorsReadableLight,
+                    zwiftPowerColorsTextOnDark,
+                    zwiftPowerColorsTextOnLight,
                 )
             ZonePalette.HSLUV -> Triple(hsluvZoneColors, hsluvZoneColors, hsluvZoneColors)
         }
     return when {
-        !readable -> fill
+        !forText -> fill
         isNightMode -> dark
         else -> light
     }
@@ -528,7 +523,7 @@ private fun warnOnce(key: List<Any>, message: () -> String) {
 // color. Both fallbacks are warned about: the field shows a colour the zone does not have.
 fun zoneColor(
     zone: FieldColor.Zone,
-    readable: Boolean = true,
+    forText: Boolean = true,
     isNightMode: Boolean = true,
 ): Color {
     if (zone.total !in 1..MAX_ZONES) {
@@ -543,6 +538,6 @@ fun zoneColor(
             "zone has no colour zones=${zone.total} colors=${row.size} hr=${zone.isHr}"
         }
     }
-    return zonePaletteColors(zone.palette, readable, isNightMode)[
+    return zonePaletteColors(zone.palette, forText, isNightMode)[
         row[(zone.zone - 1).coerceIn(0, row.lastIndex)]]
 }

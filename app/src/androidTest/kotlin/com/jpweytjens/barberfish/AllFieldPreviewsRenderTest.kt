@@ -218,7 +218,7 @@ class AllFieldPreviewsRenderTest {
                     heightPx = spHeight,
                     density = context.resources.displayMetrics.density,
                     palette = gradePalette,
-                    readable = false,
+                    forText = false,
                     lookaheadM = lookaheadKm * 1000f,
                     climbEdge = climbEdge,
                     descentEdge = sparkEdges.second,

@@ -57,7 +57,7 @@ class GradeMapRebuildBenchmark {
                         routePolyline = gps,
                         routeElevationPolyline = elevation,
                         palette = GradePalette.KAROO,
-                        readable = false,
+                        forText = false,
                         tuning = tuning,
                         includeChevrons = true,
                         chevronSpacingMaxM = 60.0,

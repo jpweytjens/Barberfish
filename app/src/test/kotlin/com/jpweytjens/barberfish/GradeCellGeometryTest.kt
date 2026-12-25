@@ -25,8 +25,8 @@ import org.junit.Test
 
 class GradeCellGeometryTest {
 
-    private val barberfish = gradeBands(GradePalette.BARBERFISH, readable = false)
-    private val karoo = gradeBands(GradePalette.KAROO, readable = false)
+    private val barberfish = gradeBands(GradePalette.BARBERFISH, forText = false)
+    private val karoo = gradeBands(GradePalette.KAROO, forText = false)
 
     @Test
     fun barberfish_cells_tile_the_whole_axis() {
@@ -101,7 +101,7 @@ class GradeCellGeometryTest {
 
     @Test
     fun bar_runs_merge_the_filtered_middle_into_one_neutral_run() {
-        val flat = mapNeutral(GradePalette.BARBERFISH, readable = false)
+        val flat = mapNeutral(GradePalette.BARBERFISH, forText = false)
         val runs =
             barRuns(GradePalette.BARBERFISH, climbEdge = 14.0, descentEdge = -6.0, neutral = flat)
         // navy, blue, one merged neutral run (-6..14), red, purple

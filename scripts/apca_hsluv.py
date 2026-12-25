@@ -7,11 +7,11 @@ band in ``GradeBands.kt``, HSLuv lightness is moved (hue and saturation
 kept fixed) via binary search until ``|Lc| >= 45`` against the target
 background. The result is printed as ready-to-paste Kotlin:
 
-    internal val karooPowerColorsReadableDark = listOf(...)
-    internal val karooPowerColorsReadableLight = listOf(...)
+    internal val karooPowerColorsTextOnDark = listOf(...)
+    internal val karooPowerColorsTextOnLight = listOf(...)
     ...
-    private val WAHOO_GRADE_BANDS_READABLE_DARK = listOf(...)
-    private val WAHOO_GRADE_BANDS_READABLE_LIGHT = listOf(...)
+    private val WAHOO_GRADE_BANDS_TEXT_ON_DARK = listOf(...)
+    private val WAHOO_GRADE_BANDS_TEXT_ON_LIGHT = listOf(...)
 
 Skipped:
 
@@ -58,7 +58,7 @@ def _emit_palette(name: str, colors: list[str], bg: str, suffix: str) -> None:
     suffix : str
         Trailing word for the output name (``"Dark"`` or ``"Light"``).
     """
-    out_name = name.replace("Colors", f"ColorsReadable{suffix}")
+    out_name = name.replace("Colors", f"ColorsTextOn{suffix}")
     print(f"internal val {out_name} = listOf(")
     for original in colors:
         corrected = adjust_for_readability(original, bg, MIN_LC)
@@ -87,7 +87,7 @@ def _emit_grade_bands(
     suffix : str
         Trailing word for the output name (``"DARK"`` or ``"LIGHT"``).
     """
-    out_name = f"{name}_READABLE_{suffix}"
+    out_name = f"{name}_TEXT_ON_{suffix}"
     print(f"private val {out_name} = listOf(")
     for threshold, original in entries:
         corrected = adjust_for_readability(original, bg, MIN_LC)
@@ -101,15 +101,15 @@ def _emit_grade_bands(
 
 
 def main() -> None:
-    """Emit Kotlin blocks for night- and day-mode readable palette variants."""
+    """Emit Kotlin blocks for night- and day-mode palette variants for text."""
     power_names = base_palette_names("Power")
     grade_names = [
         n for n in grade_band_names() if not any(s in n for s in _GRADE_SKIP)
     ]
 
     for label, bg, suffix in [
-        ("Night-mode readable palettes (target bg #000000)", DATAFIELD_BG_DARK, "Dark"),
-        ("Day-mode readable palettes (target bg #FFFFFF)", DATAFIELD_BG_LIGHT, "Light"),
+        ("Night-mode palettes for text (target bg #000000)", DATAFIELD_BG_DARK, "Dark"),
+        ("Day-mode palettes for text (target bg #FFFFFF)", DATAFIELD_BG_LIGHT, "Light"),
     ]:
         print(f"// {label}")
         print()

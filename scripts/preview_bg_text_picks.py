@@ -14,7 +14,7 @@ Outputs three SVGs to ``scripts/output/`` so you can eyeball them side by side:
 
 3. ``text_mode_palettes.svg``
    TEXT color mode — palette color used as text on the actual datafield bg
-   (``#000000``). Shows where the readable variants still pay off.
+   (``#000000``). Shows where the text variants still pay off.
 
 Not a code generator. Not a README asset. Open the SVGs in a browser.
 
@@ -50,15 +50,13 @@ from palettes import (
 
 
 def _grade_display_name(kotlin_name: str) -> str:
-    """``KAROO_GRADE_BANDS`` -> ``"Karoo"``; ``..._READABLE_DARK`` -> ``"Karoo (readable dark)"``."""
+    """``KAROO_GRADE_BANDS`` -> ``"Karoo"``; ``..._TEXT_ON_DARK`` -> ``"Karoo (text on dark)"``."""
     suffix = ""
     base = kotlin_name.replace("_GRADE_BANDS", "")
-    if base.endswith("_READABLE_DARK"):
-        base, suffix = base[: -len("_READABLE_DARK")], " (readable dark)"
-    elif base.endswith("_READABLE_LIGHT"):
-        base, suffix = base[: -len("_READABLE_LIGHT")], " (readable light)"
-    elif base.endswith("_READABLE"):
-        base, suffix = base[: -len("_READABLE")], " (readable)"
+    if base.endswith("_TEXT_ON_DARK"):
+        base, suffix = base[: -len("_TEXT_ON_DARK")], " (text on dark)"
+    elif base.endswith("_TEXT_ON_LIGHT"):
+        base, suffix = base[: -len("_TEXT_ON_LIGHT")], " (text on light)"
     return base.capitalize() + suffix
 
 
@@ -355,8 +353,8 @@ def main() -> None:
         (
             "text_mode_palettes.svg",
             "TEXT mode — palette color drawn as text on the datafield bg (#000000)",
-            "This is where the readable palette variants still pay off: text color IS the palette color, "
-            "and the bg is fixed. Compare each palette's regular vs readable row.",
+            "This is where the text palette variants still pay off: text color IS the palette color, "
+            "and the bg is fixed. Compare each palette's designed vs text row.",
             text_view_sections(),
             text_on_datafield,
         ),

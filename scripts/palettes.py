@@ -459,7 +459,7 @@ def parse_grade_bands(
 ) -> dict[str, list[tuple[float, str]]]:
     """Parse grade band lists out of ``GradeBands.kt``.
 
-    Resolves references to power palettes (e.g. ``karooPowerColorsReadableDark[3]``)
+    Resolves references to power palettes (e.g. ``karooPowerColorsTextOnDark[3]``)
     using ``palettes`` (typically the result of :func:`parse_palettes`), and
     named color constants (e.g. ``FlatGrey``) using ``named`` (typically the
     result of :func:`parse_named_colors`).
@@ -545,22 +545,18 @@ def _display_name(kotlin_name: str) -> str:
     Examples
     --------
     karooPowerColors                  -> "Karoo"
-    karooPowerColorsReadable          -> "Karoo (readable)"           # legacy
-    karooPowerColorsReadableDark      -> "Karoo (readable dark)"
-    karooPowerColorsReadableLight     -> "Karoo (readable light)"
+    karooPowerColorsTextOnDark      -> "Karoo (text on dark)"
+    karooPowerColorsTextOnLight     -> "Karoo (text on light)"
     """
     name = kotlin_name
     # Strip the *Colors / *PowerColors / *HrColors suffix tail.
     name = re.sub(r"(Power|Hr)Colors", "Colors", name)
-    if name.endswith("ColorsReadableDark"):
-        base = name[: -len("ColorsReadableDark")]
-        suffix = " (readable dark)"
-    elif name.endswith("ColorsReadableLight"):
-        base = name[: -len("ColorsReadableLight")]
-        suffix = " (readable light)"
-    elif name.endswith("ColorsReadable"):
-        base = name[: -len("ColorsReadable")]
-        suffix = " (readable)"
+    if name.endswith("ColorsTextOnDark"):
+        base = name[: -len("ColorsTextOnDark")]
+        suffix = " (text on dark)"
+    elif name.endswith("ColorsTextOnLight"):
+        base = name[: -len("ColorsTextOnLight")]
+        suffix = " (text on light)"
     elif name.endswith("Colors"):
         base = name[: -len("Colors")]
         suffix = ""
@@ -584,21 +580,20 @@ GRADE_BANDS_BY_KOTLIN_NAME: dict[str, list[tuple[float, str]]] = dict(_ALL_GRADE
 
 
 def base_palette_names(kind: Literal["Power", "Hr"]) -> list[str]:
-    """Return Kotlin variable names of base (non-readable, non-HSLuv) palettes."""
+    """Return Kotlin variable names of base (as designed, non-HSLuv) palettes."""
     return [
         n
         for n in _ALL_PALETTES
-        if kind in n and "Readable" not in n and "hsluv" not in n.lower()
+        if kind in n and "TextOn" not in n and "hsluv" not in n.lower()
     ]
 
 
 def grade_band_names() -> list[str]:
-    """Return Kotlin variable names of base (non-readable) grade band lists."""
+    """Return Kotlin variable names of base (as designed) grade band lists."""
     return [
         n
         for n in _ALL_GRADE_BANDS
-        if not n.endswith("_READABLE")
-        and not n.endswith("_READABLE_DARK")
-        and not n.endswith("_READABLE_LIGHT")
+        if not n.endswith("_TEXT_ON_DARK")
+        and not n.endswith("_TEXT_ON_LIGHT")
         and "HSLUV" not in n
     ]

@@ -102,7 +102,7 @@ internal fun renderElevationSparkline(
     heightPx: Int,
     density: Float,
     palette: GradePalette,
-    readable: Boolean,
+    forText: Boolean,
     lookaheadM: Float = 10_000f,
     climbEdge: Double? = null,
     descentEdge: Double? = null,
@@ -233,7 +233,7 @@ internal fun renderElevationSparkline(
                     climbEdge = climbEdge,
                     descentEdge = descentEdge,
                     neutral = neutral,
-                    readable = readable,
+                    forText = forText,
                     isNightMode = isNightMode,
                 )
             if (resolved == neutral) null else resolved.toArgb()

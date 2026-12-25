@@ -62,7 +62,7 @@ class GradeMapWindowTest {
             climbEdge = 2.0,
             descentEdge = -2.0,
             neutral = neutral,
-            readable = false,
+            forText = false,
         )
 
     @Test

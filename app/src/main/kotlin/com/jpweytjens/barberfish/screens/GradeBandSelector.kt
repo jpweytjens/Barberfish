@@ -110,8 +110,8 @@ private fun exemplarLabel(mid: Double): String {
 internal fun ProportionalGradePreview(palette: GradePalette) {
     val isNightMode = isSystemInDarkTheme()
     val textRowBg = if (isNightMode) Color.Black else Color.White
-    val textCells = gradeCells(gradeBands(palette, readable = true, isNightMode = isNightMode))
-    val fillCells = gradeCells(gradeBands(palette, readable = false))
+    val textCells = gradeCells(gradeBands(palette, forText = true, isNightMode = isNightMode))
+    val fillCells = gradeCells(gradeBands(palette, forText = false))
     Column(modifier = Modifier.fillMaxWidth()) {
         PreviewStrip(cells = textCells, cellBg = { textRowBg }, cellText = { it.band.color })
         PreviewStrip(
@@ -119,7 +119,7 @@ internal fun ProportionalGradePreview(palette: GradePalette) {
             cellBg = { it.band.color },
             cellText = { bestTextOnBackground(it.band.color) },
         )
-        GradeTickAxis(stops = gradeTickStops(gradeBands(palette, readable = false)))
+        GradeTickAxis(stops = gradeTickStops(gradeBands(palette, forText = false)))
     }
 }
 
@@ -137,7 +137,7 @@ internal fun barRuns(
     descentEdge: Double?,
     neutral: Color?,
 ): List<BarRun> {
-    val cells = gradeCells(gradeBands(palette, readable = false))
+    val cells = gradeCells(gradeBands(palette, forText = false))
     val runs = mutableListOf<BarRun>()
     cells.forEach { cell ->
         val resolved =
@@ -147,7 +147,7 @@ internal fun barRuns(
                 climbEdge = climbEdge,
                 descentEdge = descentEdge,
                 neutral = neutral ?: Color.Unspecified,
-                readable = false,
+                forText = false,
             )
         val color = resolved.takeIf { it != Color.Unspecified }
         val last = runs.lastOrNull()
@@ -215,7 +215,7 @@ internal fun GradeBandSlider(
     val chevronSizeDp = 8.dp
     val chevronGapDp = 14.dp
 
-    val bands = gradeBands(palette, readable = false)
+    val bands = gradeBands(palette, forText = false)
     val cells = gradeCells(bands)
     // The handles sit where selectGradeEdges puts them: the same resolution gradeEdges feeds
     // the renderers, so the bar and the profile cannot disagree. The callers already pass

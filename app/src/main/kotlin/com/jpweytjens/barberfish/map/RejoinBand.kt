@@ -65,7 +65,7 @@ internal fun buildGradedRejoinSpecs(
             routePolyline = road.rejoinPolyline,
             routeElevationPolyline = null,
             palette = palette,
-            readable = false,
+            forText = false,
             tuning = tuning,
             includeChevrons = includeChevrons,
             chevronBlend = chevronBlend,

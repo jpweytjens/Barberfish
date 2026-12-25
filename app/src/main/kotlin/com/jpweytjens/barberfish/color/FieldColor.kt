@@ -10,7 +10,7 @@ sealed interface FieldColor {
     data object Default : FieldColor
 
     // zone: 1-based zone number, total: number of zones in the rider's profile.
-    // The palette variant (readable for TEXT mode, brand for BACKGROUND mode) is
+    // The palette variant (tuned for TEXT mode, as designed for BACKGROUND mode) is
     // decided at render time in toColorConfig, not stored here.
     data class Zone(
         val zone: Int,
@@ -50,8 +50,8 @@ private val ERROR_RED = Color(0xFFFF5252)
 // Text neutral matches the default text color so "at threshold" looks like a default cell.
 private fun thresholdTextColor(factor: Float, isNightMode: Boolean): Color {
     val neutral = if (isNightMode) Color.White else Color.Black
-    val green = if (isNightMode) RDYLGN_GREEN_READABLE_DARK else RDYLGN_GREEN
-    val red = if (isNightMode) RDYLGN_RED_READABLE_DARK else RDYLGN_RED
+    val green = if (isNightMode) RDYLGN_GREEN_TEXT_ON_DARK else RDYLGN_GREEN
+    val red = if (isNightMode) RDYLGN_RED_TEXT_ON_DARK else RDYLGN_RED
     return if (factor >= 0f) lerp(neutral, green, sqrt(factor))
     else lerp(neutral, red, sqrt(-factor))
 }
@@ -115,7 +115,7 @@ private fun dangerZoneColor(
         else -> lerp(Color.White, DANGER_ORANGE, sqrt(borderProximity))
     }
 
-// Text-mode variant of dangerZoneColor with readable endpoints per theme. The one-sided
+// Text-mode variant of dangerZoneColor with endpoints tuned per theme. The one-sided
 // neutral follows the theme text color (white on dark, black on light) — a fixed White
 // start would be invisible as text on the day background.
 private fun dangerZoneTextColor(
@@ -124,9 +124,9 @@ private fun dangerZoneTextColor(
     hasSafeZone: Boolean,
     isNightMode: Boolean,
 ): Color {
-    val red = if (isNightMode) RDYLGN_RED_READABLE_DARK else RDYLGN_RED
-    val green = if (isNightMode) RDYLGN_GREEN_READABLE_DARK else RDYLGN_GREEN
-    val orange = if (isNightMode) DANGER_ORANGE else DANGER_ORANGE_READABLE_LIGHT
+    val red = if (isNightMode) RDYLGN_RED_TEXT_ON_DARK else RDYLGN_RED
+    val green = if (isNightMode) RDYLGN_GREEN_TEXT_ON_DARK else RDYLGN_GREEN
+    val orange = if (isNightMode) DANGER_ORANGE else DANGER_ORANGE_TEXT_ON_LIGHT
     val neutral = if (isNightMode) Color.White else Color.Black
     return when {
         outsideFactor > 0f -> lerp(orange, red, sqrt(outsideFactor))
@@ -138,11 +138,11 @@ private fun dangerZoneTextColor(
 internal fun gradeColor(
     percent: Double,
     palette: GradePalette,
-    readable: Boolean = true,
+    forText: Boolean = true,
     isNightMode: Boolean = true,
 ): Color? {
-    if (percent < gradeFloor(palette, readable, isNightMode)) return null
-    return gradeBands(palette, readable, isNightMode)
+    if (percent < gradeFloor(palette, forText, isNightMode)) return null
+    return gradeBands(palette, forText, isNightMode)
         .firstOrNull {
             (it.lo == null || percent >= it.lo) && (it.hi == null || percent < it.hi)
         }
@@ -168,13 +168,13 @@ internal fun FieldColor.toBackgroundColor(): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.Muted -> MutedFillGrey
         is FieldColor.DangerZone -> dangerZoneColor(outsideFactor, borderProximity, hasSafeZone)
-        is FieldColor.Zone -> zoneColor(this, readable = false)
-        is FieldColor.Grade -> gradeColor(percent, palette, readable = false)
+        is FieldColor.Zone -> zoneColor(this, forText = false)
+        is FieldColor.Grade -> gradeColor(percent, palette, forText = false)
     }
 
 // Text mode draws the palette color directly on the datafield bg, so use
-// the HSLuv-corrected variant — dark-readable on #000000 in night mode,
-// light-readable on #FFFFFF in day mode.
+// the HSLuv-corrected variant — the text-on-dark one on #000000 in night mode,
+// the text-on-light one on #FFFFFF in day mode.
 internal fun FieldColor.toColor(isNightMode: Boolean = true): Color? =
     when (this) {
         is FieldColor.Default -> null
@@ -184,9 +184,9 @@ internal fun FieldColor.toColor(isNightMode: Boolean = true): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.DangerZone ->
             dangerZoneTextColor(outsideFactor, borderProximity, hasSafeZone, isNightMode)
-        is FieldColor.Zone -> zoneColor(this, readable = true, isNightMode = isNightMode)
+        is FieldColor.Zone -> zoneColor(this, forText = true, isNightMode = isNightMode)
         is FieldColor.Grade ->
-            gradeColor(percent, palette, readable = true, isNightMode = isNightMode)
+            gradeColor(percent, palette, forText = true, isNightMode = isNightMode)
     }
 
 internal fun FieldColor.toColorConfig(

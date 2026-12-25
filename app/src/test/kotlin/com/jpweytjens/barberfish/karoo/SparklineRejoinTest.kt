@@ -252,7 +252,7 @@ class SparklineRejoinTest {
                 heightPx = size.second,
                 density = karoo.app.resources.displayMetrics.density,
                 palette = palette,
-                readable = false,
+                forText = false,
                 lookaheadM = config.lookahead * 1000f,
                 climbEdge = climbEdge,
                 descentEdge = descentEdge,

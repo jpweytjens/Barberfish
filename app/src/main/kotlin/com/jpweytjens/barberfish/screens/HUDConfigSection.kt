@@ -502,7 +502,7 @@ internal fun SparklinePreview(
                         density = density,
                         palette = zoneConfig.gradePalette,
                         // Sparkline always renders as a fill; use brand colors.
-                        readable = false,
+                        forText = false,
                         lookaheadM = (sparklineConfig.lookahead * distanceUnitM(profile)).toFloat(),
                         climbEdge = climbEdge,
                         descentEdge = descentEdge,

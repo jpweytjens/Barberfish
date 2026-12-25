@@ -79,11 +79,9 @@ def band(palette: str, grade_percent: float, ground: str) -> str:
     """A grade palette's band color for a grade.
 
     `ground` is "FILL" for the color the band paints, or "LIGHT" or "DARK" for
-    its variant readable as a line or text on that ground.
+    its variant for a line or text on that ground.
     """
-    name = f"{palette}_GRADE_BANDS" + (
-        "" if ground == "FILL" else f"_READABLE_{ground}"
-    )
+    name = f"{palette}_GRADE_BANDS" + ("" if ground == "FILL" else f"_TEXT_ON_{ground}")
     return next(
         color for floor, color in _ALL_GRADE_BANDS[name] if grade_percent >= floor
     )

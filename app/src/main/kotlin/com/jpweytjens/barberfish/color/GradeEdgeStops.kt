@@ -20,11 +20,11 @@ internal data class EdgeStop(val axisGrade: Double, val edge: Double)
 // (Barberfish's flat band) has no zero boundary; its far edges carry the crossover stops
 // instead.
 private fun hasClimbZeroStop(palette: GradePalette): Boolean =
-    gradeBands(palette, readable = false).any { it.lo == 0.0 } ||
-        gradeFloor(palette, readable = false) == 0.0
+    gradeBands(palette, forText = false).any { it.lo == 0.0 } ||
+        gradeFloor(palette, forText = false) == 0.0
 
 private fun hasDescentZeroStop(palette: GradePalette): Boolean =
-    gradeBands(palette, readable = false).any { band ->
+    gradeBands(palette, forText = false).any { band ->
         band.hi == 0.0 && (band.lo ?: Double.NEGATIVE_INFINITY) < 0.0
     }
 
@@ -35,7 +35,7 @@ private fun hasDescentZeroStop(palette: GradePalette): Boolean =
 // zero-straddling band, never both.
 internal fun climbEdgeStops(palette: GradePalette): List<EdgeStop> =
     listOfNotNull(
-        zeroStraddlingBand(palette, readable = false)?.lo?.let { EdgeStop(it, it) },
+        zeroStraddlingBand(palette, forText = false)?.lo?.let { EdgeStop(it, it) },
         if (hasClimbZeroStop(palette)) EdgeStop(0.0, 0.0) else null,
     ) +
         gradeBandStops(palette).climb.map { EdgeStop(it, it) } +
@@ -49,7 +49,7 @@ internal fun descentEdgeStops(palette: GradePalette): List<EdgeStop> =
         gradeBandStops(palette).descent.sorted().map { EdgeStop(it, it) } +
         listOfNotNull(
             if (hasDescentZeroStop(palette)) EdgeStop(0.0, 0.0) else null,
-            zeroStraddlingBand(palette, readable = false)?.hi?.let { EdgeStop(it, it) },
+            zeroStraddlingBand(palette, forText = false)?.hi?.let { EdgeStop(it, it) },
         )
 
 // The position a stored edge lands on: nearest stop by axis distance, so a stale edge (a

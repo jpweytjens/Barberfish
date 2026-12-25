@@ -1513,7 +1513,7 @@ internal fun GradeMapCard(
                     descentEdge = effTuning.descentEdge,
                     onClimbEdgeChange = {},
                     onDescentEdgeChange = {},
-                    neutral = mapNeutral(gradePalette, readable = false),
+                    neutral = mapNeutral(gradePalette, forText = false),
                     enabled = false,
                 )
             } else {
@@ -1536,7 +1536,7 @@ internal fun GradeMapCard(
                     descentEdge = effTuning.descentEdge,
                     onClimbEdgeChange = { onUpdate(config.copy(climbEdge = it)) },
                     onDescentEdgeChange = { onUpdate(config.copy(descentEdge = it)) },
-                    neutral = mapNeutral(gradePalette, readable = false),
+                    neutral = mapNeutral(gradePalette, forText = false),
                 )
 
                 LabeledHelper("SIMPLIFICATION") {
@@ -2298,13 +2298,13 @@ private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean, zoneCount: I
         (1..zoneCount).map { z ->
             zoneColor(
                 FieldColor.Zone(z, zoneCount, palette, isHr),
-                readable = true,
+                forText = true,
                 isNightMode = isNightMode,
             )
         }
     val fillColors =
         (1..zoneCount).map { z ->
-            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), readable = false)
+            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), forText = false)
         }
     DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
 }

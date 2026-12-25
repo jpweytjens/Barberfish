@@ -63,7 +63,7 @@ class BarberfishRouteTest {
                 routePolyline = BarberfishFixture.routePolyline,
                 routeElevationPolyline = BarberfishFixture.elevationPolyline,
                 palette = GradePalette.KAROO,
-                readable = false,
+                forText = false,
                 tuning = tuning,
                 includeChevrons = false,
                 routeIndex = index,

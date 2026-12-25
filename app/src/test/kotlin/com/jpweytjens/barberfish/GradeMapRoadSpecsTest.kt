@@ -60,7 +60,7 @@ class GradeMapRoadSpecsTest {
             routePolyline = routePolyline,
             routeElevationPolyline = elevationPolyline,
             palette = GradePalette.KAROO,
-            readable = true,
+            forText = true,
             tuning = tuning,
             chevronSpacingMaxM = 60.0,
             chevronSpacingMinM = 60.0,

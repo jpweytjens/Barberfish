@@ -335,7 +335,7 @@ internal fun sparklineBitmapFlow(
                     density = context.resources.displayMetrics.density,
                     palette = zoneConfig.gradePalette,
                     // Sparkline always renders as a fill; use brand colors.
-                    readable = false,
+                    forText = false,
                     lookaheadM = lookaheadM,
                     climbEdge = climbEdge,
                     descentEdge = descentEdge,

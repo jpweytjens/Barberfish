@@ -102,7 +102,7 @@ private fun GradeBandPreview(
                 routePolyline = ClimbPreviewFixture.routePolyline,
                 routeElevationPolyline = ClimbPreviewFixture.elevationPolyline,
                 palette = gradePalette,
-                readable = false,
+                forText = false,
                 tuning = eff,
                 includeChevrons = config.width.drawsChevrons,
                 chevronBlend = config.chevronBlend,

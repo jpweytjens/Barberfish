@@ -2,14 +2,14 @@
 Generate one three-row palette preview SVG per palette for the README.
 
 Row 1 — TEXT mode (day): palette color drawn as text on ``#FFFFFF``, using
-        the day-readable variant (``*ColorsReadableLight``).
+        the text-on-light variant (``*ColorsTextOnLight``).
 Row 2 — TEXT mode (night): palette color drawn as text on ``#000000``, using
-        the night-readable variant (``*ColorsReadableDark``).
+        the text-on-dark variant (``*ColorsTextOnDark``).
 Row 3 — FILL mode: original palette as cell fill with the APCA-picked
         black/white overlay text.
 
 Each row is 26 px tall; the final SVG is 78 px tall. Cached
-``*ColorsReadable*`` variants in Kotlin are preferred; missing variants
+``*ColorsTextOn*`` variants in Kotlin are preferred; missing variants
 (typically the light set before it lands in source) are computed on the fly
 via ``adjust_for_readability``.
 
@@ -61,9 +61,9 @@ HR_PALETTE_ORDER: list[tuple[str, str]] = [
     ("hsluv", "hsluvHrColors"),
 ]
 
-# Grade palette readable variants are keyed by *_GRADE_BANDS. None means
+# Grade palette text variants are keyed by *_GRADE_BANDS. None means
 # "single variant" (HSLUV is perceptually designed; Turbo, Karoo bands
-# resolve via the power palette / their own readable lists post-rename).
+# resolve via the power palette / their own text lists).
 GRADE_PALETTE_ORDER: list[tuple[str, str]] = [
     ("barberfish", "BARBERFISH_GRADE_BANDS"),
     ("karoo", "KAROO_GRADE_BANDS"),
@@ -298,27 +298,22 @@ def render_grade_palette_svg(
 # ---------------------------------------------------------------------------
 
 
-def _readable_variant(power_kotlin_name: str, suffix: str) -> str:
-    """``karooPowerColors`` + ``Dark`` → ``karooPowerColorsReadableDark``."""
-    return power_kotlin_name.replace("Colors", f"ColorsReadable{suffix}")
+def _text_variant(power_kotlin_name: str, suffix: str) -> str:
+    """``karooPowerColors`` + ``Dark`` → ``karooPowerColorsTextOnDark``."""
+    return power_kotlin_name.replace("Colors", f"ColorsTextOn{suffix}")
 
 
 def _text_palette(power_kotlin_name: str, bg: str) -> list[str]:
     """Return text-mode palette hexes for the given background.
 
     Resolution order:
-    1. Variant-specific cache (``*ReadableDark`` / ``*ReadableLight``).
-    2. Legacy ``*ColorsReadable`` for the dark variant (pre-rename).
-    3. On-the-fly APCA correction from the base palette.
+    1. Variant-specific cache (``*TextOnDark`` / ``*TextOnLight``).
+    2. On-the-fly APCA correction from the base palette.
     """
     suffix = "Dark" if bg == DATAFIELD_BG_DARK else "Light"
-    cached = _readable_variant(power_kotlin_name, suffix)
+    cached = _text_variant(power_kotlin_name, suffix)
     if cached in PALETTES_BY_KOTLIN_NAME:
         return PALETTES_BY_KOTLIN_NAME[cached]
-    if bg == DATAFIELD_BG_DARK:
-        legacy = power_kotlin_name.replace("Colors", "ColorsReadable")
-        if legacy in PALETTES_BY_KOTLIN_NAME:
-            return PALETTES_BY_KOTLIN_NAME[legacy]
     base = PALETTES_BY_KOTLIN_NAME[power_kotlin_name]
     return [adjust_for_readability(c, bg) for c in base]
 
@@ -326,18 +321,15 @@ def _text_palette(power_kotlin_name: str, bg: str) -> list[str]:
 def _grade_text_bands(power_kotlin_name: str, fills: list[str], bg: str) -> list[str]:
     """Return text-mode band colors for the given background.
 
-    For grade bands the Kotlin readable variants live under
-    ``*_GRADE_BANDS_READABLE_DARK`` / ``*_GRADE_BANDS_READABLE_LIGHT``; for the
+    For grade bands the Kotlin text variants live under
+    ``*_GRADE_BANDS_TEXT_ON_DARK`` / ``*_GRADE_BANDS_TEXT_ON_LIGHT``; for the
     Karoo palette the bands reference ``karooPowerColors*[i]`` instead.
     Falls back to on-the-fly correction otherwise.
     """
-    suffix = "READABLE_DARK" if bg == DATAFIELD_BG_DARK else "READABLE_LIGHT"
+    suffix = "TEXT_ON_DARK" if bg == DATAFIELD_BG_DARK else "TEXT_ON_LIGHT"
     cached_name = f"{power_kotlin_name}_{suffix}"
     if cached_name in GRADE_BANDS_BY_KOTLIN_NAME:
         return [hex_ for _, hex_ in GRADE_BANDS_BY_KOTLIN_NAME[cached_name]]
-    legacy_name = f"{power_kotlin_name}_READABLE"
-    if bg == DATAFIELD_BG_DARK and legacy_name in GRADE_BANDS_BY_KOTLIN_NAME:
-        return [hex_ for _, hex_ in GRADE_BANDS_BY_KOTLIN_NAME[legacy_name]]
     return [adjust_for_readability(c, bg) for c in fills]
 
 
