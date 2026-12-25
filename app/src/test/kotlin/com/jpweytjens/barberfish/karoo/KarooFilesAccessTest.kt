@@ -6,7 +6,7 @@ import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.extension.hasStorageAccess
 import com.jpweytjens.barberfish.extension.mayReadKarooFiles
-import com.jpweytjens.barberfish.road.RoadFollowStatus
+import com.jpweytjens.barberfish.road.RouteMatchStatus
 import com.jpweytjens.barberfish.road.mayMatchRoads
 import com.jpweytjens.barberfish.screens.karooFilesHelp
 import org.junit.Assert.assertFalse
@@ -78,7 +78,7 @@ class KarooFilesAccessTest {
     private fun assertHelpAgreesWithAccess(config: KarooFilesConfig, supported: Boolean) {
         val may = app.mayMatchRoads(config.enabled, supported)
         val case = "on=${config.enabled} supported=$supported granted=${app.hasStorageAccess()}"
-        RoadFollowStatus.entries.forEach { status ->
+        RouteMatchStatus.entries.forEach { status ->
             val help = karooFilesHelp(config.enabled, supported, app.hasStorageAccess(), status)
             if (config.enabled && !may) assertTrue(case, help in cannotWork)
             if (may) assertFalse(case, help in cannotWork)

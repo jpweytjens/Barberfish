@@ -8,10 +8,10 @@ import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.road.MatchedRoad
-import com.jpweytjens.barberfish.road.RoadFollowStatus
-import com.jpweytjens.barberfish.road.RoadMatcher
+import com.jpweytjens.barberfish.road.RoadEngine
+import com.jpweytjens.barberfish.road.RouteMatchStatus
 import com.jpweytjens.barberfish.road.rejoinRoad
-import com.jpweytjens.barberfish.road.roadFollowStatus
+import com.jpweytjens.barberfish.road.routeMatchStatus
 import com.jpweytjens.barberfish.route.cumulativeDistancesM
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
@@ -33,7 +33,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * The rejoin line matched by the service, against a fake matcher that gives back the line it is
+ * The rejoin line matched by the service, against a fake engine that gives back the line it is
  * asked for, its heights landing on the climb route's profile.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -41,7 +41,7 @@ import org.robolectric.annotation.Config
 class RejoinRoadTest {
     @get:Rule val karoo = FakeKarooRule()
 
-    private val realFactory = BarberfishExtension.roadMatcherFactory
+    private val realFactory = BarberfishExtension.roadEngineFactory
     private val calls = AtomicInteger()
     private val inFlight = AtomicInteger()
     private val mostInFlight = AtomicInteger()
@@ -51,7 +51,7 @@ class RejoinRoadTest {
 
     // The road under the line is the line itself, descending 10 m to the climb route's profile,
     // which is 100 m high over its first kilometre, where the rejoin line lands.
-    private val echo = RoadMatcher { points ->
+    private val echo = RoadEngine { points ->
         calls.incrementAndGet()
         mostInFlight.accumulateAndGet(inFlight.incrementAndGet(), ::maxOf)
         try {
@@ -79,17 +79,17 @@ class RejoinRoadTest {
     fun setUp() {
         clearBarberfishSettings(ApplicationProvider.getApplicationContext<Application>())
         rejoinRoad.value = null
-        roadFollowStatus.value = RoadFollowStatus.IDLE
-        BarberfishExtension.roadMatcherFactory = { echo }
+        routeMatchStatus.value = RouteMatchStatus.IDLE
+        BarberfishExtension.roadEngineFactory = { echo }
         shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
     }
 
     @After
     fun tearDown() {
         gate.countDown()
-        BarberfishExtension.roadMatcherFactory = realFactory
+        BarberfishExtension.roadEngineFactory = realFactory
         rejoinRoad.value = null
-        roadFollowStatus.value = RoadFollowStatus.IDLE
+        routeMatchStatus.value = RouteMatchStatus.IDLE
     }
 
     private fun offRoute() = climbRoute().navigating(rejoin, rejoinDistance = 300.0)
@@ -111,7 +111,7 @@ class RejoinRoadTest {
     }
 
     @Test
-    fun with_the_switch_off_the_matcher_is_never_asked() {
+    fun with_the_switch_off_the_engine_is_never_asked() {
         host = karoo.startBarberfish()
 
         karoo.system.setNavigation(offRoute())
@@ -122,7 +122,7 @@ class RejoinRoadTest {
     }
 
     @Test
-    fun without_storage_access_the_matcher_is_never_asked() {
+    fun without_storage_access_the_engine_is_never_asked() {
         shadowOf(karoo.app).denyPermissions(*STORAGE_PERMISSIONS)
         karoo.save(KarooFilesConfig(true))
         host = karoo.startBarberfish()

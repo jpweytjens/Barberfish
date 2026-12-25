@@ -9,9 +9,9 @@ import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.road.MatchedRoad
-import com.jpweytjens.barberfish.road.RoadFollowStatus
-import com.jpweytjens.barberfish.road.RoadMatcher
-import com.jpweytjens.barberfish.road.roadFollowStatus
+import com.jpweytjens.barberfish.road.RoadEngine
+import com.jpweytjens.barberfish.road.RouteMatchStatus
+import com.jpweytjens.barberfish.road.routeMatchStatus
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.MapRecorder
 import fi.nikosavola.karooext.testing.decodePolyline
@@ -40,7 +40,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowBuild
 
 /**
- * The band on the map with KAROO FILES on, against a fake matcher that puts the road 3 m north of
+ * The band on the map with KAROO FILES on, against a fake engine that puts the road 3 m north of
  * whatever line it is given.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -48,14 +48,14 @@ import org.robolectric.shadows.ShadowBuild
 class GradeMapFollowRoadTest {
     @get:Rule val karoo = FakeKarooRule()
 
-    private val realFactory = BarberfishExtension.roadMatcherFactory
+    private val realFactory = BarberfishExtension.roadEngineFactory
     private val calls = AtomicInteger()
 
     // Held shut by a test that wants the match to still be running.
     private var gate = CountDownLatch(0)
     private var answers = true
 
-    private val north3 = RoadMatcher { points ->
+    private val north3 = RoadEngine { points ->
         calls.incrementAndGet()
         gate.await(20, TimeUnit.SECONDS)
         if (answers) MatchedRoad(points.map { it.copy(lat = it.lat + 3.0 / M_PER_DEG) }) else null
@@ -66,8 +66,8 @@ class GradeMapFollowRoadTest {
     @Before
     fun setUp() {
         clearBarberfishSettings(ApplicationProvider.getApplicationContext<Application>())
-        roadFollowStatus.value = RoadFollowStatus.IDLE
-        BarberfishExtension.roadMatcherFactory = { north3 }
+        routeMatchStatus.value = RouteMatchStatus.IDLE
+        BarberfishExtension.roadEngineFactory = { north3 }
         shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
         host = karoo.startBarberfish()
     }
@@ -75,8 +75,8 @@ class GradeMapFollowRoadTest {
     @After
     fun tearDown() {
         gate.countDown()
-        BarberfishExtension.roadMatcherFactory = realFactory
-        roadFollowStatus.value = RoadFollowStatus.IDLE
+        BarberfishExtension.roadEngineFactory = realFactory
+        routeMatchStatus.value = RouteMatchStatus.IDLE
     }
 
     // How far north of the line y = [lineM] every point of the visible band lies, in metres.
@@ -97,7 +97,7 @@ class GradeMapFollowRoadTest {
         karoo.save(KarooFilesConfig(true))
         karoo.system.setNavigation(climbRoute().navigating())
         val map = host.startMap()
-        karoo.awaitTrue { map.onRoad() && roadFollowStatus.value == RoadFollowStatus.FOLLOWING }
+        karoo.awaitTrue { map.onRoad() && routeMatchStatus.value == RouteMatchStatus.FOLLOWING }
         host.stopMap(map)
         return map
     }
@@ -114,22 +114,22 @@ class GradeMapFollowRoadTest {
             val chevrons = map.visibleChevrons()
             chevrons.isNotEmpty() && chevrons.all { it.lat * M_PER_DEG in 2.9..3.1 }
         }
-        assertEquals(RoadFollowStatus.FOLLOWING, roadFollowStatus.value)
+        assertEquals(RouteMatchStatus.FOLLOWING, routeMatchStatus.value)
     }
 
     @Test
-    fun with_the_setting_off_the_matcher_is_never_asked() {
+    fun with_the_setting_off_the_engine_is_never_asked() {
         karoo.system.setNavigation(climbRoute().navigating())
         val map = host.startMap()
         map.awaitDrawn(karoo)
 
         assertEquals(0, calls.get())
         assertTrue(map.onChords())
-        assertEquals(RoadFollowStatus.IDLE, roadFollowStatus.value)
+        assertEquals(RouteMatchStatus.IDLE, routeMatchStatus.value)
     }
 
     @Test
-    fun on_an_unsupported_device_the_matcher_is_never_asked() {
+    fun on_an_unsupported_device_the_engine_is_never_asked() {
         ShadowBuild.setSupportedAbis(arrayOf("x86_64"))
         karoo.save(KarooFilesConfig(true))
         karoo.system.setNavigation(climbRoute().navigating())
@@ -138,7 +138,7 @@ class GradeMapFollowRoadTest {
 
         assertEquals(0, calls.get())
         assertTrue(map.onChords())
-        assertEquals(RoadFollowStatus.IDLE, roadFollowStatus.value)
+        assertEquals(RouteMatchStatus.IDLE, routeMatchStatus.value)
     }
 
     @Test
@@ -152,7 +152,7 @@ class GradeMapFollowRoadTest {
         // Not started, so not ended as "no offline map" either.
         assertEquals(0, calls.get())
         assertTrue(map.onChords())
-        assertEquals(RoadFollowStatus.IDLE, roadFollowStatus.value)
+        assertEquals(RouteMatchStatus.IDLE, routeMatchStatus.value)
 
         // Granted without a restart of the process: the next redraw starts following.
         shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
@@ -171,7 +171,7 @@ class GradeMapFollowRoadTest {
 
         karoo.save(KarooFilesConfig(true))
 
-        karoo.awaitTrue { roadFollowStatus.value == RoadFollowStatus.NO_MAP }
+        karoo.awaitTrue { routeMatchStatus.value == RouteMatchStatus.NO_MAP }
         map.awaitQuiet(quietMs = 800, timeoutMs = 15_000)
         assertEquals(today, map.visibleFills().mapValues { it.value.encodedPolyline })
     }
@@ -186,7 +186,7 @@ class GradeMapFollowRoadTest {
         karoo.save(KarooFilesConfig(false))
 
         karoo.awaitTrue { map.onChords() }
-        karoo.awaitTrue { roadFollowStatus.value == RoadFollowStatus.IDLE }
+        karoo.awaitTrue { routeMatchStatus.value == RouteMatchStatus.IDLE }
     }
 
     @Test
@@ -214,12 +214,12 @@ class GradeMapFollowRoadTest {
         assertTrue("band layers hidden while the road arrived: $hidden", hidden.isEmpty())
     }
 
-    // With the map page closed: nothing in a map session is left to tell the follower.
+    // With the map page closed: nothing in a map session is left to tell the matcher.
 
     @Test
     fun closing_the_map_keeps_the_road() {
         followedThenClosed()
-        assertEquals(RoadFollowStatus.FOLLOWING, roadFollowStatus.value)
+        assertEquals(RouteMatchStatus.FOLLOWING, routeMatchStatus.value)
         val asked = calls.get()
 
         val reopened = host.startMap()
@@ -235,7 +235,7 @@ class GradeMapFollowRoadTest {
 
         karoo.save(KarooFilesConfig(false))
 
-        karoo.awaitTrue { roadFollowStatus.value == RoadFollowStatus.IDLE }
+        karoo.awaitTrue { routeMatchStatus.value == RouteMatchStatus.IDLE }
         val reopened = host.startMap()
         reopened.awaitDrawn(karoo)
         assertTrue(reopened.onChords())
@@ -248,7 +248,7 @@ class GradeMapFollowRoadTest {
 
         karoo.save(GradeMapConfig(enabled = false))
 
-        karoo.awaitTrue { roadFollowStatus.value == RoadFollowStatus.IDLE }
+        karoo.awaitTrue { routeMatchStatus.value == RouteMatchStatus.IDLE }
     }
 
     @Test
@@ -257,14 +257,14 @@ class GradeMapFollowRoadTest {
 
         karoo.system.setNavigation(OnNavigationState.NavigationState.Idle)
 
-        karoo.awaitTrue { roadFollowStatus.value == RoadFollowStatus.IDLE }
+        karoo.awaitTrue { routeMatchStatus.value == RouteMatchStatus.IDLE }
     }
 
     @Test
     fun a_new_route_with_the_map_closed_drops_the_old_road_and_its_pending_pieces() {
-        val seen = CopyOnWriteArrayList<RoadFollowStatus>()
+        val seen = CopyOnWriteArrayList<RouteMatchStatus>()
         val watching = CoroutineScope(Dispatchers.Unconfined)
-        watching.launch { roadFollowStatus.collect { seen += it } }
+        watching.launch { routeMatchStatus.collect { seen += it } }
         gate = CountDownLatch(1)
         karoo.save(KarooFilesConfig(true))
         // With the switch on the service reads navigation for the rejoin line, map page or not.
@@ -285,15 +285,15 @@ class GradeMapFollowRoadTest {
                 4_000.0,
             )
         karoo.system.setNavigation(other.navigating())
-        // The follower has let go of the navigation state: it has stopped following.
+        // The matcher has let go of the navigation state: it has stopped following.
         karoo.awaitTrue { karoo.system.consumerCount == before }
         gate.countDown()
 
-        // The old match now returns into a follower that no longer wants it.
+        // The old match now returns into a matcher that no longer wants it.
         Thread.sleep(500)
         assertEquals(1, calls.get())
-        assertFalse(RoadFollowStatus.FOLLOWING in seen)
-        assertEquals(RoadFollowStatus.IDLE, roadFollowStatus.value)
+        assertFalse(RouteMatchStatus.FOLLOWING in seen)
+        assertEquals(RouteMatchStatus.IDLE, routeMatchStatus.value)
 
         val reopened = host.startMap()
         karoo.awaitTrue { reopened.onRoad(lineM = north) }

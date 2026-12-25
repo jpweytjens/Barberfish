@@ -7,12 +7,12 @@ import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.karooModel
 import com.jpweytjens.barberfish.log.logKarooContext
 import com.jpweytjens.barberfish.map.GradeMap
-import com.jpweytjens.barberfish.road.RejoinFollower
+import com.jpweytjens.barberfish.road.RejoinMatcher
 import com.jpweytjens.barberfish.road.RejoinTarget
-import com.jpweytjens.barberfish.road.RoadFollower
-import com.jpweytjens.barberfish.road.RoadMatcher
+import com.jpweytjens.barberfish.road.RoadEngine
 import com.jpweytjens.barberfish.road.RouteLine
-import com.jpweytjens.barberfish.road.ValhallaRoadMatcher
+import com.jpweytjens.barberfish.road.RouteMatcher
+import com.jpweytjens.barberfish.road.ValhallaEngine
 import com.jpweytjens.barberfish.road.mayMatchRoads
 import com.jpweytjens.barberfish.route.followedRoute
 import io.hammerhead.karooext.KarooSystemService
@@ -76,7 +76,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
             }
             if (rejoinJob?.isActive != true) {
                 rejoinJob = roadScope.launch {
-                    rejoinWanted().collect { rejoinFollower.follow(it) }
+                    rejoinWanted().collect { rejoinMatcher.match(it) }
                 }
             }
             if (updateJob == null) {
@@ -93,11 +93,11 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     // seconds), and matching carries on while the map page is closed.
     private val roadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    // One engine at a time: both followers take this one lock around every match.
+    // One engine at a time: both matchers take this one lock around every match.
     private val oneMatch = Mutex()
-    private val roadFollower by lazy {
-        RoadFollower(
-            roadMatcherFactory(applicationContext),
+    private val routeMatcher by lazy {
+        RouteMatcher(
+            roadEngineFactory(applicationContext),
             roadScope,
             roadWanted(),
             oneMatch = oneMatch,
@@ -105,11 +105,11 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     }
 
     // Lives as long as the service, so a map page reopened on the same route finds its index.
-    private val gradeMap by lazy { GradeMap(applicationContext, karooSystem, roadFollower) }
+    private val gradeMap by lazy { GradeMap(applicationContext, karooSystem, routeMatcher) }
 
     // The process's one writer of [rejoinRoad].
-    private val rejoinFollower by lazy {
-        RejoinFollower(roadMatcherFactory(applicationContext), roadScope, oneMatch)
+    private val rejoinMatcher by lazy {
+        RejoinMatcher(roadEngineFactory(applicationContext), roadScope, oneMatch)
     }
     private var rejoinJob: Job? = null
 
@@ -141,8 +141,9 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
             }
         }
 
-    // The one statement of when a road is followed: the route being ridden, while the grade map
-    // is on and Barberfish may match roads. The follower reads it in the service's own
+    // The one statement of when a route is matched to its road: the one being ridden, while the
+    // grade map
+    // is on and Barberfish may match roads. The matcher reads it in the service's own
     // scope and stops when it names anything else, with a map page open or not.
     private fun roadWanted(): Flow<RouteLine?> =
         combine(
@@ -157,8 +158,8 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         }
 
     override fun onDestroy() {
-        roadFollower.stop()
-        rejoinFollower.stop()
+        routeMatcher.stop()
+        rejoinMatcher.stop()
         roadScope.cancel()
         discoveryScope.cancel()
         karooSystem.disconnect()
@@ -168,7 +169,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     override fun startMap(emitter: Emitter<MapEffect>) = gradeMap.start(emitter)
 
     internal companion object {
-        /** What matches a line to the road. Tests put a fake here; the engine needs a Karoo. */
-        internal var roadMatcherFactory: (Context) -> RoadMatcher = { ValhallaRoadMatcher(it) }
+        /** What finds the road under a line. Tests put a fake here; the engine needs a Karoo. */
+        internal var roadEngineFactory: (Context) -> RoadEngine = { ValhallaEngine(it) }
     }
 }

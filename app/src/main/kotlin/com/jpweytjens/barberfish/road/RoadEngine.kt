@@ -12,6 +12,6 @@ internal data class MatchedRoad(
 )
 
 /** Blocking; call off the main thread. Null when there is no usable answer. */
-internal fun interface RoadMatcher {
+internal fun interface RoadEngine {
     fun match(points: List<LatLng>): MatchedRoad?
 }

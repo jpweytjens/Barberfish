@@ -15,7 +15,7 @@ import kotlinx.coroutines.yield
 import timber.log.Timber
 
 /** What matching has given the route being followed. */
-internal enum class RoadFollowStatus {
+internal enum class RouteMatchStatus {
     /** Nothing followed, or no piece has an answer yet. */
     IDLE,
     /** At least one chord follows the road. */
@@ -25,7 +25,7 @@ internal enum class RoadFollowStatus {
 }
 
 /** What the route being followed has got from matching; the config screen reads it. */
-internal val roadFollowStatus = MutableStateFlow(RoadFollowStatus.IDLE)
+internal val routeMatchStatus = MutableStateFlow(RouteMatchStatus.IDLE)
 
 /** A saved route line and the direction it is ridden in. */
 internal data class RouteLine(val polyline: String, val reversed: Boolean)
@@ -34,17 +34,17 @@ internal data class RouteLine(val polyline: String, val reversed: Boolean)
  * Matches the followed route to the road piece by piece, from the rider outward, and publishes the
  * result as it grows.
  *
- * [wanted] is the route whose road should be followed right now, null for none. The follower
- * collects it for as long as it follows a route, and stops when it names anything else, so stopping
- * does not depend on whoever called [follow] still being there.
+ * [wanted] is the route that should be matched right now, null for none. The matcher collects it
+ * for as long as it matches a route, and stops when it names anything else, so stopping does not
+ * depend on whoever called [match] still being there.
  */
-internal class RoadFollower(
-    private val matcher: RoadMatcher,
+internal class RouteMatcher(
+    private val engine: RoadEngine,
     private val scope: CoroutineScope,
     private val wanted: Flow<RouteLine?>,
-    private val status: MutableStateFlow<RoadFollowStatus> = roadFollowStatus,
+    private val status: MutableStateFlow<RouteMatchStatus> = routeMatchStatus,
     // One match at a time, whichever line it is for: the engine is heavy, and a match that is
-    // running cannot be interrupted. Shared with every other follower that asks the engine.
+    // running cannot be interrupted. Shared with every other matcher that asks the engine.
     private val oneMatch: Mutex = Mutex(),
 ) {
     private val _line = MutableStateFlow<MatchedRoadLine?>(null)
@@ -62,7 +62,7 @@ internal class RoadFollower(
     private var job: Job? = null
 
     /** Starts matching [routePolyline]; a no-op when it is already the route being followed. */
-    fun follow(routePolyline: String, reversed: Boolean, riderM: Double) {
+    fun match(routePolyline: String, reversed: Boolean, riderM: Double) {
         val route = RouteLine(routePolyline, reversed)
         synchronized(lock) {
             if (followed == route) return
@@ -87,15 +87,15 @@ internal class RoadFollower(
         current = token
         followed = route
         _line.value = null
-        status.value = RoadFollowStatus.IDLE
+        status.value = RouteMatchStatus.IDLE
     }
 
     /**
      * The only place a job writes. False when the job's route is no longer the one followed: the
-     * test and the write are one step with respect to [follow] and [stop], so once either has
+     * test and the write are one step with respect to [match] and [stop], so once either has
      * returned no job of an earlier route can write, whatever point it had reached.
      */
-    private fun publish(token: Any, snapshot: MatchedRoadLine?, newStatus: RoadFollowStatus) =
+    private fun publish(token: Any, snapshot: MatchedRoadLine?, newStatus: RouteMatchStatus) =
         synchronized(lock) {
             if (current === token) {
                 _line.value = snapshot
@@ -130,7 +130,7 @@ internal class RoadFollower(
     private suspend fun matchPieces(token: Any, route: RouteLine, riderM: Double) {
         val points = decodeGpsPolyline(route.polyline)
         val cumDist = cumulativeDistancesM(points)
-        // Pieces are ordered along the ride, and named in saved order for the matcher.
+        // Pieces are ordered along the ride, and named in saved order for the engine.
         val rideCum = if (route.reversed) cumulativeDistancesM(points.asReversed()) else cumDist
         val pieces: List<MatchPiece> =
             matchPieces(rideCum, riderM).map {
@@ -140,7 +140,7 @@ internal class RoadFollower(
         var mine = MatchedRoadLine(points, cumDist)
         for (piece in pieces) {
             val road = oneMatch.withLock {
-                matcher.match(points.subList(piece.points.first, piece.points.last + 1))
+                engine.match(points.subList(piece.points.first, piece.points.last + 1))
             }
             if (road != null) mine = withPiece(mine, cumDist, piece, road.points)
             val following = mine.followingChords > 0
@@ -148,12 +148,12 @@ internal class RoadFollower(
                 publish(
                     token,
                     mine.takeIf { following },
-                    if (following) RoadFollowStatus.FOLLOWING else RoadFollowStatus.IDLE,
+                    if (following) RouteMatchStatus.FOLLOWING else RouteMatchStatus.IDLE,
                 )
             if (!live) return
             // Lets the watch and a cancellation in between two pieces.
             yield()
         }
-        if (mine.followingChords == 0) publish(token, null, RoadFollowStatus.NO_MAP)
+        if (mine.followingChords == 0) publish(token, null, RouteMatchStatus.NO_MAP)
     }
 }

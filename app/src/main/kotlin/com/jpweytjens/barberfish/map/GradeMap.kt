@@ -27,7 +27,7 @@ import com.jpweytjens.barberfish.log.GradeMapLog
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.RejoinRoad
-import com.jpweytjens.barberfish.road.RoadFollower
+import com.jpweytjens.barberfish.road.RouteMatcher
 import com.jpweytjens.barberfish.road.mayMatchRoads
 import com.jpweytjens.barberfish.road.rejoinRoad
 import com.jpweytjens.barberfish.route.FollowedRoute
@@ -99,7 +99,7 @@ private const val CHEVRON_LOOKAHEAD_PX = 800.0
 internal class GradeMap(
     private val context: Context,
     private val karooSystem: KarooSystemService,
-    private val roadFollower: RoadFollower,
+    private val routeMatcher: RouteMatcher,
 ) {
     // The route index is a property of the route geometry and direction; it is built once per
     // route identity and shared by every rebuild. Visibility lives with it. Both outlive one map
@@ -156,7 +156,7 @@ internal class GradeMap(
                     context.streamFieldSparklineConfig(),
                     context.streamZoneConfig(),
                     karooSystem.streamNavigationState(),
-                    combine(roadFollower.line, rejoinRoad, ::Pair),
+                    combine(routeMatcher.line, rejoinRoad, ::Pair),
                 ) { (gradeMapCfg, filesCfg), sparklineCfg, zoneCfg, navEvent, (road, rejoin) ->
                     // Resolve sparkline-sync here so the signature() below hashes the
                     // effective tuning and a sparkline edit triggers a rebuild while synced.
@@ -385,14 +385,14 @@ internal class GradeMap(
                                                 )
                                         }
                                     }
-                            // The map page only ever starts the road being followed. Stopping is
-                            // the follower's own, from the settings and the navigation state, so
+                            // The map page only ever starts the matching. Stopping is
+                            // the matcher's own, from the settings and the navigation state, so
                             // it also happens with no map page open. Matching begins at the rider.
                             // Without storage access every piece would come back empty and the
                             // route would end as "no offline map"; not starting leaves it to
                             // the first redraw after access is granted.
                             if (context.mayMatchRoads(inputs.followRoad)) {
-                                roadFollower.follow(
+                                routeMatcher.match(
                                     route.polyline,
                                     route.reversed,
                                     polylineAxisProgressM(

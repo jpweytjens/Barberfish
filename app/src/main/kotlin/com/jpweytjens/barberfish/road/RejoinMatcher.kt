@@ -42,10 +42,10 @@ internal val rejoinRoad = MutableStateFlow<RejoinRoad?>(null)
  * of several that arrive only the newest is matched. A result is published only while its line is
  * still the current one.
  */
-internal class RejoinFollower(
-    private val matcher: RoadMatcher,
+internal class RejoinMatcher(
+    private val engine: RoadEngine,
     private val scope: CoroutineScope,
-    // Shared with the route follower. A mutex serves its waiters in turn and the route follower
+    // Shared with the route matcher. A mutex serves its waiters in turn and the route matcher
     // takes it once per piece, so a waiting rejoin line goes ahead of pieces not yet started.
     private val oneMatch: Mutex,
     private val published: MutableStateFlow<RejoinRoad?> = rejoinRoad,
@@ -61,7 +61,7 @@ internal class RejoinFollower(
     private var job: Job? = null
 
     /** Makes [target] the line to match, null for none, and withdraws a result for another line. */
-    fun follow(target: RejoinTarget?) {
+    fun match(target: RejoinTarget?) {
         synchronized(lock) {
             if (wanted.value.target == target) return
             wanted.value = Wanted(target)
@@ -77,7 +77,7 @@ internal class RejoinFollower(
         }
     }
 
-    /** Drops the line and the worker; a later [follow] starts afresh. */
+    /** Drops the line and the worker; a later [match] starts afresh. */
     fun stop() =
         synchronized(lock) {
             job?.cancel()
@@ -86,7 +86,7 @@ internal class RejoinFollower(
             published.value = null
         }
 
-    // The test and the write are one step with respect to [follow], so once it has returned no
+    // The test and the write are one step with respect to [match], so once it has returned no
     // match of an earlier target can write.
     private fun publish(request: Wanted, road: RejoinRoad?) =
         synchronized(lock) { if (wanted.value === request) published.value = road }
@@ -95,7 +95,7 @@ internal class RejoinFollower(
         val points = pointsToMatch(target) ?: return null
         // A line replaced while it waited for the engine is not matched: only the newest is.
         val road = oneMatch.withLock {
-            if (wanted.value === request) matcher.match(points) else null
+            if (wanted.value === request) engine.match(points) else null
         }
         return road?.let { guarded { checked(target, points, it) } }
     }

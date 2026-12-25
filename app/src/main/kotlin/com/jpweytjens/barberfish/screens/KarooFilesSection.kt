@@ -17,9 +17,9 @@ import com.jpweytjens.barberfish.color.Grey100
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.extension.hasStorageAccess
-import com.jpweytjens.barberfish.road.RoadFollowStatus
-import com.jpweytjens.barberfish.road.roadFollowStatus
+import com.jpweytjens.barberfish.road.RouteMatchStatus
 import com.jpweytjens.barberfish.road.roadMatchingSupported
+import com.jpweytjens.barberfish.road.routeMatchStatus
 import java.io.IOException
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -38,13 +38,13 @@ internal fun karooFilesHelp(
     on: Boolean,
     supported: Boolean,
     storageGranted: Boolean,
-    status: RoadFollowStatus,
+    status: RouteMatchStatus,
 ): String =
     when {
         !supported -> "Not available on this Karoo."
         on && !storageGranted ->
             "Storage access is off: allow it for Barberfish in the Karoo's app settings."
-        on && status == RoadFollowStatus.NO_MAP ->
+        on && status == RouteMatchStatus.NO_MAP ->
             "No offline map for this route, so the grade map keeps to the route line."
         !storageGranted ->
             "$KAROO_FILES_EXPLANATION\nAndroid will ask for access to photos and media, " +
@@ -81,7 +81,7 @@ internal fun KarooFilesSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val supported = remember { roadMatchingSupported() }
-    val status by roadFollowStatus.collectAsState()
+    val status by routeMatchStatus.collectAsState()
     val latest by rememberUpdatedState(config)
     var storageGranted by remember { mutableStateOf(context.hasStorageAccess()) }
     var turningOn by remember { mutableStateOf(false) }

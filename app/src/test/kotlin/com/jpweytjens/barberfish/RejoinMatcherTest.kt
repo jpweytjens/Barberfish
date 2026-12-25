@@ -2,13 +2,13 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.road.MatchedRoad
-import com.jpweytjens.barberfish.road.RejoinFollower
+import com.jpweytjens.barberfish.road.RejoinMatcher
 import com.jpweytjens.barberfish.road.RejoinRoad
 import com.jpweytjens.barberfish.road.RejoinTarget
-import com.jpweytjens.barberfish.road.RoadFollowStatus
-import com.jpweytjens.barberfish.road.RoadFollower
-import com.jpweytjens.barberfish.road.RoadMatcher
+import com.jpweytjens.barberfish.road.RoadEngine
 import com.jpweytjens.barberfish.road.RouteLine
+import com.jpweytjens.barberfish.road.RouteMatchStatus
+import com.jpweytjens.barberfish.road.RouteMatcher
 import com.jpweytjens.barberfish.route.LatLng
 import com.jpweytjens.barberfish.route.cumulativeDistancesM
 import com.jpweytjens.barberfish.route.decodeGpsPolyline
@@ -38,7 +38,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class RejoinFollowerTest {
+class RejoinMatcherTest {
     // The route runs 4 km east along y = 0; its profile climbs 1 m per 10 m from 100 m.
     private val routePoints = RouteFixtures.straight(lengthM = 4000.0, stepM = 100.0)
     private val route = RouteLine(encodeGpsPolyline(routePoints), reversed = false)
@@ -71,11 +71,11 @@ class RejoinFollowerTest {
         return MatchedRoad(points, listOf(0f to landingHeightM - 20f, lengthM to landingHeightM))
     }
 
-    // A matcher that answers every call with [echo] of its points.
-    private fun echoingMatcher() = FakeMatcher { _, points -> echo(points) }
+    // A engine that answers every call with [echo] of its points.
+    private fun echoingEngine() = FakeEngine { _, points -> echo(points) }
 
-    private fun TestScope.follower(matcher: RoadMatcher) =
-        RejoinFollower(matcher, backgroundScope, Mutex(), published)
+    private fun TestScope.matcher(engine: RoadEngine) =
+        RejoinMatcher(engine, backgroundScope, Mutex(), published)
 
     // Every value [published] takes from now on.
     private fun TestScope.seen(): List<RejoinRoad?> {
@@ -90,12 +90,12 @@ class RejoinFollowerTest {
 
     @Test
     fun a_matched_line_with_agreeing_heights_is_published() = runTest {
-        val matcher = echoingMatcher()
-        follower(matcher).follow(targetA)
+        val engine = echoingEngine()
+        matcher(engine).match(targetA)
         runCurrent()
         val road = checkNotNull(published.value)
         val points = decodeGpsPolyline(lineA)
-        assertEquals(listOf(points), matcher.calls)
+        assertEquals(listOf(points), engine.calls)
         assertEquals(lineA, road.rejoinPolyline)
         assertEquals(points, road.line.points)
         assertEquals(10, road.line.followingChords)
@@ -107,11 +107,11 @@ class RejoinFollowerTest {
 
     @Test
     fun a_new_target_withdraws_the_old_result_at_once() = runTest {
-        val follower = follower(echoingMatcher())
-        follower.follow(targetA)
+        val matcher = matcher(echoingEngine())
+        matcher.match(targetA)
         runCurrent()
         assertEquals(lineA, published.value?.rejoinPolyline)
-        follower.follow(targetB)
+        matcher.match(targetB)
         // Before the worker has run at all.
         assertNull(published.value)
         runCurrent()
@@ -119,20 +119,20 @@ class RejoinFollowerTest {
     }
 
     @Test
-    fun latest_wins_under_a_slow_matcher() = runTest {
-        lateinit var follower: RejoinFollower
-        val matcher = FakeMatcher { call, points ->
+    fun latest_wins_under_a_slow_engine() = runTest {
+        lateinit var matcher: RejoinMatcher
+        val engine = FakeEngine { call, points ->
             if (call == 0) {
-                follower.follow(targetB)
-                follower.follow(targetC)
+                matcher.match(targetB)
+                matcher.match(targetC)
             }
             echo(points)
         }
-        follower = follower(matcher)
+        matcher = matcher(engine)
         val seen = seen()
-        follower.follow(targetA)
+        matcher.match(targetA)
         runCurrent()
-        assertEquals(listOf(lineA, lineC).map(::decodeGpsPolyline), matcher.calls)
+        assertEquals(listOf(lineA, lineC).map(::decodeGpsPolyline), engine.calls)
         assertEquals(listOf(lineC), seen.lines())
         assertEquals(lineC, published.value?.rejoinPolyline)
     }
@@ -140,113 +140,113 @@ class RejoinFollowerTest {
     @Test
     fun a_line_replaced_while_it_waits_for_the_engine_is_not_matched() = runTest {
         val oneMatch = Mutex()
-        val matcher = echoingMatcher()
-        val follower = RejoinFollower(matcher, backgroundScope, oneMatch, published)
+        val engine = echoingEngine()
+        val matcher = RejoinMatcher(engine, backgroundScope, oneMatch, published)
         // A route piece holds the engine while A, B and C arrive.
         oneMatch.lock()
-        follower.follow(targetA)
+        matcher.match(targetA)
         runCurrent()
-        follower.follow(targetB)
-        follower.follow(targetC)
+        matcher.match(targetB)
+        matcher.match(targetC)
         oneMatch.unlock()
         runCurrent()
-        assertEquals(listOf(decodeGpsPolyline(lineC)), matcher.calls)
+        assertEquals(listOf(decodeGpsPolyline(lineC)), engine.calls)
         assertEquals(lineC, published.value?.rejoinPolyline)
     }
 
     @Test
     fun a_stale_result_is_never_published() = runTest {
-        lateinit var follower: RejoinFollower
-        val matcher = FakeMatcher { call, points ->
+        lateinit var matcher: RejoinMatcher
+        val engine = FakeEngine { call, points ->
             if (call == 0) {
                 // A's match has returned; B arrives before it is checked.
-                MatchedRoad(TripwireList(points) { follower.follow(targetB) }, echo(points).heights)
+                MatchedRoad(TripwireList(points) { matcher.match(targetB) }, echo(points).heights)
             } else {
                 echo(points)
             }
         }
-        follower = follower(matcher)
+        matcher = matcher(engine)
         val seen = seen()
-        follower.follow(targetA)
+        matcher.match(targetA)
         runCurrent()
-        assertEquals(2, matcher.calls.size)
+        assertEquals(2, engine.calls.size)
         assertEquals(listOf(lineB), seen.lines())
     }
 
     @Test
     fun a_null_target_stops_and_withdraws() = runTest {
-        val matcher = echoingMatcher()
-        val follower = follower(matcher)
-        follower.follow(targetA)
+        val engine = echoingEngine()
+        val matcher = matcher(engine)
+        matcher.match(targetA)
         runCurrent()
-        follower.follow(null)
+        matcher.match(null)
         assertNull(published.value)
         runCurrent()
         assertNull(published.value)
-        assertEquals(1, matcher.calls.size)
+        assertEquals(1, engine.calls.size)
     }
 
     @Test
     fun a_line_that_comes_back_is_matched_again() = runTest {
-        val matcher = echoingMatcher()
-        val follower = follower(matcher)
-        follower.follow(targetA)
+        val engine = echoingEngine()
+        val matcher = matcher(engine)
+        matcher.match(targetA)
         runCurrent()
         // No dispatch in between: the worker never sees the null.
-        follower.follow(null)
-        follower.follow(targetA)
+        matcher.match(null)
+        matcher.match(targetA)
         runCurrent()
-        assertEquals(2, matcher.calls.size)
+        assertEquals(2, engine.calls.size)
         assertEquals(lineA, published.value?.rejoinPolyline)
     }
 
     @Test
     fun the_same_target_again_matches_nothing_new() = runTest {
-        val matcher = echoingMatcher()
-        val follower = follower(matcher)
-        follower.follow(targetA)
+        val engine = echoingEngine()
+        val matcher = matcher(engine)
+        matcher.match(targetA)
         runCurrent()
         val road = published.value
-        follower.follow(target(lineA))
+        matcher.match(target(lineA))
         runCurrent()
-        assertEquals(1, matcher.calls.size)
+        assertEquals(1, engine.calls.size)
         assertTrue(road === published.value)
     }
 
     @Test
     fun stop_withdraws_and_a_later_target_is_matched() = runTest {
-        val matcher = echoingMatcher()
-        val follower = follower(matcher)
-        follower.follow(targetA)
+        val engine = echoingEngine()
+        val matcher = matcher(engine)
+        matcher.match(targetA)
         runCurrent()
-        follower.stop()
+        matcher.stop()
         assertNull(published.value)
-        follower.follow(targetA)
+        matcher.match(targetA)
         runCurrent()
-        assertEquals(2, matcher.calls.size)
+        assertEquals(2, engine.calls.size)
         assertEquals(lineA, published.value?.rejoinPolyline)
     }
 
     @Test
     fun a_line_longer_than_one_route_piece_is_not_matched() = runTest {
-        val matcher = echoingMatcher()
+        val engine = echoingEngine()
         val long = encodeGpsPolyline(RouteFixtures.straight(26_000.0, 1000.0, yM = 1000.0))
-        follower(matcher).follow(target(long))
+        matcher(engine).match(target(long))
         runCurrent()
-        assertTrue(matcher.calls.isEmpty())
+        assertTrue(engine.calls.isEmpty())
         assertNull(published.value)
     }
 
     @Test
     fun a_failed_match_publishes_nothing() = runTest {
-        val matcher = FakeMatcher { call, points -> echo(points).takeIf { call != 0 } }
-        val follower = follower(matcher)
+        val engine = FakeEngine { call, points -> echo(points).takeIf { call != 0 } }
+        val matcher = matcher(engine)
         val seen = seen()
-        follower.follow(targetA)
+        matcher.match(targetA)
         runCurrent()
         assertNull(published.value)
         // The worker is still there for the next line.
-        follower.follow(targetB)
+        matcher.match(targetB)
         runCurrent()
         assertEquals(listOf(lineB), seen.lines())
     }
@@ -254,20 +254,20 @@ class RejoinFollowerTest {
     @Test
     fun heights_that_fail_the_landing_check_publish_nothing() = runTest {
         // The line lands at 300 m on the route's profile; its road says 600 m.
-        val matcher = FakeMatcher { _, points -> echo(points, landingHeightM = 600f) }
-        follower(matcher).follow(targetA)
+        val engine = FakeEngine { _, points -> echo(points, landingHeightM = 600f) }
+        matcher(engine).match(targetA)
         runCurrent()
-        assertEquals(1, matcher.calls.size)
+        assertEquals(1, engine.calls.size)
         assertNull(published.value)
     }
 
     @Test
     fun a_route_without_a_profile_publishes_nothing() = runTest {
-        val follower = follower(echoingMatcher())
-        follower.follow(target(lineA, elevation = null))
+        val matcher = matcher(echoingEngine())
+        matcher.match(target(lineA, elevation = null))
         runCurrent()
         assertNull(published.value)
-        follower.follow(target(lineB, elevation = ""))
+        matcher.match(target(lineB, elevation = ""))
         runCurrent()
         assertNull(published.value)
     }
@@ -277,43 +277,43 @@ class RejoinFollowerTest {
         // Saved west to east reversed, ridden east to west: the same ground as [route], profile
         // in ride order. Landing at x = 1500 is 1500 m into the ride.
         val reversed = RouteLine(encodeGpsPolyline(routePoints.asReversed()), reversed = true)
-        val matcher = echoingMatcher()
-        follower(matcher).follow(target(lineB, route = reversed))
+        val engine = echoingEngine()
+        matcher(engine).match(target(lineB, route = reversed))
         runCurrent()
         assertEquals(lineB, published.value?.rejoinPolyline)
     }
 
     @Test
     fun a_line_of_one_point_is_not_matched() = runTest {
-        val matcher = echoingMatcher()
-        val follower = follower(matcher)
-        follower.follow(target(encodeGpsPolyline(listOf(point(2000.0, 0.0)))))
+        val engine = echoingEngine()
+        val matcher = matcher(engine)
+        matcher.match(target(encodeGpsPolyline(listOf(point(2000.0, 0.0)))))
         runCurrent()
-        follower.follow(target(""))
+        matcher.match(target(""))
         runCurrent()
-        assertTrue(matcher.calls.isEmpty())
+        assertTrue(engine.calls.isEmpty())
         assertNull(published.value)
     }
 
     @Test
     fun an_unreadable_road_costs_the_line_and_nothing_else() = runTest {
-        val matcher = FakeMatcher { call, points ->
+        val engine = FakeEngine { call, points ->
             if (call == 0) {
                 MatchedRoad(TripwireList(points) { error("unreadable road") }, echo(points).heights)
             } else {
                 echo(points)
             }
         }
-        val follower = follower(matcher)
-        follower.follow(targetA)
+        val matcher = matcher(engine)
+        matcher.match(targetA)
         runCurrent()
         assertNull(published.value)
-        follower.follow(targetB)
+        matcher.match(targetB)
         runCurrent()
         assertEquals(lineB, published.value?.rejoinPolyline)
     }
 
-    // Both followers on real threads. The route is three pieces long (200, 500 and 500 chords of
+    // Both matchers on real threads. The route is three pieces long (200, 500 and 500 chords of
     // 50.1 m), the first of which is held at a gate until the rejoin line waits for the engine.
 
     private val longRoute = encodeGpsPolyline((0..1200).map { LatLng(0.0, it * 45 * 1e-5) })
@@ -340,7 +340,7 @@ class RejoinFollowerTest {
         val order: MutableList<String> = Collections.synchronizedList(mutableListOf())
         private var pieces = 0
 
-        val matcher = RoadMatcher { points ->
+        val engine = RoadEngine { points ->
             mostActive.accumulateAndGet(active.incrementAndGet(), ::maxOf)
             val name = if (points.first() == rejoinFirstPoint) "rejoin" else "piece ${++pieces}"
             order += name
@@ -355,18 +355,18 @@ class RejoinFollowerTest {
         val harness = Harness(decodeGpsPolyline(lineA).first())
         val scope = CoroutineScope(Dispatchers.Default)
         try {
-            val roadFollower =
-                RoadFollower(
-                    harness.matcher,
+            val routeMatcher =
+                RouteMatcher(
+                    harness.engine,
                     scope,
                     emptyFlow(),
-                    MutableStateFlow(RoadFollowStatus.IDLE),
+                    MutableStateFlow(RouteMatchStatus.IDLE),
                     harness.oneMatch,
                 )
-            val rejoinFollower = RejoinFollower(harness.matcher, scope, harness.oneMatch, published)
-            roadFollower.follow(longRoute, reversed = false, riderM = 0.0)
+            val rejoinMatcher = RejoinMatcher(harness.engine, scope, harness.oneMatch, published)
+            routeMatcher.match(longRoute, reversed = false, riderM = 0.0)
             awaitTrue { harness.order.isNotEmpty() }
-            rejoinFollower.follow(targetA)
+            rejoinMatcher.match(targetA)
             // The rejoin worker has asked for the lock: the second request after piece 1's.
             awaitTrue { harness.oneMatch.waiting.get() >= 2 }
             harness.gate.countDown()
@@ -386,7 +386,7 @@ class RejoinFollowerTest {
     }
 
     @Test
-    fun it_and_the_route_follower_never_match_at_once() {
+    fun it_and_the_route_matcher_never_match_at_once() {
         val harness = runBoth()
         assertEquals(4, harness.order.size)
         assertEquals(1, harness.mostActive.get())

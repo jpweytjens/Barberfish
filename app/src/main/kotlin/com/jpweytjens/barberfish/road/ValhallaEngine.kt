@@ -106,16 +106,16 @@ private fun Context.runValhalla(tilesDir: String, request: String): String =
 /**
  * Matches a line to the Karoo's own offline road data, on the device. Gives no match, without
  * starting the engine, when the device cannot run it, storage access is missing or the road data
- * folder is not there. [engine] takes the folder and the request and returns the engine's answer.
+ * folder is not there. [valhalla] takes the folder and the request and returns the answer.
  */
-internal class ValhallaRoadMatcher(
+internal class ValhallaEngine(
     context: Context,
     private val tilesDir: String = roadTilesDir(),
     private val supported: Boolean = roadMatchingSupported(),
-    engine: ((tilesDir: String, request: String) -> String)? = null,
-) : RoadMatcher {
+    valhalla: ((tilesDir: String, request: String) -> String)? = null,
+) : RoadEngine {
     private val app = context.applicationContext
-    private val engine = engine ?: { tiles, request -> app.runValhalla(tiles, request) }
+    private val valhalla = valhalla ?: { tiles, request -> app.runValhalla(tiles, request) }
 
     private fun usable(): Boolean {
         val tiles = File(tilesDir)
@@ -128,7 +128,7 @@ internal class ValhallaRoadMatcher(
     override fun match(points: List<LatLng>): MatchedRoad? {
         if (points.size < 2 || !usable()) return null
         return try {
-            val answer = parseAnswer(engine(tilesDir, roadMatchRequest(points)))
+            val answer = parseAnswer(valhalla(tilesDir, roadMatchRequest(points)))
             answer?.shapePoints()?.let { shape ->
                 MatchedRoad(
                     shape,

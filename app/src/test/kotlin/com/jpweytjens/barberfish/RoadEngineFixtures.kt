@@ -1,15 +1,15 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.road.MatchedRoad
-import com.jpweytjens.barberfish.road.RoadMatcher
+import com.jpweytjens.barberfish.road.RoadEngine
 import com.jpweytjens.barberfish.route.LatLng
 
 // Records what it is asked; [answer] gets the call's number (from 0) and its points.
-internal class FakeMatcher(
+internal class FakeEngine(
     val answer: (call: Int, points: List<LatLng>) -> MatchedRoad? = { _, points ->
         MatchedRoad(points)
     }
-) : RoadMatcher {
+) : RoadEngine {
     val calls = mutableListOf<List<LatLng>>()
 
     override fun match(points: List<LatLng>): MatchedRoad? {
@@ -18,7 +18,7 @@ internal class FakeMatcher(
     }
 }
 
-// A road whose points run [action] the first time one is read. The followers read them only
+// A road whose points run [action] the first time one is read. The matchers read them only
 // after the match has returned, when they lay the chords onto the road.
 internal class TripwireList(private val points: List<LatLng>, private val action: () -> Unit) :
     AbstractList<LatLng>() {
