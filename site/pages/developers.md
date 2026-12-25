@@ -110,10 +110,10 @@ release, where they are known to work together.
 | From | Copy |
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColors`, `GradeBands`, `ZoneColoring`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode`, `ViewLog`, `ValueSizeLog` |
-| `extension/` | `Extensions`, and from `Settings` only `ZoneColorMode`, `GradePalette`, `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
-| `log/` | `LogComponent` |
-| `res/layout/` | The six `barberfish_field` layouts and `barberfish_sparkline` |
+| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColors`, `GradeBands`, `ZoneColoring`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode` |
+| `extension/` | `KarooStreams`, and from `Settings` only `ZoneColorMode`, `GradePalette`, `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
+| `log/` | `LogComponent`, `ViewLog`, `ValueSizeLog`, `FieldStateLog` |
+| `res/layout/` | The six `barberfish_field` layouts |
 | `res/drawable/` | `ic_arrow_outward`, `ic_route` |
 | `res/values/strings.xml` | `header_probe` |
 
@@ -135,14 +135,15 @@ with the code, and note which files you changed.
 Fixes and new fields are welcome. Each field has its own file in `datatype/`, and
 [`CadenceField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
 fields goes in `datatype/shared/`, and everything that reads or saves settings goes in
-`Settings.kt`. If you want to change the drawing itself, read [How a field is drawn](rendering.md)
+`Settings.kt`. The map drawing is in `map/`, the elevation profile in `profile/`, and matching a
+route to the road in `road/`. If you want to change the drawing itself, read [How a field is drawn](rendering.md)
 first.
 
 A new field is registered in three places:
 
 - [`extension_info.xml`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/res/xml/extension_info.xml), which puts it in the Karoo's
   list of fields
-- the `types` list in [`BarberfishExtension`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/extension/BarberfishExtension.kt), in the same
+- the list in [`FieldList`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/extension/FieldList.kt), in the same
   order
 - `strings.xml`, for its name and description
 

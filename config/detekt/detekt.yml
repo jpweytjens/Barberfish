@@ -31,7 +31,7 @@ style:
   # would bury the code under constants.
   MagicNumber:
     active: false
-  # The pure-math files in shared/ must stay free of Android. The Compose
+  # The pure-math files must stay free of Android. The Compose
   # Color value type in ZoneColoring is the one allowed exception, and
   # 'android.*' does not match 'androidx.*'.
   ForbiddenImport:
@@ -46,4 +46,4 @@ style:
       - '**/datatype/shared/ETA.kt'
     forbiddenImports:
       - value: 'android.*'
-        reason: 'The pure-math files in shared/ must stay free of Android.'
+        reason: 'The pure-math files must stay free of Android.'
