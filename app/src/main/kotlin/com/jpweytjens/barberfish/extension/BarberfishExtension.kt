@@ -6,35 +6,6 @@ import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.AvgHRField
-import com.jpweytjens.barberfish.datatype.AvgPowerField
-import com.jpweytjens.barberfish.datatype.AvgSpeedField
-import com.jpweytjens.barberfish.datatype.BarberfishBase
-import com.jpweytjens.barberfish.datatype.CadenceField
-import com.jpweytjens.barberfish.datatype.ETAField
-import com.jpweytjens.barberfish.datatype.ETAKind
-import com.jpweytjens.barberfish.datatype.EffortField
-import com.jpweytjens.barberfish.datatype.GradeField
-import com.jpweytjens.barberfish.datatype.HRField
-import com.jpweytjens.barberfish.datatype.HRMaxPercentField
-import com.jpweytjens.barberfish.datatype.HRZoneField
-import com.jpweytjens.barberfish.datatype.HUDField
-import com.jpweytjens.barberfish.datatype.LapAvgHRField
-import com.jpweytjens.barberfish.datatype.LapPowerField
-import com.jpweytjens.barberfish.datatype.LastLapAvgHRField
-import com.jpweytjens.barberfish.datatype.MaxHRField
-import com.jpweytjens.barberfish.datatype.MaxPowerField
-import com.jpweytjens.barberfish.datatype.NPField
-import com.jpweytjens.barberfish.datatype.OverviewField
-import com.jpweytjens.barberfish.datatype.PowerField
-import com.jpweytjens.barberfish.datatype.PowerZoneField
-import com.jpweytjens.barberfish.datatype.ProfileField
-import com.jpweytjens.barberfish.datatype.SpeedField
-import com.jpweytjens.barberfish.datatype.TimeField
-import com.jpweytjens.barberfish.datatype.TimeKind
-import com.jpweytjens.barberfish.datatype.ValueField
-import com.jpweytjens.barberfish.datatype.ValueKind
-import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.RerouteRed
@@ -145,59 +116,6 @@ private const val VIEW_RADIUS_PX = 800.0
 // Route distance in pixels past the rider's progress within which chevrons draw, so a later leg
 // that passes close by on the ground shows no marks until it is nearly next.
 private const val CHEVRON_LOOKAHEAD_PX = 800.0
-
-// Order matches extension_info.xml — keep in sync when adding fields.
-// Top-level so the instrumented preview-render harness can iterate every field.
-fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
-    listOf(
-        HUDField(karooSystem, HUDField.TYPE_ID),
-        HUDField(karooSystem, HUDField.COMPACT_TYPE_ID),
-        // Power
-        PowerField(karooSystem),
-        AvgPowerField(karooSystem),
-        NPField(karooSystem),
-        LapPowerField(karooSystem, isLastLap = false),
-        LapPowerField(karooSystem, isLastLap = true),
-        PowerZoneField(karooSystem),
-        MaxPowerField(karooSystem),
-        // HR
-        HRField(karooSystem),
-        AvgHRField(karooSystem),
-        LapAvgHRField(karooSystem),
-        LastLapAvgHRField(karooSystem),
-        HRMaxPercentField(karooSystem),
-        MaxHRField(karooSystem),
-        HRZoneField(karooSystem),
-        // Speed
-        SpeedField(karooSystem),
-        AvgSpeedField(karooSystem, includePaused = true),
-        AvgSpeedField(karooSystem, includePaused = false),
-        // Other
-        CadenceField(karooSystem),
-        WindField(karooSystem),
-        GradeField(karooSystem),
-        ProfileField(karooSystem),
-        // Distance & route-remaining
-        ValueField(karooSystem, ValueKind.DISTANCE),
-        ValueField(karooSystem, ValueKind.DISTANCE_REMAINING),
-        ValueField(karooSystem, ValueKind.ELEVATION_REMAINING),
-        ValueField(karooSystem, ValueKind.DESCENT_REMAINING),
-        EffortField(karooSystem),
-        OverviewField(karooSystem),
-        // Time
-        TimeField(karooSystem, TimeKind.TOTAL),
-        TimeField(karooSystem, TimeKind.RIDING),
-        TimeField(karooSystem, TimeKind.PAUSED),
-        TimeField(karooSystem, TimeKind.LAP),
-        TimeField(karooSystem, TimeKind.LAST_LAP),
-        ETAField(karooSystem, ETAKind.REMAINING_RIDE_TIME),
-        ETAField(karooSystem, ETAKind.TIME_TO_DESTINATION),
-        ETAField(karooSystem, ETAKind.TIME_OF_ARRIVAL),
-        TimeField(karooSystem, TimeKind.TIME_TO_SUNRISE),
-        TimeField(karooSystem, TimeKind.TIME_TO_SUNSET),
-        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DAWN),
-        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DUSK),
-    )
 
 // Most of the class is startMap, the whole grade map; it moves into its own class in v6.
 @Suppress("LargeClass")
