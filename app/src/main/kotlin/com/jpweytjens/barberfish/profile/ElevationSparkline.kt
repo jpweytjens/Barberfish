@@ -282,7 +282,7 @@ internal fun renderElevationSparkline(
         effWarpK = 0f
     } else {
         val window =
-            sparklineWindow(
+            lookaheadWindow(
                 firstDist,
                 lastDist,
                 positionM,

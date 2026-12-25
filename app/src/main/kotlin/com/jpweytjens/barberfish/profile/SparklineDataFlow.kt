@@ -492,7 +492,7 @@ internal data class RejoinView(val positionM: Float, val windowOverride: Pair<Fl
 /**
  * The rejoin view of a line [lengthM] long with [rejoinDistanceM] of it still to ride: the rider
  * that far before its end, kept on the line, and at its start while the distance is unknown. A line
- * shorter than [lookaheadM] is fitted to a strip [widthPx] wide (see [rejoinWindow]).
+ * shorter than [lookaheadM] is fitted to a strip [widthPx] wide (see [fittedWindow]).
  */
 internal fun rejoinView(
     lengthM: Float,
@@ -502,5 +502,5 @@ internal fun rejoinView(
 ): RejoinView =
     RejoinView(
         positionM = rejoinDistanceM?.let { (lengthM - it.toFloat()).coerceIn(0f, lengthM) } ?: 0f,
-        windowOverride = if (lengthM < lookaheadM) rejoinWindow(lengthM, widthPx) else null,
+        windowOverride = if (lengthM < lookaheadM) fittedWindow(lengthM, widthPx) else null,
     )

@@ -14,7 +14,7 @@ private const val WARP_STEP_TARGET_M = 25f
  * wider than the dot itself. The climb frame in [resolveClimbReveal] reserves its own margins the
  * same way.
  */
-internal fun sparklineWindow(
+internal fun lookaheadWindow(
     firstDist: Float,
     lastDist: Float,
     positionM: Float,
@@ -40,7 +40,7 @@ internal fun sparklineWindow(
  * renderer maps linearly as given. A strip too narrow for two pads caps `p` at a quarter, which
  * keeps the window finite.
  */
-internal fun rejoinWindow(lengthM: Float, widthPx: Int): Pair<Float, Float> {
+internal fun fittedWindow(lengthM: Float, widthPx: Int): Pair<Float, Float> {
     val padFraction = markerPadFraction(widthPx).coerceAtMost(0.25f)
     val marginM = padFraction * lengthM / (1f - 2f * padFraction)
     return -marginM to lengthM + marginM
