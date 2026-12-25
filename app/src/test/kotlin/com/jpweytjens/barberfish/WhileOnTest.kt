@@ -12,7 +12,7 @@ import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class ConfigGateTest {
+class WhileOnTest {
 
     private data class Config(val enabled: Boolean, val colour: String = "red")
 
