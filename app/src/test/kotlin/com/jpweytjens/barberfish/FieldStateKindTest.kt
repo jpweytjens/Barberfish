@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.SpeedField
@@ -15,7 +16,6 @@ import com.jpweytjens.barberfish.datatype.shared.kind
 import com.jpweytjens.barberfish.datatype.typeId
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.TALL_FIELD_CONFIG

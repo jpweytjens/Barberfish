@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.BarberfishYellow
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.color.toColorConfig
 import com.jpweytjens.barberfish.datatype.shared.FieldState
@@ -16,7 +17,6 @@ import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.headerReservedHeightPx
 import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.ViewConfig
 
 /**

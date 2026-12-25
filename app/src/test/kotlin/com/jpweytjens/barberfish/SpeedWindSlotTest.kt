@@ -1,6 +1,7 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.shared.FieldState
@@ -19,7 +20,6 @@ import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.WindFieldConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile

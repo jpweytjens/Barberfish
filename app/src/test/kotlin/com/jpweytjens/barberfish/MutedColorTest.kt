@@ -4,9 +4,9 @@ import androidx.compose.ui.graphics.Color
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.MutedFillGrey
 import com.jpweytjens.barberfish.color.MutedTextGrey
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.apcaContrast
 import com.jpweytjens.barberfish.color.toColorConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

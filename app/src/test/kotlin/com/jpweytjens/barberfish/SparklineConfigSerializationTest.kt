@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import kotlinx.serialization.encodeToString

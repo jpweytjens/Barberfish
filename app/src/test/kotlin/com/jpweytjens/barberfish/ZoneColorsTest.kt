@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.MAX_ZONES
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.color.apcaContrast
@@ -36,7 +37,6 @@ import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
 import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
 import com.jpweytjens.barberfish.datatype.shared.hrZone
 import com.jpweytjens.barberfish.datatype.shared.powerZone
-import com.jpweytjens.barberfish.extension.GradePalette
 import io.hammerhead.karooext.models.UserProfile
 import kotlin.math.abs
 import kotlin.math.sqrt

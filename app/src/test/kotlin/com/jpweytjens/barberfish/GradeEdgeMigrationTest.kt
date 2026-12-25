@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.extension.edgesFromSkipBands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

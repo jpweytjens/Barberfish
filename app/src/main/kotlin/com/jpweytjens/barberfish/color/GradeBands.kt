@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish.color
 
 import androidx.compose.ui.graphics.Color
-import com.jpweytjens.barberfish.extension.GradePalette
 
 // Grade color bands — sorted descending, highest threshold first
 

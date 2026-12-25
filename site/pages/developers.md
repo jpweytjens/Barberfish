@@ -110,9 +110,9 @@ release, where they are known to work together.
 | From | Copy |
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
-| `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradeEdgeStops`, `ZonePalette`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
+| `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradePalette`, `ZonePalette`, `ZoneColorMode`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
 | `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap`, `GpsPolyline`, `ElevationPolyline` |
-| `extension/` | `KarooStreams`, and from `Settings` only `ZoneColorMode`, `GradePalette`, `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
+| `extension/` | `KarooStreams`, and from `Settings` only `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
 | `log/` | `LogComponent`, `ViewLog`, `ValueSizeLog`, `FieldStateLog` |
 | `res/layout/` | The six `barberfish_field` layouts |
 | `res/drawable/` | `ic_arrow_outward`, `ic_route` |
@@ -138,10 +138,9 @@ with the code, and note which files you changed.
 Fixes and new fields are welcome. Each field has its own file in `datatype/`, and
 [`CadenceField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
 fields goes in `datatype/shared/`, and everything that reads or saves settings goes in
-`Settings.kt`. Colors and palettes are in
-`color/`, the map drawing in `map/`, the elevation profile in `profile/`, and matching a
-route to the road in `road/`. If you want to change the drawing itself, read [How a field is drawn](rendering.md)
-first.
+`Settings.kt`. Colors and palettes are in `color/`, the map drawing in `map/`, the elevation profile
+in `profile/`, and matching a route to the road in `road/`. If you want to change the drawing
+itself, read [How a field is drawn](rendering.md) first.
 
 A new field is registered in three places:
 

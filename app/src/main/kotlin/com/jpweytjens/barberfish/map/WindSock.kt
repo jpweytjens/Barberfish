@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish.map
 
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.Symbol
 import kotlin.math.PI
 import kotlin.math.cos

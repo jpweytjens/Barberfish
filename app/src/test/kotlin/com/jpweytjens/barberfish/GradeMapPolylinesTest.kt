@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.color.FlatGrey
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.gradeBands
 import com.jpweytjens.barberfish.color.gradeColor
 import com.jpweytjens.barberfish.color.mapNeutral
@@ -12,7 +13,6 @@ import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
 import com.jpweytjens.barberfish.map.GradeMapIds

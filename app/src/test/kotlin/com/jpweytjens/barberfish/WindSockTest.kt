@@ -1,9 +1,9 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.map.WIND_SOCK_ID
 import com.jpweytjens.barberfish.map.destinationLatLng
 import com.jpweytjens.barberfish.map.formatHeadwind

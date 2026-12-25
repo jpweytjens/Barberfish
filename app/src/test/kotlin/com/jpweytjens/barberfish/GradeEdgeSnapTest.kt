@@ -2,13 +2,13 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
 import com.jpweytjens.barberfish.color.GRADE_EDGE_OFF
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.climbEdgeStops
 import com.jpweytjens.barberfish.color.descentEdgeStops
 import com.jpweytjens.barberfish.color.gradeBandColor
 import com.jpweytjens.barberfish.color.selectGradeEdges
 import com.jpweytjens.barberfish.color.snapGradeEdges
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

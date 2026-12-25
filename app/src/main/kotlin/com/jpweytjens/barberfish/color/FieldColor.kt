@@ -3,8 +3,6 @@ package com.jpweytjens.barberfish.color
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
-import com.jpweytjens.barberfish.extension.GradePalette
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import kotlin.math.sqrt
 
 sealed interface FieldColor {

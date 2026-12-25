@@ -41,6 +41,7 @@ import com.jpweytjens.barberfish.color.EdgeStop
 import com.jpweytjens.barberfish.color.GRADE_AXIS_MAX
 import com.jpweytjens.barberfish.color.GRADE_AXIS_MIN
 import com.jpweytjens.barberfish.color.GradeBand
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.Grey200
 import com.jpweytjens.barberfish.color.Grey400
 import com.jpweytjens.barberfish.color.TextDark
@@ -52,7 +53,6 @@ import com.jpweytjens.barberfish.color.gradeBands
 import com.jpweytjens.barberfish.color.reachableClimbStops
 import com.jpweytjens.barberfish.color.reachableDescentStops
 import com.jpweytjens.barberfish.color.selectGradeEdges
-import com.jpweytjens.barberfish.extension.GradePalette
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor

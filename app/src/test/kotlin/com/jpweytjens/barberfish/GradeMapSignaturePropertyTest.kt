@@ -1,12 +1,12 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapWidth
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
 import com.jpweytjens.barberfish.map.GradeMapConfigInputs
 import com.jpweytjens.barberfish.road.MatchedRoadLine

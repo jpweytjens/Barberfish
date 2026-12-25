@@ -26,13 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.KAROO_ROUTE_YELLOW
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.map.ChevronPlacement
 import com.jpweytjens.barberfish.map.ClimbPreviewFixture

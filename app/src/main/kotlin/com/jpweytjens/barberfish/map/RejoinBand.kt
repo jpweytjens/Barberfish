@@ -1,11 +1,11 @@
 package com.jpweytjens.barberfish.map
 
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.extractSubPolyline
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.road.RejoinRoad
 
 /** The reroute band's fill: the path back to the route, drawn in the rerouting red. */

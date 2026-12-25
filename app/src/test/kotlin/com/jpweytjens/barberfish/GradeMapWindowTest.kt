@@ -2,9 +2,9 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.datatype.shared.GRADE_BASELINE_M
 import com.jpweytjens.barberfish.datatype.shared.elevationAtM
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.map.minRunLengthM
 import com.jpweytjens.barberfish.map.resampleRunsToCells
 import kotlin.math.roundToInt

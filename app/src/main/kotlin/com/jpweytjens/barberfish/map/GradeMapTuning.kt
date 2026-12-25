@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish.map
 
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.snapGradeEdges
 import com.jpweytjens.barberfish.datatype.shared.groundResolution
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import kotlin.math.floor
 import kotlin.math.pow

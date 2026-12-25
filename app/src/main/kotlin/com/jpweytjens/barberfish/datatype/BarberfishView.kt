@@ -14,6 +14,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.ColorConfig
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.fieldFillArgb
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.color.toColorConfig
@@ -34,7 +35,6 @@ import com.jpweytjens.barberfish.datatype.shared.speedWindValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.valuePaint
 import com.jpweytjens.barberfish.datatype.shared.windArrowArgb
 import com.jpweytjens.barberfish.datatype.shared.windArrowBoxPx
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.ViewConfig
 import timber.log.Timber
 

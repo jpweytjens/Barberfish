@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish.datatype.shared
 
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.extension.HUDSlotField
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.UserProfile
 
 /** What a HUD slot shows: [field] is its state, and [slotField] the field the slot is set to. */

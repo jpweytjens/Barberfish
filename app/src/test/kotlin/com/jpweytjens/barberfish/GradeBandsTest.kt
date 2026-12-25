@@ -2,13 +2,13 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
 import com.jpweytjens.barberfish.color.FlatGrey
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.gradeBandColor
 import com.jpweytjens.barberfish.color.gradeBandStops
 import com.jpweytjens.barberfish.color.gradeBands
 import com.jpweytjens.barberfish.color.gradeColor
 import com.jpweytjens.barberfish.color.mapNeutral
 import com.jpweytjens.barberfish.color.zeroStraddlingBand
-import com.jpweytjens.barberfish.extension.GradePalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull

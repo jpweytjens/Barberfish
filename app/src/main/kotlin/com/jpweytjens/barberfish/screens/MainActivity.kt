@@ -101,6 +101,7 @@ import com.jpweytjens.barberfish.color.BackButtonTint
 import com.jpweytjens.barberfish.color.BarberfishYellow
 import com.jpweytjens.barberfish.color.DANGER_ORANGE
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.Grey100
 import com.jpweytjens.barberfish.color.Grey200
 import com.jpweytjens.barberfish.color.Grey400
@@ -109,6 +110,7 @@ import com.jpweytjens.barberfish.color.OceanBlue
 import com.jpweytjens.barberfish.color.RDYLGN_GREEN
 import com.jpweytjens.barberfish.color.RDYLGN_RED
 import com.jpweytjens.barberfish.color.TextDark
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.color.bestTextOnBackground
 import com.jpweytjens.barberfish.color.mapNeutral
@@ -160,7 +162,6 @@ import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.HRFieldConfig
 import com.jpweytjens.barberfish.extension.HRFieldKind
 import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
@@ -192,7 +193,6 @@ import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.TimeFormat
 import com.jpweytjens.barberfish.extension.WindFieldConfig
 import com.jpweytjens.barberfish.extension.WindSockConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.applyHUDEdit

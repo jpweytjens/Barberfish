@@ -5,6 +5,7 @@ import com.jpweytjens.barberfish.color.FlatGrey
 import com.jpweytjens.barberfish.color.GRADE_AXIS_MAX
 import com.jpweytjens.barberfish.color.GRADE_AXIS_MIN
 import com.jpweytjens.barberfish.color.GRADE_EDGE_OFF
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.climbEdgeStops
 import com.jpweytjens.barberfish.color.descentEdgeStops
 import com.jpweytjens.barberfish.color.gradeBands
@@ -12,7 +13,6 @@ import com.jpweytjens.barberfish.color.mapNeutral
 import com.jpweytjens.barberfish.color.nearestEdgeStop
 import com.jpweytjens.barberfish.color.reachableClimbStops
 import com.jpweytjens.barberfish.color.reachableDescentStops
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.screens.axisFraction
 import com.jpweytjens.barberfish.screens.barRuns
 import com.jpweytjens.barberfish.screens.gradeCells

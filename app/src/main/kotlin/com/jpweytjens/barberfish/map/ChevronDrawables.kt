@@ -2,7 +2,7 @@ package com.jpweytjens.barberfish.map
 
 import androidx.annotation.DrawableRes
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.color.GradePalette
 
 /**
  * The grade map chevron for [palette]: the palette's yellow climb band colour with a black outline,

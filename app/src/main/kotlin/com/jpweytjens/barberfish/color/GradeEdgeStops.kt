@@ -1,6 +1,5 @@
 package com.jpweytjens.barberfish.color
 
-import com.jpweytjens.barberfish.extension.GradePalette
 import kotlin.math.abs
 
 // The clamped axis every proportional grade visualization shares.

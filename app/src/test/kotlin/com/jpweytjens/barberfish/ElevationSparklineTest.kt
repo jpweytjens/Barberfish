@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish
 
 import android.graphics.Bitmap
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.extension.ElevationSimplification
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.LOOKAHEAD_OPTIONS
 import com.jpweytjens.barberfish.extension.SparklineWarp
 import com.jpweytjens.barberfish.profile.MARKER_PAD_PX

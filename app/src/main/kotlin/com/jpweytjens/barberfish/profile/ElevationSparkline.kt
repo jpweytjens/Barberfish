@@ -7,6 +7,7 @@ import android.graphics.Path
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.color.BarberfishYellow
 import com.jpweytjens.barberfish.color.CLIMBER_BLUE
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.SPARKLINE_PAST_CLIMB
 import com.jpweytjens.barberfish.color.SPARKLINE_PAST_OUTLINE
 import com.jpweytjens.barberfish.color.SPARKLINE_PAST_OVERLAY_DAY
@@ -17,7 +18,6 @@ import com.jpweytjens.barberfish.color.SPARKLINE_SILHOUETTE_DAY
 import com.jpweytjens.barberfish.color.SPARKLINE_SILHOUETTE_NIGHT
 import com.jpweytjens.barberfish.color.gradeBandColor
 import com.jpweytjens.barberfish.datatype.shared.elevationAt
-import com.jpweytjens.barberfish.extension.GradePalette
 
 /**
  * Renders a Tufte-style elevation sparkline strip. Returns a bitmap plus the current ratchet range;

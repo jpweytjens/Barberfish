@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.color.gradeBandStops
 import com.jpweytjens.barberfish.color.snapGradeEdges
@@ -19,12 +21,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNames
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "barberfish")
 
@@ -69,13 +69,6 @@ private val npFieldConfigKey = stringPreferencesKey("np_field_config")
 private val cadenceFieldConfigKey = stringPreferencesKey("cadence_field_config")
 
 // --- HUDSlots ---
-
-@Serializable
-enum class ZoneColorMode(val label: String) {
-    NONE("None"),
-    TEXT("Text"),
-    BACKGROUND("Fill"),
-}
 
 @Serializable
 sealed interface HUDSlotField {
@@ -954,19 +947,6 @@ suspend fun Context.saveMaxPowerFieldConfig(config: MaxPowerFieldConfig) =
     saveConfig(maxPowerFieldConfigKey, config)
 
 // --- GradeFieldConfig ---
-
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
-enum class GradePalette(val label: String) {
-    // Betas stored this palette as SURGEONFISH before it took the house name.
-    @JsonNames("SURGEONFISH") BARBERFISH("Barberfish"),
-    KAROO("Karoo"),
-    WAHOO("Wahoo"),
-    GARMIN("Garmin"),
-    HSLUV("HSLuv"),
-    ZWIFT("Zwift"),
-    TURBO("Turbo"),
-}
 
 @Serializable
 data class GradeFieldConfig(

@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.RerouteRed
 import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.LatLng
@@ -20,7 +21,6 @@ import com.jpweytjens.barberfish.datatype.shared.windAt
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapDrawnIdSpans
 import com.jpweytjens.barberfish.extension.GradeMapWidth
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.consumerFlow
 import com.jpweytjens.barberfish.extension.saveGradeMapDrawnIdSpans
 import com.jpweytjens.barberfish.extension.streamDataFlow
