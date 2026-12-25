@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.route
 
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState
 import io.hammerhead.karooext.models.Symbol

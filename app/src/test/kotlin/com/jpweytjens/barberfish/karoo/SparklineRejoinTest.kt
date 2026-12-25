@@ -13,10 +13,6 @@ import com.jpweytjens.barberfish.RouteFixtures
 import com.jpweytjens.barberfish.color.BarberfishYellow
 import com.jpweytjens.barberfish.color.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.color.KAROO_REJOIN_RED
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
@@ -39,6 +35,10 @@ import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.RejoinRoad
 import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.rejoinRoad
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeElevationPolyline
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.ViewRecorder

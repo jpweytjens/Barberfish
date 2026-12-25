@@ -2,8 +2,6 @@ package com.jpweytjens.barberfish
 
 import android.graphics.Bitmap
 import com.jpweytjens.barberfish.color.GradePalette
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.LOOKAHEAD_OPTIONS
 import com.jpweytjens.barberfish.extension.SparklineWarp
@@ -14,6 +12,8 @@ import com.jpweytjens.barberfish.profile.gradeFillRuns
 import com.jpweytjens.barberfish.profile.lookaheadWindow
 import com.jpweytjens.barberfish.profile.renderElevationSparkline
 import com.jpweytjens.barberfish.profile.rvvElevationFixture
+import com.jpweytjens.barberfish.route.decodeElevationPolyline
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

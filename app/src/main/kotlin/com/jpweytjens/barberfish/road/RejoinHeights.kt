@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish.road
 
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.elevationAtM
-import com.jpweytjens.barberfish.datatype.shared.profileToGpsScale
-import com.jpweytjens.barberfish.datatype.shared.projectPoiAlongRoute
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.elevationAtM
+import com.jpweytjens.barberfish.route.profileToGpsScale
+import com.jpweytjens.barberfish.route.projectPoiAlongRoute
 import kotlin.math.abs
 
 /**

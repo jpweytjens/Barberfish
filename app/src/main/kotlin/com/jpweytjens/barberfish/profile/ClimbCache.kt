@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish.profile
 
-import com.jpweytjens.barberfish.datatype.shared.routeKey
+import com.jpweytjens.barberfish.route.routeKey
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState.Climb
 
 /**

@@ -2,7 +2,7 @@ package com.jpweytjens.barberfish.extension
 
 import android.content.Context
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.route.LatLng
 import de.timklge.headwind.client.HeadwindClient
 import de.timklge.headwind.client.HeadwindServiceUnavailableException
 import de.timklge.headwind.client.HeadwindSnapshot

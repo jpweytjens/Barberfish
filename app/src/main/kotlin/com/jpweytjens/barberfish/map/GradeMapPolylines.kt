@@ -6,15 +6,15 @@ import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.gradeBandColor
 import com.jpweytjens.barberfish.color.mapNeutral
 import com.jpweytjens.barberfish.datatype.shared.GRADE_BASELINE_M
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.elevationAtM
-import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.extractSubPolyline
-import com.jpweytjens.barberfish.datatype.shared.profileToGpsScale
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeElevationPolyline
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
+import com.jpweytjens.barberfish.route.elevationAtM
+import com.jpweytjens.barberfish.route.encodeGpsPolyline
+import com.jpweytjens.barberfish.route.extractSubPolyline
+import com.jpweytjens.barberfish.route.profileToGpsScale
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
 import kotlin.math.abs
 import kotlin.math.round
 

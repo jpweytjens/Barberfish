@@ -1,6 +1,5 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.profile.RejoinView
@@ -8,6 +7,7 @@ import com.jpweytjens.barberfish.profile.fittedWindow
 import com.jpweytjens.barberfish.profile.rejoinView
 import com.jpweytjens.barberfish.profile.sparklineInputs
 import com.jpweytjens.barberfish.road.RejoinRoad
+import com.jpweytjens.barberfish.route.FollowedRoute
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType

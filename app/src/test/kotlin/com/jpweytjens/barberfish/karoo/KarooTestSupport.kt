@@ -10,7 +10,6 @@ import android.widget.TextView
 import androidx.datastore.preferences.core.edit
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.RouteFixtures
-import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
@@ -18,6 +17,7 @@ import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.dataStore
 import com.jpweytjens.barberfish.extension.saveGradeMapConfig
 import com.jpweytjens.barberfish.extension.saveKarooFilesConfig
+import com.jpweytjens.barberfish.route.LatLng
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.MapRecorder

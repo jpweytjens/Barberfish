@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.color.GradePalette
-import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
@@ -13,6 +12,7 @@ import com.jpweytjens.barberfish.map.effectiveMinAreaM2
 import com.jpweytjens.barberfish.map.lineCapTrimM
 import com.jpweytjens.barberfish.map.metresPerPixel
 import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.route.followedRoute
 import io.hammerhead.karooext.models.OnNavigationState
 import io.hammerhead.karooext.models.Symbol
 import org.junit.Assert.assertEquals

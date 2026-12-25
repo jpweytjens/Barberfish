@@ -6,11 +6,6 @@ import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.gradeBands
 import com.jpweytjens.barberfish.color.gradeColor
 import com.jpweytjens.barberfish.color.mapNeutral
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.SparklineConfig
@@ -23,6 +18,11 @@ import com.jpweytjens.barberfish.map.buildRouteIndex
 import com.jpweytjens.barberfish.map.cutRunsByVisits
 import com.jpweytjens.barberfish.map.drawnExtent
 import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeElevationPolyline
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
+import com.jpweytjens.barberfish.route.encodeGpsPolyline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
 import com.jpweytjens.barberfish.map.chevronIntensity
 import com.jpweytjens.barberfish.map.chevronSpacingM
 import com.jpweytjens.barberfish.map.placeChevronsByCadence
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.latLngDistanceM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

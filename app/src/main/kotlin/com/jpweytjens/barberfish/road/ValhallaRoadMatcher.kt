@@ -4,11 +4,11 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import com.jpweytjens.barberfish.BuildConfig
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.hasStorageAccess
 import com.jpweytjens.barberfish.extension.mayReadKarooFiles
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import com.valhalla.valhalla.Valhalla
 import com.valhalla.valhalla.config.ValhallaConfigFactory
 import java.io.File

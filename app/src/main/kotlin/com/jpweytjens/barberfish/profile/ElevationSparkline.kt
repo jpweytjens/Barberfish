@@ -17,7 +17,7 @@ import com.jpweytjens.barberfish.color.SPARKLINE_POI_FILL_NIGHT
 import com.jpweytjens.barberfish.color.SPARKLINE_SILHOUETTE_DAY
 import com.jpweytjens.barberfish.color.SPARKLINE_SILHOUETTE_NIGHT
 import com.jpweytjens.barberfish.color.gradeBandColor
-import com.jpweytjens.barberfish.datatype.shared.elevationAt
+import com.jpweytjens.barberfish.route.elevationAt
 
 /**
  * Renders a Tufte-style elevation sparkline strip. Returns a bitmap plus the current ratchet range;

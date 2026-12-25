@@ -12,13 +12,13 @@ import com.jpweytjens.barberfish.color.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.color.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.HUD_UPDATE_INTERVAL_MS
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
-import com.jpweytjens.barberfish.datatype.shared.elevationAt
-import com.jpweytjens.barberfish.datatype.shared.followedRoute
-import com.jpweytjens.barberfish.datatype.shared.visvalingamToCount
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamNavigationState
 import com.jpweytjens.barberfish.extension.streamRouteRemainingConfig
+import com.jpweytjens.barberfish.route.decodeElevationPolyline
+import com.jpweytjens.barberfish.route.elevationAt
+import com.jpweytjens.barberfish.route.followedRoute
+import com.jpweytjens.barberfish.route.visvalingamToCount
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState

@@ -4,9 +4,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.datatype.shared.GRADE_BASELINE_M
-import com.jpweytjens.barberfish.datatype.shared.elevationAtM
 import com.jpweytjens.barberfish.map.minRunLengthM
 import com.jpweytjens.barberfish.map.resampleRunsToCells
+import com.jpweytjens.barberfish.route.elevationAtM
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

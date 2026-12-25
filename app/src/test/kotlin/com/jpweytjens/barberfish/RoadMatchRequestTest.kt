@@ -1,11 +1,11 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.road.roadMatchElevation
 import com.jpweytjens.barberfish.road.roadMatchRequest
 import com.jpweytjens.barberfish.road.roadMatchShape
 import com.jpweytjens.barberfish.road.roadMatchingSupported
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.encodeGpsPolyline
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray

@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.route
 
 // Elevation polyline: Google Encoded Polyline, precision=1 (divisor=10),
 // lat = cumulative distance in metres, lng = elevation in metres.

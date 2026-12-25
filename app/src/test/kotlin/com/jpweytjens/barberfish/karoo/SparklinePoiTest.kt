@@ -4,8 +4,6 @@ import android.app.Application
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.RouteFixtures
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
@@ -14,6 +12,8 @@ import com.jpweytjens.barberfish.profile.globalPoiProjections
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.RejoinRoad
 import com.jpweytjens.barberfish.road.rejoinRoad
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.ViewRecorder
 import fi.nikosavola.karooext.testing.inflate

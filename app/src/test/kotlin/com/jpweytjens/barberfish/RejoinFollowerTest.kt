@@ -1,10 +1,6 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.road.MatchedRoad
 import com.jpweytjens.barberfish.road.RejoinFollower
 import com.jpweytjens.barberfish.road.RejoinRoad
@@ -13,6 +9,10 @@ import com.jpweytjens.barberfish.road.RoadFollowStatus
 import com.jpweytjens.barberfish.road.RoadFollower
 import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.RouteLine
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
+import com.jpweytjens.barberfish.route.encodeGpsPolyline
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

@@ -3,7 +3,6 @@ package com.jpweytjens.barberfish.karoo
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.RouteFixtures
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
@@ -13,6 +12,7 @@ import com.jpweytjens.barberfish.road.RoadFollowStatus
 import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.rejoinRoad
 import com.jpweytjens.barberfish.road.roadFollowStatus
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
 import io.hammerhead.karooext.models.OnNavigationState

@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.road.MatchPiece
 import com.jpweytjens.barberfish.road.matchPieces
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

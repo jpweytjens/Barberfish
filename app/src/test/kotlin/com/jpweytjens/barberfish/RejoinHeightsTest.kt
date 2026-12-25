@@ -1,13 +1,13 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.elevationAtM
 import com.jpweytjens.barberfish.road.MAX_UNSUPPORTED_END_M
 import com.jpweytjens.barberfish.road.MatchedRoad
 import com.jpweytjens.barberfish.road.alignToRoad
 import com.jpweytjens.barberfish.road.heightsOnLine
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.elevationAtM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

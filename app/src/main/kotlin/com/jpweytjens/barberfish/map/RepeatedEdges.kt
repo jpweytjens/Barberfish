@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish.map
 
-import com.jpweytjens.barberfish.datatype.shared.EARTH_RADIUS_M
-import com.jpweytjens.barberfish.datatype.shared.LatLng
+import com.jpweytjens.barberfish.route.EARTH_RADIUS_M
+import com.jpweytjens.barberfish.route.LatLng
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor

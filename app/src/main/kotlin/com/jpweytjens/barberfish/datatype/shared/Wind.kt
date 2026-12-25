@@ -1,5 +1,7 @@
 package com.jpweytjens.barberfish.datatype.shared
 
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.latLngDistanceM
 import de.timklge.headwind.client.HeadwindForecastPoint
 import de.timklge.headwind.client.HeadwindSnapshot
 import kotlin.math.PI

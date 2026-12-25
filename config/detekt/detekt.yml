@@ -55,7 +55,7 @@ style:
       - '**/color/ThresholdColoring.kt'
       - '**/profile/ClimbScore.kt'
       - '**/map/MapProjection.kt'
-      - '**/datatype/shared/GpsPolyline.kt'
+      - '**/route/GpsPolyline.kt'
       - '**/datatype/shared/ETA.kt'
     forbiddenImports:
       - value: 'android.*'

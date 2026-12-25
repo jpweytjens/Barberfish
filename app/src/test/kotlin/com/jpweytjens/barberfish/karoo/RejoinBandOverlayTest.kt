@@ -6,9 +6,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.RouteFixtures
 import com.jpweytjens.barberfish.RouteFixtures.M_PER_DEG
 import com.jpweytjens.barberfish.color.RerouteRed
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
@@ -24,6 +21,9 @@ import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.heightsOnLine
 import com.jpweytjens.barberfish.road.rejoinRoad
 import com.jpweytjens.barberfish.road.roadFollowStatus
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.MapRecorder
 import fi.nikosavola.karooext.testing.decodePolyline

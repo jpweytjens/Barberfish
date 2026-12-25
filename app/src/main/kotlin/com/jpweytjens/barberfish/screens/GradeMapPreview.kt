@@ -28,9 +28,6 @@ import androidx.core.graphics.drawable.toBitmap
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.KAROO_ROUTE_YELLOW
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.SparklineConfig
@@ -42,6 +39,9 @@ import com.jpweytjens.barberfish.map.mercatorBoundsAspect
 import com.jpweytjens.barberfish.map.placeChevronsByCadence
 import com.jpweytjens.barberfish.map.projectToUnit
 import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt

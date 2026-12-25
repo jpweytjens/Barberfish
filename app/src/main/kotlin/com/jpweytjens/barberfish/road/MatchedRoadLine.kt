@@ -1,12 +1,12 @@
 package com.jpweytjens.barberfish.road
 
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.extractSubPolyline
-import com.jpweytjens.barberfish.datatype.shared.firstIndexAtOrAfter
-import com.jpweytjens.barberfish.datatype.shared.interpolateAt
-import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
-import com.jpweytjens.barberfish.datatype.shared.nearestFractionOnSegment
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.extractSubPolyline
+import com.jpweytjens.barberfish.route.firstIndexAtOrAfter
+import com.jpweytjens.barberfish.route.interpolateAt
+import com.jpweytjens.barberfish.route.latLngDistanceM
+import com.jpweytjens.barberfish.route.nearestFractionOnSegment
 
 /** A chord follows the road only when both its ends lie within this distance of the road. */
 internal const val MAX_ROAD_OFFSET_M = 5.0

@@ -3,11 +3,6 @@ package com.jpweytjens.barberfish
 import com.jpweytjens.barberfish.RouteFixtures.M_PER_DEG
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.color.GradePalette
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.map.ClimbChevronSpec
 import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
@@ -19,6 +14,11 @@ import com.jpweytjens.barberfish.map.placeChevronsByCadence
 import com.jpweytjens.barberfish.map.selectChevrons
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.alignChords
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
+import com.jpweytjens.barberfish.route.encodeGpsPolyline
+import com.jpweytjens.barberfish.route.latLngDistanceM
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

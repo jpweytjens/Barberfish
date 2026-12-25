@@ -3,7 +3,6 @@ package com.jpweytjens.barberfish.extension
 import android.content.Context
 import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
-import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.karooModel
 import com.jpweytjens.barberfish.log.logKarooContext
@@ -15,6 +14,7 @@ import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.RouteLine
 import com.jpweytjens.barberfish.road.ValhallaRoadMatcher
 import com.jpweytjens.barberfish.road.mayMatchRoads
+import com.jpweytjens.barberfish.route.followedRoute
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter

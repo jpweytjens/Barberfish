@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.color.GradePalette
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.map.Traversal
@@ -9,6 +8,7 @@ import com.jpweytjens.barberfish.map.buildGradeMapSpecs
 import com.jpweytjens.barberfish.map.buildRouteIndex
 import com.jpweytjens.barberfish.map.matchRepeatedEdges
 import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

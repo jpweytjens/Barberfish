@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.route
 
 import kotlin.math.PI
 import kotlin.math.cos

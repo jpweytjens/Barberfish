@@ -1,15 +1,15 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.interpolateAt
 import com.jpweytjens.barberfish.map.ClimbChevronSpec
 import com.jpweytjens.barberfish.map.RideVisibility
 import com.jpweytjens.barberfish.map.RouteIndex
 import com.jpweytjens.barberfish.map.buildRouteIndex
 import com.jpweytjens.barberfish.map.placeChevronsByCadence
 import com.jpweytjens.barberfish.map.selectChevrons
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.interpolateAt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

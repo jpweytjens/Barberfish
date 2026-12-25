@@ -1,4 +1,4 @@
-package com.jpweytjens.barberfish.datatype.shared
+package com.jpweytjens.barberfish.route
 
 /**
  * Simplifies an elevation polyline using Visvalingam–Whyatt.

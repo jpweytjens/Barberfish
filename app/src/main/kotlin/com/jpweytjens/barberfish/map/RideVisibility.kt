@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish.map
 
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.latLngDistanceM
 
 /**
  * Which visits of a route are still drawn as the rider progresses. Visits with a later visit to the
