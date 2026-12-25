@@ -54,7 +54,7 @@
     <ID>LongParameterList:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
     <ID>LongParameterList:BitmapValue.kt:fun renderValueBitmap: Bitmap</ID>
     <ID>LongParameterList:ChevronPlacement.kt:internal fun placeChevronsByCadence: List&lt;ChevronPlacement&gt;</ID>
-    <ID>LongParameterList:DynamicFontSp.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
+    <ID>LongParameterList:FontSizeForCell.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
     <ID>LongParameterList:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>LongParameterList:GradeBands.kt:internal fun gradeBandColor: Color</ID>
     <ID>LongParameterList:GradeMapPolylines.kt:internal fun resampleRunsToCells: List&lt;GradeRun&gt;</ID>
@@ -82,7 +82,7 @@
     <ID>ReturnCount:AvgPowerField.kt:AvgPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:CadenceField.kt:CadenceField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ChevronPlacement.kt:internal fun placeChevronsByCadence: List&lt;ChevronPlacement&gt;</ID>
-    <ID>ReturnCount:DynamicFontSp.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
+    <ID>ReturnCount:FontSizeForCell.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
     <ID>ReturnCount:ETA.kt:fun computeRidingETA: Long</ID>
     <ID>ReturnCount:ETAField.kt:ETAField.Companion$private fun extractDistToDest: Double?</ID>
     <ID>ReturnCount:EffortField.kt:EffortField.Companion$private fun onRouteValue: Double?</ID>

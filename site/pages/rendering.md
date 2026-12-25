@@ -47,7 +47,7 @@ up with the native fields, which makes it shorter than some headers. Changing it
 ## Choosing a font size
 
 The Karoo suggests a value size for each cell, and that is the largest size Barberfish uses.
-[`fontSizeForCell`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/DynamicFontSp.kt) measures the text at that size and shrinks it until
+[`fontSizeForCell`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FontSizeForCell.kt) measures the text at that size and shrinks it until
 it fits the width. So `239` is drawn at full size, and `1:23:45` may be smaller in the same cell.
 
 The other sizes, such as the header, the icons and the padding, depend on how many columns and rows
