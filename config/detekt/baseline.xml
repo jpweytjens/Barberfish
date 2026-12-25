@@ -32,9 +32,9 @@
     <ID>LongMethod:BarberfishExtension.kt:BarberfishExtension$override fun startMap</ID>
     <ID>LongMethod:BarberfishView.kt:private fun applyHeaderChrome: Int</ID>
     <ID>LongMethod:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>LongMethod:ElevationSparkline.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
+    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>LongMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>LongMethod:ElevationSparkline.kt:internal fun rvvElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
+    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun rvvElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>LongMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
     <ID>LongMethod:GradeMapPreview.kt:private fun DrawScope.drawSyntheticMap</ID>
     <ID>LongMethod:HUDConfigSection.kt:@Composable internal fun SparklineCard</ID>

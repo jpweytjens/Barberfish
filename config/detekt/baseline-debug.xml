@@ -32,9 +32,9 @@
     <ID>LongMethod:BarberfishExtension.kt:BarberfishExtension$override fun startMap</ID>
     <ID>LongMethod:BarberfishView.kt:private fun applyHeaderChrome: Int</ID>
     <ID>LongMethod:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>LongMethod:ElevationSparkline.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
+    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun colDeRatesElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>LongMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>LongMethod:ElevationSparkline.kt:internal fun rvvElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
+    <ID>LongMethod:ProfilePreviewFixture.kt:internal fun rvvElevationFixture: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>LongMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
     <ID>LongMethod:GradeMapPreview.kt:private fun DrawScope.drawSyntheticMap</ID>
     <ID>LongMethod:HUDConfigSection.kt:@Composable internal fun SparklineCard</ID>
@@ -65,9 +65,9 @@
     <ID>LongParameterList:BitmapValue.kt:fun renderValueBitmap: Bitmap</ID>
     <ID>LongParameterList:ChevronPlacement.kt:internal fun placeChevronsByCadence: List&lt;ChevronPlacement&gt;</ID>
     <ID>LongParameterList:DynamicFontSp.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
-    <ID>LongParameterList:ElevationSparkline.kt:internal fun buildWarpedXMapper: (Float) -&gt; Float</ID>
+    <ID>LongParameterList:ProfileWindow.kt:internal fun buildWarpedXMapper: (Float) -&gt; Float</ID>
     <ID>LongParameterList:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>LongParameterList:ElevationSparkline.kt:internal fun sparklineWindow: Pair&lt;Float, Float&gt;</ID>
+    <ID>LongParameterList:ProfileWindow.kt:internal fun sparklineWindow: Pair&lt;Float, Float&gt;</ID>
     <ID>LongParameterList:GradeBands.kt:internal fun gradeBandColor: Color</ID>
     <ID>LongParameterList:GradeMapPolylines.kt:internal fun resampleRunsToCells: List&lt;GradeRun&gt;</ID>
     <ID>LongParameterList:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
