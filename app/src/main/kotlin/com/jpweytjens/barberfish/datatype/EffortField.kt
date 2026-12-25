@@ -5,9 +5,9 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.ASCENT_MARKER
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
-import com.jpweytjens.barberfish.datatype.shared.formatFixed
+import com.jpweytjens.barberfish.datatype.shared.formatDistance
+import com.jpweytjens.barberfish.datatype.shared.formatElevation
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamEffortFieldConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
@@ -80,8 +80,8 @@ class EffortField(private val karooSystem: KarooSystemService) :
             val ascentM = onRouteValue(ascentState, DataType.Field.ASCENT_REMAINING)
             if (distM == null || ascentM == null) return FieldState.noRoute(LABEL, ICON)
             return effortFieldState(
-                distText = formatFixed(UnitConversion.DISTANCE.apply(distM, profile), 1),
-                ascentText = formatFixed(UnitConversion.ELEVATION.apply(ascentM, profile), 0),
+                distText = formatDistance(distM, profile),
+                ascentText = formatElevation(ascentM, profile),
                 climbFirst = climbFirst,
             )
         }
@@ -90,8 +90,8 @@ class EffortField(private val karooSystem: KarooSystemService) :
             val samples = listOf(42_100.0 to 1240.0, 23_400.0 to 540.0, 4_800.0 to 80.0)
             return samples.map { (distM, ascentM) ->
                 effortFieldState(
-                    distText = formatFixed(UnitConversion.DISTANCE.apply(distM, profile), 1),
-                    ascentText = formatFixed(UnitConversion.ELEVATION.apply(ascentM, profile), 0),
+                    distText = formatDistance(distM, profile),
+                    ascentText = formatElevation(ascentM, profile),
                     climbFirst = climbFirst,
                 )
             }

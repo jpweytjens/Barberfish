@@ -60,6 +60,10 @@ internal const val TWO_ROW_GAP_PX = 4f
  * before the climb in Ride Remaining. A row whose text starts with [marker] has the glyph stripped
  * (the icon replaces it); a row with an icon but no marker keeps its full number. Rows without an
  * icon draw their whole string aligned to the field edge. Both rows are expected to be non-empty.
+ *
+ * The icons share one column, placed as if the wider number were at least as wide as [columnText],
+ * so they line up and stay put while the numbers get shorter. That room never shrinks the font: a
+ * cell too narrow for it gets a narrower column.
  */
 fun renderTwoRowValueBitmap(
     row1: String,
@@ -72,6 +76,7 @@ fun renderTwoRowValueBitmap(
     marker: String = ASCENT_MARKER,
     row1Icon: Bitmap? = null,
     row2Icon: Bitmap? = null,
+    columnText: String = "",
 ): Bitmap {
     val width = cellWidthPx.toInt().coerceAtLeast(1)
     val bandPx = ((bitmapHeightPx - rowGapPx) / 2f).coerceAtLeast(1f)
@@ -81,17 +86,17 @@ fun renderTwoRowValueBitmap(
     val bounds = Rect()
 
     // A row with an icon is drawn as [icon][gap][number], the [marker] glyph stripped: the icon is
-    // 1.3x the number's height and the gap 0.12x the font. Both the width fit and the drawing
+    // 1.3x a digit's height and the gap 0.12x the font. Both the width fit and the drawing
     // read it from here, so the fit measures what is drawn.
     class RowUnit(val number: String, val iconPx: Float, val gapPx: Float, val numberPx: Float) {
         val widthPx = iconPx + gapPx + numberPx
     }
     fun rowUnit(text: String, p: Paint): RowUnit {
         val number = if (text.startsWith(marker)) text.removePrefix(marker) else text
-        val numberBounds = Rect().also { p.getTextBounds(number, 0, number.length, it) }
+        val digitBounds = Rect().also { p.getTextBounds("0", 0, 1, it) }
         return RowUnit(
             number,
-            numberBounds.height() * 1.3f,
+            digitBounds.height() * 1.3f,
             p.textSize * 0.12f,
             p.measureText(number),
         )
@@ -112,6 +117,7 @@ fun renderTwoRowValueBitmap(
     }
     val paint = paintAt(fontPx)
     val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true }
+    val widestNumberPx = maxOf(rowUnit(row1, paint).numberPx, rowUnit(row2, paint).numberPx)
 
     val bitmap = Bitmap.createBitmap(width, bitmapHeightPx, Bitmap.Config.ARGB_8888)
     bitmap.density = Bitmap.DENSITY_NONE
@@ -142,22 +148,28 @@ fun renderTwoRowValueBitmap(
         paint.textAlign = Paint.Align.LEFT
         val unit = rowUnit(text, paint)
         paint.getTextBounds(unit.number, 0, unit.number.length, bounds)
-        val unitLeft =
+        val leadPx = unit.iconPx + unit.gapPx
+        val columnPx =
+            maxOf(widestNumberPx, paint.measureText(columnText)).coerceAtMost(width - leadPx)
+        val iconLeft =
             when (alignment) {
                 ViewConfig.Alignment.LEFT -> 0f
-                ViewConfig.Alignment.CENTER -> (width - unit.widthPx) / 2f
-                ViewConfig.Alignment.RIGHT -> width - unit.widthPx
+                ViewConfig.Alignment.CENTER -> (width - leadPx - columnPx) / 2f
+                ViewConfig.Alignment.RIGHT -> width - leadPx - columnPx
             }
+        val numberLeft =
+            if (alignment == ViewConfig.Alignment.LEFT) leadPx
+            else iconLeft + leadPx + columnPx - unit.numberPx
         val iconTop = center - unit.iconPx / 2f
         canvas.drawBitmap(
             icon,
             null,
-            RectF(unitLeft, iconTop, unitLeft + unit.iconPx, iconTop + unit.iconPx),
+            RectF(iconLeft, iconTop, iconLeft + unit.iconPx, iconTop + unit.iconPx),
             iconPaint,
         )
         canvas.drawText(
             unit.number,
-            unitLeft + unit.iconPx + unit.gapPx,
+            numberLeft,
             center - (bounds.top + bounds.bottom) / 2f,
             paint,
         )

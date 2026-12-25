@@ -76,13 +76,13 @@ class ValueFieldStateTest {
                     kind,
                     mapOf(
                         DataType.Field.ON_ROUTE to 1.0,
-                        kind.fieldId to 42_100.0,
+                        kind.fieldId to 42_130.0,
                     ),
                 ),
                 kind,
                 metricProfile,
             )
-        assertEquals("42.1", s.primary)
+        assertEquals("42.13", s.primary)
     }
 
     @Test

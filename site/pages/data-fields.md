@@ -113,8 +113,8 @@ Ride Remaining stacks the distance and the climbing left on the route in one fie
     <td align="center">Climb</td>
   </tr>
   <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/effort_distance_first_night.jpg"><img src="screenshots/effort_distance_first_day.jpg" alt="Ride Remaining field with 23.4 km above 540 m of climbing"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/effort_climb_first_night.jpg"><img src="screenshots/effort_climb_first_day.jpg" alt="Ride Remaining field with 540 m of climbing above 23.4 km"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/effort_distance_first_night.jpg"><img src="screenshots/effort_distance_first_day.jpg" alt="Ride Remaining field with 23.42 km above 540 m of climbing"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/effort_climb_first_night.jpg"><img src="screenshots/effort_climb_first_day.jpg" alt="Ride Remaining field with 540 m of climbing above 23.42 km"></picture></td>
   </tr>
 </table>
 
