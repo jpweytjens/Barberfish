@@ -1,11 +1,11 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.GradeMapPolylineSpec
-import com.jpweytjens.barberfish.datatype.shared.gradeMapPieceCasingId
-import com.jpweytjens.barberfish.datatype.shared.gradeMapSegmentId
-import com.jpweytjens.barberfish.extension.CASING_COLOR
-import com.jpweytjens.barberfish.extension.GradeMapLayerPlanner
-import com.jpweytjens.barberfish.extension.LayerBatch
+import com.jpweytjens.barberfish.map.CASING_COLOR
+import com.jpweytjens.barberfish.map.GradeMapLayerPlanner
+import com.jpweytjens.barberfish.map.GradeMapPolylineSpec
+import com.jpweytjens.barberfish.map.LayerBatch
+import com.jpweytjens.barberfish.map.gradeMapPieceCasingId
+import com.jpweytjens.barberfish.map.gradeMapSegmentId
 import io.hammerhead.karooext.models.HidePolyline
 import io.hammerhead.karooext.models.ShowPolyline
 import io.kotest.property.Arb

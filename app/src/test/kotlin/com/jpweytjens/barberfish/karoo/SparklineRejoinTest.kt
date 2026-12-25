@@ -10,18 +10,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.RouteFixtures
-import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
-import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
-import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.rejoinView
-import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
+import com.jpweytjens.barberfish.color.BarberfishYellow
+import com.jpweytjens.barberfish.color.KAROO_DESTINATION_PURPLE
+import com.jpweytjens.barberfish.color.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
@@ -31,14 +22,23 @@ import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.extension.ROAD_DATA_PERMISSIONS
-import com.jpweytjens.barberfish.extension.RejoinRoad
+import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
-import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.ZoneConfig
-import com.jpweytjens.barberfish.extension.rejoinRoad
 import com.jpweytjens.barberfish.extension.updateHUDConfig
+import com.jpweytjens.barberfish.profile.rejoinView
+import com.jpweytjens.barberfish.profile.renderElevationSparkline
+import com.jpweytjens.barberfish.road.MatchedRoad
+import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.road.RejoinRoad
+import com.jpweytjens.barberfish.road.RoadEngine
+import com.jpweytjens.barberfish.road.rejoinRoad
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeElevationPolyline
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.ViewRecorder
@@ -69,7 +69,7 @@ import org.robolectric.shadows.ShadowBuild
 /**
  * The Profile off the route: the rejoin line's terrain when its heights are in, today's frozen view
  * otherwise. A test either publishes the matched line itself with the Karoo files switch off, where
- * nothing in the service writes it, or lets a fake matcher match the line with the switch on. The
+ * nothing in the service writes it, or lets a fake engine match the line with the switch on. The
  * rider sits 2 km into the 4 km climb route throughout, and strips are compared pixel for pixel
  * with what the renderer draws for the expected view.
  */
@@ -80,13 +80,13 @@ class SparklineRejoinTest {
     @get:Rule val karoo = FakeKarooRule()
     private lateinit var host: FakeKarooHost
 
-    private val realFactory = BarberfishExtension.roadMatcherFactory
+    private val realFactory = BarberfishExtension.roadEngineFactory
 
     // The road under a line is the line itself. Heights only for a line running north to south,
     // the rejoin line: flat for its first half, then 8% up to 180 m, the route's height where it
     // lands. The route itself gets its shape alone.
     private val rejoinAsked = AtomicBoolean(false)
-    private val echo = RoadMatcher { points ->
+    private val echo = RoadEngine { points ->
         val southward = points.first().lat > points.last().lat
         if (southward) rejoinAsked.set(true)
         val lengthM = cumulativeDistancesM(points).last().toFloat()
@@ -98,8 +98,8 @@ class SparklineRejoinTest {
     fun startOnTheRoute() {
         clearBarberfishSettings(ApplicationProvider.getApplicationContext<Application>())
         rejoinRoad.value = null
-        BarberfishExtension.roadMatcherFactory = { echo }
-        shadowOf(karoo.app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+        BarberfishExtension.roadEngineFactory = { echo }
+        shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
         karoo.system.setUserProfile(FakeKarooSystem.metricProfile())
         karoo.system.setNavigation(climbRoute().navigating())
         karoo.system.setDistanceRemaining(REMAINING_M)
@@ -109,9 +109,9 @@ class SparklineRejoinTest {
 
     @After
     fun tearDown() {
-        BarberfishExtension.roadMatcherFactory = realFactory
+        BarberfishExtension.roadEngineFactory = realFactory
         rejoinRoad.value = null
-        SparklineTapReceiver.hudTapSignal.value = 0L to 10
+        LookaheadTapReceiver.hudTapSignal.value = 0L to 10
     }
 
     // --- fixtures ---
@@ -122,7 +122,7 @@ class SparklineRejoinTest {
             ((lengthM / 100.0).toInt() downTo 0).map { RouteFixtures.point(2_000.0, it * 100.0) }
         )
 
-    // The line as the follower would publish it, with [heights] as fractions of its length.
+    // The line as the matcher would publish it, with [heights] as fractions of its length.
     private fun road(encoded: String, vararg heights: Pair<Double, Float>): RejoinRoad {
         val points = decodeGpsPolyline(encoded)
         val cumDist = cumulativeDistancesM(points)
@@ -218,7 +218,7 @@ class SparklineRejoinTest {
     private fun Bitmap.fill(): Int = getPixel(width - 4, height / 2)
 
     private fun ViewRecorder.tapForPill(): View {
-        SparklineTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
+        LookaheadTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
         RobolectricPump.advanceBy(1.seconds)
         return karoo.awaitValue { hud().takeIf { it.pill() != null } }
     }
@@ -252,7 +252,7 @@ class SparklineRejoinTest {
                 heightPx = size.second,
                 density = karoo.app.resources.displayMetrics.density,
                 palette = palette,
-                readable = false,
+                forText = false,
                 lookaheadM = config.lookahead * 1000f,
                 climbEdge = climbEdge,
                 descentEdge = descentEdge,
@@ -326,12 +326,12 @@ class SparklineRejoinTest {
         // pill itself cannot be awaited there.)
         val hud = openHud()
         karoo.awaitValue { hud.hud().hudStrip() }
-        val tap = hud.tapForPill().let { SparklineTapReceiver.hudTapSignal.value }
+        val tap = hud.tapForPill().let { LookaheadTapReceiver.hudTapSignal.value }
 
         host.stopView(hud)
         RobolectricPump.advanceBy(1.seconds)
 
-        assertEquals(tap, SparklineTapReceiver.hudTapSignal.value)
+        assertEquals(tap, LookaheadTapReceiver.hudTapSignal.value)
     }
 
     @Test
@@ -517,7 +517,7 @@ class SparklineRejoinTest {
 
     @Test
     fun without_storage_access_the_profile_is_frozen() {
-        shadowOf(karoo.app).denyPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).denyPermissions(*STORAGE_PERMISSIONS)
         karoo.save(GradeMapConfig(enabled = false))
         karoo.save(KarooFilesConfig(true))
         val field = openField()

@@ -1,9 +1,9 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.GradeMapPolylineSpec
-import com.jpweytjens.barberfish.extension.GradeMapLayerPlanner
-import com.jpweytjens.barberfish.extension.LayerBatch
-import com.jpweytjens.barberfish.extension.emitLayerBatches
+import com.jpweytjens.barberfish.map.GradeMapLayerPlanner
+import com.jpweytjens.barberfish.map.GradeMapPolylineSpec
+import com.jpweytjens.barberfish.map.LayerBatch
+import com.jpweytjens.barberfish.map.emitLayerBatches
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.HidePolyline
 import io.hammerhead.karooext.models.MapEffect

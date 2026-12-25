@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.EARTH_RADIUS_M
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
+import com.jpweytjens.barberfish.route.EARTH_RADIUS_M
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.encodeGpsPolyline
 import kotlin.math.PI
 
 /**

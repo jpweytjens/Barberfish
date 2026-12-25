@@ -5,23 +5,16 @@ import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
 import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
 import com.jpweytjens.barberfish.datatype.shared.SlotState
-import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
-import com.jpweytjens.barberfish.datatype.shared.isNightMode
-import com.jpweytjens.barberfish.datatype.shared.lookaheadAnnouncements
-import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
-import com.jpweytjens.barberfish.datatype.shared.lookaheadText
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.ratchet
 import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
-import com.jpweytjens.barberfish.datatype.shared.sparklineBitmapFlow
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
@@ -36,13 +29,13 @@ import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
+import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.MaxPowerFieldConfig
 import com.jpweytjens.barberfish.extension.NPFieldConfig
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
 import com.jpweytjens.barberfish.extension.PowerZoneFieldConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
-import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.WindFieldConfig
@@ -56,6 +49,13 @@ import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamTimeConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.log.ViewLog
+import com.jpweytjens.barberfish.profile.LookaheadPillSpec
+import com.jpweytjens.barberfish.profile.SparklineFrame
+import com.jpweytjens.barberfish.profile.lookaheadAnnouncements
+import com.jpweytjens.barberfish.profile.lookaheadPillBitmap
+import com.jpweytjens.barberfish.profile.lookaheadText
+import com.jpweytjens.barberfish.profile.sparklineBitmapFlow
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.UserProfile
@@ -105,7 +105,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             }
         val transitionFlow: Flow<Int?> =
             lookaheadAnnouncements(
-                SparklineTapReceiver.hudTapSignal,
+                LookaheadTapReceiver.hudTapSignal,
                 System::currentTimeMillis,
             )
         return hudRenderInputs(
@@ -151,9 +151,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         if (hudState.columns == 4) R.layout.barberfish_hud_four
                         else R.layout.barberfish_hud
                     val pi =
-                        SparklineTapReceiver.tapIntent(
+                        LookaheadTapReceiver.tapIntent(
                             context,
-                            SparklineTapReceiver.SURFACE_HUD,
+                            LookaheadTapReceiver.SURFACE_HUD,
                             layoutRes,
                         )
                     rv.setOnClickPendingIntent(R.id.hud_sparkline_container, pi)

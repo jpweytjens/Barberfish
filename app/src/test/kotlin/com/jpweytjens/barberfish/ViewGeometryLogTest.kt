@@ -2,13 +2,12 @@ package com.jpweytjens.barberfish
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.ValueSizeLog
-import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import com.jpweytjens.barberfish.extension.BarberfishExtension
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.awaitDrawnFrame
 import com.jpweytjens.barberfish.karoo.awaitRendered
@@ -17,6 +16,7 @@ import com.jpweytjens.barberfish.karoo.clearBarberfishSettings
 import com.jpweytjens.barberfish.karoo.fieldValue
 import com.jpweytjens.barberfish.karoo.fieldValueVisible
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.ValueSizeLog
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
 import fi.nikosavola.karooext.testing.robolectric.RobolectricPump
 import io.hammerhead.karooext.models.DataPoint
@@ -80,12 +80,12 @@ class ViewGeometryLogTest {
     }
 
     private fun render(text: String, sizes: ValueSizeLog) {
-        val sizeConfig = FIELD_CONFIG.toViewSizeConfig().copy(cellWidthPxOverride = 120f)
+        val sizing = FIELD_CONFIG.toCellSizing().copy(cellWidthPxOverride = 120f)
         barberfishFieldRemoteViews(
             FieldState(text, "Speed", FieldColor.Default),
             FIELD_CONFIG.alignment,
             ZoneColorMode.TEXT,
-            sizeConfig,
+            sizing,
             preview = false,
             opaque = false,
             context = app,

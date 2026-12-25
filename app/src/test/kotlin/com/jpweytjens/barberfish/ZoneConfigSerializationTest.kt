@@ -1,7 +1,9 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.color.ZonePalette
+import com.jpweytjens.barberfish.extension.HRFieldConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -41,5 +43,20 @@ class ZoneConfigSerializationTest {
             ZonePalette.WAHOO_GEN3,
             json.decodeFromString<ZoneConfig>("""{"hrPalette":"WAHOO_GEN3"}""").hrPalette,
         )
+    }
+
+    @Test
+    fun `a color mode is stored by its name`() {
+        val stored = """{"colorMode":"BACKGROUND"}"""
+        val config = HRFieldConfig(colorMode = ZoneColorMode.BACKGROUND)
+        assertEquals(config, json.decodeFromString<HRFieldConfig>(stored))
+        assertEquals(stored, json.encodeToString(config))
+    }
+
+    @Test
+    fun `a grade palette is stored by its name`() {
+        val stored = json.encodeToString(ZoneConfig(gradePalette = GradePalette.TURBO))
+        assertEquals(true, stored.contains(""""gradePalette":"TURBO""""))
+        assertEquals(GradePalette.TURBO, json.decodeFromString<ZoneConfig>(stored).gradePalette)
     }
 }

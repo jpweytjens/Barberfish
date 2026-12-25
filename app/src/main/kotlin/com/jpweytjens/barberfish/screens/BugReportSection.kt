@@ -44,8 +44,8 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.Grey100
-import com.jpweytjens.barberfish.datatype.shared.TextDark
+import com.jpweytjens.barberfish.color.Grey100
+import com.jpweytjens.barberfish.color.TextDark
 import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.log.FileTree
 import com.jpweytjens.barberfish.log.LogServer

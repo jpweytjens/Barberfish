@@ -1,19 +1,19 @@
 package com.jpweytjens.barberfish
 
 import android.graphics.Bitmap
-import com.jpweytjens.barberfish.datatype.shared.MARKER_PAD_PX
-import com.jpweytjens.barberfish.datatype.shared.buildWarpedXMapper
-import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
-import com.jpweytjens.barberfish.datatype.shared.gradeFillRuns
-import com.jpweytjens.barberfish.datatype.shared.rejoinWindow
-import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
-import com.jpweytjens.barberfish.datatype.shared.rvvElevationFixture
-import com.jpweytjens.barberfish.datatype.shared.sparklineWindow
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.extension.ElevationSimplification
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.LOOKAHEAD_OPTIONS
 import com.jpweytjens.barberfish.extension.SparklineWarp
+import com.jpweytjens.barberfish.profile.MARKER_PAD_PX
+import com.jpweytjens.barberfish.profile.buildWarpedXMapper
+import com.jpweytjens.barberfish.profile.fittedWindow
+import com.jpweytjens.barberfish.profile.gradeFillRuns
+import com.jpweytjens.barberfish.profile.lookaheadWindow
+import com.jpweytjens.barberfish.profile.renderElevationSparkline
+import com.jpweytjens.barberfish.profile.rvvElevationFixture
+import com.jpweytjens.barberfish.route.decodeElevationPolyline
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -153,7 +153,7 @@ class ElevationStripTest {
         assertEquals(colouredSegments, runs.sumOf { it.points.size - 1 })
     }
 
-    // --- sparklineWindow ---
+    // --- lookaheadWindow ---
 
     // Every user-selectable lookahead (km) and warp setting.
     private val lookaheadKmOptions = LOOKAHEAD_OPTIONS
@@ -172,7 +172,7 @@ class ElevationStripTest {
         positionM: Float,
     ): Float {
         val (start, end) =
-            sparklineWindow(
+            lookaheadWindow(
                 firstDist = 0f,
                 lastDist = ROUTE_LENGTH_M,
                 positionM = positionM,
@@ -229,7 +229,7 @@ class ElevationStripTest {
         val fraction = SparklineWarp.MEDIUM.positionFraction
         val positionM = 30_000f
         val (start, end) =
-            sparklineWindow(
+            lookaheadWindow(
                 firstDist = 0f,
                 lastDist = ROUTE_LENGTH_M,
                 positionM = positionM,
@@ -254,7 +254,7 @@ class ElevationStripTest {
                     var positionM = 0f
                     while (positionM <= routeLengthM) {
                         val (start, end) =
-                            sparklineWindow(
+                            lookaheadWindow(
                                 firstDist = 0f,
                                 lastDist = routeLengthM,
                                 positionM = positionM,
@@ -276,14 +276,14 @@ class ElevationStripTest {
         }
     }
 
-    // --- rejoinWindow ---
+    // --- fittedWindow ---
 
     // Fixture of the present behaviour: the window is lookahead wide whatever the route holds, so
     // a 100 m line shrinks to a sliver of a window that is 5 km wide.
     @Test
     fun the_existing_window_does_not_fit_a_short_line() {
         val (start, end) =
-            sparklineWindow(
+            lookaheadWindow(
                 firstDist = 0f,
                 lastDist = 100f,
                 positionM = 0f,
@@ -302,7 +302,7 @@ class ElevationStripTest {
     fun a_fitted_line_starts_one_pad_in_and_lands_one_pad_from_the_right() {
         for (lineM in listOf(100f, 900f, 4_900f)) {
             for (widthPx in cellWidthsPx) {
-                val window = rejoinWindow(lineM, widthPx)
+                val window = fittedWindow(lineM, widthPx)
                 for (lookaheadKm in lookaheadKmOptions) {
                     for (positionM in listOf(0f, lineM / 2f, lineM)) {
                         val toX =
@@ -325,14 +325,14 @@ class ElevationStripTest {
 
     @Test
     fun a_strip_narrower_than_four_pads_still_gets_a_finite_window() {
-        val (start, end) = rejoinWindow(900f, 20)
+        val (start, end) = fittedWindow(900f, 20)
         assertTrue(start.isFinite() && end.isFinite())
         assertTrue(start < 0f)
         assertTrue(end > 900f)
     }
 }
 
-/** The renderer's use of [rejoinWindow]: the override reaches the canvas, margins and all. */
+/** The renderer's use of [fittedWindow]: the override reaches the canvas, margins and all. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -353,12 +353,12 @@ class RejoinWindowRenderTest {
                 heightPx = 48,
                 density = 1f,
                 palette = GradePalette.KAROO,
-                readable = false,
+                forText = false,
                 lookaheadM = 10_000f,
                 dotColor = dotColor,
                 logWarpK = warp.k,
                 positionFraction = warp.positionFraction,
-                windowOverride = rejoinWindow(lineM, widthPx),
+                windowOverride = fittedWindow(lineM, widthPx),
             )
             .bitmap!!
 

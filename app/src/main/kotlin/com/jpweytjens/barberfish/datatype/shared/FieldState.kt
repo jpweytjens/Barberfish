@@ -1,9 +1,7 @@
 package com.jpweytjens.barberfish.datatype.shared
 
-import com.jpweytjens.barberfish.extension.GradePalette
-import com.jpweytjens.barberfish.extension.ZoneColorMode
-import com.jpweytjens.barberfish.extension.ZoneConfig
-import io.hammerhead.karooext.models.UserProfile
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 
 data class FieldState(
     val primary: String,
@@ -65,59 +63,3 @@ data class FieldState(
             FieldState("Needs 30s power data", label, FieldColor.StreamState, iconRes = iconRes)
     }
 }
-
-sealed interface FieldColor {
-
-    data object Default : FieldColor
-
-    // zone: 1-based zone number, total: number of zones in the rider's profile.
-    // The palette variant (readable for TEXT mode, brand for BACKGROUND mode) is
-    // decided at render time in toColorConfig, not stored here.
-    data class Zone(
-        val zone: Int,
-        val total: Int,
-        val palette: ZonePalette,
-        val isHr: Boolean,
-    ) : FieldColor
-
-    // factor: -1.0 (fully red) to 0.0 (neutral, at threshold) to +1.0 (fully green) — RdYlGn map.
-    // The neutral at factor=0 is mode-aware (see thresholdColorConfig in FieldColors.kt):
-    // text mode blends into the default text color; background mode blends into the cell.
-    data class Threshold(val factor: Float) : FieldColor
-
-    // outsideFactor: 0→1, how far outside a boundary (0 = at/inside boundary, 1 = far outside)
-    // borderProximity: 0→1, how close to a boundary from inside (0 = center/far-safe, 1 = at edge)
-    // hasSafeZone: if true (both min+max set), inside colors green; if false (one-sided), white
-    data class DangerZone(
-        val outsideFactor: Float,
-        val borderProximity: Float,
-        val hasSafeZone: Boolean,
-    ) : FieldColor
-
-    data object Error : FieldColor // null value in a live stream — #FF5252 red in field_value
-
-    data object Muted : FieldColor // reserved — #7D7D7D grey
-
-    data object StreamState :
-        FieldColor // SDK non-Streaming state — white ibm-plex-sans-condensed in stream_state_tv
-
-    // percent: grade as a percentage (e.g. 5.0 = 5%). Coloring based on gradient palette.
-    data class Grade(val percent: Double, val palette: GradePalette) : FieldColor
-}
-
-fun zoneFieldColor(
-    zone: Int,
-    colorMode: ZoneColorMode,
-    profile: UserProfile,
-    zones: ZoneConfig,
-    isHr: Boolean,
-): FieldColor =
-    if (colorMode == ZoneColorMode.NONE) FieldColor.Default
-    else
-        FieldColor.Zone(
-            zone,
-            if (isHr) zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES)
-            else zoneLimit(profile.powerZones, DEFAULT_POWER_ZONES),
-            if (isHr) zones.hrPalette else zones.powerPalette,
-            isHr = isHr,
-        )

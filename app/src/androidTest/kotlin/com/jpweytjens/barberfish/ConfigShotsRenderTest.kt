@@ -38,13 +38,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import com.jpweytjens.barberfish.datatype.shared.Grey100
-import com.jpweytjens.barberfish.datatype.shared.Grey200
-import com.jpweytjens.barberfish.datatype.shared.OceanBlue
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.mapNeutral
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.Grey100
+import com.jpweytjens.barberfish.color.Grey200
+import com.jpweytjens.barberfish.color.OceanBlue
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.color.ZonePalette
+import com.jpweytjens.barberfish.color.mapNeutral
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
@@ -52,7 +53,6 @@ import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.TimeConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.screens.CollapsibleSection
 import com.jpweytjens.barberfish.screens.ConfigSection
@@ -370,7 +370,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
             GradePalette.BARBERFISH,
             climbEdge = -2.0,
             descentEdge = -2.0,
-            neutral = mapNeutral(GradePalette.BARBERFISH, readable = false),
+            neutral = mapNeutral(GradePalette.BARBERFISH, forText = false),
         )
 
     @Test
@@ -380,7 +380,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
             GradePalette.BARBERFISH,
             climbEdge = 2.0,
             descentEdge = -2.0,
-            neutral = mapNeutral(GradePalette.BARBERFISH, readable = false),
+            neutral = mapNeutral(GradePalette.BARBERFISH, forText = false),
         )
 
     @Test
@@ -390,7 +390,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
             GradePalette.KAROO,
             climbEdge = 5.0,
             descentEdge = null,
-            neutral = mapNeutral(GradePalette.KAROO, readable = false),
+            neutral = mapNeutral(GradePalette.KAROO, forText = false),
         )
 
     @Test

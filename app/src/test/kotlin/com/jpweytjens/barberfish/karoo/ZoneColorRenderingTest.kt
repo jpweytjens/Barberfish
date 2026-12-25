@@ -2,9 +2,9 @@ package com.jpweytjens.barberfish.karoo
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.HRZoneFieldConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.saveHRZoneFieldConfig
 import fi.nikosavola.karooext.testing.FakeKarooHost

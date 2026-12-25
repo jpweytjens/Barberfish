@@ -2,23 +2,23 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.M_PER_DEG
 import com.jpweytjens.barberfish.RouteFixtures.point
-import com.jpweytjens.barberfish.datatype.shared.ClimbChevronSpec
-import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
-import com.jpweytjens.barberfish.datatype.shared.GradeMapSpecs
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.RideVisibility
-import com.jpweytjens.barberfish.datatype.shared.alignChords
-import com.jpweytjens.barberfish.datatype.shared.buildGradeMapSpecs
-import com.jpweytjens.barberfish.datatype.shared.buildRouteIndex
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.latLngDistanceM
-import com.jpweytjens.barberfish.datatype.shared.placeChevronsByCadence
-import com.jpweytjens.barberfish.datatype.shared.selectChevrons
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.extension.ElevationSimplification
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.map.ClimbChevronSpec
+import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
+import com.jpweytjens.barberfish.map.GradeMapSpecs
+import com.jpweytjens.barberfish.map.RideVisibility
+import com.jpweytjens.barberfish.map.buildGradeMapSpecs
+import com.jpweytjens.barberfish.map.buildRouteIndex
+import com.jpweytjens.barberfish.map.placeChevronsByCadence
+import com.jpweytjens.barberfish.map.selectChevrons
+import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.road.alignChords
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
+import com.jpweytjens.barberfish.route.encodeGpsPolyline
+import com.jpweytjens.barberfish.route.latLngDistanceM
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -60,7 +60,7 @@ class GradeMapRoadSpecsTest {
             routePolyline = routePolyline,
             routeElevationPolyline = elevationPolyline,
             palette = GradePalette.KAROO,
-            readable = true,
+            forText = true,
             tuning = tuning,
             chevronSpacingMaxM = 60.0,
             chevronSpacingMinM = 60.0,

@@ -4,33 +4,21 @@ import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,20 +27,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -64,39 +43,34 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.BackButtonTint
+import com.jpweytjens.barberfish.color.BarberfishYellow
+import com.jpweytjens.barberfish.color.Grey100
+import com.jpweytjens.barberfish.color.Grey200
+import com.jpweytjens.barberfish.color.OceanBlue
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
@@ -118,51 +92,23 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
-import com.jpweytjens.barberfish.datatype.shared.BackButtonTint
-import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.DANGER_ORANGE
-import com.jpweytjens.barberfish.datatype.shared.DEFAULT_HR_ZONES
-import com.jpweytjens.barberfish.datatype.shared.DEFAULT_POWER_ZONES
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Grey100
-import com.jpweytjens.barberfish.datatype.shared.Grey200
-import com.jpweytjens.barberfish.datatype.shared.Grey400
-import com.jpweytjens.barberfish.datatype.shared.Grey500
-import com.jpweytjens.barberfish.datatype.shared.OceanBlue
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
-import com.jpweytjens.barberfish.datatype.shared.RDYLGN_GREEN
-import com.jpweytjens.barberfish.datatype.shared.RDYLGN_RED
-import com.jpweytjens.barberfish.datatype.shared.TextDark
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
-import com.jpweytjens.barberfish.datatype.shared.mapNeutral
-import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
-import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
-import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.withDesign
-import com.jpweytjens.barberfish.datatype.shared.zoneColor
-import com.jpweytjens.barberfish.datatype.shared.zoneLimit
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
 import com.jpweytjens.barberfish.extension.AvailableVersion
 import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
-import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
-import com.jpweytjens.barberfish.extension.CadenceThresholdConfig
-import com.jpweytjens.barberfish.extension.ChevronEmphasis
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.DeveloperConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.EffortFieldConfig
-import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradeMapWidth
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.HRFieldConfig
 import com.jpweytjens.barberfish.extension.HRFieldKind
 import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
@@ -172,7 +118,6 @@ import com.jpweytjens.barberfish.extension.HUDOverride
 import com.jpweytjens.barberfish.extension.HUDScope
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.extension.LabelSize
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.MaxPowerFieldConfig
@@ -187,14 +132,10 @@ import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
-import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
-import com.jpweytjens.barberfish.extension.SpeedThresholdSource
-import com.jpweytjens.barberfish.extension.ThresholdMode
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.TimeFormat
 import com.jpweytjens.barberfish.extension.WindFieldConfig
 import com.jpweytjens.barberfish.extension.WindSockConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.applyHUDEdit
@@ -235,6 +176,7 @@ import com.jpweytjens.barberfish.extension.streamUpdateRecord
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import com.jpweytjens.barberfish.log.karooModel
+import com.jpweytjens.barberfish.profile.overviewPreviewBitmap
 import de.timklge.headwind.client.HeadwindClient
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
@@ -1360,13 +1302,13 @@ class MainActivity : ComponentActivity() {
                     ) {
                         ControlLabel("PRIOR SPEED")
                         HelperText(
-                            "Initial average speed (${ConvertType.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. " +
+                            "Initial average speed (${UnitConversion.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. " +
                                 "Set to 0 to disable."
                         )
                         NumberInput(
                             value = etaConfig.priorSpeedKph,
                             unit = speedInputUnit(userProfile),
-                            placeholder = "Speed (${ConvertType.SPEED.unit(userProfile)})",
+                            placeholder = "Speed (${UnitConversion.SPEED.unit(userProfile)})",
                             onValueChange = { kph ->
                                 etaConfig = ETAConfig(priorSpeedKph = kph)
                                 lifecycleScope.launch { saveETAConfig(etaConfig) }
@@ -1457,290 +1399,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// Duration (ms) of expand/shrink/chevron animations for collapsible sections and cards.
-internal const val SECTION_ANIM_MS = 200
-
-private val GRADE_MAP_TUNING_OPTIONS = listOf(true to "Sync", false to "Independent")
-
-@Composable
-internal fun GradeMapCard(
-    config: GradeMapConfig,
-    sparklineConfig: SparklineConfig,
-    gradePalette: GradePalette,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    onUpdate: (GradeMapConfig) -> Unit,
-) {
-    ExpandableCard(
-        title = "GRADE MAP",
-        selected = selected,
-        onSelect = onSelect,
-        headerExtra = {
-            HelperText("Gradient-colour upcoming climbs along the route on the map.")
-        },
-    ) {
-        BoolToggleRow(
-            label = "ENABLED",
-            value = config.enabled,
-            onChange = { onUpdate(config.copy(enabled = it)) },
-        )
-
-        // Always shown: when off it draws the route the way the Karoo map does, so the toggle
-        // compares the two looks in place.
-        GradeMapPreview(
-            config = config,
-            sparklineConfig = sparklineConfig,
-            gradePalette = gradePalette,
-        )
-
-        if (config.enabled) {
-            ChoiceRow(
-                label = "TUNING",
-                options = GRADE_MAP_TUNING_OPTIONS,
-                selected = config.syncWithSparkline,
-                onSelect = { onUpdate(config.copy(syncWithSparkline = it)) },
-                help = "Tune the map with the Profile field in Data fields, or set it on its own.",
-            )
-
-            if (config.syncWithSparkline) {
-                // Display only: the edges are the sparkline's, resolved exactly as the overlay
-                // renders them, so the bar shows which bands the map paints and which fall
-                // back to the map neutral.
-                val effTuning = resolveGradeMapTuning(config, sparklineConfig, gradePalette)
-                GradeBandSlider(
-                    palette = gradePalette,
-                    climbEdge = effTuning.climbEdge,
-                    descentEdge = effTuning.descentEdge,
-                    onClimbEdgeChange = {},
-                    onDescentEdgeChange = {},
-                    neutral = mapNeutral(gradePalette, readable = false),
-                    enabled = false,
-                )
-            } else {
-                // Effective edges, not the map's own resolution: per resolveGradeMapTuning's
-                // contract the unsynced overlay keeps following the sparkline's descent edge
-                // until something deliberately writes GradeMapConfig.descentEdge. The handles
-                // sit at the grades the fill actually starts at, and each side is written only
-                // when its own handle moves, so dragging the climb handle never pins the
-                // descent side.
-                val effTuning = resolveGradeMapTuning(config, sparklineConfig, gradePalette)
-                LabeledHelper("EMPHASIS") {
-                    HelperText(
-                        "Filter out gentle grades so meaningful climbs and descents stand out. " +
-                            "Grades between the handles keep the map's neutral colour."
-                    )
-                }
-                GradeBandSlider(
-                    palette = gradePalette,
-                    climbEdge = effTuning.climbEdge,
-                    descentEdge = effTuning.descentEdge,
-                    onClimbEdgeChange = { onUpdate(config.copy(climbEdge = it)) },
-                    onDescentEdgeChange = { onUpdate(config.copy(descentEdge = it)) },
-                    neutral = mapNeutral(gradePalette, readable = false),
-                )
-
-                LabeledHelper("SIMPLIFICATION") {
-                    HelperText("Merges small elevation wiggles into larger same-colour blocks.")
-                }
-                SegmentedRow(
-                    options = ElevationSimplification.entries.map { it to it.label },
-                    selected = config.simplification,
-                    onSelect = { onUpdate(config.copy(simplification = it)) },
-                )
-            }
-
-            ChoiceRow(
-                label = "WIDTH",
-                options = GradeMapWidth.entries.map { it to it.label },
-                selected = config.width,
-                onSelect = { onUpdate(config.copy(width = it)) },
-                help =
-                    "Narrow leaves the Karoo's arrows in view. Medium covers most of them " +
-                        "with its own chevrons. Wide covers them all.",
-            )
-
-            // The narrow band draws no chevrons, so their spacing has nothing to act on.
-            if (config.width.drawsChevrons) {
-                ChoiceRow(
-                    label = "CHEVRON SPACING",
-                    options = ChevronEmphasis.entries.map { it to it.label },
-                    selected = ChevronEmphasis.nearest(config.chevronBlend),
-                    onSelect = { onUpdate(config.copy(chevronBlend = it.alpha)) },
-                    help = "Bunch chevrons on the steepest ramps, or where the gradient shifts.",
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun ControlLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        modifier = modifier,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        color = TextDark,
-    )
-}
-
-@Composable
-internal fun HelperText(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier, fontSize = 12.sp, lineHeight = 14.sp, color = Grey500)
-}
-
-@Composable
-internal fun Caption(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier, fontSize = 10.sp, lineHeight = 12.sp, color = Grey500)
-}
-
-@Composable
-internal fun LabeledHelper(
-    label: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        ControlLabel(label)
-        content()
-    }
-}
-
-@Composable
-internal fun <T> ChoiceRow(
-    label: String,
-    options: List<Pair<T, String>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-    help: String? = null,
-    trackColor: Color = Color.White,
-    labelModifier: Modifier = Modifier,
-) {
-    if (help != null) LabeledHelper(label, labelModifier) { HelperText(help) }
-    else ControlLabel(label, labelModifier)
-    SegmentedRow(
-        options = options,
-        selected = selected,
-        onSelect = onSelect,
-        trackColor = trackColor,
-    )
-}
-
-@Composable
-internal fun BoolToggleRow(
-    label: String,
-    value: Boolean,
-    onChange: (Boolean) -> Unit,
-    help: String? = null,
-    trackColor: Color = Color.White,
-    labelModifier: Modifier = Modifier,
-) =
-    ChoiceRow(
-        label,
-        listOf(false to "Off", true to "On"),
-        value,
-        onChange,
-        help,
-        trackColor,
-        labelModifier,
-    )
-
-@Composable
-internal fun <T> SmoothingSlider(
-    options: List<T>,
-    selected: T,
-    label: (T) -> String,
-    onSelected: (T) -> Unit,
-    thumbIcon: Int? = null,
-) {
-    val density = LocalDensity.current
-    val thumbSizeDp = 40.dp
-    val dotSizeDp = 10.dp
-    val trackHeightDp = 18.dp // slightly taller than dotSizeDp
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BoxWithConstraints(
-            modifier =
-                Modifier.fillMaxWidth().height(thumbSizeDp).pointerInput(options, onSelected) {
-                    val slotWidthPx = size.width.toFloat() / options.size
-                    fun idxAt(x: Float) = ((x / slotWidthPx).toInt()).coerceIn(0, options.size - 1)
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        onSelected(options[idxAt(down.position.x)])
-                        var event = awaitPointerEvent()
-                        while (event.changes.any { it.pressed }) {
-                            val change = event.changes.firstOrNull() ?: break
-                            change.consume()
-                            onSelected(options[idxAt(change.position.x)])
-                            event = awaitPointerEvent()
-                        }
-                    }
-                }
-        ) {
-            val totalWidthPx = constraints.maxWidth.toFloat()
-            val slotWidthPx = totalWidthPx / options.size
-            val thumbSizePx = with(density) { thumbSizeDp.toPx() }
-            val dotSizePx = with(density) { dotSizeDp.toPx() }
-            val selectedIdx = options.indexOf(selected).coerceAtLeast(0)
-            val thumbCenterX = (selectedIdx + 0.5f) * slotWidthPx
-
-            // White pill track
-            Box(
-                modifier =
-                    Modifier.fillMaxWidth()
-                        .height(trackHeightDp)
-                        .align(Alignment.Center)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White)
-            )
-            // Dots at each stop position
-            options.forEachIndexed { index, _ ->
-                val cx = (index + 0.5f) * slotWidthPx
-                Box(
-                    modifier =
-                        Modifier.size(dotSizeDp)
-                            .align(Alignment.CenterStart)
-                            .offset { IntOffset((cx - dotSizePx / 2).toInt(), 0) }
-                            .clip(CircleShape)
-                            .background(Grey400)
-                )
-            }
-            // Thumb on top
-            Box(
-                modifier =
-                    Modifier.size(thumbSizeDp)
-                        .align(Alignment.CenterStart)
-                        .offset { IntOffset((thumbCenterX - thumbSizePx / 2).toInt(), 0) }
-                        .clip(CircleShape)
-                        .background(Grey400),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (thumbIcon != null) {
-                    Icon(
-                        painter = painterResource(thumbIcon),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
-        // Labels — equal-weight slots aligned with dots
-        Row(modifier = Modifier.fillMaxWidth()) {
-            options.forEach { option ->
-                Text(
-                    text = label(option),
-                    modifier = Modifier.weight(1f),
-                    fontSize = 11.sp,
-                    textAlign = TextAlign.Center,
-                    color = TextDark,
-                    fontWeight = if (option == selected) FontWeight.Bold else FontWeight.Normal,
-                )
-            }
-        }
-    }
-}
-
 // The config screen's seven sections, in on-screen order. Titles, tags, descriptions,
 // and icons live here once; ConfigScreen and the screenshot render test both draw from it.
 internal enum class ConfigSection(
@@ -1815,90 +1473,8 @@ private fun UpdateCard(version: AvailableVersion, onOpen: () -> Unit) {
     }
 }
 
-@Composable
-internal fun CollapsibleSection(
-    section: ConfigSection,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier.testTag("bf:section:${section.tag}")
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(6.dp))
-                .border(1.dp, Grey200, RoundedCornerShape(6.dp))
-                .background(Color.White)
-    ) {
-        Row(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .pointerInput(onToggle) { detectTapGestures(onTap = { onToggle() }) }
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(section.icon),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        section.title.uppercase(),
-                        style =
-                            MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            ),
-                    )
-                }
-                HelperText(section.description)
-            }
-            val rotation by
-                animateFloatAsState(
-                    if (expanded) 0f else 90f,
-                    label = "chevron",
-                    animationSpec = tween(SECTION_ANIM_MS),
-                )
-            Icon(
-                painter = painterResource(R.drawable.ic_chevron_down),
-                contentDescription = if (expanded) "Collapse" else "Expand",
-                modifier = Modifier.size(32.dp).rotate(rotation),
-            )
-        }
-        var everExpanded by remember { mutableStateOf(expanded) }
-        if (expanded) everExpanded = true
-        if (everExpanded) {
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically(animationSpec = tween(SECTION_ANIM_MS)),
-                exit = shrinkVertically(animationSpec = tween(SECTION_ANIM_MS)),
-            ) {
-                Column(
-                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    content = content,
-                )
-            }
-        }
-    }
-}
-
-internal val LocalDataFieldDesign = staticCompositionLocalOf { DataFieldDesignConfig() }
-
-// True while the config screen is driven by the screenshot capture tool (launched with the
-// `bfCapture` intent extra). Freezes the HUD preview animation so shots are reproducible; inert
-// in normal use.
-internal val LocalScreenshotMode = staticCompositionLocalOf { false }
-
 private val FIELD_PREVIEW_WIDTH = 120.dp
+
 private val FIELD_PREVIEW_HEIGHT = 80.dp
 
 @Composable
@@ -1907,9 +1483,9 @@ private fun FieldPreviewBox(previewFields: List<FieldState>, colorMode: ZoneColo
     val widthPx = (FIELD_PREVIEW_WIDTH.value * densityValue).toInt()
     val heightPx = (FIELD_PREVIEW_HEIGHT.value * densityValue).toInt()
     val design = LocalDataFieldDesign.current
-    val sizeConfig =
+    val sizing =
         remember(widthPx, design) {
-            ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat()).withDesign(design)
+            CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat()).withDesign(design)
         }
     var index by remember { mutableIntStateOf(0) }
     val screenshotMode = LocalScreenshotMode.current
@@ -1923,7 +1499,7 @@ private fun FieldPreviewBox(previewFields: List<FieldState>, colorMode: ZoneColo
         }
     }
     val field = previewFields[index.coerceAtMost(previewFields.size - 1)]
-    val bitmap = rememberFieldPreviewBitmap(field, colorMode, sizeConfig, widthPx, heightPx)
+    val bitmap = rememberFieldPreviewBitmap(field, colorMode, sizing, widthPx, heightPx)
     Image(
         bitmap = bitmap.asImageBitmap(),
         contentDescription = null,
@@ -1939,6 +1515,7 @@ private fun FieldPreviewBox(previewFields: List<FieldState>, colorMode: ZoneColo
 // Position dot sweeps start→end on a loop; quantized to OVERVIEW_PREVIEW_STEPS so the field
 // bitmap re-rasterizes at ~10 fps rather than every animation frame.
 private const val OVERVIEW_PREVIEW_SWEEP_MS = 6000
+
 private const val OVERVIEW_PREVIEW_STEPS = 60
 
 @Composable
@@ -1969,8 +1546,8 @@ private fun OverviewPreviewBox(targetCount: Int, showHeader: Boolean) {
     val bitmap =
         remember(widthPx, heightPx, isNight, targetCount, step, showHeader) {
             val positionFraction = step / OVERVIEW_PREVIEW_STEPS.toFloat()
-            val sizeConfig = ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
-            val headerPx = if (showHeader) sparklineHeaderPx(sizeConfig, density) else 0
+            val sizing = CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
+            val headerPx = if (showHeader) sparklineHeaderPx(sizing, density) else 0
             val imgH = (heightPx - headerPx).coerceAtLeast(1)
             val spark = overviewPreviewBitmap(widthPx, imgH, isNight, targetCount, positionFraction)
             val rv = RemoteViews(context.packageName, R.layout.barberfish_sparkline)
@@ -1979,7 +1556,7 @@ private fun OverviewPreviewBox(targetCount: Int, showHeader: Boolean) {
                     rv,
                     context.getString(R.string.route_remaining_name),
                     R.drawable.ic_landscape,
-                    sizeConfig,
+                    sizing,
                     ViewConfig.Alignment.RIGHT,
                     context,
                 )
@@ -2042,62 +1619,6 @@ private fun RouteRemainingCard(
     }
 }
 
-// Shared expand/collapse shell for FieldCard and SparklineCard. The header shows
-// `title` always; `headerExtra` (description + preview) animates in while selected,
-// and `controls` is the Grey200 body revealed below. The everSelected gate lazy-mounts
-// the animated regions so the collapse animation can play on first deselect.
-@Composable
-internal fun ExpandableCard(
-    title: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    testTag: String? = null,
-    headerExtra: (@Composable () -> Unit)? = null,
-    controls: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier.fillMaxWidth()
-                .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
-                .clip(RoundedCornerShape(6.dp))
-                .border(1.dp, Grey200, RoundedCornerShape(6.dp))
-    ) {
-        var everSelected by remember { mutableStateOf(selected) }
-        if (selected) everSelected = true
-        Column(
-            modifier =
-                Modifier.fillMaxWidth().background(Grey100).padding(12.dp).pointerInput(onSelect) {
-                    detectTapGestures(onTap = { onSelect() })
-                },
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ControlLabel(title)
-            if (everSelected && headerExtra != null) {
-                AnimatedVisibility(
-                    visible = selected,
-                    enter = expandVertically(animationSpec = tween(SECTION_ANIM_MS)),
-                    exit = shrinkVertically(animationSpec = tween(SECTION_ANIM_MS)),
-                ) {
-                    headerExtra()
-                }
-            }
-        }
-        if (everSelected) {
-            AnimatedVisibility(
-                visible = selected,
-                enter = expandVertically(animationSpec = tween(SECTION_ANIM_MS)),
-                exit = shrinkVertically(animationSpec = tween(SECTION_ANIM_MS)),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().background(Grey200).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    content = controls,
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun FieldCard(
     title: String,
@@ -2128,53 +1649,6 @@ private fun FieldCard(
 }
 
 @Composable
-private fun ThresholdLegend() {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Target\n") }
-                withStyle(SpanStyle(color = RDYLGN_RED)) { append("red") }
-                append(" · target · ")
-                withStyle(SpanStyle(color = RDYLGN_GREEN)) { append("green") }
-            },
-            fontSize = 12.sp,
-            color = Grey500,
-        )
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Min / Max\n") }
-                withStyle(SpanStyle(color = RDYLGN_RED)) { append("red") }
-                append(" · ")
-                withStyle(SpanStyle(color = DANGER_ORANGE)) { append("orange") }
-                append(" · min · ")
-                withStyle(SpanStyle(color = RDYLGN_GREEN)) { append("green") }
-                append(" · max · ")
-                withStyle(SpanStyle(color = DANGER_ORANGE)) { append("orange") }
-                append(" · ")
-                withStyle(SpanStyle(color = RDYLGN_RED)) { append("red") }
-            },
-            fontSize = 12.sp,
-            color = Grey500,
-        )
-        HelperText("Leave fields empty to disable.")
-    }
-}
-
-@Composable
-internal fun ZoneColorSlider(selected: ZoneColorMode, onSelected: (ZoneColorMode) -> Unit) =
-    ChoiceRow(
-        "ZONE COLOR",
-        ZoneColorMode.entries.map { it to it.label },
-        selected,
-        onSelected,
-        labelModifier = Modifier.testTag("bf:field:zone-color"),
-    )
-
-@Composable
-internal fun ZoneDisplaySlider(selected: ZoneDisplayMode, onSelected: (ZoneDisplayMode) -> Unit) =
-    ChoiceRow("ZONE DISPLAY", ZoneDisplayMode.entries.map { it to it.label }, selected, onSelected)
-
-@Composable
 private fun TimeFormatPills(selected: TimeFormat, onSelected: (TimeFormat) -> Unit) {
     SegmentedRow(
         options = TimeFormat.entries.map { it to it.label },
@@ -2182,185 +1656,6 @@ private fun TimeFormatPills(selected: TimeFormat, onSelected: (TimeFormat) -> Un
         onSelect = onSelected,
         trackColor = Grey100,
     )
-}
-
-@Composable
-internal fun PalettesSectionContent(
-    zoneConfig: ZoneConfig,
-    profile: UserProfile,
-    onUpdate: (ZoneConfig) -> Unit,
-) {
-    EnumDropdown(
-        title = "Power zones",
-        entries = ZonePalette.entries,
-        selected = zoneConfig.powerPalette,
-        label = ::zonePaletteLabel,
-        onSelected = { palette -> onUpdate(zoneConfig.copy(powerPalette = palette)) },
-    )
-    ZonePalettePreview(
-        palette = zoneConfig.powerPalette,
-        isHr = false,
-        zoneCount = zoneLimit(profile.powerZones, DEFAULT_POWER_ZONES),
-    )
-
-    EnumDropdown(
-        title = "HR zones",
-        entries = ZonePalette.entries,
-        selected = zoneConfig.hrPalette,
-        label = ::zonePaletteLabel,
-        onSelected = { palette -> onUpdate(zoneConfig.copy(hrPalette = palette)) },
-    )
-    ZonePalettePreview(
-        palette = zoneConfig.hrPalette,
-        isHr = true,
-        zoneCount = zoneLimit(profile.heartRateZones, DEFAULT_HR_ZONES),
-    )
-
-    EnumDropdown(
-        title = "Grade",
-        entries = GradePalette.entries,
-        selected = zoneConfig.gradePalette,
-        label = { it.label },
-        onSelected = { palette -> onUpdate(zoneConfig.copy(gradePalette = palette)) },
-    )
-    GradePalettePreview(palette = zoneConfig.gradePalette)
-}
-
-@Composable
-internal fun DataFieldDesignSectionContent(
-    config: DataFieldDesignConfig,
-    onUpdate: (DataFieldDesignConfig) -> Unit,
-) {
-    BoolToggleRow(
-        label = "DATA ICONS",
-        value = config.showIcons,
-        onChange = { on -> onUpdate(config.copy(showIcons = on)) },
-        help = "Show the icon in each field header.",
-        trackColor = Grey100,
-        labelModifier = Modifier.testTag("bf:dfd:data-icons"),
-    )
-
-    ControlLabel("LABEL SIZE")
-    HelperText("Header label size on dense (2-column) pages.")
-    SegmentedRow(
-        options = LabelSize.entries.map { it to it.label },
-        selected = config.labelSize,
-        onSelect = { size -> onUpdate(config.copy(labelSize = size)) },
-        modifier = Modifier.testTag("bf:dfd:label-size"),
-        trackColor = Grey100,
-    )
-}
-
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
-private fun <T> EnumDropdown(
-    title: String,
-    entries: List<T>,
-    selected: T,
-    label: (T) -> String,
-    onSelected: (T) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = label(selected),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(title) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier =
-                Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            entries.forEach { entry ->
-                DropdownMenuItem(
-                    text = { Text(label(entry)) },
-                    onClick = {
-                        onSelected(entry)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
-}
-
-private fun zonePaletteLabel(palette: ZonePalette) =
-    when (palette) {
-        ZonePalette.KAROO -> "Karoo"
-        ZonePalette.BARBERFISH -> "Barberfish"
-        ZonePalette.WAHOO_GEN3 -> "Wahoo"
-        ZonePalette.WAHOO_LEGACY -> "Wahoo (legacy)"
-        ZonePalette.INTERVALS -> "Intervals.icu"
-        ZonePalette.ZWIFT -> "Zwift"
-        ZonePalette.HSLUV -> "HSLuv"
-    }
-
-// Two-row preview demonstrating how the selected palette renders in each
-// color mode. Top row (Text): palette color drawn as text on the datafield
-// dark bg, using the contrast-tuned variant. Bottom row (Fill): palette
-// color as cell fill with auto-picked text on top via bestTextOnBackground.
-@Composable
-private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean, zoneCount: Int) {
-    val labels = (1..zoneCount).map { "Z$it" }
-    val isNightMode = isSystemInDarkTheme()
-    val textColors =
-        (1..zoneCount).map { z ->
-            zoneColor(
-                FieldColor.Zone(z, zoneCount, palette, isHr),
-                readable = true,
-                isNightMode = isNightMode,
-            )
-        }
-    val fillColors =
-        (1..zoneCount).map { z ->
-            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), readable = false)
-        }
-    DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
-}
-
-@Composable
-private fun GradePalettePreview(palette: GradePalette) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Caption("Text mode (top) · Fill mode (bottom)")
-        Spacer(modifier = Modifier.height(2.dp))
-        ProportionalGradePreview(palette)
-    }
-}
-
-@Composable
-private fun DualRowPalettePreview(
-    labels: List<String>,
-    textRowColors: List<Color>,
-    fillRowColors: List<Color>,
-) {
-    val textRowBg = if (isSystemInDarkTheme()) Color.Black else Color.White
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Caption("Text mode (top) · Fill mode (bottom)")
-        Spacer(modifier = Modifier.height(2.dp))
-        Row(modifier = Modifier.fillMaxWidth().height(28.dp).background(textRowBg)) {
-            labels.forEachIndexed { i, label ->
-                PreviewSwatch(label = label, bg = textRowBg, text = textRowColors[i])
-            }
-        }
-        Row(modifier = Modifier.fillMaxWidth().height(28.dp)) {
-            labels.forEachIndexed { i, label ->
-                val fill = fillRowColors[i]
-                PreviewSwatch(label = label, bg = fill, text = bestTextOnBackground(fill))
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.PreviewSwatch(label: String, bg: Color, text: Color) {
-    Box(
-        modifier = Modifier.weight(1f).fillMaxHeight().background(bg),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = label, fontSize = 10.sp, color = text, fontWeight = FontWeight.Bold)
-    }
 }
 
 @Composable
@@ -2384,270 +1679,6 @@ private fun TimeFormatPreview(format: TimeFormat) {
             textAlign = TextAlign.Center,
         )
     }
-}
-
-@Composable
-private fun CommitOnFocusLossTextField(
-    text: String,
-    onTextChange: (String) -> Unit,
-    onCommit: () -> Unit,
-    placeholder: String,
-    keyboardType: KeyboardType,
-) {
-    val focusManager = LocalFocusManager.current
-    var wasFocused by remember { mutableStateOf(false) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = onTextChange,
-        placeholder = {
-            Text(placeholder, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
-        keyboardActions =
-            KeyboardActions(
-                onDone = {
-                    onCommit()
-                    focusManager.clearFocus()
-                }
-            ),
-        modifier =
-            Modifier.fillMaxWidth().onFocusChanged { state ->
-                if (wasFocused && !state.isFocused) onCommit()
-                wasFocused = state.isFocused
-            },
-    )
-}
-
-/** How a number is shown to and read from the rider: display units, formatting, keyboard. */
-private class InputUnit(
-    val format: (Double) -> String,
-    val parse: (Double) -> Double,
-    val keyboardType: KeyboardType,
-)
-
-/** A stored speed as a speed input shows it: display units, one decimal like the speed fields. */
-internal fun formatSpeedInput(valueKph: Double, profile: UserProfile): String =
-    "%.1f".format(Locale.ROOT, ConvertType.SPEED.toDisplay(valueKph, profile))
-
-private fun speedInputUnit(profile: UserProfile) =
-    InputUnit(
-        format = { formatSpeedInput(it, profile) },
-        parse = { ConvertType.SPEED.fromDisplay(it, profile) },
-        keyboardType = KeyboardType.Decimal,
-    )
-
-private val RPM_INPUT_UNIT =
-    InputUnit(
-        format = { it.toInt().toString() },
-        parse = { it },
-        keyboardType = KeyboardType.Number,
-    )
-
-/**
- * The text a number field stores when it loses focus, or null when the rider left [shown] as it
- * was. The shown text is rounded for display, so parsing it back would move the stored value: 25
- * km/h shows as 15.53 mph, which reads back as 24.99 km/h.
- */
-internal fun textToCommit(shown: String, text: String): String? = text.takeIf { it != shown }
-
-/** A value where 0 means unset and shows as an empty field. */
-@Composable
-private fun NumberInput(
-    value: Double,
-    unit: InputUnit,
-    placeholder: String,
-    onValueChange: (Double) -> Unit,
-) {
-    val shown = if (value == 0.0) "" else unit.format(value)
-    var text by remember(value) { mutableStateOf(shown) }
-    CommitOnFocusLossTextField(
-        text = text,
-        onTextChange = { text = it },
-        onCommit = {
-            textToCommit(shown, text)?.let { onValueChange(unit.parse(it.toDoubleOrNull() ?: 0.0)) }
-        },
-        placeholder = placeholder,
-        keyboardType = unit.keyboardType,
-    )
-}
-
-/** A value where an empty field means disabled. */
-@Composable
-private fun NullableNumberInput(
-    value: Double?,
-    unit: InputUnit,
-    placeholder: String,
-    onValueChange: (Double?) -> Unit,
-) {
-    val shown = value?.let(unit.format).orEmpty()
-    var text by remember(value) { mutableStateOf(shown) }
-    CommitOnFocusLossTextField(
-        text = text,
-        onTextChange = { text = it },
-        onCommit = {
-            textToCommit(shown, text)?.let { onValueChange(it.toDoubleOrNull()?.let(unit.parse)) }
-        },
-        placeholder = placeholder,
-        keyboardType = unit.keyboardType,
-    )
-}
-
-@Composable
-private fun RangeInput(value: Double, onValueChange: (Double) -> Unit) {
-    var text by remember(value) { mutableStateOf(value.toString()) }
-    CommitOnFocusLossTextField(
-        text = text,
-        onTextChange = { text = it },
-        onCommit = { text.toDoubleOrNull()?.let { onValueChange(it) } },
-        placeholder = "Range (%)",
-        keyboardType = KeyboardType.Decimal,
-    )
-}
-
-/** The under / over percentage band around the threshold. */
-@Composable
-private fun RangeRow(
-    below: Double,
-    above: Double,
-    onBelowChange: (Double) -> Unit,
-    onAboveChange: (Double) -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(modifier = Modifier.weight(1f)) {
-            ControlLabel("UNDER (%)")
-            RangeInput(value = below, onValueChange = onBelowChange)
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            ControlLabel("OVER (%)")
-            RangeInput(value = above, onValueChange = onAboveChange)
-        }
-    }
-}
-
-private val THRESHOLD_MODE_OPTIONS =
-    listOf(ThresholdMode.TARGET to "Target", ThresholdMode.MIN_MAX to "Min / Max")
-
-@Composable
-private fun ThresholdModeRow(mode: ThresholdMode, onSelect: (ThresholdMode) -> Unit) {
-    ControlLabel("THRESHOLD", Modifier.testTag("bf:field:threshold"))
-    ThresholdLegend()
-    SegmentedRow(options = THRESHOLD_MODE_OPTIONS, selected = mode, onSelect = onSelect)
-}
-
-private val SPEED_THRESHOLD_SOURCE_OPTIONS =
-    listOf(
-        SpeedThresholdSource.FIXED to "Fixed",
-        SpeedThresholdSource.AVG_TOTAL to "Avg total",
-        SpeedThresholdSource.AVG_MOVING to "Avg moving",
-    )
-
-@Composable
-internal fun SpeedThresholdControls(
-    config: SpeedThresholdConfig,
-    profile: UserProfile,
-    onConfigChange: (SpeedThresholdConfig) -> Unit,
-) {
-    ControlLabel("THRESHOLD SOURCE")
-    SegmentedRow(
-        options = SPEED_THRESHOLD_SOURCE_OPTIONS,
-        selected = config.source,
-        onSelect = { onConfigChange(config.copy(source = it)) },
-    )
-    val speedUnit = ConvertType.SPEED.unit(profile)
-    if (config.source == SpeedThresholdSource.FIXED) {
-        ControlLabel("TARGET (${speedUnit.uppercase()})")
-        NumberInput(
-            value = config.thresholdKph,
-            unit = speedInputUnit(profile),
-            placeholder = "Target ($speedUnit)",
-            onValueChange = { onConfigChange(config.copy(thresholdKph = it)) },
-        )
-    }
-    RangeRow(
-        below = config.rangePercentBelow,
-        above = config.rangePercentAbove,
-        onBelowChange = { onConfigChange(config.copy(rangePercentBelow = it)) },
-        onAboveChange = { onConfigChange(config.copy(rangePercentAbove = it)) },
-    )
-}
-
-@Composable
-internal fun AvgSpeedThresholdControls(
-    config: AvgSpeedThresholdConfig,
-    profile: UserProfile,
-    onConfigChange: (AvgSpeedThresholdConfig) -> Unit,
-) {
-    ThresholdModeRow(mode = config.mode, onSelect = { onConfigChange(config.copy(mode = it)) })
-    val speedUnit = ConvertType.SPEED.unit(profile)
-    val unit = speedInputUnit(profile)
-    if (config.mode == ThresholdMode.TARGET) {
-        ControlLabel("TARGET (${speedUnit.uppercase()})")
-        NumberInput(
-            value = config.thresholdKph,
-            unit = unit,
-            placeholder = "Target ($speedUnit)",
-            onValueChange = { onConfigChange(config.copy(thresholdKph = it)) },
-        )
-    } else {
-        ControlLabel("MIN SPEED (${speedUnit.uppercase()})")
-        NullableNumberInput(
-            value = config.minKph,
-            unit = unit,
-            placeholder = "Min ($speedUnit)",
-            onValueChange = { onConfigChange(config.copy(minKph = it)) },
-        )
-        ControlLabel("MAX SPEED (${speedUnit.uppercase()})")
-        NullableNumberInput(
-            value = config.maxKph,
-            unit = unit,
-            placeholder = "Max ($speedUnit)",
-            onValueChange = { onConfigChange(config.copy(maxKph = it)) },
-        )
-    }
-    RangeRow(
-        below = config.rangePercentBelow,
-        above = config.rangePercentAbove,
-        onBelowChange = { onConfigChange(config.copy(rangePercentBelow = it)) },
-        onAboveChange = { onConfigChange(config.copy(rangePercentAbove = it)) },
-    )
-}
-
-@Composable
-internal fun CadenceThresholdControls(
-    config: CadenceThresholdConfig,
-    onConfigChange: (CadenceThresholdConfig) -> Unit,
-) {
-    ThresholdModeRow(mode = config.mode, onSelect = { onConfigChange(config.copy(mode = it)) })
-    if (config.mode == ThresholdMode.TARGET) {
-        ControlLabel("TARGET (RPM)")
-        NumberInput(
-            value = config.thresholdRpm,
-            unit = RPM_INPUT_UNIT,
-            placeholder = "Target (rpm)",
-            onValueChange = { onConfigChange(config.copy(thresholdRpm = it)) },
-        )
-    } else {
-        ControlLabel("MIN CADENCE (RPM)")
-        NullableNumberInput(
-            value = config.minRpm,
-            unit = RPM_INPUT_UNIT,
-            placeholder = "Min (rpm)",
-            onValueChange = { onConfigChange(config.copy(minRpm = it)) },
-        )
-        ControlLabel("MAX CADENCE (RPM)")
-        NullableNumberInput(
-            value = config.maxRpm,
-            unit = RPM_INPUT_UNIT,
-            placeholder = "Max (rpm)",
-            onValueChange = { onConfigChange(config.copy(maxRpm = it)) },
-        )
-    }
-    RangeRow(
-        below = config.rangePercentBelow,
-        above = config.rangePercentAbove,
-        onBelowChange = { onConfigChange(config.copy(rangePercentBelow = it)) },
-        onAboveChange = { onConfigChange(config.copy(rangePercentAbove = it)) },
-    )
 }
 
 internal fun formatGradePct(d: Double) = "%.0f".format(Locale.ROOT, d)

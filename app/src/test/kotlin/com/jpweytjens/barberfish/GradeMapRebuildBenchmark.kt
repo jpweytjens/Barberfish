@@ -1,11 +1,11 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.buildGradeMapSpecs
-import com.jpweytjens.barberfish.datatype.shared.buildRouteIndex
-import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.extension.GradeMapConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
+import com.jpweytjens.barberfish.map.buildGradeMapSpecs
+import com.jpweytjens.barberfish.map.buildRouteIndex
+import com.jpweytjens.barberfish.map.resolveGradeMapTuning
 import kotlin.math.PI
 import kotlin.math.ln
 import kotlin.math.sin
@@ -57,7 +57,7 @@ class GradeMapRebuildBenchmark {
                         routePolyline = gps,
                         routeElevationPolyline = elevation,
                         palette = GradePalette.KAROO,
-                        readable = false,
+                        forText = false,
                         tuning = tuning,
                         includeChevrons = true,
                         chevronSpacingMaxM = 60.0,

@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
-import com.jpweytjens.barberfish.datatype.shared.gradeReadingReducer
+import com.jpweytjens.barberfish.datatype.GradeReading
+import com.jpweytjens.barberfish.datatype.gradeReadingReducer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.toArgb
-import com.jpweytjens.barberfish.datatype.shared.MutedTextGrey
-import com.jpweytjens.barberfish.datatype.shared.WindSockGeometry
+import com.jpweytjens.barberfish.color.MutedTextGrey
+import com.jpweytjens.barberfish.map.WindSockGeometry
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.assertEquals

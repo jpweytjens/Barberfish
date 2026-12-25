@@ -37,22 +37,22 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jpweytjens.barberfish.datatype.shared.EdgeStop
-import com.jpweytjens.barberfish.datatype.shared.GRADE_AXIS_MAX
-import com.jpweytjens.barberfish.datatype.shared.GRADE_AXIS_MIN
-import com.jpweytjens.barberfish.datatype.shared.GradeBand
-import com.jpweytjens.barberfish.datatype.shared.Grey200
-import com.jpweytjens.barberfish.datatype.shared.Grey400
-import com.jpweytjens.barberfish.datatype.shared.TextDark
-import com.jpweytjens.barberfish.datatype.shared.bestTextOnBackground
-import com.jpweytjens.barberfish.datatype.shared.climbEdgeStops
-import com.jpweytjens.barberfish.datatype.shared.descentEdgeStops
-import com.jpweytjens.barberfish.datatype.shared.gradeBandColor
-import com.jpweytjens.barberfish.datatype.shared.gradeBands
-import com.jpweytjens.barberfish.datatype.shared.reachableClimbStops
-import com.jpweytjens.barberfish.datatype.shared.reachableDescentStops
-import com.jpweytjens.barberfish.datatype.shared.selectGradeEdges
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.color.EdgeStop
+import com.jpweytjens.barberfish.color.GRADE_AXIS_MAX
+import com.jpweytjens.barberfish.color.GRADE_AXIS_MIN
+import com.jpweytjens.barberfish.color.GradeBand
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.Grey200
+import com.jpweytjens.barberfish.color.Grey400
+import com.jpweytjens.barberfish.color.TextDark
+import com.jpweytjens.barberfish.color.bestTextOnBackground
+import com.jpweytjens.barberfish.color.climbEdgeStops
+import com.jpweytjens.barberfish.color.descentEdgeStops
+import com.jpweytjens.barberfish.color.gradeBandColor
+import com.jpweytjens.barberfish.color.gradeBands
+import com.jpweytjens.barberfish.color.reachableClimbStops
+import com.jpweytjens.barberfish.color.reachableDescentStops
+import com.jpweytjens.barberfish.color.selectGradeEdges
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -110,8 +110,8 @@ private fun exemplarLabel(mid: Double): String {
 internal fun ProportionalGradePreview(palette: GradePalette) {
     val isNightMode = isSystemInDarkTheme()
     val textRowBg = if (isNightMode) Color.Black else Color.White
-    val textCells = gradeCells(gradeBands(palette, readable = true, isNightMode = isNightMode))
-    val fillCells = gradeCells(gradeBands(palette, readable = false))
+    val textCells = gradeCells(gradeBands(palette, forText = true, isNightMode = isNightMode))
+    val fillCells = gradeCells(gradeBands(palette, forText = false))
     Column(modifier = Modifier.fillMaxWidth()) {
         PreviewStrip(cells = textCells, cellBg = { textRowBg }, cellText = { it.band.color })
         PreviewStrip(
@@ -119,7 +119,7 @@ internal fun ProportionalGradePreview(palette: GradePalette) {
             cellBg = { it.band.color },
             cellText = { bestTextOnBackground(it.band.color) },
         )
-        GradeTickAxis(stops = gradeTickStops(gradeBands(palette, readable = false)))
+        GradeTickAxis(stops = gradeTickStops(gradeBands(palette, forText = false)))
     }
 }
 
@@ -137,7 +137,7 @@ internal fun barRuns(
     descentEdge: Double?,
     neutral: Color?,
 ): List<BarRun> {
-    val cells = gradeCells(gradeBands(palette, readable = false))
+    val cells = gradeCells(gradeBands(palette, forText = false))
     val runs = mutableListOf<BarRun>()
     cells.forEach { cell ->
         val resolved =
@@ -147,7 +147,7 @@ internal fun barRuns(
                 climbEdge = climbEdge,
                 descentEdge = descentEdge,
                 neutral = neutral ?: Color.Unspecified,
-                readable = false,
+                forText = false,
             )
         val color = resolved.takeIf { it != Color.Unspecified }
         val last = runs.lastOrNull()
@@ -215,7 +215,7 @@ internal fun GradeBandSlider(
     val chevronSizeDp = 8.dp
     val chevronGapDp = 14.dp
 
-    val bands = gradeBands(palette, readable = false)
+    val bands = gradeBands(palette, forText = false)
     val cells = gradeCells(bands)
     // The handles sit where selectGradeEdges puts them: the same resolution gradeEdges feeds
     // the renderers, so the bar and the profile cannot disagree. The callers already pass

@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.OVERVIEW_PAD_PX
-import com.jpweytjens.barberfish.datatype.shared.overviewToX
+import com.jpweytjens.barberfish.profile.OVERVIEW_PAD_PX
+import com.jpweytjens.barberfish.profile.overviewToX
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

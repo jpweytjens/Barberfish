@@ -5,25 +5,25 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.RouteFixtures
 import com.jpweytjens.barberfish.RouteFixtures.M_PER_DEG
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoad
-import com.jpweytjens.barberfish.datatype.shared.RerouteRed
-import com.jpweytjens.barberfish.datatype.shared.RoadMatcher
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.gradeChevronDrawable
-import com.jpweytjens.barberfish.datatype.shared.heightsOnLine
+import com.jpweytjens.barberfish.color.RerouteRed
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.extension.ROAD_DATA_PERMISSIONS
-import com.jpweytjens.barberfish.extension.RejoinRoad
-import com.jpweytjens.barberfish.extension.RoadFollowStatus
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.extension.ZoneConfig
-import com.jpweytjens.barberfish.extension.rejoinRoad
-import com.jpweytjens.barberfish.extension.roadFollowStatus
 import com.jpweytjens.barberfish.extension.streamGradeMapDrawnIdSpans
+import com.jpweytjens.barberfish.map.gradeChevronDrawable
+import com.jpweytjens.barberfish.road.MatchedRoad
+import com.jpweytjens.barberfish.road.RejoinRoad
+import com.jpweytjens.barberfish.road.RoadEngine
+import com.jpweytjens.barberfish.road.RouteMatchStatus
+import com.jpweytjens.barberfish.road.heightsOnLine
+import com.jpweytjens.barberfish.road.rejoinRoad
+import com.jpweytjens.barberfish.road.routeMatchStatus
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.MapRecorder
 import fi.nikosavola.karooext.testing.decodePolyline
@@ -56,7 +56,7 @@ import org.robolectric.shadows.ShadowBuild
 
 /**
  * The rejoin band on the map. Rejoin lines run due south onto the climb route; their road lies 3 m
- * east of them. A test either lets a fake matcher match the line with the Karoo files switch on, or
+ * east of them. A test either lets a fake engine match the line with the Karoo files switch on, or
  * publishes the matched line itself with the switch off, where nothing in the service writes it.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -64,14 +64,14 @@ import org.robolectric.shadows.ShadowBuild
 class RejoinBandOverlayTest {
     @get:Rule val karoo = FakeKarooRule()
 
-    private val realFactory = BarberfishExtension.roadMatcherFactory
+    private val realFactory = BarberfishExtension.roadEngineFactory
 
     // The road is the line 3 m east. Heights only for a line running north to south, the rejoin
     // line: flat for its first half, then an 8% climb landing at 100 m, the route's height there.
     // The route itself, running east, gets its shape alone.
     private var withHeights = true
     private val rejoinAsked = AtomicBoolean(false)
-    private val east3 = RoadMatcher { points ->
+    private val east3 = RoadEngine { points ->
         val road = points.map { it.copy(lng = it.lng + 3.0 / M_PER_DEG) }
         val southward = points.first().lat > points.last().lat
         if (southward) rejoinAsked.set(true)
@@ -85,17 +85,17 @@ class RejoinBandOverlayTest {
     fun setUp() {
         clearBarberfishSettings(ApplicationProvider.getApplicationContext<Application>())
         rejoinRoad.value = null
-        roadFollowStatus.value = RoadFollowStatus.IDLE
-        BarberfishExtension.roadMatcherFactory = { east3 }
-        shadowOf(karoo.app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+        routeMatchStatus.value = RouteMatchStatus.IDLE
+        BarberfishExtension.roadEngineFactory = { east3 }
+        shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
         host = karoo.startBarberfish()
     }
 
     @After
     fun tearDown() {
-        BarberfishExtension.roadMatcherFactory = realFactory
+        BarberfishExtension.roadEngineFactory = realFactory
         rejoinRoad.value = null
-        roadFollowStatus.value = RoadFollowStatus.IDLE
+        routeMatchStatus.value = RouteMatchStatus.IDLE
     }
 
     // --- fixtures ---
@@ -111,13 +111,13 @@ class RejoinBandOverlayTest {
     private fun rejoinPoints(xM: Double, lengthM: Double): List<LatLng> {
         val steps = (lengthM / 100.0).toInt()
         val drawn = (steps downTo 0).map { RouteFixtures.point(xM, it * 100.0) }
-        // Decoded as the follower decodes it, so the matched line belongs to the encoded one.
+        // Decoded as the matcher decodes it, so the matched line belongs to the encoded one.
         return decodeGpsPolyline(RouteFixtures.encoded(drawn))
     }
 
     private fun encoded(points: List<LatLng>) = RouteFixtures.encoded(points)
 
-    // The line matched as the follower would publish it, its road 3 m east with [heights].
+    // The line matched as the matcher would publish it, its road 3 m east with [heights].
     private fun matched(points: List<LatLng>, heights: List<Pair<Float, Float>>): RejoinRoad {
         val cumDist = cumulativeDistancesM(points)
         val road = MatchedRoad(points.map { it.copy(lng = it.lng + 3.0 / M_PER_DEG) }, heights)
@@ -266,7 +266,7 @@ class RejoinBandOverlayTest {
         karoo.system.setNavigation(offRoute(rejoinPoints(500.0, 1_000.0)))
         val map = host.startMap()
         map.awaitGraded()
-        karoo.awaitTrue { roadFollowStatus.value == RoadFollowStatus.FOLLOWING }
+        karoo.awaitTrue { routeMatchStatus.value == RouteMatchStatus.FOLLOWING }
         map.awaitQuiet(quietMs = 1_500, timeoutMs = 15_000)
 
         val route = Regex("barberfish-(seg-\\d+(-casing)?|chev-\\d+|casing)")
@@ -372,7 +372,7 @@ class RejoinBandOverlayTest {
 
     @Test
     fun without_storage_access_the_band_is_solid_red() {
-        shadowOf(karoo.app).denyPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).denyPermissions(*STORAGE_PERMISSIONS)
         karoo.save(KarooFilesConfig(true))
         karoo.system.setNavigation(offRoute(rejoinPoints(500.0, 1_000.0)))
         val map = host.startMap()

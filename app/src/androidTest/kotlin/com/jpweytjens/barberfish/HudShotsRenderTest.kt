@@ -3,20 +3,11 @@ package com.jpweytjens.barberfish
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.applyHudStrip
-import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
-import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
-import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
-import com.jpweytjens.barberfish.datatype.shared.resolveClimbReveal
-import com.jpweytjens.barberfish.datatype.shared.rvvClimbsFixture
-import com.jpweytjens.barberfish.datatype.shared.rvvPoisFixture
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
@@ -24,6 +15,15 @@ import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
+import com.jpweytjens.barberfish.log.ViewLog
+import com.jpweytjens.barberfish.profile.SparklineFrame
+import com.jpweytjens.barberfish.profile.previewElevationFixture
+import com.jpweytjens.barberfish.profile.renderElevationSparkline
+import com.jpweytjens.barberfish.profile.resolveClimbReveal
+import com.jpweytjens.barberfish.profile.rvvClimbsFixture
+import com.jpweytjens.barberfish.profile.rvvPoisFixture
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
+import com.jpweytjens.barberfish.screens.remoteViewsToBitmap
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
@@ -218,7 +218,7 @@ class HudShotsRenderTest {
                     heightPx = stripHeightPx(context),
                     density = context.resources.displayMetrics.density,
                     palette = palette,
-                    readable = false,
+                    forText = false,
                     lookaheadM = lookaheadM,
                     climbEdge = edges.first,
                     descentEdge = edges.second,

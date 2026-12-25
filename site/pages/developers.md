@@ -63,7 +63,7 @@ a ride, and `previewFlow` supplies the sample values the rider sees while editin
 
 The Karoo sends meters, meters per second and milliseconds, whatever units the rider has chosen.
 For a speed, a distance or a time, convert the value before you format it;
-[`ConvertType`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ConvertType.kt) has the conversions.
+[`UnitConversion`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/UnitConversion.kt) has the conversions.
 
 Register the field in your own extension as you would any other.
 
@@ -92,7 +92,7 @@ Karoo is in day or night mode.
 | `Zone` | A heart rate or power zone |
 | `Grade` | The gradient of the road |
 
-[`ThresholdColoring.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ThresholdColoring.kt) has functions that work out
+[`ThresholdColoring.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/color/ThresholdColoring.kt) has functions that work out
 `Threshold` and `DangerZone` from a value and its limits.
 
 ### No value to show
@@ -110,19 +110,24 @@ release, where they are known to work together.
 | From | Copy |
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColors`, `GradeBands`, `ZoneColoring`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode`, `ViewLog`, `ValueSizeLog` |
-| `extension/` | `Extensions`, and from `Settings` only `ZoneColorMode`, `GradePalette`, `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
-| `log/` | `LogComponent` |
-| `res/layout/` | The six `barberfish_field` layouts and `barberfish_sparkline` |
+| `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradePalette`, `ZonePalette`, `ZoneColorMode`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
+| `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
+| `route/` | `GpsPolyline`, `ElevationPolyline` |
+| `wind/` | `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap` |
+| `extension/` | `KarooStreams`, and from `Settings` only `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
+| `log/` | `LogComponent`, `ViewLog`, `ValueSizeLog`, `FieldStateLog` |
+| `res/layout/` | The six `barberfish_field` layouts |
 | `res/drawable/` | `ic_arrow_outward`, `ic_route` |
 | `res/values/strings.xml` | `header_probe` |
 
-Two things to change after copying:
+Three things to change after copying:
 
 - Update the package names and the `R` imports to your own.
 - `BarberfishDataType` reads the label size and icon settings from Barberfish's storage. Replace
   `streamDataFieldDesignConfig()` with your own settings, or with `flowOf(DataFieldDesignConfig())`
   for the defaults.
+- `KarooStreams` reads the wind from the Headwind extension. Add its client library,
+  `de.timklge.headwind:client`, or delete `streamHeadwindSnapshots()` if you don't need the wind.
 
 If you only want the drawing, call `barberfishFieldRemoteViews` in `BarberfishView` yourself. Keep
 it to one update a second, because the Karoo drops updates that come faster.
@@ -135,14 +140,15 @@ with the code, and note which files you changed.
 Fixes and new fields are welcome. Each field has its own file in `datatype/`, and
 [`CadenceField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
 fields goes in `datatype/shared/`, and everything that reads or saves settings goes in
-`Settings.kt`. If you want to change the drawing itself, read [How a field is drawn](rendering.md)
-first.
+`Settings.kt`. Colors and palettes are in `color/`, the map drawing in `map/`, and the elevation
+profile in `profile/`. The route the rider follows is in `route/`, matching it to the road in `road/`,
+and the wind in `wind/`. If you want to change the drawing itself, read [How a field is drawn](rendering.md) first.
 
 A new field is registered in three places:
 
 - [`extension_info.xml`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/res/xml/extension_info.xml), which puts it in the Karoo's
   list of fields
-- the `types` list in [`BarberfishExtension`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/extension/BarberfishExtension.kt), in the same
+- the list in [`FieldList`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/extension/FieldList.kt), in the same
   order
 - `strings.xml`, for its name and description
 

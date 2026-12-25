@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.GradeField
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
+import com.jpweytjens.barberfish.datatype.GradeReading
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.take

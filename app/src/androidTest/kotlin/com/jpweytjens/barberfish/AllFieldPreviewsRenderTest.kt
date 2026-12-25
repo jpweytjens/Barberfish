@@ -5,42 +5,42 @@ import android.content.res.Configuration
 import androidx.datastore.preferences.core.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.jpweytjens.barberfish.color.GRADE_EDGE_OFF
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.BarberfishBase
-import com.jpweytjens.barberfish.datatype.ElevationSparklineField
 import com.jpweytjens.barberfish.datatype.GradeField
+import com.jpweytjens.barberfish.datatype.GradeReading
 import com.jpweytjens.barberfish.datatype.HUDDataType
 import com.jpweytjens.barberfish.datatype.HUDField
-import com.jpweytjens.barberfish.datatype.RouteRemainingField
+import com.jpweytjens.barberfish.datatype.OverviewField
+import com.jpweytjens.barberfish.datatype.ProfileField
 import com.jpweytjens.barberfish.datatype.SparklineRender
 import com.jpweytjens.barberfish.datatype.TimeField
 import com.jpweytjens.barberfish.datatype.TimeKind
-import com.jpweytjens.barberfish.datatype.shared.GRADE_EDGE_OFF
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.lookaheadText
-import com.jpweytjens.barberfish.datatype.shared.overviewPreviewBitmap
-import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
-import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
-import com.jpweytjens.barberfish.datatype.shared.rvvClimbsFixture
-import com.jpweytjens.barberfish.datatype.shared.rvvPoisFixture
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.ElevationZoom
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig
 import com.jpweytjens.barberfish.extension.RouteSimplification
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineWarp
 import com.jpweytjens.barberfish.extension.TimeFormat
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import com.jpweytjens.barberfish.extension.dataStore
 import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.streamGradeFieldConfig
 import com.jpweytjens.barberfish.extension.streamZoneConfig
+import com.jpweytjens.barberfish.profile.lookaheadText
+import com.jpweytjens.barberfish.profile.overviewPreviewBitmap
+import com.jpweytjens.barberfish.profile.previewElevationFixture
+import com.jpweytjens.barberfish.profile.renderElevationSparkline
+import com.jpweytjens.barberfish.profile.rvvClimbsFixture
+import com.jpweytjens.barberfish.profile.rvvPoisFixture
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
@@ -192,7 +192,7 @@ class AllFieldPreviewsRenderTest {
         // Pinned Profile renders for docs: fixed positions on the RvV fixture so
         // recaptures never move the windows. 3 km in, the default 5 km lookahead
         // frames the Oude Kwaremont and the Paterberg with their summit POIs.
-        val sparkline = types.filterIsInstance<ElevationSparklineField>().single()
+        val sparkline = types.filterIsInstance<ProfileField>().single()
         // Descents uncolored: the doc renders are about climbs, and on the ridden side a
         // compressed steep descent otherwise leaves a dimmed sliver of fill.
         val sparkCfg = SparklineConfig(descentEdge = -GRADE_EDGE_OFF)
@@ -218,7 +218,7 @@ class AllFieldPreviewsRenderTest {
                     heightPx = spHeight,
                     density = context.resources.displayMetrics.density,
                     palette = gradePalette,
-                    readable = false,
+                    forText = false,
                     lookaheadM = lookaheadKm * 1000f,
                     climbEdge = climbEdge,
                     descentEdge = sparkEdges.second,
@@ -305,7 +305,7 @@ class AllFieldPreviewsRenderTest {
 
         // Overview pinned render for docs: the whole fixture route with the dot
         // at the default 45% position, at the field's default simplification.
-        val overviewField = types.filterIsInstance<RouteRemainingField>().single()
+        val overviewField = types.filterIsInstance<OverviewField>().single()
         val routeCfg = RouteRemainingConfig()
         val (ovWidth, ovHeight) = sparklineImageSize(cellConfig, context, routeCfg.showHeader)
         val ovBitmap =

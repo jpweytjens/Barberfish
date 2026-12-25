@@ -2,9 +2,9 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.formatFixed
 import com.jpweytjens.barberfish.extension.streamDataFlow
@@ -27,7 +27,7 @@ enum class ValueKind(
     val typeId: String,
     val sourceType: String, // DataType.Type.*
     val fieldId: String, // DataType.Field.*
-    val convert: ConvertType,
+    val convert: UnitConversion,
     val decimals: Int,
     val label: String,
     val iconRes: Int,
@@ -38,7 +38,7 @@ enum class ValueKind(
         "distance",
         DataType.Type.DISTANCE,
         DataType.Field.DISTANCE,
-        ConvertType.DISTANCE,
+        UnitConversion.DISTANCE,
         1,
         "Distance",
         R.drawable.ic_route,
@@ -49,7 +49,7 @@ enum class ValueKind(
         "distance-remaining",
         DataType.Type.DISTANCE_TO_DESTINATION,
         DataType.Field.DISTANCE_TO_DESTINATION,
-        ConvertType.DISTANCE,
+        UnitConversion.DISTANCE,
         1,
         "Dist\nRemaining",
         R.drawable.ic_finish_flag,
@@ -60,7 +60,7 @@ enum class ValueKind(
         "elevation-remaining",
         DataType.Type.ELEVATION_REMAINING,
         DataType.Field.ASCENT_REMAINING,
-        ConvertType.ELEVATION,
+        UnitConversion.ELEVATION,
         0,
         "Ascent\nRemaining",
         R.drawable.ic_arrow_outward,
@@ -71,7 +71,7 @@ enum class ValueKind(
         "descent-remaining",
         DataType.Type.DESCENT_REMAINING,
         DataType.Field.DESCENT_REMAINING,
-        ConvertType.ELEVATION,
+        UnitConversion.ELEVATION,
         0,
         "Descent\nRemaining",
         R.drawable.ic_arrow_outward_down,

@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.Wind
-import com.jpweytjens.barberfish.datatype.shared.windAt
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.wind.Wind
+import com.jpweytjens.barberfish.wind.windAt
 import de.timklge.headwind.client.HeadwindForecastPoint
 import de.timklge.headwind.client.WeatherData
 import kotlin.math.PI

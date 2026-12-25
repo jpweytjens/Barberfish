@@ -2,25 +2,25 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Wind
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
-import com.jpweytjens.barberfish.datatype.shared.forecastClock
-import com.jpweytjens.barberfish.datatype.shared.formatHeadwind
-import com.jpweytjens.barberfish.datatype.shared.headwindComponent
-import com.jpweytjens.barberfish.datatype.shared.isForecastStale
-import com.jpweytjens.barberfish.datatype.shared.relativeWindDeg
-import com.jpweytjens.barberfish.datatype.shared.windAt
-import com.jpweytjens.barberfish.datatype.shared.windFieldColor
-import com.jpweytjens.barberfish.datatype.shared.windSockBands
 import com.jpweytjens.barberfish.extension.RiderFix
 import com.jpweytjens.barberfish.extension.WindFieldConfig
 import com.jpweytjens.barberfish.extension.streamHeadwindSnapshots
 import com.jpweytjens.barberfish.extension.streamRiderFix
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.streamWindFieldConfig
+import com.jpweytjens.barberfish.wind.Wind
+import com.jpweytjens.barberfish.wind.forecastClock
+import com.jpweytjens.barberfish.wind.formatHeadwind
+import com.jpweytjens.barberfish.wind.headwindComponent
+import com.jpweytjens.barberfish.wind.isForecastStale
+import com.jpweytjens.barberfish.wind.relativeWindDeg
+import com.jpweytjens.barberfish.wind.windAt
+import com.jpweytjens.barberfish.wind.windFieldColor
+import com.jpweytjens.barberfish.wind.windSockBands
 import de.timklge.headwind.client.HeadwindSnapshot
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.UserProfile
@@ -119,7 +119,7 @@ class WindField(private val karooSystem: KarooSystemService) :
             val angleDeg = relativeWindDeg(wind.fromDeg, courseDeg)
             val headwindMs = headwindComponent(wind.speedMs, angleDeg)
             return FieldState(
-                primary = formatHeadwind(ConvertType.SPEED.apply(headwindMs, profile)),
+                primary = formatHeadwind(UnitConversion.SPEED.apply(headwindMs, profile)),
                 label = LABEL,
                 color = if (stale) FieldColor.Muted else windFieldColor(headwindMs, cfg.colorMode),
                 iconRes = ICON,

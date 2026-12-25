@@ -2,11 +2,11 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
+import com.jpweytjens.barberfish.color.minMaxThresholdColor
+import com.jpweytjens.barberfish.color.targetThresholdColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
-import com.jpweytjens.barberfish.datatype.shared.minMaxThresholdColor
-import com.jpweytjens.barberfish.datatype.shared.targetThresholdColor
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.ThresholdMode
 import com.jpweytjens.barberfish.extension.streamAvgSpeedConfig
@@ -29,22 +29,22 @@ internal fun avgSpeedFieldState(
     profile: UserProfile,
     includePaused: Boolean,
 ): FieldState {
-    val converted = ConvertType.SPEED.apply(rawMs, profile)
+    val converted = UnitConversion.SPEED.apply(rawMs, profile)
     val color =
         when (cfg.threshold.mode) {
             ThresholdMode.TARGET ->
                 targetThresholdColor(
                     converted = converted,
                     threshDisplay =
-                        ConvertType.SPEED.toDisplay(cfg.threshold.thresholdKph, profile),
+                        UnitConversion.SPEED.toDisplay(cfg.threshold.thresholdKph, profile),
                     rangePercentBelow = cfg.threshold.rangePercentBelow,
                     rangePercentAbove = cfg.threshold.rangePercentAbove,
                 )
             ThresholdMode.MIN_MAX ->
                 minMaxThresholdColor(
                     value = converted,
-                    min = cfg.threshold.minKph?.let { ConvertType.SPEED.toDisplay(it, profile) },
-                    max = cfg.threshold.maxKph?.let { ConvertType.SPEED.toDisplay(it, profile) },
+                    min = cfg.threshold.minKph?.let { UnitConversion.SPEED.toDisplay(it, profile) },
+                    max = cfg.threshold.maxKph?.let { UnitConversion.SPEED.toDisplay(it, profile) },
                     rangePercentBelow = cfg.threshold.rangePercentBelow,
                     rangePercentAbove = cfg.threshold.rangePercentAbove,
                 )
@@ -112,7 +112,7 @@ class AvgSpeedField(
                     (state as? StreamState.Streaming)?.dataPoint?.values?.get(timeField) ?: 0.0
                 }
             return combine(distanceFlow, timeFlow) { distanceM: Double, timeMs: Double ->
-                val seconds = ConvertType.TIME.apply(timeMs)
+                val seconds = UnitConversion.TIME.apply(timeMs)
                 if (seconds > 0) distanceM / seconds else 0.0
             }
         }

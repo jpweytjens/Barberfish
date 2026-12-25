@@ -1,16 +1,16 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.EffectiveGradeMapTuning
-import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.MatchedRoadLine
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.extension.ElevationSimplification
-import com.jpweytjens.barberfish.extension.GradeMapConfigInputs
 import com.jpweytjens.barberfish.extension.GradeMapWidth
-import com.jpweytjens.barberfish.extension.GradePalette
-import com.jpweytjens.barberfish.extension.RejoinRoad
+import com.jpweytjens.barberfish.map.EffectiveGradeMapTuning
+import com.jpweytjens.barberfish.map.GradeMapConfigInputs
+import com.jpweytjens.barberfish.road.MatchedRoadLine
+import com.jpweytjens.barberfish.road.RejoinRoad
+import com.jpweytjens.barberfish.route.FollowedRoute
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState
 import io.hammerhead.karooext.models.Symbol
 import io.kotest.property.Arb

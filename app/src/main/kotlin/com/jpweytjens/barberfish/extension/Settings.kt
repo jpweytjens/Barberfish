@@ -7,24 +7,24 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.color.ZonePalette
+import com.jpweytjens.barberfish.color.gradeBandStops
+import com.jpweytjens.barberfish.color.snapGradeEdges
+import com.jpweytjens.barberfish.color.zeroStraddlingBand
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.TimeKind
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.gradeBandStops
-import com.jpweytjens.barberfish.datatype.shared.snapGradeEdges
-import com.jpweytjens.barberfish.datatype.shared.zeroStraddlingBand
 import io.hammerhead.karooext.models.DataType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNames
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "barberfish")
 
@@ -69,13 +69,6 @@ private val npFieldConfigKey = stringPreferencesKey("np_field_config")
 private val cadenceFieldConfigKey = stringPreferencesKey("cadence_field_config")
 
 // --- HUDSlots ---
-
-@Serializable
-enum class ZoneColorMode(val label: String) {
-    NONE("None"),
-    TEXT("Text"),
-    BACKGROUND("Fill"),
-}
 
 @Serializable
 sealed interface HUDSlotField {
@@ -212,7 +205,7 @@ internal fun edgesFromSkipBands(
     palette: GradePalette,
 ): Pair<Double?, Double?> {
     val stops = gradeBandStops(palette)
-    val floor = if (zeroStraddlingBand(palette, readable = false) != null) 1 else 0
+    val floor = if (zeroStraddlingBand(palette, forText = false) != null) 1 else 0
     return stops.climb.stopAt(maxOf(skipBands, floor)) to
         stops.descent.stopAt(maxOf(skipBandsDescent, floor))
 }
@@ -954,19 +947,6 @@ suspend fun Context.saveMaxPowerFieldConfig(config: MaxPowerFieldConfig) =
     saveConfig(maxPowerFieldConfigKey, config)
 
 // --- GradeFieldConfig ---
-
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
-enum class GradePalette(val label: String) {
-    // Betas stored this palette as SURGEONFISH before it took the house name.
-    @JsonNames("SURGEONFISH") BARBERFISH("Barberfish"),
-    KAROO("Karoo"),
-    WAHOO("Wahoo"),
-    GARMIN("Garmin"),
-    HSLUV("HSLuv"),
-    ZWIFT("Zwift"),
-    TURBO("Turbo"),
-}
 
 @Serializable
 data class GradeFieldConfig(

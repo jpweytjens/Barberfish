@@ -2,15 +2,15 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.color.targetThresholdColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
-import com.jpweytjens.barberfish.datatype.shared.targetThresholdColor
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.SpeedThresholdSource
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
@@ -37,7 +37,8 @@ internal fun averageThreshold(
     averageRawMs: Double,
     warmupTimeMs: Double,
     profile: UserProfile,
-): Double = if (warmupTimeMs >= WARMUP_MS) ConvertType.SPEED.apply(averageRawMs, profile) else 0.0
+): Double =
+    if (warmupTimeMs >= WARMUP_MS) UnitConversion.SPEED.apply(averageRawMs, profile) else 0.0
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SpeedField(private val karooSystem: KarooSystemService) :
@@ -79,7 +80,8 @@ class SpeedField(private val karooSystem: KarooSystemService) :
                 )
             return when (threshold.source) {
                 SpeedThresholdSource.FIXED -> {
-                    val threshDisplay = ConvertType.SPEED.toDisplay(threshold.thresholdKph, profile)
+                    val threshDisplay =
+                        UnitConversion.SPEED.toDisplay(threshold.thresholdKph, profile)
                     liveFlow.map { state -> fieldState(state, threshDisplay) }
                 }
                 SpeedThresholdSource.AVG_TOTAL,
@@ -117,7 +119,7 @@ class SpeedField(private val karooSystem: KarooSystemService) :
             val raw =
                 (state as StreamState.Streaming).dataPoint.values[smoothing.fieldId]
                     ?: return FieldState.notAvailable(label, R.drawable.ic_col_speed)
-            val converted = ConvertType.SPEED.apply(raw, profile)
+            val converted = UnitConversion.SPEED.apply(raw, profile)
             val color =
                 targetThresholdColor(
                     converted = converted,
@@ -149,11 +151,11 @@ class SpeedField(private val karooSystem: KarooSystemService) :
                     SpeedThresholdSource.AVG_TOTAL,
                     SpeedThresholdSource.AVG_MOVING -> 25.0
                 }
-            val threshDisplay = ConvertType.SPEED.toDisplay(centerKph, profile)
+            val threshDisplay = UnitConversion.SPEED.toDisplay(centerKph, profile)
             val offsets = listOf(-0.15, -0.08, -0.03, 0.03, 0.08, 0.15)
             return offsets.map { pct ->
                 val rawMs = centerKph * (1.0 + pct) / 3.6
-                val converted = ConvertType.SPEED.apply(rawMs, profile)
+                val converted = UnitConversion.SPEED.apply(rawMs, profile)
                 val color =
                     if (
                         cfg.threshold.source == SpeedThresholdSource.FIXED &&

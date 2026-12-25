@@ -3,17 +3,17 @@ package com.jpweytjens.barberfish.datatype
 import android.content.Context
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.fieldFillArgb
+import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
-import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
-import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
-import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.ViewLog
 import io.hammerhead.karooext.extension.DataTypeImpl
 import io.hammerhead.karooext.internal.ViewEmitter
 import io.hammerhead.karooext.models.UpdateGraphicConfig
@@ -57,7 +57,7 @@ abstract class BarberfishBase<T>(extensionId: String, typeId: String) :
 
     override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
         // headerSp omitted here: it depends on DataFieldDesignConfig (label size), which is
-        // combined into the render flow — logging toViewSizeConfig() with defaults would
+        // combined into the render flow — logging toCellSizing() with defaults would
         // misreport the live header size. See renderState for the design-aware sizing.
         logViewStarted(typeId, config, context)
         emitter.onNext(UpdateGraphicConfig(showHeader = false))
@@ -143,12 +143,12 @@ abstract class BarberfishDataType(extensionId: String, typeId: String) :
     ): RemoteViews {
         // Previews show sample states, not the ride's.
         if (!config.preview) log.state().record(state)
-        val sizeConfig = config.toViewSizeConfig(design = design)
+        val sizing = config.toCellSizing(design = design)
         return barberfishFieldRemoteViews(
             field = state,
             alignment = config.alignment,
             colorMode = state.colorMode,
-            sizeConfig = sizeConfig,
+            sizing = sizing,
             preview = config.preview,
             opaque = true,
             context = context,

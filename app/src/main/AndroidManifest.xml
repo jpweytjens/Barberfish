@@ -70,7 +70,7 @@
         </activity>
 
         <receiver
-            android:name=".extension.SparklineTapReceiver"
+            android:name=".extension.LookaheadTapReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.jpweytjens.barberfish.SPARKLINE_TAP" />

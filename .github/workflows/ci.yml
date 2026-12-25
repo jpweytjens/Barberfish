@@ -43,6 +43,19 @@ jobs:
       - name: Check the site's links
         run: uvx --with zensical==0.1.6 pytest site/test_prepare.py
 
+  # The text colors in the Kotlin sources are pasted from a script. Keep hsluv at uv.lock's version.
+  text-colors:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Check the text colors
+        run: uvx --with hsluv==5.0.4 pytest scripts/test_text_colors.py
+
   test:
     runs-on: ubuntu-latest
     steps:

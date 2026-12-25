@@ -3,7 +3,7 @@ package com.jpweytjens.barberfish
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jpweytjens.barberfish.datatype.hudHeaderFontSp
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,7 +25,7 @@ class HudHeaderFitTest {
         // From well below to above GRADE's width at 11 sp, in half-pixel steps.
         for (step in 80..200) {
             val availablePx = step / 2f
-            val sp = hudHeaderFontSp("Grade", ViewSizeConfig.HUD_FOUR, availablePx, density)
+            val sp = hudHeaderFontSp("Grade", CellSizing.HUD_FOUR, availablePx, density)
             val drawnPx = headerPaint(sp * density).measureText("GRADE")
             assertTrue(
                 "GRADE at $sp sp is $drawnPx px in $availablePx px",
