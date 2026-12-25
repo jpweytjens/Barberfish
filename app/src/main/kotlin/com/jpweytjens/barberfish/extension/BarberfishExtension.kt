@@ -91,6 +91,7 @@ import com.jpweytjens.barberfish.road.RoadFollower
 import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.RouteLine
 import com.jpweytjens.barberfish.road.ValhallaRoadMatcher
+import com.jpweytjens.barberfish.road.mayMatchRoads
 import com.jpweytjens.barberfish.road.rejoinRoad
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
@@ -276,14 +277,14 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     private var rejoinJob: Job? = null
 
     // The one statement of when the rejoin line is matched: while the rider is off a loaded route
-    // and Barberfish may read the Karoo's files, grade map on or off. Navigation is read only
+    // and Barberfish may match roads, grade map on or off. Navigation is read only
     // while files may be read, so with the switch off the service holds no consumer for it.
     // The permissions are re-read only when the files config changes, which is enough: Android
     // restarts the process when access is granted.
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun rejoinWanted(): Flow<RejoinTarget?> =
         applicationContext.streamKarooFilesConfig().flatMapLatest { files ->
-            if (!applicationContext.mayReadKarooFiles(files.enabled)) {
+            if (!applicationContext.mayMatchRoads(files.enabled)) {
                 flowOf(null)
             } else {
                 karooSystem.streamNavigationState().map { nav ->
@@ -304,7 +305,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         }
 
     // The one statement of when a road is followed: the route being ridden, while the grade map
-    // is on and Barberfish may read the Karoo's files. The follower reads it in the service's own
+    // is on and Barberfish may match roads. The follower reads it in the service's own
     // scope and stops when it names anything else, with a map page open or not.
     private fun roadWanted(): Flow<RouteLine?> =
         combine(
@@ -314,7 +315,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
         ) { config, files, nav ->
             nav.state
                 .followedRoute()
-                ?.takeIf { config.enabled && applicationContext.mayReadKarooFiles(files.enabled) }
+                ?.takeIf { config.enabled && applicationContext.mayMatchRoads(files.enabled) }
                 ?.let { RouteLine(it.polyline, it.reversed) }
         }
 
@@ -617,7 +618,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                             // Without storage access every piece would come back empty and the
                             // route would end as "no offline map"; not starting leaves it to
                             // the first redraw after access is granted.
-                            if (applicationContext.mayReadKarooFiles(inputs.followRoad)) {
+                            if (applicationContext.mayMatchRoads(inputs.followRoad)) {
                                 roadFollower.follow(
                                     route.polyline,
                                     route.reversed,

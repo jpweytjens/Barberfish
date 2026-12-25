@@ -25,6 +25,7 @@ import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
@@ -35,7 +36,6 @@ import com.jpweytjens.barberfish.profile.renderElevationSparkline
 import com.jpweytjens.barberfish.profile.visvalingamWhyatt
 import com.jpweytjens.barberfish.road.MatchedRoad
 import com.jpweytjens.barberfish.road.MatchedRoadLine
-import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
 import com.jpweytjens.barberfish.road.RejoinRoad
 import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.rejoinRoad
@@ -99,7 +99,7 @@ class SparklineRejoinTest {
         clearBarberfishSettings(ApplicationProvider.getApplicationContext<Application>())
         rejoinRoad.value = null
         BarberfishExtension.roadMatcherFactory = { echo }
-        shadowOf(karoo.app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
         karoo.system.setUserProfile(FakeKarooSystem.metricProfile())
         karoo.system.setNavigation(climbRoute().navigating())
         karoo.system.setDistanceRemaining(REMAINING_M)
@@ -517,7 +517,7 @@ class SparklineRejoinTest {
 
     @Test
     fun without_storage_access_the_profile_is_frozen() {
-        shadowOf(karoo.app).denyPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).denyPermissions(*STORAGE_PERMISSIONS)
         karoo.save(GradeMapConfig(enabled = false))
         karoo.save(KarooFilesConfig(true))
         val field = openField()

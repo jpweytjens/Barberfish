@@ -15,9 +15,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.jpweytjens.barberfish.datatype.shared.Grey100
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
+import com.jpweytjens.barberfish.extension.hasStorageAccess
 import com.jpweytjens.barberfish.road.RoadFollowStatus
-import com.jpweytjens.barberfish.road.hasRoadDataAccess
 import com.jpweytjens.barberfish.road.roadFollowStatus
 import com.jpweytjens.barberfish.road.roadMatchingSupported
 import java.io.IOException
@@ -83,22 +83,22 @@ internal fun KarooFilesSection(
     val supported = remember { roadMatchingSupported() }
     val status by roadFollowStatus.collectAsState()
     val latest by rememberUpdatedState(config)
-    var storageGranted by remember { mutableStateOf(context.hasRoadDataAccess()) }
+    var storageGranted by remember { mutableStateOf(context.hasStorageAccess()) }
     var turningOn by remember { mutableStateOf(false) }
     // The rider can change the permission in the Karoo's settings and come back.
     LifecycleResumeEffect(Unit) {
-        storageGranted = context.hasRoadDataAccess()
+        storageGranted = context.hasStorageAccess()
         onPauseOrDispose {}
     }
     val storageDialog =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            storageGranted = context.hasRoadDataAccess()
+            storageGranted = context.hasStorageAccess()
             // Refused while Android would still ask again: back to off, so the next tap asks
             // again. Refused for good: the switch stays on, and the help line says where to
             // allow it.
             val canAskAgain =
                 (context as? Activity)?.let { activity ->
-                    ROAD_DATA_PERMISSIONS.any { activity.shouldShowRequestPermissionRationale(it) }
+                    STORAGE_PERMISSIONS.any { activity.shouldShowRequestPermissionRationale(it) }
                 } ?: false
             if (!storageGranted && canAskAgain) onUpdate(latest.copy(enabled = false))
         }
@@ -114,7 +114,7 @@ internal fun KarooFilesSection(
                         turningOn = true
                         try {
                             turnKarooFilesOn(storageGranted, save) {
-                                storageDialog.launch(ROAD_DATA_PERMISSIONS)
+                                storageDialog.launch(STORAGE_PERMISSIONS)
                             }
                         } catch (e: IOException) {
                             // Not stored, so not turned on: no dialog, the toggle stays off.

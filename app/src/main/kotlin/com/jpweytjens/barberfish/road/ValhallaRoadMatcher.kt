@@ -1,14 +1,14 @@
 package com.jpweytjens.barberfish.road
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
+import com.jpweytjens.barberfish.extension.hasStorageAccess
+import com.jpweytjens.barberfish.extension.mayReadKarooFiles
 import com.valhalla.valhalla.Valhalla
 import com.valhalla.valhalla.config.ValhallaConfigFactory
 import java.io.File
@@ -87,17 +87,14 @@ internal fun roadMatchingSupported(abis: Array<String> = Build.SUPPORTED_ABIS): 
     it in BuildConfig.ROAD_MATCHING_ABIS
 }
 
-/** The storage permissions the manifest declares; the config screen requests exactly these. */
-internal val ROAD_DATA_PERMISSIONS: Array<String> =
-    arrayOf(
-        Manifest.permission.READ_EXTERNAL_STORAGE,
-        Manifest.permission.WRITE_EXTERNAL_STORAGE,
-    )
-
-/** True when every one of [ROAD_DATA_PERMISSIONS] is granted. */
-internal fun Context.hasRoadDataAccess(): Boolean = ROAD_DATA_PERMISSIONS.all {
-    checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
-}
+/**
+ * True when roads may be matched now: Barberfish may read the Karoo's files, where the road data is
+ * (see [mayReadKarooFiles]), and the device can run the road engine.
+ */
+internal fun Context.mayMatchRoads(
+    enabled: Boolean,
+    supported: Boolean = roadMatchingSupported(),
+): Boolean = supported && mayReadKarooFiles(enabled)
 
 // One engine per call, closed before it returns: an engine keeps every road tile it has read,
 // and a fresh one per piece gives that memory back in between.
@@ -122,7 +119,7 @@ internal class ValhallaRoadMatcher(
 
     private fun usable(): Boolean {
         val tiles = File(tilesDir)
-        return supported && app.hasRoadDataAccess() && tiles.isDirectory && tiles.canRead()
+        return supported && app.hasStorageAccess() && tiles.isDirectory && tiles.canRead()
     }
 
     // Suppressed: the engine is native code behind a third-party wrapper. Whatever it throws,

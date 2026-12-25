@@ -7,8 +7,8 @@ import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.road.MatchedRoad
-import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
 import com.jpweytjens.barberfish.road.RoadFollowStatus
 import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.rejoinRoad
@@ -81,7 +81,7 @@ class RejoinRoadTest {
         rejoinRoad.value = null
         roadFollowStatus.value = RoadFollowStatus.IDLE
         BarberfishExtension.roadMatcherFactory = { echo }
-        shadowOf(karoo.app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
     }
 
     @After
@@ -123,7 +123,7 @@ class RejoinRoadTest {
 
     @Test
     fun without_storage_access_the_matcher_is_never_asked() {
-        shadowOf(karoo.app).denyPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).denyPermissions(*STORAGE_PERMISSIONS)
         karoo.save(KarooFilesConfig(true))
         host = karoo.startBarberfish()
 

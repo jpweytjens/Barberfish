@@ -6,10 +6,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
-import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
+import com.jpweytjens.barberfish.extension.hasStorageAccess
 import com.jpweytjens.barberfish.road.ROAD_HEIGHT_INTERVAL_M
 import com.jpweytjens.barberfish.road.ValhallaRoadMatcher
-import com.jpweytjens.barberfish.road.hasRoadDataAccess
 import com.jpweytjens.barberfish.road.karooHeightM
 import com.jpweytjens.barberfish.road.roadMatchRequest
 import java.io.File
@@ -48,7 +48,7 @@ class ValhallaRoadMatcherTest {
         },
     ) = ValhallaRoadMatcher(app, tilesDir, supported, engine)
 
-    private fun grantStorage() = shadowOf(app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+    private fun grantStorage() = shadowOf(app).grantPermissions(*STORAGE_PERMISSIONS)
 
     @Test
     fun with_everything_in_place_the_engine_gets_the_shape_only_request() {
@@ -85,17 +85,17 @@ class ValhallaRoadMatcherTest {
 
     @Test
     fun without_storage_access_there_is_no_match_and_no_engine() {
-        assertFalse(app.hasRoadDataAccess())
+        assertFalse(app.hasStorageAccess())
         assertNull(matcher().match(line))
         assertTrue(calls.isEmpty())
     }
 
     @Test
     fun with_one_of_the_two_permissions_there_is_no_access() {
-        shadowOf(app).grantPermissions(ROAD_DATA_PERMISSIONS.first())
-        assertFalse(app.hasRoadDataAccess())
+        shadowOf(app).grantPermissions(STORAGE_PERMISSIONS.first())
+        assertFalse(app.hasStorageAccess())
         grantStorage()
-        assertTrue(app.hasRoadDataAccess())
+        assertTrue(app.hasStorageAccess())
     }
 
     // The manifest and the list the config screen requests are two copies of one fact. A
@@ -109,7 +109,7 @@ class ValhallaRoadMatcherTest {
                 .orEmpty()
                 .filter { it.endsWith("_EXTERNAL_STORAGE") }
                 .toSet()
-        assertEquals(ROAD_DATA_PERMISSIONS.toSet(), declared)
+        assertEquals(STORAGE_PERMISSIONS.toSet(), declared)
     }
 
     @Test

@@ -13,11 +13,11 @@ import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.streamGradeMapDrawnIdSpans
 import com.jpweytjens.barberfish.map.gradeChevronDrawable
 import com.jpweytjens.barberfish.road.MatchedRoad
-import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
 import com.jpweytjens.barberfish.road.RejoinRoad
 import com.jpweytjens.barberfish.road.RoadFollowStatus
 import com.jpweytjens.barberfish.road.RoadMatcher
@@ -87,7 +87,7 @@ class RejoinBandOverlayTest {
         rejoinRoad.value = null
         roadFollowStatus.value = RoadFollowStatus.IDLE
         BarberfishExtension.roadMatcherFactory = { east3 }
-        shadowOf(karoo.app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
         host = karoo.startBarberfish()
     }
 
@@ -372,7 +372,7 @@ class RejoinBandOverlayTest {
 
     @Test
     fun without_storage_access_the_band_is_solid_red() {
-        shadowOf(karoo.app).denyPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).denyPermissions(*STORAGE_PERMISSIONS)
         karoo.save(KarooFilesConfig(true))
         karoo.system.setNavigation(offRoute(rejoinPoints(500.0, 1_000.0)))
         val map = host.startMap()

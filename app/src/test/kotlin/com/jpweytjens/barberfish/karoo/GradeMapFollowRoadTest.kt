@@ -7,8 +7,8 @@ import com.jpweytjens.barberfish.RouteFixtures.M_PER_DEG
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
 import com.jpweytjens.barberfish.road.MatchedRoad
-import com.jpweytjens.barberfish.road.ROAD_DATA_PERMISSIONS
 import com.jpweytjens.barberfish.road.RoadFollowStatus
 import com.jpweytjens.barberfish.road.RoadMatcher
 import com.jpweytjens.barberfish.road.roadFollowStatus
@@ -68,7 +68,7 @@ class GradeMapFollowRoadTest {
         clearBarberfishSettings(ApplicationProvider.getApplicationContext<Application>())
         roadFollowStatus.value = RoadFollowStatus.IDLE
         BarberfishExtension.roadMatcherFactory = { north3 }
-        shadowOf(karoo.app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
         host = karoo.startBarberfish()
     }
 
@@ -143,7 +143,7 @@ class GradeMapFollowRoadTest {
 
     @Test
     fun without_storage_access_nothing_is_matched_until_it_is_granted() {
-        shadowOf(karoo.app).denyPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).denyPermissions(*STORAGE_PERMISSIONS)
         karoo.save(KarooFilesConfig(true))
         karoo.system.setNavigation(climbRoute().navigating())
         val map = host.startMap()
@@ -155,7 +155,7 @@ class GradeMapFollowRoadTest {
         assertEquals(RoadFollowStatus.IDLE, roadFollowStatus.value)
 
         // Granted without a restart of the process: the next redraw starts following.
-        shadowOf(karoo.app).grantPermissions(*ROAD_DATA_PERMISSIONS)
+        shadowOf(karoo.app).grantPermissions(*STORAGE_PERMISSIONS)
         karoo.system.setMapZoom(18.0)
 
         karoo.awaitTrue { map.onRoad() }
