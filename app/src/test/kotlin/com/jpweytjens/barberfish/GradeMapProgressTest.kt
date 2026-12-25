@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.datatype.shared.routeKey
 import com.jpweytjens.barberfish.map.GradeMapProgress
-import com.jpweytjens.barberfish.map.gradeMapRouteKey
 import com.jpweytjens.barberfish.map.polylineAxisProgressM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,7 +10,7 @@ import org.junit.Test
 
 class GradeMapProgressTest {
 
-    private val key = gradeMapRouteKey("abc", reversed = false)
+    private val key = routeKey("abc", reversed = false)
 
     private fun tracked(): GradeMapProgress = GradeMapProgress().also { it.trackRoute(key) }
 
@@ -128,7 +128,7 @@ class GradeMapProgressTest {
     fun route_change_resets_progress() {
         val progress = tracked()
         assertTrue(progress.advance(9_000.0, onRoute = true, routeDistanceM = 10_000.0))
-        progress.trackRoute(gradeMapRouteKey("other", reversed = false))
+        progress.trackRoute(routeKey("other", reversed = false))
         assertEquals(0.0, progress.progressM, 0.0)
     }
 
@@ -136,7 +136,7 @@ class GradeMapProgressTest {
     fun reversal_is_a_route_change() {
         val progress = tracked()
         assertTrue(progress.advance(9_000.0, onRoute = true, routeDistanceM = 10_000.0))
-        progress.trackRoute(gradeMapRouteKey("abc", reversed = true))
+        progress.trackRoute(routeKey("abc", reversed = true))
         assertEquals(0.0, progress.progressM, 0.0)
     }
 
@@ -171,7 +171,7 @@ class GradeMapProgressTest {
         val progress = GradeMapProgress()
         assertTrue(progress.trackRoute(key))
         assertFalse(progress.trackRoute(key))
-        assertTrue(progress.trackRoute(gradeMapRouteKey("other", reversed = false)))
+        assertTrue(progress.trackRoute(routeKey("other", reversed = false)))
         progress.clear()
         assertTrue(progress.trackRoute(key))
     }

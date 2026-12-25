@@ -3,7 +3,7 @@ package com.jpweytjens.barberfish
 import com.jpweytjens.barberfish.RouteFixtures.point
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.map.elevationAtM
+import com.jpweytjens.barberfish.datatype.shared.elevationAtM
 import com.jpweytjens.barberfish.road.MAX_UNSUPPORTED_END_M
 import com.jpweytjens.barberfish.road.MatchedRoad
 import com.jpweytjens.barberfish.road.alignToRoad

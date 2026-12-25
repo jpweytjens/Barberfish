@@ -1,5 +1,6 @@
 package com.jpweytjens.barberfish.profile
 
+import com.jpweytjens.barberfish.datatype.shared.elevationAt
 import com.jpweytjens.barberfish.extension.SparklineMode
 
 // Breathing room at the ends of the climb frame, as a fraction of climb length clamped to a

@@ -1,6 +1,5 @@
 package com.jpweytjens.barberfish.datatype.shared
 
-import com.jpweytjens.barberfish.profile.decodeElevationPolyline
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState
 import io.hammerhead.karooext.models.Symbol
 
@@ -65,3 +64,7 @@ private fun destinationDistanceM(polyline: String, elevationPolyline: String?): 
     decodeElevationPolyline(elevationPolyline.orEmpty()).lastOrNull()?.first?.toDouble()
         ?: cumulativeDistancesM(decodeGpsPolyline(polyline)).lastOrNull()
         ?: 0.0
+
+/** Route identity: the polyline plus travel direction. */
+internal fun routeKey(routePolyline: String, reversed: Boolean): Long =
+    (routePolyline.hashCode().toLong() shl 1) or (if (reversed) 1L else 0L)

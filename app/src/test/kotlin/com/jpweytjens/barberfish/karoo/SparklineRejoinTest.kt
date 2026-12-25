@@ -14,7 +14,9 @@ import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
+import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
+import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
@@ -30,10 +32,8 @@ import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.updateHUDConfig
-import com.jpweytjens.barberfish.profile.decodeElevationPolyline
 import com.jpweytjens.barberfish.profile.rejoinView
 import com.jpweytjens.barberfish.profile.renderElevationSparkline
-import com.jpweytjens.barberfish.profile.visvalingamWhyatt
 import com.jpweytjens.barberfish.road.MatchedRoad
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.RejoinRoad

@@ -10,7 +10,7 @@
     <ID>CyclomaticComplexMethod:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
     <ID>CyclomaticComplexMethod:CadenceField.kt:internal fun cadenceFieldColor: FieldColor</ID>
     <ID>CyclomaticComplexMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>CyclomaticComplexMethod:ElevationSparkline.kt:private fun vwSimplify: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:LineSimplification.kt:private fun vwSimplify: List&lt;Pair&lt;Float, Float&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:FieldColors.kt:internal fun FieldColor.toColorConfig: ColorConfig</ID>
     <ID>CyclomaticComplexMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
     <ID>CyclomaticComplexMethod:GradeBands.kt:private fun gradeThresholdColors: List&lt;Pair&lt;Double, Color&gt;&gt;</ID>
@@ -78,7 +78,8 @@
     <ID>LongParameterList:ValueField.kt:ValueKind</ID>
     <ID>LongParameterList:ZoneFieldFlow.kt:@OptIn(ExperimentalCoroutinesApi::class) internal fun &lt;Cfg&gt; zoneFieldLiveFlow: Flow&lt;FieldState&gt;</ID>
     <ID>LoopWithTooManyJumpStatements:ElevationSparkline.kt:for</ID>
-    <ID>LoopWithTooManyJumpStatements:ElevationSparkline.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:ElevationPolyline.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:LineSimplification.kt:while</ID>
     <ID>MatchingDeclarationName:BarberfishView.kt:SparklineRender</ID>
     <ID>MatchingDeclarationName:GpsPolyline.kt:LatLng</ID>
     <ID>MatchingDeclarationName:GradeMapTuning.kt:EffectiveGradeMapTuning</ID>
@@ -95,13 +96,13 @@
     <ID>ReturnCount:ETA.kt:fun computeRidingETA: Long</ID>
     <ID>ReturnCount:ETAField.kt:ETAField.Companion$private fun extractDistToDest: Double?</ID>
     <ID>ReturnCount:EffortField.kt:EffortField.Companion$private fun onRouteValue: Double?</ID>
-    <ID>ReturnCount:ElevationSparkline.kt:internal fun elevationAt: Float?</ID>
+    <ID>ReturnCount:ElevationPolyline.kt:internal fun elevationAt: Float?</ID>
     <ID>ReturnCount:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>ReturnCount:GpsPolyline.kt:internal fun extractSubPolyline: List&lt;LatLng&gt;</ID>
     <ID>ReturnCount:GpsPolyline.kt:internal fun interpolateAt: LatLng</ID>
     <ID>ReturnCount:GradeBandSelector.kt:internal fun pressSide: Boolean?</ID>
     <ID>ReturnCount:GradeBands.kt:internal fun gradeBandColor: Color</ID>
-    <ID>ReturnCount:GradeMapPolylines.kt:internal fun elevationAtM: Double</ID>
+    <ID>ReturnCount:ElevationPolyline.kt:internal fun elevationAtM: Double</ID>
     <ID>ReturnCount:GradeMapPreview.kt:private fun dropFromStart: List&lt;Offset&gt;</ID>
     <ID>ReturnCount:GradeMapProgress.kt:GradeMapProgress$fun advance: Boolean</ID>
     <ID>ReturnCount:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>

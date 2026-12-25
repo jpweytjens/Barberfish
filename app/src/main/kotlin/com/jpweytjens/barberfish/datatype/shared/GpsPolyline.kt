@@ -1,6 +1,5 @@
 package com.jpweytjens.barberfish.datatype.shared
 
-import com.jpweytjens.barberfish.profile.readVarint
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.pow

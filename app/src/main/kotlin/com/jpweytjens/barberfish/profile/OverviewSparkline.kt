@@ -11,8 +11,11 @@ import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
 import com.jpweytjens.barberfish.datatype.shared.HUD_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
+import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
+import com.jpweytjens.barberfish.datatype.shared.elevationAt
 import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.datatype.shared.isNightMode
+import com.jpweytjens.barberfish.datatype.shared.visvalingamToCount
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamNavigationState
 import com.jpweytjens.barberfish.extension.streamRouteRemainingConfig

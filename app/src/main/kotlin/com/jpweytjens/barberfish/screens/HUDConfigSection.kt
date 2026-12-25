@@ -70,6 +70,7 @@ import com.jpweytjens.barberfish.datatype.shared.TextDark
 import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
 import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
 import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
+import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
 import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
 import com.jpweytjens.barberfish.extension.ElevationSimplification
@@ -98,7 +99,6 @@ import com.jpweytjens.barberfish.profile.renderElevationSparkline
 import com.jpweytjens.barberfish.profile.resolveClimbReveal
 import com.jpweytjens.barberfish.profile.rvvClimbsFixture
 import com.jpweytjens.barberfish.profile.rvvPoisFixture
-import com.jpweytjens.barberfish.profile.visvalingamWhyatt
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.delay

@@ -10,12 +10,16 @@ import com.jpweytjens.barberfish.datatype.shared.KAROO_DESTINATION_PURPLE
 import com.jpweytjens.barberfish.datatype.shared.KAROO_REJOIN_RED
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
+import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
+import com.jpweytjens.barberfish.datatype.shared.elevationAt
 import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.projectPoiAlongRoute
+import com.jpweytjens.barberfish.datatype.shared.routeKey
+import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.extension.ElevationSimplification
 import com.jpweytjens.barberfish.extension.SparklineConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
@@ -26,7 +30,6 @@ import com.jpweytjens.barberfish.extension.streamNavigationState
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.streamZoneConfig
 import com.jpweytjens.barberfish.log.LogComponent
-import com.jpweytjens.barberfish.map.gradeMapRouteKey
 import com.jpweytjens.barberfish.road.RejoinRoad
 import com.jpweytjens.barberfish.road.rejoinRoad
 import io.hammerhead.karooext.KarooSystemService
@@ -232,7 +235,7 @@ internal fun sparklineBitmapFlow(
                     route != null ->
                         sharedClimbCache
                             .resolve(
-                                gradeMapRouteKey(route.polyline, route.reversed),
+                                routeKey(route.polyline, route.reversed),
                                 route.climbs,
                                 onRouteConfirmed,
                             )

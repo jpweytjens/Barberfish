@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish.profile
 
-import com.jpweytjens.barberfish.map.gradeMapRouteKey
+import com.jpweytjens.barberfish.datatype.shared.routeKey
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState.Climb
 
 /**
@@ -28,8 +28,8 @@ internal fun updateClimbCache(
 /**
  * Process-wide holder shared by every sparkline flow instance. Per-flow caches would diverge: a
  * field added mid-ride has no history and would show upcoming climbs only while another still shows
- * the full set. Route identity is [gradeMapRouteKey], the same derivation the grade-map progress
- * latch uses, so the surfaces cannot disagree on what "same route" means.
+ * the full set. Route identity is [routeKey], the same derivation the grade-map progress latch
+ * uses, so the surfaces cannot disagree on what "same route" means.
  */
 internal class ClimbCacheHolder {
     private var routeKey: Long? = null

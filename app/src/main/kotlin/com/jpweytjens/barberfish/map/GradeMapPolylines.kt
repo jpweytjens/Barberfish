@@ -4,14 +4,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.jpweytjens.barberfish.datatype.shared.GRADE_BASELINE_M
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
+import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
+import com.jpweytjens.barberfish.datatype.shared.elevationAtM
 import com.jpweytjens.barberfish.datatype.shared.encodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.extractSubPolyline
 import com.jpweytjens.barberfish.datatype.shared.gradeBandColor
 import com.jpweytjens.barberfish.datatype.shared.mapNeutral
+import com.jpweytjens.barberfish.datatype.shared.profileToGpsScale
+import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.extension.GradePalette
-import com.jpweytjens.barberfish.profile.decodeElevationPolyline
-import com.jpweytjens.barberfish.profile.visvalingamWhyatt
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import kotlin.math.abs
 import kotlin.math.round
@@ -253,40 +255,6 @@ internal fun resampleRunsToCells(
         startM = endM
     }
     return runs
-}
-
-/**
- * Linear-interpolated elevation at [distanceM] along [points], a distance-ascending profile. Clamps
- * to the first and last vertex outside the profile's own extent. [points] must hold at least one
- * vertex.
- */
-internal fun elevationAtM(points: List<Pair<Float, Float>>, distanceM: Double): Double {
-    val first = points.first()
-    if (distanceM <= first.first) return first.second.toDouble()
-    val last = points.last()
-    if (distanceM >= last.first) return last.second.toDouble()
-    var lo = 0
-    var hi = points.lastIndex
-    while (lo + 1 < hi) {
-        val mid = (lo + hi) / 2
-        if (points[mid].first <= distanceM) lo = mid else hi = mid
-    }
-    val (d0, e0) = points[lo]
-    val (d1, e1) = points[hi]
-    val spanM = (d1 - d0).toDouble()
-    if (spanM <= 0.0) return e1.toDouble()
-    return e0 + (e1 - e0) * (distanceM - d0) / spanM
-}
-
-/**
- * The factor that puts a distance on the route's elevation profile, [profileSpanM] long, onto its
- * GPS line, [gpsLengthM] long: multiply a profile distance by it, divide a GPS distance by it. It
- * is the ratio of the two lengths, and 1 when that ratio falls outside 0.9..1.1, where the two do
- * not span the same extent.
- */
-internal fun profileToGpsScale(gpsLengthM: Double, profileSpanM: Double): Double {
-    val ratio = if (profileSpanM > 0.0) gpsLengthM / profileSpanM else 1.0
-    return if (ratio in 0.9..1.1) ratio else 1.0
 }
 
 /**

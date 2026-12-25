@@ -39,10 +39,12 @@ import com.jpweytjens.barberfish.datatype.shared.FollowedRoute
 import com.jpweytjens.barberfish.datatype.shared.LatLng
 import com.jpweytjens.barberfish.datatype.shared.RerouteRed
 import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
+import com.jpweytjens.barberfish.datatype.shared.decodeElevationPolyline
 import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
 import com.jpweytjens.barberfish.datatype.shared.followedRoute
 import com.jpweytjens.barberfish.datatype.shared.forecastClock
 import com.jpweytjens.barberfish.datatype.shared.isForecastStale
+import com.jpweytjens.barberfish.datatype.shared.routeKey
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.windAt
 import com.jpweytjens.barberfish.log.GradeMapLog
@@ -73,7 +75,6 @@ import com.jpweytjens.barberfish.map.emitLayerBatches
 import com.jpweytjens.barberfish.map.gradeChevronDrawable
 import com.jpweytjens.barberfish.map.gradeMapRejoinChevronId
 import com.jpweytjens.barberfish.map.gradeMapRejoinSegmentId
-import com.jpweytjens.barberfish.map.gradeMapRouteKey
 import com.jpweytjens.barberfish.map.lineCapTrimM
 import com.jpweytjens.barberfish.map.metresPerPixel
 import com.jpweytjens.barberfish.map.nativeChevronWindowHalfM
@@ -82,7 +83,6 @@ import com.jpweytjens.barberfish.map.resolveGradeMapTuning
 import com.jpweytjens.barberfish.map.selectChevrons
 import com.jpweytjens.barberfish.map.windSockBands
 import com.jpweytjens.barberfish.map.windSockSymbol
-import com.jpweytjens.barberfish.profile.decodeElevationPolyline
 import com.jpweytjens.barberfish.road.MatchedRoadLine
 import com.jpweytjens.barberfish.road.RejoinFollower
 import com.jpweytjens.barberfish.road.RejoinRoad
@@ -573,7 +573,7 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                                 return@collect
                             }
                             // Reset the latch when the route identity changes.
-                            val routeKey = gradeMapRouteKey(route.polyline, route.reversed)
+                            val routeKey = routeKey(route.polyline, route.reversed)
                             if (progressLatch.trackRoute(routeKey)) {
                                 progressSettleUntilMs =
                                     System.currentTimeMillis() + PROGRESS_SETTLE_MS

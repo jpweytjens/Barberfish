@@ -87,10 +87,6 @@ internal class GradeMapProgress(
     }
 }
 
-/** Route identity for [GradeMapProgress.trackRoute]: the polyline plus travel direction. */
-internal fun gradeMapRouteKey(routePolyline: String, reversed: Boolean): Long =
-    (routePolyline.hashCode().toLong() shl 1) or (if (reversed) 1L else 0L)
-
 /**
  * Progress on the polyline's own axis. The latch measures progress against the route's stated
  * length, and every comparison with pieces, visits and chevrons happens on the polyline, so the two
