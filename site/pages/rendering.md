@@ -67,7 +67,7 @@ Three things decide the result: the rider's palette, the color mode, and day or 
 | `BACKGROUND` | Black or white, whichever reads better on the color | The color |
 | `NONE` | Black by day, white at night | The page |
 
-[`bestTextOnBackground`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ZoneColoring.kt) makes the choice between black and white. The
+[`bestTextOnBackground`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/Contrast.kt) makes the choice between black and white. The
 [color tuning](color-tuning.md) page explains how contrast is measured.
 
 ## Sending updates

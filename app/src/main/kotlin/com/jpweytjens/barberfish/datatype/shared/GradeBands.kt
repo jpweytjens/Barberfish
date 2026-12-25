@@ -115,7 +115,7 @@ private val TURBO_GRADE_BANDS =
 // Barberfish grade bands — two-sided, the house palette: HSLuv-spaced
 // green→yellow→orange→red climbs with a dark purple band above 20%, and saturated blue
 // descents that deepen toward navy, after the blue limb of Kovesi's CET rainbow maps.
-// Climb bands and the flat band reuse the Barberfish power zone palette (see ZoneColoring.kt),
+// Climb bands and the flat band reuse the Barberfish power zone palette (see ZoneColors.kt),
 // exactly as KAROO_GRADE_BANDS reuses karooPowerColors, and so do the azure and blue descent
 // bands, which profiles with eight or nine zones use; the navy band is grade-only.
 private val BARBERFISH_GRADE_BANDS =

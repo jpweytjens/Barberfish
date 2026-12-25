@@ -1,7 +1,7 @@
 """
 Shared palette data + APCA/HSLuv helpers.
 
-Parses palette literals out of ``ZoneColoring.kt``, grade band tables out of
+Parses palette literals out of ``ZoneColors.kt``, grade band tables out of
 ``GradeBands.kt``, and named color constants out of ``FieldColors.kt`` so
 the Kotlin sources stay the single source of truth. Other scripts (palette
 APCA correction, README SVG generator, diagnostic visualizer) import from
@@ -36,7 +36,7 @@ _SHARED = (
     / "app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared"
 )
 
-ZONE_COLORING_KT = _SHARED / "ZoneColoring.kt"
+ZONE_COLORS_KT = _SHARED / "ZoneColors.kt"
 FIELD_COLORS_KT = _SHARED / "FieldColors.kt"
 GRADE_BANDS_KT = _SHARED / "GradeBands.kt"
 
@@ -292,7 +292,7 @@ def _join_continuations(lines: list[str]) -> list[str]:
     return out
 
 
-def parse_palettes(path: Path = ZONE_COLORING_KT) -> dict[str, list[str]]:
+def parse_palettes(path: Path = ZONE_COLORS_KT) -> dict[str, list[str]]:
     """Parse every Kotlin ``val NAME = listOf(Color(...), ...)`` block.
 
     Handles three declaration shapes:

@@ -110,7 +110,7 @@ release, where they are known to work together.
 | From | Copy |
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColors`, `GradeBands`, `ZoneColoring`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode`, `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap`, `GpsPolyline`, `ElevationPolyline` |
+| `datatype/shared/` | `FieldState`, `FieldStateKind`, `FieldColors`, `GradeBands`, `ZoneColors`, `Zones`, `Contrast`, `ZonePalette`, `ThresholdColoring`, `ViewSizeConfig`, `DynamicFontSp`, `BitmapValue`, `ConvertType`, `Delay`, `NightMode`, `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap`, `GpsPolyline`, `ElevationPolyline` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneColorMode`, `GradePalette`, `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
 | `log/` | `LogComponent`, `ViewLog`, `ValueSizeLog`, `FieldStateLog` |
 | `res/layout/` | The six `barberfish_field` layouts |

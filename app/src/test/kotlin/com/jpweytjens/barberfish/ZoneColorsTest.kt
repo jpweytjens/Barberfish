@@ -44,7 +44,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ZoneColoringTest {
+class ZoneColorsTest {
 
     // --- APCA contrast utility ---
 

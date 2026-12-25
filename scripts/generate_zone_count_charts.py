@@ -7,7 +7,7 @@ colors than zones repeats its top color in extra columns that carry no color
 code. HSLuv has no fixed colors, so each of its rows spreads over the full
 width instead.
 
-The colors and the selection tables are read from `ZoneColoring.kt`.
+The colors and the selection tables are read from `ZoneColors.kt`.
 
 Outputs land in `docs/palettes/palette-zones-<slug>.svg`, and the phone versions,
 narrower and without the color codes, in `palette-zones-<slug>_phone.svg`. The
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from figure_style import outlined_text, setup
-from palettes import PALETTES_BY_KOTLIN_NAME, ZONE_COLORING_KT, best_text_on_background
+from palettes import PALETTES_BY_KOTLIN_NAME, ZONE_COLORS_KT, best_text_on_background
 
 # (slug, colors, selection table)
 CHARTS: list[tuple[str, str, str]] = [
@@ -72,7 +72,7 @@ _SELECTION_RE = re.compile(
 _ROW_RE = re.compile(r"listOf\(([\d, ]+)\),")
 
 
-def parse_zone_selections(path: Path = ZONE_COLORING_KT) -> dict[str, list[list[int]]]:
+def parse_zone_selections(path: Path = ZONE_COLORS_KT) -> dict[str, list[list[int]]]:
     """Parse every `*Selection` table: row n lists the color indices for n zones."""
     return {
         name: [[int(i) for i in row.split(",")] for row in _ROW_RE.findall(body)]

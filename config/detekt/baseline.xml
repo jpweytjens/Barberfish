@@ -50,7 +50,7 @@
     <ID>LoopWithTooManyJumpStatements:ElevationPolyline.kt:while</ID>
     <ID>LoopWithTooManyJumpStatements:ElevationSparkline.kt:for</ID>
     <ID>LoopWithTooManyJumpStatements:LineSimplification.kt:while</ID>
-    <ID>LoopWithTooManyJumpStatements:ZoneColoringTest.kt:ZoneColoringTest$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ZoneColorsTest.kt:ZoneColorsTest$for</ID>
     <ID>MatchingDeclarationName:GpsPolyline.kt:LatLng</ID>
     <ID>MatchingDeclarationName:GradeMapTuning.kt:EffectiveGradeMapTuning</ID>
     <ID>MatchingDeclarationName:GraphicalFieldView.kt:SparklineRender</ID>
@@ -246,9 +246,9 @@
     <ID>UndocumentedPublicFunction:WindArrowGeometry.kt:WindArrowGeometry$fun shaftPx: Float</ID>
     <ID>UndocumentedPublicFunction:WindArrowGeometry.kt:WindArrowGeometry$fun strokePx: Float</ID>
     <ID>UndocumentedPublicFunction:WindSockGeometry.kt:WindSockGeometry$fun lengthDp: Float</ID>
-    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun hrZone: Int</ID>
-    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun powerZone: Int</ID>
-    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun zoneColor: Color</ID>
+    <ID>UndocumentedPublicFunction:Zones.kt:fun hrZone: Int</ID>
+    <ID>UndocumentedPublicFunction:Zones.kt:fun powerZone: Int</ID>
+    <ID>UndocumentedPublicFunction:ZoneColors.kt:fun zoneColor: Color</ID>
     <ID>VariableNaming:ElevationSparklineTest.kt:ElevationStripTest$// Precision-1 Google Encoded Polyline for (0m, 100m), (500m, 110m), (1000m, 95m). // Format: lat = cumulative distance m, lng = elevation m, divisor = // 10. // Computed manually: encode [(0,1000),(5000,1100),(10000,950)] as standard polyline deltas. private val FIXTURE_POLYLINE = "?o}@owHgEowHjH"</ID>
     <ID>VariableNaming:ElevationSparklineTest.kt:ElevationStripTest$private val ROUTE_LENGTH_M = 60_000f</ID>
     <ID>VariableNaming:GradeBandsTest.kt:GradeBandsTest$private val NEUTRAL = Color(0xFFC4C4C4)</ID>

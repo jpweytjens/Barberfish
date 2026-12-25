@@ -43,12 +43,14 @@ style:
   MagicNumber:
     active: false
   # The pure-math files must stay free of Android. The Compose
-  # Color value type in ZoneColoring is the one allowed exception, and
+  # Color value type in ZoneColors is the one allowed exception, and
   # 'android.*' does not match 'androidx.*'.
   ForbiddenImport:
     active: true
     includes:
-      - '**/datatype/shared/ZoneColoring.kt'
+      - '**/datatype/shared/ZoneColors.kt'
+      - '**/datatype/shared/Zones.kt'
+      - '**/datatype/shared/Contrast.kt'
       - '**/datatype/shared/ConvertType.kt'
       - '**/datatype/shared/ThresholdColoring.kt'
       - '**/profile/ClimbScore.kt'

@@ -268,8 +268,8 @@
     <ID>UndocumentedPublicFunction:WindArrowGeometry.kt:WindArrowGeometry$fun shaftPx: Float</ID>
     <ID>UndocumentedPublicFunction:WindArrowGeometry.kt:WindArrowGeometry$fun strokePx: Float</ID>
     <ID>UndocumentedPublicFunction:WindSockGeometry.kt:WindSockGeometry$fun lengthDp: Float</ID>
-    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun hrZone: Int</ID>
-    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun powerZone: Int</ID>
-    <ID>UndocumentedPublicFunction:ZoneColoring.kt:fun zoneColor: Color</ID>
+    <ID>UndocumentedPublicFunction:Zones.kt:fun hrZone: Int</ID>
+    <ID>UndocumentedPublicFunction:Zones.kt:fun powerZone: Int</ID>
+    <ID>UndocumentedPublicFunction:ZoneColors.kt:fun zoneColor: Color</ID>
   </CurrentIssues>
 </SmellBaseline>

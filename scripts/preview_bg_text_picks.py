@@ -5,7 +5,7 @@ Outputs three SVGs to ``scripts/output/`` so you can eyeball them side by side:
 
 1. ``bg_text_picks.svg``
    BACKGROUND color mode with the runtime picker (``bestTextOnBackground`` in
-   ``app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ZoneColoring.kt``).
+   ``app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ZoneColors.kt``).
    Each fill gets whichever of white/black has the higher APCA |Lc|.
 
 2. ``bg_text_default.svg``
