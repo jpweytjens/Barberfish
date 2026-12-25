@@ -32,6 +32,7 @@ nav = [
   ] },
   { "Changelog" = [
       { "All versions" = "changelog.md" },
+      { "What's new in 6.0" = "whats-new-6.md" },
       { "What's new in 5.0" = "whats-new-5.md" },
   ] },
   { "Contribute" = [

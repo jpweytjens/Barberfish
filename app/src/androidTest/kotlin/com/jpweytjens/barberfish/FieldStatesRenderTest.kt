@@ -156,8 +156,9 @@ class FieldStatesRenderTest {
                         )
                 }
 
-        // Ride Remaining with the same distance and climb, in both stack orders.
-        val distance = streaming(mapOf(DataType.Field.DISTANCE_TO_DESTINATION to 23_400.0))
+        // Ride Remaining with the same distance and climb, in both stack orders. The distance shows
+        // both its decimals; ride_remaining_5_0 in docs/screenshots is the same ride in 5.0.
+        val distance = streaming(mapOf(DataType.Field.DISTANCE_TO_DESTINATION to 23_420.0))
         val ascent = streaming(mapOf(DataType.Field.ASCENT_REMAINING to 540.0))
         val effortStates =
             listOf("effort_distance_first" to false, "effort_climb_first" to true).map {
