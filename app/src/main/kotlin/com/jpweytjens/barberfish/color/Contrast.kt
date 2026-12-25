@@ -32,13 +32,6 @@ internal fun apcaContrast(textColor: Color, bgColor: Color): Double {
     }
 }
 
-// The Karoo dark ride screen background color.
-internal val karooDark = Color(0xFF1B2D2D)
-
-// True when this color meets minimum APCA contrast on the Karoo dark ride screen.
-internal fun Color.isReadableOnKaroo(minLc: Double = 45.0) =
-    abs(apcaContrast(this, karooDark)) >= minLc
-
 // Pick whichever of [textOptions] yields the higher APCA |Lc| against [bg].
 // Used in BACKGROUND colorMode so dark fills (Turbo crimson, etc.) get black
 // text while light fills keep white, regardless of system night mode.
