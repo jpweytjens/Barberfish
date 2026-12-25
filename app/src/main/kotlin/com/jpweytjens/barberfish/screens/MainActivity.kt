@@ -83,7 +83,6 @@ import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.LapAvgHRField
 import com.jpweytjens.barberfish.datatype.LapPowerField
 import com.jpweytjens.barberfish.datatype.LastLapAvgHRField
-import com.jpweytjens.barberfish.datatype.MaxPowerField
 import com.jpweytjens.barberfish.datatype.NPField
 import com.jpweytjens.barberfish.datatype.PowerField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
@@ -92,6 +91,7 @@ import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.maxHR
+import com.jpweytjens.barberfish.datatype.maxPower
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
@@ -578,10 +578,9 @@ class MainActivity : ComponentActivity() {
                             }
                         val maxPowerPreviewStates =
                             remember(maxPowerFieldConfig, userProfile, zoneConfig) {
-                                MaxPowerField.previewStates(
-                                    maxPowerFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
+                                maxPower.samples(
+                                    maxPowerFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val gradePreviewStates =
@@ -760,7 +759,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "MAX POWER",
-                            typeId = MaxPowerField.TYPE_ID,
+                            typeId = maxPower.typeId,
                             description = "Maximum power reached this ride, with zone coloring.",
                             previewFields = maxPowerPreviewStates,
                             colorMode = maxPowerFieldConfig.colorMode,

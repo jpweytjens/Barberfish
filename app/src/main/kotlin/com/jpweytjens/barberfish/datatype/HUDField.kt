@@ -31,7 +31,6 @@ import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
-import com.jpweytjens.barberfish.extension.MaxPowerFieldConfig
 import com.jpweytjens.barberfish.extension.NPFieldConfig
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
 import com.jpweytjens.barberfish.extension.PowerZoneFieldConfig
@@ -261,9 +260,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     )
                 }
             HUDSlotField.MaxPower ->
-                karooSystem.streamDataFlow(DataType.Type.MAX_POWER).map {
-                    MaxPowerField.toFieldState(it, profile, zones, slot.colorMode)
-                }
+                maxPower.live(context, karooSystem, slot.colorMode, Rider(profile, zones))
             HUDSlotField.AvgHR ->
                 karooSystem.streamDataFlow(DataType.Type.AVERAGE_HR).map {
                     AvgHRField.toFieldState(
@@ -482,11 +479,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             zones,
                         )
                     HUDSlotField.MaxPower ->
-                        MaxPowerField.previewStates(
-                            MaxPowerFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                        )
+                        maxPower.samples(slotCfg.colorMode, Rider(profile, zones))
                     HUDSlotField.AvgHR ->
                         AvgHRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
                     HUDSlotField.LapAvgHR ->
