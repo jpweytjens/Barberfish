@@ -1,8 +1,5 @@
 package com.jpweytjens.barberfish.datatype.shared
 
-import com.jpweytjens.barberfish.log.LogComponent
-import timber.log.Timber
-
 /**
  * What a field shows, without the value itself: a value, nothing ([BLANK]), the error colour, or
  * one of the [FieldState] placeholders, each its own kind.
@@ -45,24 +42,3 @@ fun FieldState.kind(): FieldStateKind =
         primary.isBlank() || primary.all { it == '-' } -> FieldStateKind.BLANK
         else -> FieldStateKind.VALUE
     }
-
-/**
- * The kind a field of [typeId] shows, written to the log each time it changes: a field flickering
- * between a value and Searching writes a line per flip, not per value. [slot] is the HUD slot,
- * counted from 1, or null for a field of its own. A HUD slot also names the field it shows by its
- * type id, so a profile that puts another field in the slot reads as that, not as a sensor coming
- * or going.
- */
-class FieldStateLog(private val typeId: String, private val slot: Int? = null) {
-    private var last: Pair<String?, FieldStateKind>? = null
-
-    @Synchronized
-    fun record(state: FieldState, fieldId: String? = null) {
-        val kind = state.kind()
-        if (fieldId to kind == last) return
-        last = fieldId to kind
-        val field = fieldId?.let { " field=$it" }.orEmpty()
-        Timber.tag(LogComponent.FIELD.key)
-            .i("state type=$typeId slot=${slot ?: "-"}$field kind=$kind")
-    }
-}

@@ -1,7 +1,5 @@
 package com.jpweytjens.barberfish.log
 
-import com.jpweytjens.barberfish.datatype.shared.FieldStateLog
-
 /**
  * What one view of a field of [typeId] last wrote to the log: its value size and state, for the
  * field or for each HUD slot. The extension builds each data type once, so two views of one field
