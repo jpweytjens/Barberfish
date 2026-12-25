@@ -4,7 +4,7 @@
   <CurrentIssues>
     <ID>ComplexCondition:GradeMapProgress.kt:GradeMapProgress$routeKey == null || !onRoute || distanceToDestinationM == null || routeDistanceM &lt;= 0.0</ID>
     <ID>ComplexCondition:HUDConfigSection.kt:boxWidthPx &lt;= 0 || boxHeightPx &lt;= 0 || !reveal.visible || reveal.counterText != null || !spaceReserved</ID>
-    <ID>CyclomaticComplexMethod:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
+    <ID>CyclomaticComplexMethod:ValueBitmap.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
     <ID>CyclomaticComplexMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>CyclomaticComplexMethod:FieldColor.kt:internal fun FieldColor.toColorConfig: ColorConfig</ID>
     <ID>CyclomaticComplexMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
@@ -51,8 +51,8 @@
     <ID>LongParameterList:BarberfishView.kt:@Suppress("CyclomaticComplexMethod", "LongMethod") private fun makeFieldRemoteViews: RemoteViews</ID>
     <ID>LongParameterList:BarberfishView.kt:fun barberfishFieldRemoteViews: RemoteViews</ID>
     <ID>LongParameterList:BarberfishView.kt:internal fun applyHeaderChrome: Int</ID>
-    <ID>LongParameterList:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
-    <ID>LongParameterList:BitmapValue.kt:fun renderValueBitmap: Bitmap</ID>
+    <ID>LongParameterList:ValueBitmap.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
+    <ID>LongParameterList:ValueBitmap.kt:fun renderValueBitmap: Bitmap</ID>
     <ID>LongParameterList:ChevronPlacement.kt:internal fun placeChevronsByCadence: List&lt;ChevronPlacement&gt;</ID>
     <ID>LongParameterList:FontSizeForCell.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
     <ID>LongParameterList:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>

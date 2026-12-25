@@ -62,7 +62,8 @@ internal fun windArrowTopPx(bitmapHeightPx: Int, arrowBoxPx: Int, digitHeightPx:
  * the arrow box and gap. The caller sizes the box with [windArrowBoxPx], once for both.
  * [arrowColor] is the cell's header text colour, never the zone colour: colour stays on the number.
  */
-// Suppressed: matches the sibling renderers in BitmapValue.kt (renderTwoRowValueBitmap,
+// Suppressed: matches the sibling renderers in ValueBitmap.kt and HeaderBitmap.kt
+// (renderTwoRowValueBitmap,
 // renderHeaderBitmap) — one parameter per independent input, no grouping type would earn its keep.
 @Suppress("LongParameterList")
 fun renderWindArrowValueBitmap(

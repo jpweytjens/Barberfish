@@ -8,7 +8,7 @@ import org.junit.Test
  * Pins the invariant that `valueBitmapHeightDp` for every named CellSizing is large enough to hold
  * the cap height of digits rendered at `valueFontSizeBase`.
  *
- * `renderValueBitmap` (BitmapValue.kt) draws text with the baseline near the bottom of a bitmap
+ * `renderValueBitmap` (ValueBitmap.kt) draws text with the baseline near the bottom of a bitmap
  * sized `valueBitmapHeightDp * density`. The visible cap height of digits at font size
  * `valueFontSizeBase * density` is ~`0.74 * valueFontSizeBase * density` (see
  * `valueBitmapHeightPx`). If `valueBitmapHeightDp < 0.74 * valueFontSizeBase`, the top of the digit

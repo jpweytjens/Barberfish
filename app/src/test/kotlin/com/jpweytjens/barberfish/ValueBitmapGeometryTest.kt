@@ -4,7 +4,7 @@ import com.jpweytjens.barberfish.datatype.shared.valueBitmapHeightPx
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class BitmapValueGeometryTest {
+class ValueBitmapGeometryTest {
     @Test
     fun `bitmap height equals 0 point 74 times valueFontBase scaled by density (5x2)`() {
         // 5x2: valueFontBase=47, K3 density=1.875 -> 0.74 x 47 x 1.875 = 65.2 -> 65 (truncated).

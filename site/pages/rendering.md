@@ -32,7 +32,7 @@ There is one layout for each alignment, because the alignment cannot be set from
 ## Keeping the value in place
 
 The value is an image, not text. A `TextView` changes height with its font, so a longer number in a
-smaller font would move up or down. [`renderValueBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/BitmapValue.kt) draws every
+smaller font would move up or down. [`renderValueBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ValueBitmap.kt) draws every
 value in a cell into an image of the same height, with the digits standing on the bottom edge.
 The font can shrink and the digits stay on the same line.
 

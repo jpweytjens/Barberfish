@@ -98,7 +98,7 @@
         errorLine1="    val bitmap = Bitmap.createBitmap(width, bitmapHeightPx, Bitmap.Config.ARGB_8888)"
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/BitmapValue.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ValueBitmap.kt"
             line="96"
             column="18"/>
     </issue>
@@ -109,7 +109,7 @@
         errorLine1="    val bitmap = Bitmap.createBitmap(width, bitmapHeightPx, Bitmap.Config.ARGB_8888)"
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/BitmapValue.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ValueBitmap.kt"
             line="189"
             column="18"/>
     </issue>
@@ -120,7 +120,7 @@
         errorLine1="    val bitmap = Bitmap.createBitmap(width, bitmapHeight, Bitmap.Config.ARGB_8888)"
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/BitmapValue.kt"
+            file="src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/HeaderBitmap.kt"
             line="251"
             column="18"/>
     </issue>
