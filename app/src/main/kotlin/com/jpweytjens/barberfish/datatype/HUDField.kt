@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
+import com.jpweytjens.barberfish.datatype.shared.HUD_DISTANCE_MAX_CHARS
 import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
@@ -348,11 +349,16 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     .withSpeed(slot, karooSystem, profile)
             HUDSlotField.Distance ->
                 karooSystem.streamDataFlow(ValueKind.DISTANCE.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DISTANCE, profile)
+                    ValueField.toFieldState(it, ValueKind.DISTANCE, profile, HUD_DISTANCE_MAX_CHARS)
                 }
             HUDSlotField.DistanceRemaining ->
                 karooSystem.streamDataFlow(ValueKind.DISTANCE_REMAINING.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DISTANCE_REMAINING, profile)
+                    ValueField.toFieldState(
+                        it,
+                        ValueKind.DISTANCE_REMAINING,
+                        profile,
+                        HUD_DISTANCE_MAX_CHARS,
+                    )
                 }
             HUDSlotField.ElevationRemaining ->
                 karooSystem.streamDataFlow(ValueKind.ELEVATION_REMAINING.sourceType).map {
@@ -533,9 +539,18 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.Wind ->
                         WindField.previewStates(WindFieldConfig(slotCfg.colorMode))
                             .withSpeedPreview(slotCfg, profile)
-                    HUDSlotField.Distance -> ValueField.previewStates(ValueKind.DISTANCE, profile)
+                    HUDSlotField.Distance ->
+                        ValueField.previewStates(
+                            ValueKind.DISTANCE,
+                            profile,
+                            HUD_DISTANCE_MAX_CHARS,
+                        )
                     HUDSlotField.DistanceRemaining ->
-                        ValueField.previewStates(ValueKind.DISTANCE_REMAINING, profile)
+                        ValueField.previewStates(
+                            ValueKind.DISTANCE_REMAINING,
+                            profile,
+                            HUD_DISTANCE_MAX_CHARS,
+                        )
                     HUDSlotField.ElevationRemaining ->
                         ValueField.previewStates(ValueKind.ELEVATION_REMAINING, profile)
                     HUDSlotField.DescentRemaining ->

@@ -1,5 +1,6 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.datatype.shared.HUD_DISTANCE_MAX_CHARS
 import com.jpweytjens.barberfish.datatype.shared.formatDistance
 import com.jpweytjens.barberfish.datatype.shared.formatElevation
 import com.jpweytjens.barberfish.datatype.shared.formatFixed
@@ -50,6 +51,15 @@ class ValueFormatTest {
         assertEquals("0.02", formatDistance(40.0, imperial))
         assertEquals("26.18", formatDistance(42_130.0, imperial))
         assertEquals("124.2", formatDistance(200_000.0, imperial))
+    }
+
+    @Test
+    fun a_hud_distance_is_cut_to_four_characters() {
+        val expected =
+            mapOf(40.0 to "0.04", 3_700.0 to "3.70", 42_190.0 to "42.1", 142_190.0 to "142")
+        for ((meters, text) in expected) {
+            assertEquals(text, formatDistance(meters, metric, HUD_DISTANCE_MAX_CHARS))
+        }
     }
 
     @Test fun a_distance_past_the_end_is_zero() = assertEquals("0.00", formatDistance(-3.0, metric))

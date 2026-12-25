@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish.datatype
 import android.content.Context
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.DISTANCE_MAX_CHARS
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.formatDistance
@@ -27,7 +28,7 @@ enum class ValueKind(
     val typeId: String,
     val sourceType: String, // DataType.Type.*
     val fieldId: String, // DataType.Field.*
-    val format: (meters: Double, profile: UserProfile) -> String,
+    val format: (meters: Double, profile: UserProfile, distanceMaxChars: Int) -> String,
     val label: String,
     val iconRes: Int,
     val requiresRoute: Boolean,
@@ -57,7 +58,7 @@ enum class ValueKind(
         "elevation-remaining",
         DataType.Type.ELEVATION_REMAINING,
         DataType.Field.ASCENT_REMAINING,
-        ::formatElevation,
+        { meters, profile, _ -> formatElevation(meters, profile) },
         "Ascent\nRemaining",
         R.drawable.ic_arrow_outward,
         true,
@@ -67,7 +68,7 @@ enum class ValueKind(
         "descent-remaining",
         DataType.Type.DESCENT_REMAINING,
         DataType.Field.DESCENT_REMAINING,
-        ::formatElevation,
+        { meters, profile, _ -> formatElevation(meters, profile) },
         "Descent\nRemaining",
         R.drawable.ic_arrow_outward_down,
         true,
@@ -94,7 +95,12 @@ class ValueField(
         }
 
     companion object {
-        fun toFieldState(state: StreamState, kind: ValueKind, profile: UserProfile): FieldState {
+        fun toFieldState(
+            state: StreamState,
+            kind: ValueKind,
+            profile: UserProfile,
+            distanceMaxChars: Int = DISTANCE_MAX_CHARS,
+        ): FieldState {
             val notAvailable =
                 if (kind.requiresRoute) FieldState.noRoute(kind.label, kind.iconRes)
                 else FieldState.notAvailable(kind.label, kind.iconRes)
@@ -110,17 +116,21 @@ class ValueField(
             }
             val raw = streaming.dataPoint.values[kind.fieldId] ?: return notAvailable
             return FieldState(
-                primary = kind.format(raw, profile),
+                primary = kind.format(raw, profile, distanceMaxChars),
                 label = kind.label,
                 color = FieldColor.Default,
                 iconRes = kind.iconRes,
             )
         }
 
-        fun previewStates(kind: ValueKind, profile: UserProfile): List<FieldState> =
+        fun previewStates(
+            kind: ValueKind,
+            profile: UserProfile,
+            distanceMaxChars: Int = DISTANCE_MAX_CHARS,
+        ): List<FieldState> =
             kind.previewRaw.map { raw ->
                 FieldState(
-                    primary = kind.format(raw, profile),
+                    primary = kind.format(raw, profile, distanceMaxChars),
                     label = kind.label,
                     color = FieldColor.Default,
                     iconRes = kind.iconRes,
