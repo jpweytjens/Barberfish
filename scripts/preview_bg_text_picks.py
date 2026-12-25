@@ -45,7 +45,7 @@ from palettes import (
 )
 
 # ---------------------------------------------------------------------------
-# Grade palette display labels — derived from thresholds in FieldColors.kt
+# Grade palette display labels — derived from thresholds in FieldColor.kt
 # ---------------------------------------------------------------------------
 
 
@@ -100,21 +100,21 @@ def _lerp_hex(a_hex: str, b_hex: str, t: float) -> str:
 
 
 def _threshold_bg(factor: float, is_night: bool) -> str:
-    """Mirrors ``thresholdBackgroundColor`` in FieldColors.kt."""
+    """Mirrors ``thresholdBackgroundColor`` in FieldColor.kt."""
     neutral = BLACK if is_night else WHITE
     end = _RDYLGN_GREEN if factor >= 0 else _RDYLGN_RED
     return _lerp_hex(neutral, end, math.sqrt(abs(factor)))
 
 
 def _threshold_text(factor: float, is_night: bool) -> str:
-    """Mirrors ``thresholdTextColor`` in FieldColors.kt — neutral is swapped."""
+    """Mirrors ``thresholdTextColor`` in FieldColor.kt — neutral is swapped."""
     neutral = WHITE if is_night else BLACK
     end = _RDYLGN_GREEN if factor >= 0 else _RDYLGN_RED
     return _lerp_hex(neutral, end, math.sqrt(abs(factor)))
 
 
 def _danger_color(outside: float, border: float, has_safe: bool) -> str:
-    """Mirrors ``dangerZoneColor`` in FieldColors.kt."""
+    """Mirrors ``dangerZoneColor`` in FieldColor.kt."""
     if outside > 0:
         return _lerp_hex(_DANGER_ORANGE, _RDYLGN_RED, math.sqrt(outside))
     base = _RDYLGN_GREEN if has_safe else WHITE

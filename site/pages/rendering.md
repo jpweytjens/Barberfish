@@ -58,7 +58,7 @@ Decimals always use a dot, as in the native fields, whatever the language of the
 ## Colors
 
 A `FieldState` says what kind of color a value has, and
-[`FieldColors.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FieldColors.kt) turns that into actual colors when the field is drawn.
+[`FieldColor.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FieldColor.kt) turns that into actual colors when the field is drawn.
 Three things decide the result: the rider's palette, the color mode, and day or night mode.
 
 | Color mode | Value | Background |

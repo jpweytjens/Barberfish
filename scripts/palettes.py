@@ -2,7 +2,7 @@
 Shared palette data + APCA/HSLuv helpers.
 
 Parses palette literals out of ``ZoneColors.kt``, grade band tables out of
-``GradeBands.kt``, and named color constants out of ``FieldColors.kt`` so
+``GradeBands.kt``, and named color constants out of ``NamedColors.kt`` so
 the Kotlin sources stay the single source of truth. Other scripts (palette
 APCA correction, README SVG generator, diagnostic visualizer) import from
 this module rather than duplicating palette data.
@@ -37,7 +37,7 @@ _SHARED = (
 )
 
 ZONE_COLORS_KT = _SHARED / "ZoneColors.kt"
-FIELD_COLORS_KT = _SHARED / "FieldColors.kt"
+NAMED_COLORS_KT = _SHARED / "NamedColors.kt"
 GRADE_BANDS_KT = _SHARED / "GradeBands.kt"
 
 # ---------------------------------------------------------------------------
@@ -436,8 +436,8 @@ def format_threshold(value: float) -> str:
     return repr(value)
 
 
-def parse_named_colors(path: Path = FIELD_COLORS_KT) -> dict[str, str]:
-    """Parse every ``val NAME = Color(0xFF...)`` constant out of ``FieldColors.kt``.
+def parse_named_colors(path: Path = NAMED_COLORS_KT) -> dict[str, str]:
+    """Parse every ``val NAME = Color(0xFF...)`` constant out of ``NamedColors.kt``.
 
     Grade bands may point at a shared named color (``-2.0 to FlatGrey``) instead
     of spelling the literal out.

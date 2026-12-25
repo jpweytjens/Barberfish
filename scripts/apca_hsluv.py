@@ -3,7 +3,7 @@ APCA contrast correction in HSLuv space — emit Kotlin blocks for both
 night-mode (#000000) and day-mode (#FFFFFF) backgrounds.
 
 For every base palette in ``ZoneColors.kt`` and every literal-hex grade
-band in ``FieldColors.kt``, HSLuv lightness is moved (hue and saturation
+band in ``GradeBands.kt``, HSLuv lightness is moved (hue and saturation
 kept fixed) via binary search until ``|Lc| >= 45`` against the target
 background. The result is printed as ready-to-paste Kotlin:
 

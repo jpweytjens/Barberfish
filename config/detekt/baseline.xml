@@ -6,7 +6,7 @@
     <ID>ComplexCondition:HUDConfigSection.kt:boxWidthPx &lt;= 0 || boxHeightPx &lt;= 0 || !reveal.visible || reveal.counterText != null || !spaceReserved</ID>
     <ID>CyclomaticComplexMethod:BitmapValue.kt:fun renderTwoRowValueBitmap: Bitmap</ID>
     <ID>CyclomaticComplexMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>CyclomaticComplexMethod:FieldColors.kt:internal fun FieldColor.toColorConfig: ColorConfig</ID>
+    <ID>CyclomaticComplexMethod:FieldColor.kt:internal fun FieldColor.toColorConfig: ColorConfig</ID>
     <ID>CyclomaticComplexMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
     <ID>CyclomaticComplexMethod:GradeBands.kt:private fun gradeThresholdColors: List&lt;Pair&lt;Double, Color&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:GradeMap.kt:GradeMap$fun start</ID>
@@ -108,16 +108,16 @@
     <ID>UndocumentedPublicClass:ETAField.kt:ETAField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:ETAField.kt:ETAKind</ID>
     <ID>UndocumentedPublicClass:EffortField.kt:EffortField : BarberfishDataType</ID>
-    <ID>UndocumentedPublicClass:FieldColors.kt:ColorConfig</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$DangerZone : FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Default : FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Error : FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Grade : FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Muted : FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$StreamState : FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Threshold : FieldColor</ID>
-    <ID>UndocumentedPublicClass:FieldState.kt:FieldColor$Zone : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:ColorConfig</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$DangerZone : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Default : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Error : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Grade : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Muted : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$StreamState : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Threshold : FieldColor</ID>
+    <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Zone : FieldColor</ID>
     <ID>UndocumentedPublicClass:FieldState.kt:FieldState</ID>
     <ID>UndocumentedPublicClass:GradeField.kt:GradeField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:GradeReading.kt:GradeReading</ID>
@@ -182,7 +182,6 @@
     <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun notAvailable</ID>
     <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun offRoute</ID>
     <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun searching</ID>
-    <ID>UndocumentedPublicFunction:FieldState.kt:fun zoneFieldColor: FieldColor</ID>
     <ID>UndocumentedPublicFunction:FieldStateLog.kt:FieldStateLog$@Synchronized fun record</ID>
     <ID>UndocumentedPublicFunction:FileTree.kt:FileTree$fun clear</ID>
     <ID>UndocumentedPublicFunction:GradeField.kt:GradeField.Companion$fun gradeOlsFlow: Flow&lt;GradeReading&gt;</ID>
