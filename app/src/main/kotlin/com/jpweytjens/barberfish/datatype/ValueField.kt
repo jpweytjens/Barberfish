@@ -4,9 +4,9 @@ import android.content.Context
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
-import com.jpweytjens.barberfish.datatype.shared.formatFixed
+import com.jpweytjens.barberfish.datatype.shared.formatDistance
+import com.jpweytjens.barberfish.datatype.shared.formatElevation
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.toErrorFieldState
@@ -27,8 +27,7 @@ enum class ValueKind(
     val typeId: String,
     val sourceType: String, // DataType.Type.*
     val fieldId: String, // DataType.Field.*
-    val convert: UnitConversion,
-    val decimals: Int,
+    val format: (meters: Double, profile: UserProfile) -> String,
     val label: String,
     val iconRes: Int,
     val requiresRoute: Boolean,
@@ -38,8 +37,7 @@ enum class ValueKind(
         "distance",
         DataType.Type.DISTANCE,
         DataType.Field.DISTANCE,
-        UnitConversion.DISTANCE,
-        1,
+        ::formatDistance,
         "Distance",
         R.drawable.ic_route,
         false,
@@ -49,8 +47,7 @@ enum class ValueKind(
         "distance-remaining",
         DataType.Type.DISTANCE_TO_DESTINATION,
         DataType.Field.DISTANCE_TO_DESTINATION,
-        UnitConversion.DISTANCE,
-        1,
+        ::formatDistance,
         "Dist\nRemaining",
         R.drawable.ic_finish_flag,
         true,
@@ -60,8 +57,7 @@ enum class ValueKind(
         "elevation-remaining",
         DataType.Type.ELEVATION_REMAINING,
         DataType.Field.ASCENT_REMAINING,
-        UnitConversion.ELEVATION,
-        0,
+        ::formatElevation,
         "Ascent\nRemaining",
         R.drawable.ic_arrow_outward,
         true,
@@ -71,8 +67,7 @@ enum class ValueKind(
         "descent-remaining",
         DataType.Type.DESCENT_REMAINING,
         DataType.Field.DESCENT_REMAINING,
-        UnitConversion.ELEVATION,
-        0,
+        ::formatElevation,
         "Descent\nRemaining",
         R.drawable.ic_arrow_outward_down,
         true,
@@ -114,9 +109,8 @@ class ValueField(
                 }
             }
             val raw = streaming.dataPoint.values[kind.fieldId] ?: return notAvailable
-            val converted = kind.convert.apply(raw, profile)
             return FieldState(
-                primary = formatFixed(converted, kind.decimals),
+                primary = kind.format(raw, profile),
                 label = kind.label,
                 color = FieldColor.Default,
                 iconRes = kind.iconRes,
@@ -126,7 +120,7 @@ class ValueField(
         fun previewStates(kind: ValueKind, profile: UserProfile): List<FieldState> =
             kind.previewRaw.map { raw ->
                 FieldState(
-                    primary = formatFixed(kind.convert.apply(raw, profile), kind.decimals),
+                    primary = kind.format(raw, profile),
                     label = kind.label,
                     color = FieldColor.Default,
                     iconRes = kind.iconRes,

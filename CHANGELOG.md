@@ -8,6 +8,9 @@ Wind (needs the Headwind extension):
 - The Wind card greys out with an install hint when the Headwind extension is missing
 - The Wind HUD slot can show your speed above the wind: turn on Show speed on the slot, with its own speed smoothing. Thanks to Aryeh95 for the contribution.
 
+Distance fields:
+- Distance, Distance Remaining and Ride Remaining show two decimals below 100, as the Karoo's own fields do: the last 50 m of a route no longer reads 0.0
+
 ## 5.0 Polished
 
 HUD:
