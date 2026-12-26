@@ -3,12 +3,15 @@ package com.jpweytjens.barberfish.datatype.shared
 import android.content.Context
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
+import com.jpweytjens.barberfish.extension.lapNumberFrom
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.toErrorFieldState
 import io.hammerhead.karooext.KarooSystemService
+import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 /** What every field may need to know about the rider: the Karoo profile and the chosen palettes. */
@@ -44,7 +47,8 @@ enum class ZoneType {
 /**
  * A field that shows one number of one Karoo stream as a whole number, in the color of its zone.
  * [value] names the number within [stream]. With [zeroIsNoValue] a zero reads as no value.
- * [secondaryIcon] is drawn beside [icon]. Its only setting is the color mode.
+ * [secondaryIcon] is drawn beside [icon]. With [lastLap] it shows that there are no laps yet until
+ * a lap is finished. Its only setting is the color mode.
  */
 @Suppress("LongParameterList") // One argument per line of the definition.
 fun Field(
@@ -57,8 +61,20 @@ fun Field(
     samples: List<Int>,
     zeroIsNoValue: Boolean = false,
     secondaryIcon: Int? = null,
+    lastLap: Boolean = false,
 ): Field<ZoneColorMode> =
-    StreamField(typeId, label, icon, stream, value, zones, samples, zeroIsNoValue, secondaryIcon)
+    StreamField(
+        typeId,
+        label,
+        icon,
+        stream,
+        value,
+        zones,
+        samples,
+        zeroIsNoValue,
+        secondaryIcon,
+        lastLap,
+    )
 
 @Suppress("LongParameterList")
 private class StreamField(
@@ -71,13 +87,20 @@ private class StreamField(
     private val samples: List<Int>,
     private val zeroIsNoValue: Boolean,
     private val secondaryIcon: Int?,
+    private val lastLap: Boolean,
 ) : Field<ZoneColorMode> {
     override fun live(
         context: Context,
         karooSystem: KarooSystemService,
         config: ZoneColorMode,
         rider: Rider,
-    ): Flow<FieldState> = karooSystem.streamDataFlow(stream).map { fieldState(it, config, rider) }
+    ): Flow<FieldState> {
+        val states = karooSystem.streamDataFlow(stream).map { fieldState(it, config, rider) }
+        if (!lastLap) return states
+        return combine(states, karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER)) { state, lap ->
+            if (lapNumberFrom(lap) <= 1) FieldState.noLapsYet(label, icon) else state
+        }
+    }
 
     override fun samples(config: ZoneColorMode, rider: Rider): List<FieldState> = samples.map {
         valueState(it.toDouble(), config, rider)

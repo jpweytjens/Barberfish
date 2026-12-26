@@ -277,22 +277,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 }
             HUDSlotField.LapAvgHR -> lapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.LastLapAvgHR ->
-                combine(
-                    karooSystem.streamDataFlow(DataType.Type.AVERAGE_HR_LAST_LAP),
-                    karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER),
-                ) { state, lapState ->
-                    AvgHRField.toFieldState(
-                        state,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                        "LL Avg HR",
-                        R.drawable.ic_last_lap,
-                        R.drawable.ic_avg_hr,
-                        isLastLap = true,
-                        lapNumber = lapNumberFrom(lapState),
-                    )
-                }
+                lastLapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.HRMaxPercent ->
                 combine(
                     karooSystem.streamDataFlow(DataType.Type.PERCENT_MAX_HR),
@@ -478,12 +463,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.AvgHR ->
                         AvgHRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
                     HUDSlotField.LapAvgHR -> lapAvgHRField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.LastLapAvgHR ->
-                        LastLapAvgHRField.previewStates(
-                            HRFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                        )
+                    HUDSlotField.LastLapAvgHR -> lastLapAvgHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.HRMaxPercent ->
                         HRMaxPercentField.previewStates(
                             HRMaxPercentFieldConfig(slotCfg.colorMode),

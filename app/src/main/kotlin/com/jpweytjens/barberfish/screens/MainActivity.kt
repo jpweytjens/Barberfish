@@ -80,7 +80,6 @@ import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.LapPowerField
-import com.jpweytjens.barberfish.datatype.LastLapAvgHRField
 import com.jpweytjens.barberfish.datatype.NPField
 import com.jpweytjens.barberfish.datatype.PowerField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
@@ -90,6 +89,7 @@ import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.hrField
 import com.jpweytjens.barberfish.datatype.lapAvgHRField
+import com.jpweytjens.barberfish.datatype.lastLapAvgHRField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
@@ -501,10 +501,9 @@ class MainActivity : ComponentActivity() {
                             }
                         val lastLapAvgHrPreviewStates =
                             remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
-                                LastLapAvgHRField.previewStates(
-                                    lastLapAvgHrFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
+                                lastLapAvgHRField.samples(
+                                    lastLapAvgHrFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val hrMaxPercentPreviewStates =
@@ -856,7 +855,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG HR",
-                            typeId = LastLapAvgHRField.TYPE_ID,
+                            typeId = lastLapAvgHRField.typeId,
                             description =
                                 "Average heart rate from the previous lap with zone coloring.",
                             previewFields = lastLapAvgHrPreviewStates,

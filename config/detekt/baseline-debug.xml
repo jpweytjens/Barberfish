@@ -146,7 +146,6 @@
     <ID>UndocumentedPublicClass:HardwareActionReceiver.kt:HardwareActionReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:HUDState.kt:HUDState</ID>
     <ID>UndocumentedPublicClass:LapPowerField.kt:LapPowerField : BarberfishDataType</ID>
-    <ID>UndocumentedPublicClass:LastLapAvgHRField.kt:LastLapAvgHRField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LookaheadTapReceiver.kt:LookaheadTapReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
     <ID>UndocumentedPublicClass:NPField.kt:NPField : BarberfishDataType</ID>
@@ -219,7 +218,6 @@
     <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun typeId: String</ID>
-    <ID>UndocumentedPublicFunction:LastLapAvgHRField.kt:LastLapAvgHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:LogComponent.kt:LogComponent.Companion$fun fromKey: LogComponent?</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun delete</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun size: Long</ID>
