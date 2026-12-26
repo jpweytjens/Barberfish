@@ -10,7 +10,6 @@ import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.FieldDataType
 import com.jpweytjens.barberfish.datatype.GradeField
-import com.jpweytjens.barberfish.datatype.HRField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.HUDField
@@ -28,6 +27,7 @@ import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.ValueField
 import com.jpweytjens.barberfish.datatype.ValueKind
 import com.jpweytjens.barberfish.datatype.WindField
+import com.jpweytjens.barberfish.datatype.hrField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
 import io.hammerhead.karooext.KarooSystemService
@@ -50,7 +50,9 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
             context.streamMaxPowerFieldConfig().map { it.colorMode }
         },
         // HR
-        HRField(karooSystem),
+        FieldDataType(karooSystem, hrField) { context ->
+            context.streamHRFieldConfig().map { it.colorMode }
+        },
         AvgHRField(karooSystem),
         LapAvgHRField(karooSystem),
         LastLapAvgHRField(karooSystem),

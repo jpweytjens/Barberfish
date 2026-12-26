@@ -206,10 +206,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     SpeedFieldConfig(slot.speedSmoothing, slot.speedThreshold, slot.colorMode),
                     rider,
                 )
-            HUDSlotField.HR ->
-                karooSystem.streamDataFlow(DataType.Type.HEART_RATE).map {
-                    HRField.toFieldState(it, rider.profile, rider.palettes, slot.colorMode)
-                }
+            HUDSlotField.HR -> hrField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.Power ->
                 karooSystem.streamDataFlow(slot.powerSmoothing.typeId).map {
                     PowerField.toFieldState(
@@ -440,8 +437,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             profile,
                             zones,
                         )
-                    HUDSlotField.HR ->
-                        HRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
+                    HUDSlotField.HR -> hrField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.Speed ->
                         SpeedField.samples(
                             SpeedFieldConfig(

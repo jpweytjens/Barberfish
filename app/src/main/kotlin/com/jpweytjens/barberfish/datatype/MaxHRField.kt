@@ -16,4 +16,5 @@ val maxHRField =
         value = DataType.Field.MAX_HR,
         zones = ZoneType.HR,
         samples = PreviewRide.maxHrBpm,
+        zeroIsNoValue = true,
     )

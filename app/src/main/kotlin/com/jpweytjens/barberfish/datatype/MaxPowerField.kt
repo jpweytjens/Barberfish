@@ -16,4 +16,5 @@ val maxPowerField =
         value = DataType.Field.MAX_POWER,
         zones = ZoneType.POWER,
         samples = PreviewRide.maxPowerW,
+        zeroIsNoValue = true,
     )

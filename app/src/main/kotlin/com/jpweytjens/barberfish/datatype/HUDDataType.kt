@@ -140,7 +140,7 @@ internal val HUDSlotField.typeId: String
     get() =
         when (this) {
             HUDSlotField.Speed -> SpeedField.typeId
-            HUDSlotField.HR -> HRField.TYPE_ID
+            HUDSlotField.HR -> hrField.typeId
             HUDSlotField.Power -> PowerField.TYPE_ID
             HUDSlotField.Cadence -> CadenceField.TYPE_ID
             HUDSlotField.AvgPower -> AvgPowerField.TYPE_ID

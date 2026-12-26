@@ -77,7 +77,6 @@ import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.CadenceField
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
-import com.jpweytjens.barberfish.datatype.HRField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.LapAvgHRField
@@ -90,6 +89,7 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
+import com.jpweytjens.barberfish.datatype.hrField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
@@ -483,7 +483,10 @@ class MainActivity : ComponentActivity() {
                             }
                         val hrPreviewStates =
                             remember(hrFieldConfig, userProfile, zoneConfig) {
-                                HRField.previewStates(hrFieldConfig, userProfile, zoneConfig)
+                                hrField.samples(
+                                    hrFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
+                                )
                             }
                         val avgHrPreviewStates =
                             remember(avgHrFieldConfig, userProfile, zoneConfig) {
@@ -785,7 +788,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("HEART RATE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "HEART RATE",
-                            typeId = HRField.TYPE_ID,
+                            typeId = hrField.typeId,
                             description = "Current heart rate",
                             previewFields = hrPreviewStates,
                             colorMode = hrFieldConfig.colorMode,
