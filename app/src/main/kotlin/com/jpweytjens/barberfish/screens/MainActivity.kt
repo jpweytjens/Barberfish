@@ -78,7 +78,6 @@ import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.LapPowerField
-import com.jpweytjens.barberfish.datatype.NPField
 import com.jpweytjens.barberfish.datatype.PowerField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
@@ -92,6 +91,7 @@ import com.jpweytjens.barberfish.datatype.lapAvgHRField
 import com.jpweytjens.barberfish.datatype.lastLapAvgHRField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
+import com.jpweytjens.barberfish.datatype.npField
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
@@ -553,7 +553,10 @@ class MainActivity : ComponentActivity() {
                             }
                         val npPreviewStates =
                             remember(npFieldConfig, userProfile, zoneConfig) {
-                                NPField.previewStates(npFieldConfig, userProfile, zoneConfig)
+                                npField.samples(
+                                    npFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
+                                )
                             }
                         val lapPowerPreviewStates =
                             remember(lapPowerFieldConfig, userProfile, zoneConfig) {
@@ -655,7 +658,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "NORMALIZED POWER",
-                            typeId = NPField.TYPE_ID,
+                            typeId = npField.typeId,
                             description = "Normalized power with zone coloring.",
                             previewFields = npPreviewStates,
                             colorMode = npFieldConfig.colorMode,

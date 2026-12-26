@@ -29,7 +29,6 @@ import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
-import com.jpweytjens.barberfish.extension.NPFieldConfig
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
 import com.jpweytjens.barberfish.extension.PowerZoneFieldConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
@@ -220,10 +219,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     CadenceField.toFieldState(it, slot.cadenceSmoothing, slot.cadenceThreshold)
                 }
             HUDSlotField.AvgPower -> avgPowerField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.NP ->
-                karooSystem.streamDataFlow(DataType.Type.NORMALIZED_POWER).map {
-                    NPField.toFieldState(it, rider.profile, rider.palettes, slot.colorMode)
-                }
+            HUDSlotField.NP -> npField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.LapPower ->
                 karooSystem.streamDataFlow(DataType.Type.POWER_LAP).map {
                     LapPowerField.toFieldState(
@@ -417,8 +413,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             field.includePaused,
                         )
                     HUDSlotField.AvgPower -> avgPowerField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.NP ->
-                        NPField.previewStates(NPFieldConfig(slotCfg.colorMode), profile, zones)
+                    HUDSlotField.NP -> npField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.LapPower ->
                         LapPowerField.previewStates(
                             LapPowerFieldConfig(slotCfg.colorMode),

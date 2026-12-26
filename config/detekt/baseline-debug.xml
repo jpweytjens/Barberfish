@@ -95,7 +95,6 @@
     <ID>ReturnCount:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:HRZoneField.kt:HRZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
-    <ID>ReturnCount:NPField.kt:NPField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:PowerField.kt:PowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
@@ -142,7 +141,6 @@
     <ID>UndocumentedPublicClass:LapPowerField.kt:LapPowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LookaheadTapReceiver.kt:LookaheadTapReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
-    <ID>UndocumentedPublicClass:NPField.kt:NPField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:OverviewField.kt:OverviewField : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:PowerField.kt:PowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:PowerZoneField.kt:PowerZoneField : BarberfishDataType</ID>
@@ -211,8 +209,6 @@
     <ID>UndocumentedPublicFunction:LogComponent.kt:LogComponent.Companion$fun fromKey: LogComponent?</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun delete</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun size: Long</ID>
-    <ID>UndocumentedPublicFunction:NPField.kt:NPField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:NPField.kt:NPField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
     <ID>UndocumentedPublicFunction:PowerField.kt:PowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:PowerField.kt:PowerField.Companion$fun toFieldState: FieldState</ID>

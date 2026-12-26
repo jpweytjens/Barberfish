@@ -48,7 +48,8 @@ enum class ZoneType {
  * A field that shows one number of one Karoo stream as a whole number, in the color of its zone.
  * [value] names the number within [stream]. With [zeroIsNoValue] a zero reads as no value.
  * [secondaryIcon] is drawn beside [icon]. With [lastLap] it shows that there are no laps yet until
- * a lap is finished. Its only setting is the color mode.
+ * a lap is finished. [noValue] is the state shown while the stream runs without a value. Its only
+ * setting is the color mode.
  */
 @Suppress("LongParameterList") // One argument per line of the definition.
 fun Field(
@@ -62,6 +63,7 @@ fun Field(
     zeroIsNoValue: Boolean = false,
     secondaryIcon: Int? = null,
     lastLap: Boolean = false,
+    noValue: (String, Int) -> FieldState = FieldState::notAvailable,
 ): Field<ZoneColorMode> =
     StreamField(
         typeId,
@@ -74,6 +76,7 @@ fun Field(
         zeroIsNoValue,
         secondaryIcon,
         lastLap,
+        noValue,
     )
 
 @Suppress("LongParameterList")
@@ -88,6 +91,7 @@ private class StreamField(
     private val zeroIsNoValue: Boolean,
     private val secondaryIcon: Int?,
     private val lastLap: Boolean,
+    private val noValue: (String, Int) -> FieldState,
 ) : Field<ZoneColorMode> {
     override fun live(
         context: Context,
@@ -111,8 +115,7 @@ private class StreamField(
             return it
         }
         val raw = (state as StreamState.Streaming).dataPoint.values[value]
-        return if (raw == null || (zeroIsNoValue && raw <= 0.0))
-            FieldState.notAvailable(label, icon)
+        return if (raw == null || (zeroIsNoValue && raw <= 0.0)) noValue(label, icon)
         else valueState(raw, colorMode, rider)
     }
 
