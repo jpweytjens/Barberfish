@@ -168,8 +168,6 @@
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun size: Long</ID>
     <ID>UndocumentedPublicFunction:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
     <ID>UndocumentedPublicFunction:FieldPreviewBitmap.kt:fun remoteViewsToBitmap: Bitmap</ID>
-    <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun apply: FieldState</ID>
-    <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun reset</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:fun formatTime: String</ID>
     <ID>UndocumentedPublicFunction:UpdateNotice.kt:suspend fun Context.checkForUpdate</ID>

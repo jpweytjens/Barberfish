@@ -1,10 +1,12 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.datatype.keepMissingDropped
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
-import com.jpweytjens.barberfish.datatype.shared.ratchet
+import com.jpweytjens.barberfish.datatype.shared.SensorMemory
 import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
+import com.jpweytjens.barberfish.datatype.slotState
+import com.jpweytjens.barberfish.datatype.typeId
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import io.hammerhead.karooext.models.RideState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class SensorRatchetTest {
+class SensorMemoryTest {
 
     private val noSensor = FieldState.noSensor("HR")
     private val searching = FieldState.searching("HR")
@@ -32,81 +34,85 @@ class SensorRatchetTest {
 
     @Test
     fun searchingWithoutMemoryStaysVisible() {
-        val ratchet = SensorRatchet()
-        assertFalse(ratchet.apply(HUDSlotField.HR, searching).noSensor)
+        val memory = SensorMemory()
+        assertFalse(memory.slotState(HUDSlotField.HR.typeId, searching).noSensor)
     }
 
     @Test
     fun noSensorThenSearchingStaysDropped() {
-        val ratchet = SensorRatchet()
-        ratchet.apply(HUDSlotField.HR, noSensor)
-        val shown = ratchet.apply(HUDSlotField.HR, searching)
+        val memory = SensorMemory()
+        memory.slotState(HUDSlotField.HR.typeId, noSensor)
+        val shown = memory.slotState(HUDSlotField.HR.typeId, searching)
         assertTrue(shown.noSensor)
         assertEquals("Searching…", shown.primary)
     }
 
     @Test
     fun valueClearsMemory() {
-        val ratchet = SensorRatchet()
-        ratchet.apply(HUDSlotField.HR, noSensor)
-        assertFalse(ratchet.apply(HUDSlotField.HR, value).noSensor)
-        assertFalse(ratchet.apply(HUDSlotField.HR, searching).noSensor)
+        val memory = SensorMemory()
+        memory.slotState(HUDSlotField.HR.typeId, noSensor)
+        assertFalse(memory.slotState(HUDSlotField.HR.typeId, value).noSensor)
+        assertFalse(memory.slotState(HUDSlotField.HR.typeId, searching).noSensor)
     }
 
     @Test
     fun memoryIsSharedAcrossViews() = runTest {
-        val ratchet = SensorRatchet()
-        flowOf(noSensor).ratchet(HUDSlotField.HR, ratchet).toList()
-        assertTrue(flowOf(searching).ratchet(HUDSlotField.HR, ratchet).first().noSensor)
+        val memory = SensorMemory()
+        flowOf(noSensor).keepMissingDropped(HUDSlotField.HR.typeId, memory).toList()
+        assertTrue(
+            flowOf(searching).keepMissingDropped(HUDSlotField.HR.typeId, memory).first().noSensor
+        )
     }
 
     @Test
     fun fieldsAreIndependent() {
-        val ratchet = SensorRatchet()
-        ratchet.apply(HUDSlotField.Power, FieldState.noSensor("Power"))
-        assertFalse(ratchet.apply(HUDSlotField.HR, searching).noSensor)
+        val memory = SensorMemory()
+        memory.slotState(HUDSlotField.Power.typeId, FieldState.noSensor("Power"))
+        assertFalse(memory.slotState(HUDSlotField.HR.typeId, searching).noSensor)
     }
 
     @Test
     fun nonSensorFieldIsNeverMasked() {
-        val ratchet = SensorRatchet()
+        val memory = SensorMemory()
         repeat(3) {
-            assertFalse(ratchet.apply(HUDSlotField.Grade, FieldState.searching("Grade")).noSensor)
+            assertFalse(
+                memory.slotState(HUDSlotField.Grade.typeId, FieldState.searching("Grade")).noSensor
+            )
         }
     }
 
     @Test
     fun resetClearsMemory() {
-        val ratchet = SensorRatchet()
-        ratchet.apply(HUDSlotField.HR, noSensor)
-        ratchet.reset()
-        assertFalse(ratchet.apply(HUDSlotField.HR, searching).noSensor)
+        val memory = SensorMemory()
+        memory.slotState(HUDSlotField.HR.typeId, noSensor)
+        memory.clear()
+        assertFalse(memory.slotState(HUDSlotField.HR.typeId, searching).noSensor)
     }
 
     @Test
     fun rideEndResets() = runTest {
-        val ratchet = SensorRatchet()
-        ratchet.apply(HUDSlotField.HR, noSensor)
+        val memory = SensorMemory()
+        memory.slotState(HUDSlotField.HR.typeId, noSensor)
         backgroundScope.launch {
-            liveView().resetOnRideEnd(flowOf(RideState.Idle), ratchet).collect()
+            liveView().resetOnRideEnd(flowOf(RideState.Idle), memory).collect()
         }
         runCurrent()
-        assertFalse(ratchet.apply(HUDSlotField.HR, searching).noSensor)
+        assertFalse(memory.slotState(HUDSlotField.HR.typeId, searching).noSensor)
     }
 
     @Test
     fun pauseAndRecordingDoNotReset() = runTest {
-        val ratchet = SensorRatchet()
-        ratchet.apply(HUDSlotField.HR, noSensor)
+        val memory = SensorMemory()
+        memory.slotState(HUDSlotField.HR.typeId, noSensor)
         val rideStates =
             flowOf(
                 RideState.Recording,
                 RideState.Paused(auto = true),
                 RideState.Paused(auto = false),
             )
-        backgroundScope.launch { liveView().resetOnRideEnd(rideStates, ratchet).collect() }
+        backgroundScope.launch { liveView().resetOnRideEnd(rideStates, memory).collect() }
         runCurrent()
-        assertTrue(ratchet.apply(HUDSlotField.HR, searching).noSensor)
+        assertTrue(memory.slotState(HUDSlotField.HR.typeId, searching).noSensor)
     }
 
     /** A view's state flow that stays open, as a live HUD's does. */

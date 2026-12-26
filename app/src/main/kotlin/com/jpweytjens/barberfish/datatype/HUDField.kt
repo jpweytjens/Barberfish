@@ -7,14 +7,15 @@ import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.FieldStateKind
 import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
+import com.jpweytjens.barberfish.datatype.shared.SensorMemory
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
+import com.jpweytjens.barberfish.datatype.shared.kind
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
-import com.jpweytjens.barberfish.datatype.shared.ratchet
 import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
 import com.jpweytjens.barberfish.datatype.shared.streamFieldStyle
 import com.jpweytjens.barberfish.datatype.shared.whileOn
@@ -31,6 +32,7 @@ import com.jpweytjens.barberfish.extension.streamETAConfig
 import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamTimeConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
+import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.ViewLog
 import com.jpweytjens.barberfish.profile.LookaheadPillSpec
 import com.jpweytjens.barberfish.profile.SparklineFrame
@@ -150,10 +152,11 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             )
             .flatMapLatest { (cfg, profile) ->
                 hudStates(cfg, profile) { slot ->
-                    slotFlow(slot, profile, context).ratchet(slot.field, SensorRatchet.live)
+                    slotFlow(slot, profile, context)
+                        .keepMissingDropped(slot.field.typeId, SensorMemory.live)
                 }
             }
-            .resetOnRideEnd(karooSystem.streamRideState(), SensorRatchet.live)
+            .resetOnRideEnd(karooSystem.streamRideState(), SensorMemory.live)
 
     override fun previewFlow(context: Context): Flow<HUDState> =
         combine(
@@ -253,6 +256,32 @@ internal fun hudStates(
             fourth = SlotState(fourth, cfg.fourthSlot.colorMode, cfg.fourthSlot.field),
             profile = profile,
         )
+    }
+
+/** This slot's states, with "Searching…" kept dropped while its sensor is missing. */
+internal fun Flow<FieldState>.keepMissingDropped(
+    typeId: String,
+    memory: SensorMemory,
+): Flow<FieldState> = map { memory.slotState(typeId, it) }
+
+/**
+ * What a HUD slot shows for [state] of the field [typeId], so the column of a missing sensor stays
+ * dropped. The Karoo restarts a sensor search after some pauses, and at times without one, and
+ * reports `NotAvailable` again only 120 s later. Without the memory a dropped column would come
+ * back as "Searching…" for those 2 minutes each time. "Searching…" is marked [FieldState.noSensor]
+ * while the sensor is missing; any state other than those two means it is not.
+ */
+internal fun SensorMemory.slotState(typeId: String, state: FieldState): FieldState =
+    when (state.kind()) {
+        FieldStateKind.NO_SENSOR -> state.also { setMissing(typeId, true) }
+        FieldStateKind.SEARCHING ->
+            if (isMissing(typeId)) {
+                Timber.tag(LogComponent.FIELD.key).i("slot field=$typeId kept dropped")
+                state.copy(noSensor = true)
+            } else {
+                state
+            }
+        else -> state.also { setMissing(typeId, false) }
     }
 
 internal data class HUDRenderInputs(
