@@ -275,18 +275,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         R.drawable.ic_avg_hr,
                     )
                 }
-            HUDSlotField.LapAvgHR ->
-                karooSystem.streamDataFlow(DataType.Type.AVERAGE_LAP_HR).map {
-                    AvgHRField.toFieldState(
-                        it,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                        "Lap Avg HR",
-                        R.drawable.ic_lap,
-                        R.drawable.ic_avg_hr,
-                    )
-                }
+            HUDSlotField.LapAvgHR -> lapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.LastLapAvgHR ->
                 combine(
                     karooSystem.streamDataFlow(DataType.Type.AVERAGE_HR_LAST_LAP),
@@ -488,12 +477,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.MaxPower -> maxPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.AvgHR ->
                         AvgHRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
-                    HUDSlotField.LapAvgHR ->
-                        LapAvgHRField.previewStates(
-                            HRFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                        )
+                    HUDSlotField.LapAvgHR -> lapAvgHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.LastLapAvgHR ->
                         LastLapAvgHRField.previewStates(
                             HRFieldConfig(slotCfg.colorMode),

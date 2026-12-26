@@ -123,7 +123,6 @@
     <ID>UndocumentedPublicClass:HUDDataType.kt:HUDDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:HUDField.kt:HUDField : HUDDataType</ID>
     <ID>UndocumentedPublicClass:HUDState.kt:HUDState</ID>
-    <ID>UndocumentedPublicClass:LapAvgHRField.kt:LapAvgHRField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LapPowerField.kt:LapPowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LastLapAvgHRField.kt:LastLapAvgHRField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LookaheadTapReceiver.kt:LookaheadTapReceiver : BroadcastReceiver</ID>
@@ -195,7 +194,6 @@
     <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamRideState: Flow&lt;RideState&gt;</ID>
     <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamUserProfile: Flow&lt;UserProfile&gt;</ID>
     <ID>UndocumentedPublicFunction:KarooStreams.kt:inline fun &lt;reified T : KarooEvent&gt; KarooSystemService.consumerFlow: Flow&lt;T&gt;</ID>
-    <ID>UndocumentedPublicFunction:LapAvgHRField.kt:LapAvgHRField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun typeId: String</ID>

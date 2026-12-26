@@ -79,7 +79,6 @@ import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HRZoneField
-import com.jpweytjens.barberfish.datatype.LapAvgHRField
 import com.jpweytjens.barberfish.datatype.LapPowerField
 import com.jpweytjens.barberfish.datatype.LastLapAvgHRField
 import com.jpweytjens.barberfish.datatype.NPField
@@ -90,6 +89,7 @@ import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.hrField
+import com.jpweytjens.barberfish.datatype.lapAvgHRField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
@@ -494,10 +494,9 @@ class MainActivity : ComponentActivity() {
                             }
                         val lapAvgHrPreviewStates =
                             remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
-                                LapAvgHRField.previewStates(
-                                    lapAvgHrFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
+                                lapAvgHRField.samples(
+                                    lapAvgHrFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val lastLapAvgHrPreviewStates =
@@ -834,7 +833,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG HR",
-                            typeId = LapAvgHRField.TYPE_ID,
+                            typeId = lapAvgHRField.typeId,
                             description = "Average heart rate this lap with zone coloring.",
                             previewFields = lapAvgHrPreviewStates,
                             colorMode = lapAvgHrFieldConfig.colorMode,

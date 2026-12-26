@@ -43,8 +43,8 @@ enum class ZoneType {
 
 /**
  * A field that shows one number of one Karoo stream as a whole number, in the color of its zone.
- * [value] names the number within [stream]. With [zeroIsNoValue] a zero reads as no value. Its only
- * setting is the color mode.
+ * [value] names the number within [stream]. With [zeroIsNoValue] a zero reads as no value.
+ * [secondaryIcon] is drawn beside [icon]. Its only setting is the color mode.
  */
 @Suppress("LongParameterList") // One argument per line of the definition.
 fun Field(
@@ -56,8 +56,9 @@ fun Field(
     zones: ZoneType,
     samples: List<Int>,
     zeroIsNoValue: Boolean = false,
+    secondaryIcon: Int? = null,
 ): Field<ZoneColorMode> =
-    StreamField(typeId, label, icon, stream, value, zones, samples, zeroIsNoValue)
+    StreamField(typeId, label, icon, stream, value, zones, samples, zeroIsNoValue, secondaryIcon)
 
 @Suppress("LongParameterList")
 private class StreamField(
@@ -69,6 +70,7 @@ private class StreamField(
     private val zones: ZoneType,
     private val samples: List<Int>,
     private val zeroIsNoValue: Boolean,
+    private val secondaryIcon: Int?,
 ) : Field<ZoneColorMode> {
     override fun live(
         context: Context,
@@ -101,6 +103,7 @@ private class StreamField(
             label = label,
             color = zoneFieldColor(zone, colorMode, rider.profile, rider.palettes, isHr),
             iconRes = icon,
+            secondaryIconRes = secondaryIcon,
             colorMode = colorMode,
         )
     }
