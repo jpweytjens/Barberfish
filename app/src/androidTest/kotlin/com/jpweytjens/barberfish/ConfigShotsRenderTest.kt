@@ -45,6 +45,7 @@ import com.jpweytjens.barberfish.color.OceanBlue
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.color.mapNeutral
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -61,7 +62,7 @@ import com.jpweytjens.barberfish.screens.ExportCode
 import com.jpweytjens.barberfish.screens.GradeBandSlider
 import com.jpweytjens.barberfish.screens.HUDConfigSection
 import com.jpweytjens.barberfish.screens.LabeledHelper
-import com.jpweytjens.barberfish.screens.LocalDataFieldDesign
+import com.jpweytjens.barberfish.screens.LocalFieldStyle
 import com.jpweytjens.barberfish.screens.LocalScreenshotMode
 import com.jpweytjens.barberfish.screens.PalettesSectionContent
 import com.jpweytjens.barberfish.screens.SpeedThresholdControls
@@ -165,7 +166,7 @@ class ConfigShotsRenderTest(private val mode: RenderMode) {
                     LocalConfiguration provides modeContext.resources.configuration,
                     LocalContext provides modeContext,
                     LocalScreenshotMode provides true,
-                    LocalDataFieldDesign provides DataFieldDesignConfig(),
+                    LocalFieldStyle provides FieldStyle(palettes = houseZones),
                 ) {
                     if (scrollable) {
                         // The tagged node is a fixed window-height viewport over a

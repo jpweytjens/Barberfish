@@ -4,13 +4,11 @@ import android.content.Context
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
-import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.GradeSmoother
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.streamDataFlow
@@ -19,6 +17,7 @@ import com.jpweytjens.barberfish.log.LogComponent
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -58,10 +57,10 @@ object GradeField : Field<GradeFieldConfig> {
         context: Context,
         karooSystem: KarooSystemService,
         config: GradeFieldConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> =
         gradeFlow(context, karooSystem).map {
-            toGradeFieldState(it, config, rider.palettes.gradePalette)
+            toGradeFieldState(it, config)
         }
 
     /**
@@ -116,14 +115,13 @@ object GradeField : Field<GradeFieldConfig> {
             }
     }
 
-    override fun samples(config: GradeFieldConfig, rider: Rider): List<FieldState> =
+    override fun samples(config: GradeFieldConfig, profile: UserProfile): List<FieldState> =
         PreviewRide.gradePercent.map { percent ->
             toGradeFieldState(
                 GradeReading.Fresh(percent.toFloat()),
                 config,
-                rider.palettes.gradePalette,
             )
-        } + toGradeFieldState(GradeReading.Stale(6.2f), config, rider.palettes.gradePalette)
+        } + toGradeFieldState(GradeReading.Stale(6.2f), config)
 
     private fun formatGrade(percent: Double, cfg: GradeFieldConfig): String {
         val num =
@@ -137,7 +135,6 @@ object GradeField : Field<GradeFieldConfig> {
     fun toGradeFieldState(
         reading: GradeReading,
         cfg: GradeFieldConfig,
-        palette: GradePalette,
     ): FieldState =
         when (reading) {
             is GradeReading.Unavailable ->
@@ -156,7 +153,7 @@ object GradeField : Field<GradeFieldConfig> {
             is GradeReading.Fresh -> {
                 val color =
                     if (cfg.colorMode == ZoneColorMode.NONE) FieldColor.Default
-                    else FieldColor.Grade(reading.percent.toDouble(), palette)
+                    else FieldColor.Grade(reading.percent.toDouble())
                 FieldState(
                     formatGrade(reading.percent.toDouble(), cfg),
                     label = "Grade",

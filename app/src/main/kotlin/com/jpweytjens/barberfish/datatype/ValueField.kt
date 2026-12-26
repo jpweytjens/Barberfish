@@ -5,7 +5,6 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.formatFixed
 import com.jpweytjens.barberfish.extension.streamDataFlow
@@ -86,14 +85,14 @@ data class ValueField(private val kind: ValueKind) : Field<Unit> {
         context: Context,
         karooSystem: KarooSystemService,
         config: Unit,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> =
-        karooSystem.streamDataFlow(kind.sourceType).map { toFieldState(it, kind, rider.profile) }
+        karooSystem.streamDataFlow(kind.sourceType).map { toFieldState(it, kind, profile) }
 
-    override fun samples(config: Unit, rider: Rider): List<FieldState> =
+    override fun samples(config: Unit, profile: UserProfile): List<FieldState> =
         kind.previewRaw.map { raw ->
             FieldState(
-                primary = formatFixed(kind.convert.apply(raw, rider.profile), kind.decimals),
+                primary = formatFixed(kind.convert.apply(raw, profile), kind.decimals),
                 label = kind.label,
                 color = FieldColor.Default,
                 iconRes = kind.iconRes,

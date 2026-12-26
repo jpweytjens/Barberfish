@@ -9,7 +9,6 @@ import com.jpweytjens.barberfish.color.targetThresholdColor
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
 import com.jpweytjens.barberfish.extension.CadenceThresholdConfig
@@ -18,6 +17,7 @@ import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.toErrorFieldState
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -48,7 +48,7 @@ object CadenceField : Field<CadenceFieldConfig> {
         context: Context,
         karooSystem: KarooSystemService,
         config: CadenceFieldConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> =
         karooSystem.streamDataFlow(config.smoothing.typeId).map { state ->
             toFieldState(state, config.smoothing, config.threshold, config.colorMode)
@@ -91,7 +91,7 @@ object CadenceField : Field<CadenceFieldConfig> {
             ThresholdMode.MIN_MAX -> cfg.minRpm != null || cfg.maxRpm != null
         }
 
-    override fun samples(config: CadenceFieldConfig, rider: Rider): List<FieldState> {
+    override fun samples(config: CadenceFieldConfig, profile: UserProfile): List<FieldState> {
         val label = cadenceLabel(config.smoothing)
         if (!isThresholdActive(config.threshold)) {
             return PreviewRide.cadenceRpm.map { rpm ->

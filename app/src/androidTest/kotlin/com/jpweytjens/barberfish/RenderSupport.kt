@@ -7,7 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jpweytjens.barberfish.datatype.BarberfishBase
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.log.ViewLog
 import com.jpweytjens.barberfish.screens.remoteViewsToBitmap
 import io.hammerhead.karooext.models.UserProfile
@@ -77,7 +77,7 @@ class Sample<T>(val type: BarberfishBase<T>, val state: T)
 fun <T> renderSample(
     sample: Sample<T>,
     config: ViewConfig,
-    design: DataFieldDesignConfig,
+    style: FieldStyle,
     context: Context,
 ): Bitmap {
     var bitmap: Bitmap? = null
@@ -85,7 +85,7 @@ fun <T> renderSample(
         val rv =
             sample.type.renderState(
                 sample.state,
-                design,
+                style,
                 config,
                 context,
                 ViewLog(sample.type.typeId),
@@ -125,11 +125,11 @@ fun <T> writeRender(
     name: String,
     mode: RenderMode,
     config: ViewConfig,
-    design: DataFieldDesignConfig,
+    style: FieldStyle,
     context: Context,
     outDir: File,
 ) {
-    writeBitmap(renderSample(sample, config, design, mode.context(context)), name, mode, outDir)
+    writeBitmap(renderSample(sample, config, style, mode.context(context)), name, mode, outDir)
 }
 
 // A K3 data page: the status bar above (0 to 60 px), the page bar below (784 to 800 px), and the

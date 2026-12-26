@@ -8,6 +8,7 @@ import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import com.jpweytjens.barberfish.extension.BarberfishExtension
+import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.awaitDrawnFrame
 import com.jpweytjens.barberfish.karoo.awaitRendered
@@ -88,6 +89,7 @@ class ViewGeometryLogTest {
             sizing,
             preview = false,
             opaque = false,
+            palettes = ZoneConfig(),
             context = app,
             onValueSize = sizes::record,
         )

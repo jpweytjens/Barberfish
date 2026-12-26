@@ -2,7 +2,6 @@ package com.jpweytjens.barberfish.datatype
 
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.streamDataFlow
@@ -65,8 +64,9 @@ internal fun Flow<FieldState>.withSpeedStates(speed: Flow<FieldState>): Flow<Fie
 /** The Wind slot's preview frames, each paired with a speed frame when the slot asks for it. */
 internal fun List<FieldState>.withSpeedPreview(
     slot: HUDSlotConfig,
-    rider: Rider,
+    profile: UserProfile,
 ): List<FieldState> =
     if (!slot.windShowSpeed) this
     else
-        SpeedField.samples(SpeedFieldConfig(slot.speedSmoothing), rider).zip(this, ::speedWindState)
+        SpeedField.samples(SpeedFieldConfig(slot.speedSmoothing), profile)
+            .zip(this, ::speedWindState)

@@ -7,7 +7,7 @@ import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.applyHudStrip
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
@@ -251,13 +251,13 @@ class HudShotsRenderTest {
         slots: HUDSlots = HUDSlots(),
         tappedLookahead: Int? = null,
     ) {
-        val state = HUDField.previewStates(slots, TimeConfig(), profile, zoneConfig)[4]
+        val state = HUDField.previewStates(slots, TimeConfig(), profile)[4]
         var bitmap: android.graphics.Bitmap? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val rv =
                 hud.buildHudRemoteViews(
                     state,
-                    DataFieldDesignConfig(),
+                    FieldStyle(palettes = zoneConfig),
                     config,
                     context,
                     ViewLog(hud.typeId),

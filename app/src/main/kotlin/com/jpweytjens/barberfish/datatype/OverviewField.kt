@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.extension.streamRouteRemainingConfig
 import com.jpweytjens.barberfish.log.ViewLog
 import com.jpweytjens.barberfish.profile.overviewBitmapFlow
@@ -52,7 +52,7 @@ class OverviewField(private val karooSystem: KarooSystemService) :
 
     override fun renderState(
         state: SparklineRender,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         config: ViewConfig,
         context: Context,
         log: ViewLog,

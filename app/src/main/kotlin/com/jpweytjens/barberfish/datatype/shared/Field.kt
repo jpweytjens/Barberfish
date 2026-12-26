@@ -2,7 +2,6 @@ package com.jpweytjens.barberfish.datatype.shared
 
 import android.content.Context
 import com.jpweytjens.barberfish.color.ZoneColorMode
-import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.lapNumberFrom
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.toErrorFieldState
@@ -14,13 +13,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
-/** What every field may need to know about the rider: the Karoo profile and the chosen palettes. */
-data class Rider(val profile: UserProfile, val palettes: ZoneConfig)
-
 /**
- * One data field: what it shows during a ride and in a preview, given its settings [C]. The field
- * on a ride page and a HUD slot both read this one definition, each with its own settings, so what
- * a field does belongs here and not in the data type that shows it.
+ * One data field: what it shows during a ride and in a preview, given its settings [C] and the
+ * rider's Karoo profile, which holds their units and zones. The field on a ride page and a HUD slot
+ * both read this one definition, each with its own settings, so what a field does belongs here and
+ * not in the data type that shows it.
  */
 interface Field<C> {
     /** The field's id within the extension. Ride pages refer to it, so it never changes. */
@@ -31,21 +28,24 @@ interface Field<C> {
         context: Context,
         karooSystem: KarooSystemService,
         config: C,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState>
 
     /** The states a preview cycles through. */
-    fun samples(config: C, rider: Rider): List<FieldState>
+    fun samples(config: C, profile: UserProfile): List<FieldState>
 }
 
 /** A [Field] together with the settings [config] it is shown with. */
 data class ConfiguredField<C>(val field: Field<C>, val config: C) {
     /** The field's states during a ride, with these settings. */
-    fun live(context: Context, karooSystem: KarooSystemService, rider: Rider): Flow<FieldState> =
-        field.live(context, karooSystem, config, rider)
+    fun live(
+        context: Context,
+        karooSystem: KarooSystemService,
+        profile: UserProfile,
+    ): Flow<FieldState> = field.live(context, karooSystem, config, profile)
 
     /** The states a preview cycles through, with these settings. */
-    fun samples(rider: Rider): List<FieldState> = field.samples(config, rider)
+    fun samples(profile: UserProfile): List<FieldState> = field.samples(config, profile)
 }
 
 /** Which of the rider's zones a value falls in. */
@@ -107,37 +107,45 @@ private class StreamField(
         context: Context,
         karooSystem: KarooSystemService,
         config: ZoneColorMode,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> {
-        val states = karooSystem.streamDataFlow(stream).map { fieldState(it, config, rider) }
+        val states = karooSystem.streamDataFlow(stream).map { fieldState(it, config, profile) }
         if (!lastLap) return states
         return combine(states, karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER)) { state, lap ->
             if (lapNumberFrom(lap) <= 1) FieldState.noLapsYet(label, icon) else state
         }
     }
 
-    override fun samples(config: ZoneColorMode, rider: Rider): List<FieldState> = samples.map {
-        valueState(it.toDouble(), config, rider)
-    }
+    override fun samples(config: ZoneColorMode, profile: UserProfile): List<FieldState> =
+        samples.map {
+            valueState(it.toDouble(), config, profile)
+        }
 
-    private fun fieldState(state: StreamState, colorMode: ZoneColorMode, rider: Rider): FieldState {
+    private fun fieldState(
+        state: StreamState,
+        colorMode: ZoneColorMode,
+        profile: UserProfile,
+    ): FieldState {
         state.toErrorFieldState(label, icon, FieldState.noSensor(label, icon))?.let {
             return it
         }
         val raw = (state as StreamState.Streaming).dataPoint.values[value]
         return if (raw == null || (zeroIsNoValue && raw <= 0.0)) noValue(label, icon)
-        else valueState(raw, colorMode, rider)
+        else valueState(raw, colorMode, profile)
     }
 
-    private fun valueState(raw: Double, colorMode: ZoneColorMode, rider: Rider): FieldState {
+    private fun valueState(
+        raw: Double,
+        colorMode: ZoneColorMode,
+        profile: UserProfile,
+    ): FieldState {
         val isHr = zones == ZoneType.HR
         val zone =
-            if (isHr) hrZone(raw, rider.profile.heartRateZones)
-            else powerZone(raw, rider.profile.powerZones)
+            if (isHr) hrZone(raw, profile.heartRateZones) else powerZone(raw, profile.powerZones)
         return FieldState(
             raw.toInt().toString(),
             label = label,
-            color = zoneFieldColor(zone, colorMode, rider.profile, rider.palettes, isHr),
+            color = zoneFieldColor(zone, colorMode, profile, isHr),
             iconRes = icon,
             secondaryIconRes = secondaryIcon,
             colorMode = colorMode,

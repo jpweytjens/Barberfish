@@ -8,11 +8,11 @@ import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.fieldFillArgb
 import com.jpweytjens.barberfish.color.isNightMode
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.datatype.shared.toHUDSlotSizing
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.log.ViewLog
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.flow.Flow
@@ -36,16 +36,16 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
 
     override fun renderState(
         state: HUDState,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         config: ViewConfig,
         context: Context,
         log: ViewLog,
-    ): RemoteViews = buildHudRemoteViews(state, design, config, context, log)
+    ): RemoteViews = buildHudRemoteViews(state, style, config, context, log)
 
     @Suppress("LongParameterList")
     internal fun buildHudRemoteViews(
         state: HUDState,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         config: ViewConfig,
         context: Context,
         log: ViewLog,
@@ -66,10 +66,8 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
         // than the screen, so the colSpan-based fallback width overshoots and the label
         // bitmap gets cropped (scaleType=center). Pass the real slot width instead.
         val slotWidthPx = hudSlotWidthPx(config.viewSize.first, visible.size, density)
-        val sizing =
-            config
-                .toHUDSlotSizing(visible.size, design)
-                .copy(cellWidthPxOverride = slotWidthPx.takeIf { it > 0f })
+        val slotSizing = config.toHUDSlotSizing(visible.size, style.design)
+        val sizing = slotSizing.copy(cellWidthPxOverride = slotWidthPx.takeIf { it > 0f })
         val layoutRes =
             if (state.columns == 4) R.layout.barberfish_hud_four else R.layout.barberfish_hud
         val rv = RemoteViews(context.packageName, layoutRes)
@@ -116,6 +114,7 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     sizing = sizing,
                     preview = false,
                     opaque = false,
+                    palettes = style.palettes,
                     context = context,
                     onValueSize =
                         if (config.preview) null

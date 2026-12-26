@@ -17,7 +17,7 @@ import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
 import com.jpweytjens.barberfish.datatype.avgSpeedFieldState
 import com.jpweytjens.barberfish.datatype.powerZoneField
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Rider
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
@@ -130,7 +130,7 @@ class FieldStatesRenderTest {
                         powerZoneField.fieldState(
                             zone,
                             ZoneNumberConfig(ZoneColorMode.TEXT, display),
-                            Rider(metricRider, houseZones),
+                            metricRider,
                         )
                 }
 
@@ -153,7 +153,6 @@ class FieldStatesRenderTest {
                         GradeField.toGradeFieldState(
                             GradeReading.Fresh(13.0f),
                             cfg,
-                            houseZones.gradePalette,
                         )
                 }
 
@@ -202,7 +201,7 @@ class FieldStatesRenderTest {
 
         val outDir =
             File(baseContext.getExternalFilesDir(null), "previews/states").apply { mkdirs() }
-        val plain = DataFieldDesignConfig()
+        val plain = FieldStyle(palettes = houseZones)
         fun write(type: BarberfishBase<FieldState>, states: List<Pair<String, FieldState>>) {
             for (mode in RenderMode.entries) for ((name, state) in states) {
                 writeRender(Sample(type, state), name, mode, cellConfig, plain, baseContext, outDir)
@@ -220,7 +219,7 @@ class FieldStatesRenderTest {
                 name,
                 mode,
                 config,
-                design,
+                FieldStyle(design, houseZones),
                 baseContext,
                 outDir,
             )

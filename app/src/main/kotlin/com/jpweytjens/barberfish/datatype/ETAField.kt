@@ -8,7 +8,6 @@ import com.jpweytjens.barberfish.datatype.shared.ETAInput
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.computeRidingETA
 import com.jpweytjens.barberfish.datatype.shared.initETAState
 import com.jpweytjens.barberfish.datatype.shared.updateETAState
@@ -18,6 +17,7 @@ import com.jpweytjens.barberfish.extension.streamDataFlow
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import java.util.Calendar
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
@@ -49,7 +49,7 @@ data class ETAField(private val kind: ETAKind) : Field<ETAFieldConfig> {
         context: Context,
         karooSystem: KarooSystemService,
         config: ETAFieldConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> {
         val prior = AvgSpeedPrior(speedKph = config.eta.priorSpeedKph)
 
@@ -111,7 +111,7 @@ data class ETAField(private val kind: ETAKind) : Field<ETAFieldConfig> {
         )
     }
 
-    override fun samples(config: ETAFieldConfig, rider: Rider): List<FieldState> {
+    override fun samples(config: ETAFieldConfig, profile: UserProfile): List<FieldState> {
         val durations = listOf(1665L, 5025L, 37425L)
         return durations.map { sec ->
             val displayValue =

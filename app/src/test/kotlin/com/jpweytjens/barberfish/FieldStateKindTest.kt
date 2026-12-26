@@ -11,11 +11,11 @@ import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.FieldStateKind
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.kind
 import com.jpweytjens.barberfish.datatype.typeId
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
 import com.jpweytjens.barberfish.extension.streamSpeedFieldConfig
@@ -84,7 +84,7 @@ class FieldStateKindTest {
         val field = BarberfishDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() }
         val log = ViewLog(field.typeId)
         for (state in listOf(value("12.3"), value("12.4"), FieldState.searching(), value("12.5"))) {
-            field.renderState(state, DataFieldDesignConfig(), FIELD_CONFIG, app, log)
+            field.renderState(state, FieldStyle(), FIELD_CONFIG, app, log)
         }
         assertEquals(
             listOf("VALUE", "SEARCHING", "VALUE").map {
@@ -108,11 +108,11 @@ class FieldStateKindTest {
                 profile = FakeKarooSystem.metricProfile(),
             )
         val log = ViewLog(hud.typeId)
-        hud.renderState(state(value("2")), DataFieldDesignConfig(), TALL_FIELD_CONFIG, app, log)
+        hud.renderState(state(value("2")), FieldStyle(), TALL_FIELD_CONFIG, app, log)
         captured.lines.clear()
         hud.renderState(
             state(FieldState.searching()),
-            DataFieldDesignConfig(),
+            FieldStyle(),
             TALL_FIELD_CONFIG,
             app,
             log,
@@ -135,7 +135,7 @@ class FieldStateKindTest {
         val log = ViewLog(hud.typeId)
         hud.renderState(
             state(HUDSlotField.Power),
-            DataFieldDesignConfig(),
+            FieldStyle(),
             TALL_FIELD_CONFIG,
             app,
             log,
@@ -148,7 +148,7 @@ class FieldStateKindTest {
         // A profile switch: slot 2 now shows heart rate, still a value.
         hud.renderState(
             state(HUDSlotField.HR),
-            DataFieldDesignConfig(),
+            FieldStyle(),
             TALL_FIELD_CONFIG,
             app,
             log,

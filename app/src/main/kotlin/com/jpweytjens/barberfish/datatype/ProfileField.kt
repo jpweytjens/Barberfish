@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.streamFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
@@ -79,7 +79,7 @@ class ProfileField(private val karooSystem: KarooSystemService) :
 
     override fun renderState(
         state: SparklineRender,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         config: ViewConfig,
         context: Context,
         log: ViewLog,

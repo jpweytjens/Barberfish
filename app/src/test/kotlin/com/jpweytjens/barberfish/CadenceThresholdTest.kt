@@ -4,11 +4,9 @@ import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.CadenceField
 import com.jpweytjens.barberfish.datatype.cadenceFieldColor
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceThresholdConfig
 import com.jpweytjens.barberfish.extension.ThresholdMode
-import com.jpweytjens.barberfish.extension.ZoneConfig
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -146,7 +144,7 @@ class CadenceThresholdTest {
                     ),
                 colorMode = ZoneColorMode.BACKGROUND,
             )
-        val states = CadenceField.samples(cfg, Rider(FakeKarooSystem.metricProfile(), ZoneConfig()))
+        val states = CadenceField.samples(cfg, FakeKarooSystem.metricProfile())
         assertTrue(states.isNotEmpty())
         assertTrue(states.all { it.colorMode == ZoneColorMode.BACKGROUND })
     }

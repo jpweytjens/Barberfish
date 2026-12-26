@@ -28,6 +28,7 @@ import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import com.jpweytjens.barberfish.datatype.shared.renderTwoRowValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.renderValueBitmap
 import com.jpweytjens.barberfish.datatype.shared.valuePaint
+import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.wind.WIND_ARROW_GAP_DP
 import com.jpweytjens.barberfish.wind.WIND_REFERENCE_TEXT
 import com.jpweytjens.barberfish.wind.renderWindArrowValueBitmap
@@ -54,8 +55,8 @@ internal const val HEADER_BAND_MIN_DP = 22f
 private const val HEADER_LABEL_CHROME_DP = 3f
 
 /**
- * A field's views. [onValueSize] hears the size the value is drawn at, in sp, each render that
- * draws a single-row value.
+ * A field's views, colored from the rider's [palettes]. [onValueSize] hears the size the value is
+ * drawn at, in sp, each render that draws a single-row value.
  */
 fun barberfishFieldRemoteViews(
     field: FieldState,
@@ -64,6 +65,7 @@ fun barberfishFieldRemoteViews(
     sizing: CellSizing,
     preview: Boolean,
     opaque: Boolean,
+    palettes: ZoneConfig,
     context: Context,
     onValueSize: ((sp: Int) -> Unit)? = null,
 ): RemoteViews {
@@ -71,7 +73,7 @@ fun barberfishFieldRemoteViews(
     val paddingHPx = (sizing.paddingH.value * dm.density).toInt()
     val displayLabel = field.label.replace("\n", " ")
     val isNightMode = context.isNightMode()
-    val colors = field.color.toColorConfig(colorMode, isNightMode, field.liveIcon)
+    val colors = field.color.toColorConfig(colorMode, isNightMode, field.liveIcon, palettes)
     val rv =
         makeFieldRemoteViews(
             field,

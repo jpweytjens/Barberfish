@@ -127,14 +127,15 @@ private fun ZonePalettePreview(palette: ZonePalette, isHr: Boolean, zoneCount: I
     val textColors =
         (1..zoneCount).map { z ->
             zoneColor(
-                FieldColor.Zone(z, zoneCount, palette, isHr),
+                FieldColor.Zone(z, zoneCount, isHr),
+                palette,
                 forText = true,
                 isNightMode = isNightMode,
             )
         }
     val fillColors =
         (1..zoneCount).map { z ->
-            zoneColor(FieldColor.Zone(z, zoneCount, palette, isHr), forText = false)
+            zoneColor(FieldColor.Zone(z, zoneCount, isHr), palette, forText = false)
         }
     DualRowPalettePreview(labels = labels, textRowColors = textColors, fillRowColors = fillColors)
 }

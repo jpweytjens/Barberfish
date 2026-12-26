@@ -6,7 +6,6 @@ import com.jpweytjens.barberfish.color.minMaxThresholdColor
 import com.jpweytjens.barberfish.color.targetThresholdColor
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.ThresholdMode
@@ -63,13 +62,13 @@ data class AvgSpeedField(private val includePaused: Boolean) : Field<AvgSpeedFie
         context: Context,
         karooSystem: KarooSystemService,
         config: AvgSpeedFieldConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> =
         avgSpeedRawMsFlow(karooSystem, includePaused).map { rawMs ->
-            avgSpeedFieldState(rawMs, config, rider.profile, includePaused)
+            avgSpeedFieldState(rawMs, config, profile, includePaused)
         }
 
-    override fun samples(config: AvgSpeedFieldConfig, rider: Rider): List<FieldState> {
+    override fun samples(config: AvgSpeedFieldConfig, profile: UserProfile): List<FieldState> {
         // Generate values around the configured threshold so color transitions are visible.
         // Offsets are percentages of the threshold; the range params are typically 10%.
         val centerKph =
@@ -93,7 +92,7 @@ data class AvgSpeedField(private val includePaused: Boolean) : Field<AvgSpeedFie
         val pauseFactor = if (includePaused) 0.92 else 1.0
         val rawValues = offsets.map { pct -> centerKph * (1.0 + pct) * pauseFactor / 3.6 }
         return rawValues.map { rawMs ->
-            avgSpeedFieldState(rawMs, config, rider.profile, includePaused)
+            avgSpeedFieldState(rawMs, config, profile, includePaused)
         }
     }
 

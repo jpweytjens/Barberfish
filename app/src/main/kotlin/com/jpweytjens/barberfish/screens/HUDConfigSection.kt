@@ -563,8 +563,8 @@ private fun HUDPreview(
     previewSweepSeconds: Int = 10,
 ) {
     val states =
-        remember(slots, zoneConfig, timeCfg, profile) {
-            HUDField.previewStates(slots, timeCfg, profile, zoneConfig)
+        remember(slots, timeCfg, profile) {
+            HUDField.previewStates(slots, timeCfg, profile)
         }
     val screenshotMode = LocalScreenshotMode.current
     var index by remember { mutableIntStateOf(0) }
@@ -681,7 +681,7 @@ private fun HUDPreviewCell(
             LocalResources.current.getDimensionPixelSize(R.dimen.hud_sparkline_height)
         val sparklineMarginPx = if (reserveSparklineSpace) sparklineReservationPx.toFloat() else 0f
         val slotHeightPx = heightPx - sparklineMarginPx.toInt()
-        val design = LocalDataFieldDesign.current
+        val design = LocalFieldStyle.current.design
         // Render at the live HUD's slot width (the strip spans the screen) and let FillWidth
         // scale it into this cell, so every size and shrink decision matches the device.
         val liveWidthPx =

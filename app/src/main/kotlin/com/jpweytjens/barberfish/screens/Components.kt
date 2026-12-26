@@ -61,8 +61,8 @@ import com.jpweytjens.barberfish.color.Grey400
 import com.jpweytjens.barberfish.color.Grey500
 import com.jpweytjens.barberfish.color.TextDark
 import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import io.hammerhead.karooext.models.UserProfile
 import java.util.Locale
@@ -314,7 +314,7 @@ internal fun CollapsibleSection(
     }
 }
 
-internal val LocalDataFieldDesign = staticCompositionLocalOf { DataFieldDesignConfig() }
+internal val LocalFieldStyle = staticCompositionLocalOf { FieldStyle() }
 
 // True while the config screen is driven by the screenshot capture tool (launched with the
 // `bfCapture` intent extra). Freezes the HUD preview animation so shots are reproducible; inert

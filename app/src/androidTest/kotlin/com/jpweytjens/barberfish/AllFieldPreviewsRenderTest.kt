@@ -20,9 +20,9 @@ import com.jpweytjens.barberfish.datatype.ProfileField
 import com.jpweytjens.barberfish.datatype.SparklineRender
 import com.jpweytjens.barberfish.datatype.TimeField
 import com.jpweytjens.barberfish.datatype.TimeKind
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.sparklineImageSize
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.ElevationZoom
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig
 import com.jpweytjens.barberfish.extension.RouteSimplification
@@ -119,7 +119,8 @@ class AllFieldPreviewsRenderTest {
         outDir: File,
         statesDir: File,
     ) {
-        val design = DataFieldDesignConfig()
+        // The palettes this test saved; the rest of the style is the default.
+        val style = FieldStyle(palettes = runBlocking { context.streamZoneConfig().first() })
         // The compact HUD draws as the HUD does at the same size; only the Karoo gives it a
         // shorter row. One HUD render covers both.
         val types =
@@ -144,7 +145,7 @@ class AllFieldPreviewsRenderTest {
                 sample.withHudColumns(3),
                 sample.type.typeId,
                 config,
-                design,
+                style,
                 context,
                 outDir,
             )
@@ -161,7 +162,7 @@ class AllFieldPreviewsRenderTest {
             fourCol.withHudColumns(4),
             "${hud.typeId}-4col",
             hudConfig,
-            design,
+            style,
             context,
             outDir,
         )
@@ -178,7 +179,7 @@ class AllFieldPreviewsRenderTest {
             context.streamGradeFieldConfig().first()
         }
             .copy(colorMode = ZoneColorMode.BACKGROUND)
-        val gradePalette = runBlocking { context.streamZoneConfig().first() }.gradePalette
+        val gradePalette = style.palettes.gradePalette
         val gradeReadings =
             listOf(
                 "grade_searching" to GradeReading.Unavailable,
@@ -186,8 +187,8 @@ class AllFieldPreviewsRenderTest {
                 "grade_stale" to GradeReading.Stale(6.2f),
             )
         for ((name, reading) in gradeReadings) {
-            val state = GradeField.toGradeFieldState(reading, gradeCfg, gradePalette)
-            writePreviewPng(Sample(grade, state), name, cellConfig, design, context, statesDir)
+            val state = GradeField.toGradeFieldState(reading, gradeCfg)
+            writePreviewPng(Sample(grade, state), name, cellConfig, style, context, statesDir)
         }
 
         // Threshold coloring in site/pages/data-fields.md is shown as single fields below,
@@ -254,7 +255,7 @@ class AllFieldPreviewsRenderTest {
             )
         for ((name, positionM, showPois) in docProfileStates) {
             val render = profileRender(positionM, showPois)
-            writePreviewPng(render, name, cellConfig, design, context, statesDir)
+            writePreviewPng(render, name, cellConfig, style, context, statesDir)
         }
         // Emphasis pair for docs: the route-start window with every band colored
         // vs the default one-band skip that keeps the gentle rises quiet. POIs off
@@ -263,7 +264,7 @@ class AllFieldPreviewsRenderTest {
             profileRender(100f, false, climbEdge = 0.0),
             "profile_emphasis_off",
             cellConfig,
-            design,
+            style,
             context,
             statesDir,
         )
@@ -271,7 +272,7 @@ class AllFieldPreviewsRenderTest {
             profileRender(100f, false),
             "profile_emphasis_default",
             cellConfig,
-            design,
+            style,
             context,
             statesDir,
         )
@@ -292,7 +293,7 @@ class AllFieldPreviewsRenderTest {
                     profileRender(3_000f, false, lookaheadKm = 10, pillText = pillText(10)),
             )
         for ((name, render) in shapingRenders) {
-            writePreviewPng(render, name, cellConfig, design, context, statesDir)
+            writePreviewPng(render, name, cellConfig, style, context, statesDir)
         }
         // The grid tile sampled from previewFlow lands wherever the clock-driven
         // sweep happens to be; overwrite it with the pinned render so the
@@ -302,7 +303,7 @@ class AllFieldPreviewsRenderTest {
             profileRender(3_000f, false),
             sparkline.typeId,
             cellConfig,
-            design,
+            style,
             context,
             outDir,
         )
@@ -331,7 +332,7 @@ class AllFieldPreviewsRenderTest {
             overviewSample,
             overviewField.typeId,
             cellConfig,
-            design,
+            style,
             context,
             outDir,
         )
@@ -352,7 +353,7 @@ class AllFieldPreviewsRenderTest {
         }
         writePages(
             samples,
-            design,
+            style,
             context,
             statesDir,
             mode,
@@ -384,7 +385,7 @@ class AllFieldPreviewsRenderTest {
                 Sample(overviewField, SparklineRender(bitmap, routeCfg.showHeader)),
                 "overview_${level.label.lowercase()}",
                 hudConfig,
-                design,
+                style,
                 context,
                 statesDir,
             )
@@ -402,7 +403,7 @@ class AllFieldPreviewsRenderTest {
                     Sample(elapsed, TimeField.toFieldState(seconds, TimeKind.TOTAL, format)),
                     "time_${format.label.lowercase()}_$span",
                     cellConfig,
-                    design,
+                    style,
                     context,
                     statesDir,
                 )
@@ -419,7 +420,7 @@ class AllFieldPreviewsRenderTest {
     @Suppress("LongParameterList")
     private fun writePages(
         samples: List<Sample<*>>,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         context: Context,
         outDir: File,
         mode: RenderMode,
@@ -450,7 +451,7 @@ class AllFieldPreviewsRenderTest {
         }
         fun <T> place(s: Sample<T>, rows: Int, row: Int, column: Int?): PlacedRender {
             val (config, left, top) = cellAt(rows, row, column)
-            return PlacedRender(renderSample(s, config, design, context), left, top)
+            return PlacedRender(renderSample(s, config, style, context), left, top)
         }
         fun profileAt(rows: Int, row: Int): PlacedRender {
             return place(profile(cellAt(rows, row, null).first), rows, row, null)
@@ -476,10 +477,10 @@ class AllFieldPreviewsRenderTest {
         sample: Sample<T>,
         name: String,
         config: ViewConfig,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         context: Context,
         outDir: File,
-    ) = writeRender(sample, name, modeOf(context), config, design, context, outDir)
+    ) = writeRender(sample, name, modeOf(context), config, style, context, outDir)
 
     private fun modeOf(context: Context): RenderMode =
         if (

@@ -1,13 +1,23 @@
 package com.jpweytjens.barberfish.karoo
 
 import android.app.Application
+import android.content.Context
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.RemoteViews
+import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
+import com.jpweytjens.barberfish.color.zoneColor
+import com.jpweytjens.barberfish.datatype.BarberfishBase
 import com.jpweytjens.barberfish.datatype.BarberfishDataType
 import com.jpweytjens.barberfish.datatype.HUDField
+import com.jpweytjens.barberfish.datatype.maxHRField
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.extension.HUDConfig
@@ -16,6 +26,7 @@ import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.MaxHRFieldConfig
+import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
@@ -26,19 +37,25 @@ import com.jpweytjens.barberfish.extension.saveMaxHRFieldConfig
 import com.jpweytjens.barberfish.extension.saveSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.saveZoneConfig
 import com.jpweytjens.barberfish.extension.updateHUDConfig
+import com.jpweytjens.barberfish.log.ViewLog
 import de.timklge.headwind.client.HeadwindClient
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.robolectric.FakeKarooRule
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
+import io.hammerhead.karooext.models.ViewConfig
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -143,15 +160,76 @@ class FieldAndSlotStatesTest {
     }
 
     @Test
-    fun max_hr_takes_its_zone_color_and_follows_the_palette() {
+    fun max_hr_takes_its_zone_color() {
         maxHr(163.9)
-        val shown = watch("max-hr", HUDSlotConfig(HUDSlotField.MaxHR))
-        fun zone(palette: ZonePalette) =
-            maxHrState("163", FieldColor.Zone(4, 5, palette, isHr = true), ZoneColorMode.TEXT)
-        shown.assertShow(zone(ZonePalette.KAROO))
+        watch("max-hr", HUDSlotConfig(HUDSlotField.MaxHR))
+            .assertShow(maxHrState("163", FieldColor.Zone(4, 5, isHr = true), ZoneColorMode.TEXT))
+    }
 
-        runBlocking { app.saveZoneConfig(ZoneConfig(hrPalette = ZonePalette.HSLUV)) }
-        shown.assertShow(zone(ZonePalette.HSLUV))
+    private fun BarberfishBase<*>.newestView(config: ViewConfig): MutableStateFlow<RemoteViews?> =
+        MutableStateFlow<RemoteViews?>(null).also { latest ->
+            scope.launch { views(app, config, ViewLog(typeId)).collect { latest.value = it } }
+        }
+
+    /** The background of a field, or of the first slot of a HUD. Call it on the test's thread. */
+    private fun RemoteViews.background(): Int? {
+        val root = apply(app, FrameLayout(app)).findViewById<View>(R.id.field_root)
+        return (root?.background as? ColorDrawable)?.color
+    }
+
+    @Test
+    fun a_palette_change_repaints_and_does_not_restart_the_field() {
+        maxHr(163.9)
+        val starts = AtomicInteger()
+        val counted =
+            object : Field<ZoneColorMode> by maxHRField {
+                override fun live(
+                    context: Context,
+                    karooSystem: KarooSystemService,
+                    config: ZoneColorMode,
+                    profile: UserProfile,
+                ) =
+                    maxHRField.live(context, karooSystem, config, profile).onStart {
+                        starts.incrementAndGet()
+                    }
+            }
+        val slot = HUDSlotConfig(HUDSlotField.MaxHR, colorMode = ZoneColorMode.BACKGROUND)
+        runBlocking {
+            app.updateHUDConfig(HUDScope.Shared) {
+                // The strip waits for a navigation state, which this test does not send.
+                HUDConfig(
+                    slots = HUDSlots(3, slot, slot, slot, slot),
+                    strip = it.strip.copy(mode = SparklineMode.OFF),
+                )
+            }
+        }
+        val hud = barberfishDataTypes(karooSystem).filterIsInstance<HUDField>().first()
+        val shown =
+            mapOf(
+                "field" to
+                    BarberfishDataType(karooSystem, counted) { flowOf(ZoneColorMode.BACKGROUND) }
+                        .newestView(FIELD_CONFIG),
+                "slot" to hud.newestView(FIELD_CONFIG),
+                // The tall HUD draws its own views, to add the profile strip.
+                "slot over a strip" to hud.newestView(TALL_FIELD_CONFIG),
+            )
+        fun assertFilledBy(palette: ZonePalette) {
+            val zone4 = zoneColor(FieldColor.Zone(4, 5, isHr = true), palette, forText = false)
+            for ((name, view) in shown) {
+                runCatching { karoo.awaitTrue { view.value?.background() == zone4.toArgb() } }
+                assertEquals("$name $palette", zone4.toArgb(), view.value?.background())
+            }
+        }
+        assertFilledBy(ZonePalette.KAROO)
+
+        // The power palette differs, so a mix-up of the two would show.
+        runBlocking {
+            app.saveZoneConfig(
+                ZoneConfig(hrPalette = ZonePalette.HSLUV, powerPalette = ZonePalette.ZWIFT)
+            )
+        }
+        assertFilledBy(ZonePalette.HSLUV)
+        assertEquals("starts of the field", 1, starts.get())
     }
 
     @Test
@@ -169,7 +247,7 @@ class FieldAndSlotStatesTest {
             FieldState(
                 "200",
                 "Max Power",
-                FieldColor.Zone(3, 7, ZonePalette.KAROO, isHr = false),
+                FieldColor.Zone(3, 7, isHr = false),
                 iconRes = icon,
             )
         )
@@ -250,7 +328,6 @@ class FieldAndSlotStatesTest {
                 HUDSlots(3, slot, slot, slot, slot),
                 TimeConfig(),
                 FakeKarooSystem.metricProfile(),
-                ZoneConfig(),
             )
             .map { it.slots.first().field }
 
@@ -280,7 +357,7 @@ class FieldAndSlotStatesTest {
                 (bpm, zone) ->
                 maxHrState(
                     "$bpm",
-                    FieldColor.Zone(zone, 5, ZonePalette.KAROO, isHr = true),
+                    FieldColor.Zone(zone, 5, isHr = true),
                     ZoneColorMode.TEXT,
                 )
             }

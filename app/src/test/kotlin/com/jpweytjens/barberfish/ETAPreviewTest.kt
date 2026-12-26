@@ -3,10 +3,8 @@ package com.jpweytjens.barberfish
 import com.jpweytjens.barberfish.datatype.ETAField
 import com.jpweytjens.barberfish.datatype.ETAFieldConfig
 import com.jpweytjens.barberfish.datatype.ETAKind
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.TimeFormat
-import com.jpweytjens.barberfish.extension.ZoneConfig
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -20,7 +18,7 @@ class ETAPreviewTest {
             ETAField(ETAKind.TIME_OF_ARRIVAL)
                 .samples(
                     ETAFieldConfig(ETAConfig(), TimeFormat.entries.first()),
-                    Rider(FakeKarooSystem.metricProfile(), ZoneConfig()),
+                    FakeKarooSystem.metricProfile(),
                 )
                 .map {
                     it.primary

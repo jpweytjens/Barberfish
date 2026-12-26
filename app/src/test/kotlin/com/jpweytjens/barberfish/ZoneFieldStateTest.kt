@@ -5,8 +5,6 @@ import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
 import com.jpweytjens.barberfish.datatype.hrZoneField
 import com.jpweytjens.barberfish.datatype.powerZoneField
-import com.jpweytjens.barberfish.datatype.shared.Rider
-import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType
@@ -55,14 +53,14 @@ class ZoneFieldStateTest {
         hrZoneField.fieldState(
             hrZone(zone),
             ZoneNumberConfig(ZoneColorMode.TEXT, ZoneDisplayMode.INTEGER),
-            Rider(profile, ZoneConfig()),
+            profile,
         )
 
     private fun powerState(zone: Double, profile: UserProfile) =
         powerZoneField.fieldState(
             powerZone(zone),
             ZoneNumberConfig(ZoneColorMode.TEXT, ZoneDisplayMode.INTEGER),
-            Rider(profile, ZoneConfig()),
+            profile,
         )
 
     @Test

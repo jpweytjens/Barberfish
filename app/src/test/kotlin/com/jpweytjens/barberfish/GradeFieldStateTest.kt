@@ -1,7 +1,6 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.color.FieldColor
-import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.GradeReading
@@ -19,10 +18,9 @@ import org.junit.Test
 class GradeFieldStateTest {
 
     private val cfg = GradeFieldConfig(ZoneColorMode.TEXT)
-    private val palette = GradePalette.KAROO
 
     private fun state(reading: GradeReading, c: GradeFieldConfig = cfg) =
-        GradeField.toGradeFieldState(reading, c, palette)
+        GradeField.toGradeFieldState(reading, c)
 
     @Test
     fun unavailable_showsSearching() {

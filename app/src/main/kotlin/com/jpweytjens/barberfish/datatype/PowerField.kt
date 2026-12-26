@@ -6,11 +6,11 @@ import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
 import com.jpweytjens.barberfish.extension.PowerSmoothingStream
 import io.hammerhead.karooext.KarooSystemService
+import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 /** The live power. The chosen smoothing decides which Karoo stream it reads, and its label. */
@@ -21,12 +21,12 @@ object PowerField : Field<PowerFieldConfig> {
         context: Context,
         karooSystem: KarooSystemService,
         config: PowerFieldConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> =
-        smoothed(config.smoothing).live(context, karooSystem, config.colorMode, rider)
+        smoothed(config.smoothing).live(context, karooSystem, config.colorMode, profile)
 
-    override fun samples(config: PowerFieldConfig, rider: Rider): List<FieldState> =
-        smoothed(config.smoothing).samples(config.colorMode, rider)
+    override fun samples(config: PowerFieldConfig, profile: UserProfile): List<FieldState> =
+        smoothed(config.smoothing).samples(config.colorMode, profile)
 
     private fun smoothed(smoothing: PowerSmoothingStream): Field<ZoneColorMode> =
         Field(

@@ -1,9 +1,7 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.EffortField
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.EffortFieldConfig
-import com.jpweytjens.barberfish.extension.ZoneConfig
 import io.hammerhead.karooext.models.UserProfile
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,7 +32,7 @@ class EffortFieldOrderTest {
         val s =
             EffortField.samples(
                     EffortFieldConfig(climbFirst = false),
-                    Rider(metricProfile, ZoneConfig()),
+                    metricProfile,
                 )
                 .first()
         assertFalse("distance should not carry the arrow", s.primary.startsWith("↗"))
@@ -46,7 +44,7 @@ class EffortFieldOrderTest {
         val s =
             EffortField.samples(
                     EffortFieldConfig(climbFirst = true),
-                    Rider(metricProfile, ZoneConfig()),
+                    metricProfile,
                 )
                 .first()
         assertTrue("climb now on top, still carries the arrow", s.primary.startsWith("↗"))

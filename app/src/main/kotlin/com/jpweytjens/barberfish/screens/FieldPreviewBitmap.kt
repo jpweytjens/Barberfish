@@ -28,7 +28,8 @@ internal fun rememberFieldPreviewBitmap(
     heightPx: Int,
 ): Bitmap {
     val context = LocalContext.current
-    return remember(field, colorMode, sizing, widthPx, heightPx) {
+    val palettes = LocalFieldStyle.current.palettes
+    return remember(field, colorMode, palettes, sizing, widthPx, heightPx) {
         val rv =
             barberfishFieldRemoteViews(
                 field = field,
@@ -37,6 +38,7 @@ internal fun rememberFieldPreviewBitmap(
                 sizing = sizing,
                 preview = true,
                 opaque = false,
+                palettes = palettes,
                 context = context,
             )
         remoteViewsToBitmap(rv, widthPx, heightPx, context)

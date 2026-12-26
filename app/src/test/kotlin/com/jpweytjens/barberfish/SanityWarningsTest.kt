@@ -36,10 +36,10 @@ class SanityWarningsTest {
     @Test
     fun a_zone_past_its_palette_row_warns_once() {
         // Zone 7 of a profile whose zones the palette colours with a row of 5.
-        val zone = FieldColor.Zone(zone = 7, total = 5, palette = ZonePalette.KAROO, isHr = true)
-        repeat(3) { zoneColor(zone) }
+        val zone = FieldColor.Zone(zone = 7, total = 5, isHr = true)
+        repeat(3) { zoneColor(zone, ZonePalette.KAROO) }
         // Zone 6 of the same profile is the same fault: no second warning, and no zone in it.
-        zoneColor(zone.copy(zone = 6))
+        zoneColor(zone.copy(zone = 6), ZonePalette.KAROO)
         assertEquals(
             listOf(LogComponent.FIELD.key to "zone has no colour zones=5 colors=5 hr=true"),
             captured.warnings,
@@ -48,9 +48,8 @@ class SanityWarningsTest {
 
     @Test
     fun more_zones_than_the_palette_has_rows_warns_once() {
-        val zone =
-            FieldColor.Zone(zone = 1, total = 10, palette = ZonePalette.BARBERFISH, isHr = false)
-        repeat(3) { zoneColor(zone) }
+        val zone = FieldColor.Zone(zone = 1, total = 10, isHr = false)
+        repeat(3) { zoneColor(zone, ZonePalette.BARBERFISH) }
         assertEquals(
             listOf(
                 LogComponent.FIELD.key to "zone count outside the palette zones=10 max=9 hr=false"

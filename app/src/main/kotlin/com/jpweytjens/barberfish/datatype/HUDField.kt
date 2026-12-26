@@ -7,8 +7,8 @@ import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.SensorRatchet
 import com.jpweytjens.barberfish.datatype.shared.SlotState
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
@@ -16,9 +16,9 @@ import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
 import com.jpweytjens.barberfish.datatype.shared.ratchet
 import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
+import com.jpweytjens.barberfish.datatype.shared.streamFieldStyle
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -26,14 +26,11 @@ import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.TimeConfig
-import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.streamActiveHUDConfig
-import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamETAConfig
 import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamTimeConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
-import com.jpweytjens.barberfish.extension.streamZoneConfig
 import com.jpweytjens.barberfish.log.ViewLog
 import com.jpweytjens.barberfish.profile.LookaheadPillSpec
 import com.jpweytjens.barberfish.profile.SparklineFrame
@@ -95,7 +92,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
         return hudRenderInputs(
                 hudStateFlow,
                 sparklineFlow,
-                context.streamDataFieldDesignConfig(),
+                context.streamFieldStyle(),
                 transitionFlow,
                 isNightMode,
             )
@@ -104,7 +101,6 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 if (inputs == null) return@map placeholder
                 val hudState = inputs.hudState
                 val frame = inputs.frame
-                val design = inputs.design
                 val transitionLookahead = inputs.transitionLookahead
                 val isNightMode = inputs.isNightMode
                 val showSparklineArea =
@@ -115,7 +111,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 val rv =
                     buildHudRemoteViews(
                         hudState,
-                        design,
+                        inputs.style,
                         config,
                         context,
                         log,
@@ -149,15 +145,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
     override fun liveFlow(context: Context): Flow<HUDState> =
         combine(
                 context.streamActiveHUDConfig().map { it.slots }.distinctUntilChanged(),
-                context.streamZoneConfig(),
                 karooSystem.streamUserProfile(),
-            ) { cfg, zones, profile ->
-                Triple(cfg, zones, profile)
-            }
-            .flatMapLatest { (cfg, zones, profile) ->
-                val rider = Rider(profile, zones)
+                ::Pair,
+            )
+            .flatMapLatest { (cfg, profile) ->
                 hudStates(cfg, profile) { slot ->
-                    slotFlow(slot, rider, context).ratchet(slot.field, SensorRatchet.live)
+                    slotFlow(slot, profile, context).ratchet(slot.field, SensorRatchet.live)
                 }
             }
             .resetOnRideEnd(karooSystem.streamRideState(), SensorRatchet.live)
@@ -165,14 +158,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
     override fun previewFlow(context: Context): Flow<HUDState> =
         combine(
                 context.streamActiveHUDConfig().map { it.slots }.distinctUntilChanged(),
-                context.streamZoneConfig(),
                 karooSystem.streamUserProfile(),
-            ) { cfg, zones, profile ->
-                Triple(cfg, zones, profile)
-            }
-            .flatMapLatest { (cfg, zones, profile) ->
+                ::Pair,
+            )
+            .flatMapLatest { (cfg, profile) ->
                 context.streamTimeConfig().flatMapLatest { timeCfg ->
-                    cyclePreview(previewStates(cfg, timeCfg, profile, zones))
+                    cyclePreview(previewStates(cfg, timeCfg, profile))
                 }
             }
 
@@ -180,15 +171,14 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
 
     private fun slotFlow(
         slot: HUDSlotConfig,
-        rider: Rider,
+        profile: UserProfile,
         context: Context,
     ): Flow<FieldState> =
         combine(context.streamTimeConfig(), context.streamETAConfig(), slot::toField)
             .distinctUntilChanged()
-            .flatMapLatest { it.live(context, karooSystem, rider) }
+            .flatMapLatest { it.live(context, karooSystem, profile) }
             .let { states ->
-                if (slot.field == HUDSlotField.Wind)
-                    states.withSpeed(slot, karooSystem, rider.profile)
+                if (slot.field == HUDSlotField.Wind) states.withSpeed(slot, karooSystem, profile)
                 else states
             }
             .catch { e ->
@@ -211,13 +201,11 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             slots: HUDSlots,
             timeCfg: TimeConfig,
             profile: UserProfile,
-            zones: ZoneConfig,
         ): List<HUDState> {
-            val rider = Rider(profile, zones)
             fun slot(slotCfg: HUDSlotConfig): List<FieldState> {
-                val samples = slotCfg.toField(timeCfg, ETAConfig()).samples(rider)
+                val samples = slotCfg.toField(timeCfg, ETAConfig()).samples(profile)
                 return if (slotCfg.field == HUDSlotField.Wind)
-                    samples.withSpeedPreview(slotCfg, rider)
+                    samples.withSpeedPreview(slotCfg, profile)
                 else samples
             }
             val l = slot(slots.leftSlot)
@@ -270,13 +258,13 @@ internal fun hudStates(
 internal data class HUDRenderInputs(
     val hudState: HUDState,
     val frame: SparklineFrame,
-    val design: DataFieldDesignConfig,
+    val style: FieldStyle,
     val isNightMode: Boolean,
     val transitionLookahead: Int? = null,
 )
 
 /**
- * What the HUD renders, and when: slots, strip and design sampled together on the render tick and
+ * What the HUD renders, and when: slots, strip and style sampled together on the render tick and
  * dropped when nothing changed, with a tap's [transitions] merged in after the clock so it shows at
  * once. Night mode is read per tick and counts as a change, since the render reads it too. A strip
  * with no route has no bitmap, so a steady HUD off route renders nothing new.
@@ -284,13 +272,13 @@ internal data class HUDRenderInputs(
 internal fun hudRenderInputs(
     hudStates: Flow<HUDState>,
     frames: Flow<SparklineFrame>,
-    design: Flow<DataFieldDesignConfig>,
+    style: Flow<FieldStyle>,
     transitions: Flow<Int?>,
     isNightMode: () -> Boolean,
 ): Flow<HUDRenderInputs> =
     combine(
-        combine(hudStates, frames, design) { hudState, frame, d ->
-                HUDRenderInputs(hudState, frame, d, isNightMode())
+        combine(hudStates, frames, style) { hudState, frame, s ->
+                HUDRenderInputs(hudState, frame, s, isNightMode())
             }
             .onRenderTick()
             .distinctUntilChanged(),

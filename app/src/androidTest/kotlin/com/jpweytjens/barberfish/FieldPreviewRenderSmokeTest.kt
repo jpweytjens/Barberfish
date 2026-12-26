@@ -5,10 +5,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
-import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.screens.remoteViewsToBitmap
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
@@ -37,8 +37,7 @@ class FieldPreviewRenderSmokeTest {
             FieldState(
                 primary = "213",
                 label = "3s Power",
-                color =
-                    FieldColor.Zone(zone = 5, total = 7, palette = ZonePalette.KAROO, isHr = false),
+                color = FieldColor.Zone(zone = 5, total = 7, isHr = false),
                 iconRes = R.drawable.ic_col_power,
             )
         val cases =
@@ -63,6 +62,7 @@ class FieldPreviewRenderSmokeTest {
                         sizing = sizing,
                         preview = true,
                         opaque = false,
+                        palettes = ZoneConfig(),
                         context = context,
                     )
                 bitmap = remoteViewsToBitmap(rv, widthPx, heightPx, context)

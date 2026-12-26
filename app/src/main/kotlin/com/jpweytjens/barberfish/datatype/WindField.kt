@@ -5,7 +5,6 @@ import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.extension.RiderFix
 import com.jpweytjens.barberfish.extension.WindFieldConfig
@@ -54,13 +53,13 @@ object WindField : Field<WindFieldConfig> {
         context: Context,
         karooSystem: KarooSystemService,
         config: WindFieldConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> =
         fieldStates(
             karooSystem.streamRiderFix(),
             context.streamHeadwindSnapshots(),
             forecastClock(),
-            rider.profile,
+            profile,
             config,
         )
 
@@ -112,7 +111,7 @@ object WindField : Field<WindFieldConfig> {
     }
 
     /** Calm, a light tailwind, a crosswind, a strong front-right headwind; in km/h. */
-    override fun samples(config: WindFieldConfig, rider: Rider): List<FieldState> {
+    override fun samples(config: WindFieldConfig, profile: UserProfile): List<FieldState> {
         data class Sample(val angleDeg: Float, val headwindKmh: Double, val speedKmh: Double)
         return listOf(
                 Sample(90f, 0.0, 1.0),

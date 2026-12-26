@@ -96,8 +96,8 @@ import com.jpweytjens.barberfish.datatype.npField
 import com.jpweytjens.barberfish.datatype.powerZoneField
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
@@ -375,7 +375,7 @@ class MainActivity : ComponentActivity() {
 
         val screenshotMode = remember { intent?.getBooleanExtra("screenshot", false) == true }
         CompositionLocalProvider(
-            LocalDataFieldDesign provides dataFieldDesignConfig,
+            LocalFieldStyle provides FieldStyle(dataFieldDesignConfig, zoneConfig),
             LocalScreenshotMode provides screenshotMode,
         ) {
             Box(modifier = Modifier.fillMaxSize().background(Grey100)) {
@@ -480,130 +480,130 @@ class MainActivity : ComponentActivity() {
                         var selectedDataField by remember { mutableStateOf<String?>(null) }
 
                         val powerPreviewStates =
-                            remember(powerFieldConfig, userProfile, zoneConfig) {
-                                PowerField.samples(powerFieldConfig, Rider(userProfile, zoneConfig))
+                            remember(powerFieldConfig, userProfile) {
+                                PowerField.samples(powerFieldConfig, userProfile)
                             }
                         val hrPreviewStates =
-                            remember(hrFieldConfig, userProfile, zoneConfig) {
+                            remember(hrFieldConfig, userProfile) {
                                 hrField.samples(
                                     hrFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val avgHrPreviewStates =
-                            remember(avgHrFieldConfig, userProfile, zoneConfig) {
+                            remember(avgHrFieldConfig, userProfile) {
                                 avgHRField.samples(
                                     avgHrFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val lapAvgHrPreviewStates =
-                            remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
+                            remember(lapAvgHrFieldConfig, userProfile) {
                                 lapAvgHRField.samples(
                                     lapAvgHrFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val lastLapAvgHrPreviewStates =
-                            remember(lastLapAvgHrFieldConfig, userProfile, zoneConfig) {
+                            remember(lastLapAvgHrFieldConfig, userProfile) {
                                 lastLapAvgHRField.samples(
                                     lastLapAvgHrFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val hrMaxPercentPreviewStates =
-                            remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
+                            remember(hrMaxPercentFieldConfig, userProfile) {
                                 HRMaxPercentField.samples(
                                     hrMaxPercentFieldConfig,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val maxHrPreviewStates =
-                            remember(maxHrFieldConfig, userProfile, zoneConfig) {
+                            remember(maxHrFieldConfig, userProfile) {
                                 maxHRField.samples(
                                     maxHrFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val hrZonePreviewStates =
-                            remember(hrZoneFieldConfig, userProfile, zoneConfig) {
+                            remember(hrZoneFieldConfig, userProfile) {
                                 hrZoneField.samples(
                                     ZoneNumberConfig(
                                         hrZoneFieldConfig.colorMode,
                                         hrZoneFieldConfig.zoneDisplayMode,
                                     ),
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val speedPreviewStates =
-                            remember(speedFieldConfig, userProfile, zoneConfig) {
-                                SpeedField.samples(speedFieldConfig, Rider(userProfile, zoneConfig))
+                            remember(speedFieldConfig, userProfile) {
+                                SpeedField.samples(speedFieldConfig, userProfile)
                             }
                         val cadencePreviewStates =
                             remember(cadenceFieldConfig) {
                                 CadenceField.samples(
                                     cadenceFieldConfig,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val windPreviewStates =
-                            remember(windFieldConfig, userProfile, zoneConfig) {
-                                WindField.samples(windFieldConfig, Rider(userProfile, zoneConfig))
+                            remember(windFieldConfig, userProfile) {
+                                WindField.samples(windFieldConfig, userProfile)
                             }
                         val avgPowerPreviewStates =
-                            remember(avgPowerFieldConfig, userProfile, zoneConfig) {
+                            remember(avgPowerFieldConfig, userProfile) {
                                 avgPowerField.samples(
                                     avgPowerFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val npPreviewStates =
-                            remember(npFieldConfig, userProfile, zoneConfig) {
+                            remember(npFieldConfig, userProfile) {
                                 npField.samples(
                                     npFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val lapPowerPreviewStates =
-                            remember(lapPowerFieldConfig, userProfile, zoneConfig) {
+                            remember(lapPowerFieldConfig, userProfile) {
                                 lapPowerField.samples(
                                     lapPowerFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val lastLapPowerPreviewStates =
-                            remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
+                            remember(lastLapPowerFieldConfig, userProfile) {
                                 lastLapPowerField.samples(
                                     lastLapPowerFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val powerZonePreviewStates =
-                            remember(powerZoneFieldConfig, userProfile, zoneConfig) {
+                            remember(powerZoneFieldConfig, userProfile) {
                                 powerZoneField.samples(
                                     ZoneNumberConfig(
                                         powerZoneFieldConfig.colorMode,
                                         powerZoneFieldConfig.zoneDisplayMode,
                                     ),
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val maxPowerPreviewStates =
-                            remember(maxPowerFieldConfig, userProfile, zoneConfig) {
+                            remember(maxPowerFieldConfig, userProfile) {
                                 maxPowerField.samples(
                                     maxPowerFieldConfig.colorMode,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
                         val gradePreviewStates =
-                            remember(gradeFieldConfig, zoneConfig) {
-                                GradeField.samples(gradeFieldConfig, Rider(userProfile, zoneConfig))
+                            remember(gradeFieldConfig, userProfile) {
+                                GradeField.samples(gradeFieldConfig, userProfile)
                             }
                         val effortPreviewStates =
                             remember(effortFieldConfig, userProfile) {
                                 EffortField.samples(
                                     effortFieldConfig,
-                                    Rider(userProfile, zoneConfig),
+                                    userProfile,
                                 )
                             }
 
@@ -1018,7 +1018,7 @@ class MainActivity : ComponentActivity() {
                         val avgTotalPreviewStates =
                             remember(avgTotalConfig, userProfile) {
                                 AvgSpeedField(includePaused = true)
-                                    .samples(avgTotalConfig, Rider(userProfile, zoneConfig))
+                                    .samples(avgTotalConfig, userProfile)
                             }
 
                         FieldCard(
@@ -1058,7 +1058,7 @@ class MainActivity : ComponentActivity() {
                         val avgMovingPreviewStates =
                             remember(avgMovingConfig, userProfile) {
                                 AvgSpeedField(includePaused = false)
-                                    .samples(avgMovingConfig, Rider(userProfile, zoneConfig))
+                                    .samples(avgMovingConfig, userProfile)
                             }
 
                         FieldCard(
@@ -1494,7 +1494,7 @@ private fun FieldPreviewBox(previewFields: List<FieldState>, colorMode: ZoneColo
     val densityValue = LocalDensity.current.density
     val widthPx = (FIELD_PREVIEW_WIDTH.value * densityValue).toInt()
     val heightPx = (FIELD_PREVIEW_HEIGHT.value * densityValue).toInt()
-    val design = LocalDataFieldDesign.current
+    val design = LocalFieldStyle.current.design
     val sizing =
         remember(widthPx, design) {
             CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat()).withDesign(design)

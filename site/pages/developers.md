@@ -19,13 +19,13 @@ object WBalanceField : Field<Unit> {
         context: Context,
         karooSystem: KarooSystemService,
         config: Unit,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> =
         karooSystem
             .streamDataFlow(DataType.dataTypeId("my-extension", "wbal-kj"))
             .map(::toFieldState)
 
-    override fun samples(config: Unit, rider: Rider): List<FieldState> =
+    override fun samples(config: Unit, profile: UserProfile): List<FieldState> =
         listOf(18.0, 11.0, 4.0).map(::wBalance)
 
     private fun toFieldState(state: StreamState): FieldState {
@@ -65,7 +65,7 @@ A [`Field`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/ko
 value looks the same in the preview as on the road.
 
 A field with settings names their type in place of `Unit` and gets the current ones as `config`.
-`rider` holds the Karoo profile, with the rider's units and zones.
+`profile` is the rider's Karoo profile, with their units and zones.
 
 The Karoo sends meters, meters per second and milliseconds, whatever units the rider has chosen.
 For a speed, a distance or a time, convert the value before you format it;
@@ -124,7 +124,7 @@ release, where they are known to work together.
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
 | `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradePalette`, `ZonePalette`, `ZoneColorMode`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
-| `datatype/shared/` | `Field`, `FieldState`, `FieldStateKind`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
+| `datatype/shared/` | `Field`, `FieldState`, `FieldStateKind`, `FieldStyle`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
 | `route/` | `GpsPolyline`, `ElevationPolyline` |
 | `wind/` | `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
@@ -138,9 +138,9 @@ Four things to change after copying:
 - Update the package names and the `R` imports to your own.
 - `BarberfishDataType` registers a field under the extension `barberfish`. Put the ID of your own
   extension there.
-- It also reads the label size, the icon setting and the palettes from Barberfish's storage. Replace
-  `streamDataFieldDesignConfig()` and `streamZoneConfig()` with your own settings, or with
-  `flowOf(DataFieldDesignConfig())` and `flowOf(ZoneConfig())` for the defaults.
+- `streamFieldStyle()` in `FieldStyle` reads the label size, the icon setting and the palettes from
+  Barberfish's storage. Build a `FieldStyle` from your own settings there, or return
+  `flowOf(FieldStyle())` for the defaults.
 - `KarooStreams` reads the wind from the Headwind extension. Add its client library,
   `de.timklge.headwind:client`, or delete `streamHeadwindSnapshots()` if you don't need the wind.
 

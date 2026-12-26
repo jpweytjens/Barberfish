@@ -5,13 +5,11 @@ import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.targetThresholdColor
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.averageThreshold
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.SpeedThresholdSource
-import com.jpweytjens.barberfish.extension.ZoneConfig
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
@@ -104,7 +102,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(thresholdKph = 0.0),
             )
-        val states = SpeedField.samples(cfg, Rider(metricProfile, ZoneConfig()))
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.isNotEmpty())
         assertTrue(states.all { it.color is FieldColor.Default })
     }
@@ -116,7 +114,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(thresholdKph = 30.0),
             )
-        val states = SpeedField.samples(cfg, Rider(metricProfile, ZoneConfig()))
+        val states = SpeedField.samples(cfg, metricProfile)
         val thresholds = states.mapNotNull { it.color as? FieldColor.Threshold }
         assertEquals(states.size, thresholds.size)
         // The synthetic offset set [-0.15..0.15] straddles the threshold, so the preview
@@ -134,7 +132,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(source = SpeedThresholdSource.AVG_TOTAL),
             )
-        val states = SpeedField.samples(cfg, Rider(metricProfile, ZoneConfig()))
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.all { it.color is FieldColor.Threshold })
     }
 
@@ -145,7 +143,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(source = SpeedThresholdSource.AVG_MOVING),
             )
-        val states = SpeedField.samples(cfg, Rider(metricProfile, ZoneConfig()))
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.all { it.color is FieldColor.Threshold })
     }
 
@@ -157,7 +155,7 @@ class SpeedThresholdTest {
                 threshold = SpeedThresholdConfig(thresholdKph = 30.0),
                 colorMode = ZoneColorMode.BACKGROUND,
             )
-        val states = SpeedField.samples(cfg, Rider(metricProfile, ZoneConfig()))
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.isNotEmpty())
         assertTrue(states.all { it.colorMode == ZoneColorMode.BACKGROUND })
     }

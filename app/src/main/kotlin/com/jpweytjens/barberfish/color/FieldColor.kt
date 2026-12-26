@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish.color
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.extension.ZoneConfig
 import kotlin.math.sqrt
 
 sealed interface FieldColor {
@@ -10,12 +11,11 @@ sealed interface FieldColor {
     data object Default : FieldColor
 
     // zone: 1-based zone number, total: number of zones in the rider's profile.
-    // The palette variant (tuned for TEXT mode, as designed for BACKGROUND mode) is
+    // The palette, and its variant (tuned for TEXT mode, as designed for BACKGROUND mode), are
     // decided at render time in toColorConfig, not stored here.
     data class Zone(
         val zone: Int,
         val total: Int,
-        val palette: ZonePalette,
         val isHr: Boolean,
     ) : FieldColor
 
@@ -40,8 +40,8 @@ sealed interface FieldColor {
     data object StreamState :
         FieldColor // SDK non-Streaming state — white ibm-plex-sans-condensed in stream_state_tv
 
-    // percent: grade as a percentage (e.g. 5.0 = 5%). Coloring based on gradient palette.
-    data class Grade(val percent: Double, val palette: GradePalette) : FieldColor
+    // percent: grade as a percentage (e.g. 5.0 = 5%). The grade palette is applied at render time.
+    data class Grade(val percent: Double) : FieldColor
 }
 
 private val ERROR_RED = Color(0xFFFF5252)
@@ -160,7 +160,7 @@ data class ColorConfig(
 // BACKGROUND mode (only reached when colorMode == BACKGROUND, see toColorConfig).
 // FieldColor.Threshold is handled separately in toColorConfig (mode-aware neutral).
 // Fills use the brand palette; the APCA picker in toColorConfig handles text contrast.
-internal fun FieldColor.toBackgroundColor(): Color? =
+internal fun FieldColor.toBackgroundColor(palettes: ZoneConfig): Color? =
     when (this) {
         is FieldColor.Default,
         is FieldColor.Error,
@@ -168,14 +168,14 @@ internal fun FieldColor.toBackgroundColor(): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.Muted -> MutedFillGrey
         is FieldColor.DangerZone -> dangerZoneColor(outsideFactor, borderProximity, hasSafeZone)
-        is FieldColor.Zone -> zoneColor(this, forText = false)
-        is FieldColor.Grade -> gradeColor(percent, palette, forText = false)
+        is FieldColor.Zone -> zoneColor(this, palettes.zonePalette(isHr), forText = false)
+        is FieldColor.Grade -> gradeColor(percent, palettes.gradePalette, forText = false)
     }
 
 // Text mode draws the palette color directly on the datafield bg, so use
 // the HSLuv-corrected variant — the text-on-dark one on #000000 in night mode,
 // the text-on-light one on #FFFFFF in day mode.
-internal fun FieldColor.toColor(isNightMode: Boolean = true): Color? =
+internal fun FieldColor.toColor(isNightMode: Boolean, palettes: ZoneConfig): Color? =
     when (this) {
         is FieldColor.Default -> null
         is FieldColor.Error -> ERROR_RED
@@ -184,20 +184,25 @@ internal fun FieldColor.toColor(isNightMode: Boolean = true): Color? =
         is FieldColor.Threshold -> null
         is FieldColor.DangerZone ->
             dangerZoneTextColor(outsideFactor, borderProximity, hasSafeZone, isNightMode)
-        is FieldColor.Zone -> zoneColor(this, forText = true, isNightMode = isNightMode)
+        is FieldColor.Zone ->
+            zoneColor(this, palettes.zonePalette(isHr), forText = true, isNightMode = isNightMode)
         is FieldColor.Grade ->
-            gradeColor(percent, palette, forText = true, isNightMode = isNightMode)
+            gradeColor(percent, palettes.gradePalette, forText = true, isNightMode = isNightMode)
     }
+
+private fun ZoneConfig.zonePalette(isHr: Boolean): ZonePalette =
+    if (isHr) hrPalette else powerPalette
 
 internal fun FieldColor.toColorConfig(
     colorMode: ZoneColorMode,
     isNightMode: Boolean,
     liveIcon: Boolean = true,
+    palettes: ZoneConfig = ZoneConfig(),
 ): ColorConfig {
     if (this is FieldColor.Threshold)
         return thresholdColorConfig(factor, colorMode, isNightMode, liveIcon)
     val defaultText = if (isNightMode) Color.White else Color.Black
-    val bg = if (colorMode == ZoneColorMode.BACKGROUND) toBackgroundColor() else null
+    val bg = if (colorMode == ZoneColorMode.BACKGROUND) toBackgroundColor(palettes) else null
     // On a colored fill, pick whichever of white/black gives higher APCA contrast.
     val onBgText: Color? = bg?.let { bestTextOnBackground(it) }
     val valueColor: Color =
@@ -206,10 +211,10 @@ internal fun FieldColor.toColorConfig(
             // Muted uses grey text in TEXT/NONE, but in BACKGROUND it fills the cell
             // (bg != null) so it falls through to the APCA-picked onBgText below.
             // StreamState goes to stream_state_tv; valueText set to theme default.
-            this is FieldColor.Error -> toColor(isNightMode) ?: defaultText
-            this is FieldColor.Muted && bg == null -> toColor(isNightMode) ?: defaultText
+            this is FieldColor.Error -> toColor(isNightMode, palettes) ?: defaultText
+            this is FieldColor.Muted && bg == null -> toColor(isNightMode, palettes) ?: defaultText
             this is FieldColor.StreamState -> defaultText
-            colorMode == ZoneColorMode.TEXT -> toColor(isNightMode) ?: defaultText
+            colorMode == ZoneColorMode.TEXT -> toColor(isNightMode, palettes) ?: defaultText
             onBgText != null -> onBgText
             else -> defaultText
         }

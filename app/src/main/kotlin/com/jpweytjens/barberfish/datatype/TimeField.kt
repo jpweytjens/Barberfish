@@ -6,7 +6,6 @@ import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.TimeFormat
@@ -17,6 +16,7 @@ import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -67,7 +67,7 @@ data class TimeField(private val kind: TimeKind) : Field<TimeConfig> {
         context: Context,
         karooSystem: KarooSystemService,
         config: TimeConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> {
         val states =
             combine(secondsFlow(karooSystem, kind), liveIconFlow(karooSystem, kind)) { seconds, live
@@ -80,7 +80,7 @@ data class TimeField(private val kind: TimeKind) : Field<TimeConfig> {
         }
     }
 
-    override fun samples(config: TimeConfig, rider: Rider): List<FieldState> =
+    override fun samples(config: TimeConfig, profile: UserProfile): List<FieldState> =
         previewDurationSeconds(kind).map { seconds -> toFieldState(seconds, kind, config.format) }
 
     companion object {

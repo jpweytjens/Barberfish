@@ -7,7 +7,6 @@ import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.targetThresholdColor
 import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
@@ -45,9 +44,8 @@ object SpeedField : Field<SpeedFieldConfig> {
         context: Context,
         karooSystem: KarooSystemService,
         config: SpeedFieldConfig,
-        rider: Rider,
+        profile: UserProfile,
     ): Flow<FieldState> {
-        val profile = rider.profile
         val liveFlow = karooSystem.streamDataFlow(config.smoothing.typeId)
         val threshold = config.threshold
         fun fieldState(state: StreamState, threshDisplay: Double) =
@@ -120,7 +118,7 @@ object SpeedField : Field<SpeedFieldConfig> {
         )
     }
 
-    override fun samples(config: SpeedFieldConfig, rider: Rider): List<FieldState> {
+    override fun samples(config: SpeedFieldConfig, profile: UserProfile): List<FieldState> {
         val label =
             if (config.smoothing == SpeedSmoothingStream.S0) "Speed"
             else "${config.smoothing.label} Speed"
@@ -135,11 +133,11 @@ object SpeedField : Field<SpeedFieldConfig> {
                 SpeedThresholdSource.AVG_TOTAL,
                 SpeedThresholdSource.AVG_MOVING -> 25.0
             }
-        val threshDisplay = UnitConversion.SPEED.toDisplay(centerKph, rider.profile)
+        val threshDisplay = UnitConversion.SPEED.toDisplay(centerKph, profile)
         val offsets = listOf(-0.15, -0.08, -0.03, 0.03, 0.08, 0.15)
         return offsets.map { pct ->
             val rawMs = centerKph * (1.0 + pct) / 3.6
-            val converted = UnitConversion.SPEED.apply(rawMs, rider.profile)
+            val converted = UnitConversion.SPEED.apply(rawMs, profile)
             val color =
                 if (
                     config.threshold.source == SpeedThresholdSource.FIXED &&
