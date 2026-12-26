@@ -131,16 +131,20 @@ private fun distanceFields(karooSystem: KarooSystemService): List<BarberfishBase
 
 private fun timeFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        TimeField(karooSystem, TimeKind.TOTAL),
-        TimeField(karooSystem, TimeKind.RIDING),
-        TimeField(karooSystem, TimeKind.PAUSED),
-        TimeField(karooSystem, TimeKind.LAP),
-        TimeField(karooSystem, TimeKind.LAST_LAP),
+        FieldDataType(karooSystem, TimeField(TimeKind.TOTAL)) { it.streamTimeConfig() },
+        FieldDataType(karooSystem, TimeField(TimeKind.RIDING)) { it.streamTimeConfig() },
+        FieldDataType(karooSystem, TimeField(TimeKind.PAUSED)) { it.streamTimeConfig() },
+        FieldDataType(karooSystem, TimeField(TimeKind.LAP)) { it.streamTimeConfig() },
+        FieldDataType(karooSystem, TimeField(TimeKind.LAST_LAP)) { it.streamTimeConfig() },
         ETAField(karooSystem, ETAKind.REMAINING_RIDE_TIME),
         ETAField(karooSystem, ETAKind.TIME_TO_DESTINATION),
         ETAField(karooSystem, ETAKind.TIME_OF_ARRIVAL),
-        TimeField(karooSystem, TimeKind.TIME_TO_SUNRISE),
-        TimeField(karooSystem, TimeKind.TIME_TO_SUNSET),
-        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DAWN),
-        TimeField(karooSystem, TimeKind.TIME_TO_CIVIL_DUSK),
+        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNRISE)) { it.streamTimeConfig() },
+        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNSET)) { it.streamTimeConfig() },
+        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_CIVIL_DAWN)) {
+            it.streamTimeConfig()
+        },
+        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_CIVIL_DUSK)) {
+            it.streamTimeConfig()
+        },
     )

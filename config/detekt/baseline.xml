@@ -112,7 +112,6 @@
     <ID>UndocumentedPublicClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
     <ID>UndocumentedPublicClass:OverviewField.kt:OverviewField : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:ProfileField.kt:ProfileField : BarberfishBase</ID>
-    <ID>UndocumentedPublicClass:TimeField.kt:TimeField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:TimeField.kt:TimeKind</ID>
     <ID>UndocumentedPublicClass:CellSizing.kt:CellSizing</ID>
     <ID>UndocumentedPublicClass:ZonePalette.kt:ZonePalette</ID>
@@ -164,10 +163,6 @@
     <ID>UndocumentedPublicFunction:FieldPreviewBitmap.kt:fun remoteViewsToBitmap: Bitmap</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun apply: FieldState</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun reset</ID>
-    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun extractSeconds: Long</ID>
-    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun liveIconFlow: Flow&lt;Boolean&gt;</ID>
-    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun secondsFlow: Flow&lt;Long&gt;</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:fun formatTime: String</ID>
     <ID>UndocumentedPublicFunction:UpdateNotice.kt:suspend fun Context.checkForUpdate</ID>

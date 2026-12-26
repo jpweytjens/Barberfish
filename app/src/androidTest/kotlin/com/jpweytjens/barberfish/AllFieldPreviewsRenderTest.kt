@@ -391,7 +391,9 @@ class AllFieldPreviewsRenderTest {
         // Duration formats for site/pages/data-fields.md: Elapsed Time under and over an
         // hour, in each format.
         val elapsed =
-            types.filterIsInstance<TimeField>().single { it.typeId == TimeKind.TOTAL.typeId }
+            types.filterIsInstance<BarberfishDataType>().single {
+                it.typeId == TimeKind.TOTAL.typeId
+            }
         for (format in TimeFormat.entries) {
             for ((span, seconds) in listOf("short" to 1_425L, "long" to 5_025L)) {
                 writePreviewPng(

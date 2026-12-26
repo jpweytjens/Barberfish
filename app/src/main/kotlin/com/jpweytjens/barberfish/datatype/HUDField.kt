@@ -33,10 +33,8 @@ import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.WindFieldConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
-import com.jpweytjens.barberfish.extension.lapNumberFrom
 import com.jpweytjens.barberfish.extension.streamActiveHUDConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamETAConfig
 import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamTimeConfig
@@ -50,7 +48,6 @@ import com.jpweytjens.barberfish.profile.lookaheadPillBitmap
 import com.jpweytjens.barberfish.profile.lookaheadText
 import com.jpweytjens.barberfish.profile.sparklineBitmapFlow
 import io.hammerhead.karooext.KarooSystemService
-import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -283,27 +280,8 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         rider,
                     )
             is HUDSlotField.Time ->
-                if (slot.field.kind == TimeKind.LAST_LAP) {
-                    combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind),
-                        karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER).map {
-                            lapNumberFrom(it)
-                        },
-                        context.streamTimeConfig(),
-                        TimeField.liveIconFlow(karooSystem, slot.field.kind),
-                    ) { seconds, lapNumber, cfg, liveIcon ->
-                        if (lapNumber <= 1)
-                            FieldState.noLapsYet(slot.field.kind.label, slot.field.kind.iconRes)
-                        else TimeField.toFieldState(seconds, slot.field.kind, cfg.format, liveIcon)
-                    }
-                } else {
-                    combine(
-                        TimeField.secondsFlow(karooSystem, slot.field.kind),
-                        context.streamTimeConfig(),
-                        TimeField.liveIconFlow(karooSystem, slot.field.kind),
-                    ) { seconds, cfg, liveIcon ->
-                        TimeField.toFieldState(seconds, slot.field.kind, cfg.format, liveIcon)
-                    }
+                context.streamTimeConfig().flatMapLatest {
+                    TimeField(slot.field.kind).live(context, karooSystem, it, rider)
                 }
             is HUDSlotField.ETA ->
                 combine(context.streamETAConfig(), context.streamTimeConfig()) { etaCfg, timeCfg ->
@@ -411,7 +389,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         ValueField(ValueKind.ELEVATION_REMAINING).samples(Unit, rider)
                     HUDSlotField.DescentRemaining ->
                         ValueField(ValueKind.DESCENT_REMAINING).samples(Unit, rider)
-                    is HUDSlotField.Time -> TimeField.previewStates(timeCfg, field.kind)
+                    is HUDSlotField.Time -> TimeField(field.kind).samples(timeCfg, rider)
                     is HUDSlotField.ETA -> ETAField.previewStates(field.kind, timeCfg.format)
                 }
             val l = slot(slots.leftSlot)
