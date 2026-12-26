@@ -11,7 +11,6 @@ import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.HUDField
-import com.jpweytjens.barberfish.datatype.LapPowerField
 import com.jpweytjens.barberfish.datatype.OverviewField
 import com.jpweytjens.barberfish.datatype.PowerField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
@@ -26,7 +25,9 @@ import com.jpweytjens.barberfish.datatype.avgHRField
 import com.jpweytjens.barberfish.datatype.avgPowerField
 import com.jpweytjens.barberfish.datatype.hrField
 import com.jpweytjens.barberfish.datatype.lapAvgHRField
+import com.jpweytjens.barberfish.datatype.lapPowerField
 import com.jpweytjens.barberfish.datatype.lastLapAvgHRField
+import com.jpweytjens.barberfish.datatype.lastLapPowerField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.npField
@@ -39,7 +40,16 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
     listOf(
         HUDField(karooSystem, HUDField.TYPE_ID),
         HUDField(karooSystem, HUDField.COMPACT_TYPE_ID),
-        // Power
+    ) +
+        powerFields(karooSystem) +
+        heartRateFields(karooSystem) +
+        speedFields(karooSystem) +
+        otherFields(karooSystem) +
+        distanceFields(karooSystem) +
+        timeFields(karooSystem)
+
+private fun powerFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
+    listOf(
         PowerField(karooSystem),
         FieldDataType(karooSystem, avgPowerField) { context ->
             context.streamAvgPowerFieldConfig().map { it.colorMode }
@@ -47,13 +57,20 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         FieldDataType(karooSystem, npField) { context ->
             context.streamNPFieldConfig().map { it.colorMode }
         },
-        LapPowerField(karooSystem, isLastLap = false),
-        LapPowerField(karooSystem, isLastLap = true),
+        FieldDataType(karooSystem, lapPowerField) { context ->
+            context.streamLapPowerFieldConfig(isLastLap = false).map { it.colorMode }
+        },
+        FieldDataType(karooSystem, lastLapPowerField) { context ->
+            context.streamLapPowerFieldConfig(isLastLap = true).map { it.colorMode }
+        },
         PowerZoneField(karooSystem),
         FieldDataType(karooSystem, maxPowerField) { context ->
             context.streamMaxPowerFieldConfig().map { it.colorMode }
         },
-        // HR
+    )
+
+private fun heartRateFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
+    listOf(
         FieldDataType(karooSystem, hrField) { context ->
             context.streamHRFieldConfig().map { it.colorMode }
         },
@@ -71,23 +88,35 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
             context.streamMaxHRFieldConfig().map { it.colorMode }
         },
         HRZoneField(karooSystem),
-        // Speed
+    )
+
+private fun speedFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
+    listOf(
         FieldDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() },
         AvgSpeedField(karooSystem, includePaused = true),
         AvgSpeedField(karooSystem, includePaused = false),
-        // Other
+    )
+
+private fun otherFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
+    listOf(
         CadenceField(karooSystem),
         FieldDataType(karooSystem, WindField) { it.streamWindFieldConfig() },
         GradeField(karooSystem),
         ProfileField(karooSystem),
-        // Distance & route-remaining
+    )
+
+private fun distanceFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
+    listOf(
         ValueField(karooSystem, ValueKind.DISTANCE),
         ValueField(karooSystem, ValueKind.DISTANCE_REMAINING),
         ValueField(karooSystem, ValueKind.ELEVATION_REMAINING),
         ValueField(karooSystem, ValueKind.DESCENT_REMAINING),
         EffortField(karooSystem),
         OverviewField(karooSystem),
-        // Time
+    )
+
+private fun timeFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
+    listOf(
         TimeField(karooSystem, TimeKind.TOTAL),
         TimeField(karooSystem, TimeKind.RIDING),
         TimeField(karooSystem, TimeKind.PAUSED),

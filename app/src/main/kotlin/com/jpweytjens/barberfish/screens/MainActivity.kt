@@ -77,7 +77,6 @@ import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HRZoneField
-import com.jpweytjens.barberfish.datatype.LapPowerField
 import com.jpweytjens.barberfish.datatype.PowerField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
@@ -88,7 +87,9 @@ import com.jpweytjens.barberfish.datatype.avgPowerField
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.hrField
 import com.jpweytjens.barberfish.datatype.lapAvgHRField
+import com.jpweytjens.barberfish.datatype.lapPowerField
 import com.jpweytjens.barberfish.datatype.lastLapAvgHRField
+import com.jpweytjens.barberfish.datatype.lastLapPowerField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.npField
@@ -560,20 +561,16 @@ class MainActivity : ComponentActivity() {
                             }
                         val lapPowerPreviewStates =
                             remember(lapPowerFieldConfig, userProfile, zoneConfig) {
-                                LapPowerField.previewStates(
-                                    lapPowerFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
-                                    isLastLap = false,
+                                lapPowerField.samples(
+                                    lapPowerFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val lastLapPowerPreviewStates =
                             remember(lastLapPowerFieldConfig, userProfile, zoneConfig) {
-                                LapPowerField.previewStates(
-                                    lastLapPowerFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
-                                    isLastLap = true,
+                                lastLapPowerField.samples(
+                                    lastLapPowerFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val powerZonePreviewStates =
@@ -678,7 +675,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAP AVG POWER",
-                            typeId = LapPowerField.typeId(isLastLap = false),
+                            typeId = lapPowerField.typeId,
                             description = "Average power this lap with zone coloring.",
                             previewFields = lapPowerPreviewStates,
                             colorMode = lapPowerFieldConfig.colorMode,
@@ -705,7 +702,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "LAST LAP AVG POWER",
-                            typeId = LapPowerField.typeId(isLastLap = true),
+                            typeId = lastLapPowerField.typeId,
                             description = "Average power from the previous lap with zone coloring.",
                             previewFields = lastLapPowerPreviewStates,
                             colorMode = lastLapPowerFieldConfig.colorMode,

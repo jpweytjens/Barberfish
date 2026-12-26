@@ -27,7 +27,6 @@ import com.jpweytjens.barberfish.extension.HRZoneFieldConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
-import com.jpweytjens.barberfish.extension.LapPowerFieldConfig
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
 import com.jpweytjens.barberfish.extension.PowerZoneFieldConfig
@@ -220,30 +219,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 }
             HUDSlotField.AvgPower -> avgPowerField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.NP -> npField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.LapPower ->
-                karooSystem.streamDataFlow(DataType.Type.POWER_LAP).map {
-                    LapPowerField.toFieldState(
-                        it,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                        isLastLap = false,
-                    )
-                }
+            HUDSlotField.LapPower -> lapPowerField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.LastLapPower ->
-                combine(
-                    karooSystem.streamDataFlow(DataType.Type.AVERAGE_POWER_LAST_LAP),
-                    karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER),
-                ) { state, lapState ->
-                    LapPowerField.toFieldState(
-                        state,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                        isLastLap = true,
-                        lapNumber = lapNumberFrom(lapState),
-                    )
-                }
+                lastLapPowerField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.PowerZone ->
                 karooSystem.streamDataFlow(DataType.Type.POWER_ZONE).map {
                     PowerZoneField.toFieldState(
@@ -414,20 +392,8 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         )
                     HUDSlotField.AvgPower -> avgPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.NP -> npField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.LapPower ->
-                        LapPowerField.previewStates(
-                            LapPowerFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                            isLastLap = false,
-                        )
-                    HUDSlotField.LastLapPower ->
-                        LapPowerField.previewStates(
-                            LapPowerFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                            isLastLap = true,
-                        )
+                    HUDSlotField.LapPower -> lapPowerField.samples(slotCfg.colorMode, rider)
+                    HUDSlotField.LastLapPower -> lastLapPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.PowerZone ->
                         PowerZoneField.previewStates(
                             PowerZoneFieldConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),

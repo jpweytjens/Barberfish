@@ -57,7 +57,6 @@
     <ID>LongParameterList:GradeBands.kt:internal fun gradeBandColor: Color</ID>
     <ID>LongParameterList:GradeMapPolylines.kt:internal fun resampleRunsToCells: List&lt;GradeRun&gt;</ID>
     <ID>LongParameterList:GraphicalFieldView.kt:fun applySparklineHeaderChrome</ID>
-    <ID>LongParameterList:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>LongParameterList:OverviewSparkline.kt:fun renderOverviewSparkline: Bitmap?</ID>
     <ID>LongParameterList:ProfileWindow.kt:internal fun buildWarpedXMapper: (Float) -&gt; Float</ID>
     <ID>LongParameterList:ProfileWindow.kt:internal fun lookaheadWindow: Pair&lt;Float, Float&gt;</ID>
@@ -94,7 +93,6 @@
     <ID>ReturnCount:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>
     <ID>ReturnCount:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:HRZoneField.kt:HRZoneField.Companion$fun toFieldState: FieldState</ID>
-    <ID>ReturnCount:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:PowerField.kt:PowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
@@ -138,7 +136,6 @@
     <ID>UndocumentedPublicClass:HUDField.kt:HUDField : HUDDataType</ID>
     <ID>UndocumentedPublicClass:HardwareActionReceiver.kt:HardwareActionReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:HUDState.kt:HUDState</ID>
-    <ID>UndocumentedPublicClass:LapPowerField.kt:LapPowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:LookaheadTapReceiver.kt:LookaheadTapReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
     <ID>UndocumentedPublicClass:OverviewField.kt:OverviewField : BarberfishBase</ID>
@@ -203,9 +200,6 @@
     <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamRideState: Flow&lt;RideState&gt;</ID>
     <ID>UndocumentedPublicFunction:KarooStreams.kt:fun KarooSystemService.streamUserProfile: Flow&lt;UserProfile&gt;</ID>
     <ID>UndocumentedPublicFunction:KarooStreams.kt:inline fun &lt;reified T : KarooEvent&gt; KarooSystemService.consumerFlow: Flow&lt;T&gt;</ID>
-    <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun toFieldState: FieldState</ID>
-    <ID>UndocumentedPublicFunction:LapPowerField.kt:LapPowerField.Companion$fun typeId: String</ID>
     <ID>UndocumentedPublicFunction:LogComponent.kt:LogComponent.Companion$fun fromKey: LogComponent?</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun delete</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun size: Long</ID>
