@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish.screens
 
 import androidx.compose.ui.graphics.Color
-import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
-import com.jpweytjens.barberfish.datatype.shared.Grey100
+import com.jpweytjens.barberfish.color.BarberfishYellow
+import com.jpweytjens.barberfish.color.Grey100
 import io.nayuki.qrcodegen.QrCode
 import io.nayuki.qrcodegen.QrSegment
 

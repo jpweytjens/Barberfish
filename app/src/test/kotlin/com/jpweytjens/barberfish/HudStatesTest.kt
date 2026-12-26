@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.hudStates
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.extension.HUDSlotConfig

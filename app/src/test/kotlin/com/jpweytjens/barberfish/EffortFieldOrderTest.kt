@@ -1,6 +1,7 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.EffortField
+import com.jpweytjens.barberfish.extension.EffortFieldConfig
 import io.hammerhead.karooext.models.UserProfile
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,14 +29,24 @@ class EffortFieldOrderTest {
 
     @Test
     fun `distance first by default, arrow on the climb row`() {
-        val s = EffortField.previewStates(metricProfile, climbFirst = false).first()
+        val s =
+            EffortField.samples(
+                    EffortFieldConfig(climbFirst = false),
+                    metricProfile,
+                )
+                .first()
         assertFalse("distance should not carry the arrow", s.primary.startsWith("↗"))
         assertTrue("climb row carries the arrow", s.secondary!!.startsWith("↗"))
     }
 
     @Test
     fun `climb first swaps the rows and keeps the arrow on the climb`() {
-        val s = EffortField.previewStates(metricProfile, climbFirst = true).first()
+        val s =
+            EffortField.samples(
+                    EffortFieldConfig(climbFirst = true),
+                    metricProfile,
+                )
+                .first()
         assertTrue("climb now on top, still carries the arrow", s.primary.startsWith("↗"))
         assertFalse("distance now on the bottom row", s.secondary!!.startsWith("↗"))
     }

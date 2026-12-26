@@ -13,7 +13,7 @@ APCA against the band, or in data ink where there is no band.
 The ride is resampled to one point every `SPACING_M` so each point can carry a
 label; a route on the Karoo has its points a few metres apart.
 
-The simplification here repeats the one in `ElevationSparkline.kt` (smallest
+The simplification here repeats the one in `LineSimplification.kt` (smallest
 triangle first, neighbours measured again after each removal) for
 illustration; the Kotlin code is the authority. The level floors are read from
 `Settings.kt`, the colors from `GradeBands.kt`.

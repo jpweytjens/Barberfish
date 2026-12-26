@@ -1,13 +1,13 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.avgSpeedFieldState
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.ThresholdMode
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.UserProfile
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -77,7 +77,7 @@ class AvgSpeedThresholdTest {
             """{"field":{"type":"com.jpweytjens.barberfish.extension.HUDSlotField.AvgSpeed","includePaused":true},"avgSpeedConfig":{"mode":"MIN_MAX","minKph":20.0},"colorMode":"BACKGROUND"}"""
         val decoded = lenientJson.decodeFromString<HUDSlotConfig>(old)
         assertEquals(HUDSlotField.AvgSpeed(includePaused = true), decoded.field)
-        assertEquals(AvgSpeedThresholdConfig(), decoded.avgSpeedThreshold)
+        assertEquals(AvgSpeedThresholdConfig(), decoded.configs.avgSpeed.threshold)
         assertEquals(ZoneColorMode.BACKGROUND, decoded.colorMode)
     }
 }

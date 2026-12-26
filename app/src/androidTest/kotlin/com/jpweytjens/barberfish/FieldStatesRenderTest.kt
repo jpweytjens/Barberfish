@@ -2,26 +2,29 @@ package com.jpweytjens.barberfish
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.BarberfishBase
+import com.jpweytjens.barberfish.datatype.BarberfishDataType
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
-import com.jpweytjens.barberfish.datatype.PowerZoneField
+import com.jpweytjens.barberfish.datatype.GradeReading
 import com.jpweytjens.barberfish.datatype.SpeedField
+import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
 import com.jpweytjens.barberfish.datatype.avgSpeedFieldState
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.datatype.powerZoneField
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.LabelSize
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.ThresholdMode
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
@@ -60,15 +63,15 @@ class FieldStatesRenderTest {
     @Test
     fun rendersFieldStatePngs() {
         val baseContext = InstrumentationRegistry.getInstrumentation().targetContext
-        val types = barberfishDataTypes(KarooSystemService(baseContext))
-        val speed = types.filterIsInstance<SpeedField>().single()
-        val avgMoving =
-            types.filterIsInstance<AvgSpeedField>().single {
-                it.typeId == AvgSpeedField.typeId(includePaused = false)
-            }
-        val powerZone = types.filterIsInstance<PowerZoneField>().single()
-        val grade = types.filterIsInstance<GradeField>().single()
-        val effort = types.filterIsInstance<EffortField>().single()
+        val types =
+            barberfishDataTypes(KarooSystemService(baseContext))
+                .filterIsInstance<BarberfishDataType<*>>()
+                .associateBy { it.typeId }
+        val speed = types.getValue(SpeedField.typeId)
+        val avgMoving = types.getValue(AvgSpeedField.typeId(includePaused = false))
+        val powerZone = types.getValue(powerZoneField.typeId)
+        val grade = types.getValue(GradeField.typeId)
+        val effort = types.getValue(EffortField.typeId)
 
         // Speed against a fixed 30 km/h target with the default ±10 % band: under, slightly under,
         // at,
@@ -124,12 +127,10 @@ class FieldStatesRenderTest {
                 )
                 .map { (name, display) ->
                     name to
-                        PowerZoneField.toFieldState(
+                        powerZoneField.fieldState(
                             zone,
+                            ZoneNumberConfig(ZoneColorMode.TEXT, display),
                             metricRider,
-                            houseZones,
-                            ZoneColorMode.TEXT,
-                            display,
                         )
                 }
 
@@ -152,7 +153,6 @@ class FieldStatesRenderTest {
                         GradeField.toGradeFieldState(
                             GradeReading.Fresh(13.0f),
                             cfg,
-                            houseZones.gradePalette,
                         )
                 }
 
@@ -201,7 +201,7 @@ class FieldStatesRenderTest {
 
         val outDir =
             File(baseContext.getExternalFilesDir(null), "previews/states").apply { mkdirs() }
-        val plain = DataFieldDesignConfig()
+        val plain = FieldStyle(palettes = houseZones)
         fun write(type: BarberfishBase<FieldState>, states: List<Pair<String, FieldState>>) {
             for (mode in RenderMode.entries) for ((name, state) in states) {
                 writeRender(Sample(type, state), name, mode, cellConfig, plain, baseContext, outDir)
@@ -219,7 +219,7 @@ class FieldStatesRenderTest {
                 name,
                 mode,
                 config,
-                design,
+                FieldStyle(design, houseZones),
                 baseContext,
                 outDir,
             )

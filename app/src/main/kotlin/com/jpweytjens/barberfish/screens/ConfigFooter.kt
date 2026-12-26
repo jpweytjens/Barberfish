@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jpweytjens.barberfish.BuildConfig
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.MutedTextGrey
+import com.jpweytjens.barberfish.color.MutedTextGrey
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.launch

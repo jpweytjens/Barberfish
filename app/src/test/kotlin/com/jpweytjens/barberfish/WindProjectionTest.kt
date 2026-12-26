@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.headwindComponent
-import com.jpweytjens.barberfish.datatype.shared.relativeWindDeg
+import com.jpweytjens.barberfish.wind.headwindComponent
+import com.jpweytjens.barberfish.wind.relativeWindDeg
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos

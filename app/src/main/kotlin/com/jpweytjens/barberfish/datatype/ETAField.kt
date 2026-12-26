@@ -2,29 +2,26 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.AvgSpeedPrior
 import com.jpweytjens.barberfish.datatype.shared.ETAInput
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.computeRidingETA
-import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.initETAState
 import com.jpweytjens.barberfish.datatype.shared.updateETAState
 import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.TimeFormat
 import com.jpweytjens.barberfish.extension.streamDataFlow
-import com.jpweytjens.barberfish.extension.streamETAConfig
-import com.jpweytjens.barberfish.extension.streamTimeConfig
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import java.util.Calendar
 import java.util.Locale
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
 
@@ -41,125 +38,98 @@ private data class RawETA(
     val pausedMs: Double,
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class ETAField(
-    private val karooSystem: KarooSystemService,
-    private val kind: ETAKind,
-) : BarberfishDataType("barberfish", kind.typeId) {
+/** What an [ETAField] needs of the settings: the estimate's own, and how a duration is written. */
+data class ETAFieldConfig(val eta: ETAConfig, val format: TimeFormat)
 
-    override fun liveFlow(context: Context): Flow<FieldState> =
-        combine(
-                context.streamETAConfig(),
-                context.streamTimeConfig(),
-            ) { etaCfg, timeCfg ->
-                etaCfg to timeCfg
-            }
-            .flatMapLatest { (etaCfg, timeCfg) ->
-                streamFlow(karooSystem, kind, etaCfg, timeCfg.format)
+/** The riding time left, the time to the destination, or the time of arrival. */
+data class ETAField(private val kind: ETAKind) : Field<ETAFieldConfig> {
+    override val typeId = kind.typeId
+
+    override fun live(
+        context: Context,
+        karooSystem: KarooSystemService,
+        config: ETAFieldConfig,
+        profile: UserProfile,
+    ): Flow<FieldState> {
+        val prior = AvgSpeedPrior(speedKph = config.eta.priorSpeedKph)
+
+        val rawFlow =
+            combine(
+                karooSystem.streamDataFlow(DataType.Type.DISTANCE).map {
+                    extractRawDouble(it, DataType.Field.DISTANCE)
+                },
+                karooSystem.streamDataFlow(DataType.Type.ELAPSED_TIME).map {
+                    extractRawDouble(it, DataType.Field.ELAPSED_TIME)
+                },
+                karooSystem.streamDataFlow(DataType.Type.DISTANCE_TO_DESTINATION).map {
+                    extractDistToDest(it)
+                },
+                karooSystem.streamDataFlow(DataType.Type.PAUSED_TIME).map {
+                    extractRawDouble(it, DataType.Field.PAUSED_TIME)
+                },
+            ) { distM, elapsedMs, distToDest, pausedMs ->
+                RawETA(distM, elapsedMs, distToDest, pausedMs)
             }
 
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        combine(
-                context.streamETAConfig(),
-                context.streamTimeConfig(),
-            ) { etaCfg, timeCfg ->
-                etaCfg to timeCfg
+        return rawFlow
+            .runningFold(Triple(initETAState(prior), null as ETAInput?, null as RawETA?)) {
+                (state, _, _),
+                raw ->
+                val input =
+                    ETAInput(
+                        distanceRiddenM = raw.distRiddenM,
+                        elapsedTimeMs = raw.elapsedMs,
+                        distanceToDestM = raw.distToDestM ?: 0.0,
+                        pausedTimeMs = raw.pausedMs,
+                        prior = prior,
+                    )
+                Triple(updateETAState(input, state), input, raw)
             }
-            .flatMapLatest { (_, timeCfg) -> cyclePreview(previewStates(kind, timeCfg.format)) }
+            .map { (state, input, raw) ->
+                if (raw == null || raw.distToDestM == null || input == null) {
+                    return@map FieldState.noRoute(kind.label, kind.iconRes)
+                }
+
+                fieldState(computeRidingETA(input, state), raw.pausedMs, config.format)
+            }
+    }
+
+    private fun fieldState(ridingEtaSec: Long, pausedMs: Double, format: TimeFormat): FieldState {
+        val pausedSec = (pausedMs / 1000.0).toLong()
+        val displayValue =
+            when {
+                ridingEtaSec < 0 -> "--"
+                kind == ETAKind.REMAINING_RIDE_TIME -> formatTime(ridingEtaSec, format)
+                kind == ETAKind.TIME_TO_DESTINATION -> formatTime(ridingEtaSec + pausedSec, format)
+                else -> formatClockTime(ridingEtaSec + pausedSec)
+            }
+        return FieldState(
+            primary = displayValue,
+            label = kind.label,
+            color = FieldColor.Default,
+            iconRes = kind.iconRes,
+        )
+    }
+
+    override fun samples(config: ETAFieldConfig, profile: UserProfile): List<FieldState> {
+        val durations = listOf(1665L, 5025L, 37425L)
+        return durations.map { sec ->
+            val displayValue =
+                when (kind) {
+                    ETAKind.REMAINING_RIDE_TIME -> formatTime(sec, config.format)
+                    ETAKind.TIME_TO_DESTINATION -> formatTime(sec, config.format)
+                    ETAKind.TIME_OF_ARRIVAL -> formatTimeOfDay(PreviewRide.clockS + sec)
+                }
+            FieldState(
+                primary = displayValue,
+                label = kind.label,
+                color = FieldColor.Default,
+                iconRes = kind.iconRes,
+            )
+        }
+    }
 
     companion object {
-        fun streamFlow(
-            karooSystem: KarooSystemService,
-            kind: ETAKind,
-            etaCfg: ETAConfig,
-            format: TimeFormat,
-        ): Flow<FieldState> {
-            val prior = AvgSpeedPrior(speedKph = etaCfg.priorSpeedKph)
-
-            val rawFlow =
-                combine(
-                    karooSystem.streamDataFlow(DataType.Type.DISTANCE).map {
-                        extractRawDouble(it, DataType.Field.DISTANCE)
-                    },
-                    karooSystem.streamDataFlow(DataType.Type.ELAPSED_TIME).map {
-                        extractRawDouble(it, DataType.Field.ELAPSED_TIME)
-                    },
-                    karooSystem.streamDataFlow(DataType.Type.DISTANCE_TO_DESTINATION).map {
-                        extractDistToDest(it)
-                    },
-                    karooSystem.streamDataFlow(DataType.Type.PAUSED_TIME).map {
-                        extractRawDouble(it, DataType.Field.PAUSED_TIME)
-                    },
-                ) { distM, elapsedMs, distToDest, pausedMs ->
-                    RawETA(distM, elapsedMs, distToDest, pausedMs)
-                }
-
-            return rawFlow
-                .runningFold(Triple(initETAState(prior), null as ETAInput?, null as RawETA?)) {
-                    (state, _, _),
-                    raw ->
-                    val input =
-                        ETAInput(
-                            distanceRiddenM = raw.distRiddenM,
-                            elapsedTimeMs = raw.elapsedMs,
-                            distanceToDestM = raw.distToDestM ?: 0.0,
-                            pausedTimeMs = raw.pausedMs,
-                            prior = prior,
-                        )
-                    Triple(updateETAState(input, state), input, raw)
-                }
-                .map { (state, input, raw) ->
-                    if (raw == null || raw.distToDestM == null || input == null) {
-                        return@map FieldState.noRoute(kind.label, kind.iconRes)
-                    }
-
-                    val ridingEtaSec = computeRidingETA(input, state)
-                    if (ridingEtaSec < 0) {
-                        return@map FieldState(
-                            primary = "--",
-                            label = kind.label,
-                            color = FieldColor.Default,
-                            iconRes = kind.iconRes,
-                        )
-                    }
-
-                    val pausedSec = (raw.pausedMs / 1000.0).toLong()
-
-                    val displayValue =
-                        when (kind) {
-                            ETAKind.REMAINING_RIDE_TIME -> formatTime(ridingEtaSec, format)
-                            ETAKind.TIME_TO_DESTINATION ->
-                                formatTime(ridingEtaSec + pausedSec, format)
-                            ETAKind.TIME_OF_ARRIVAL -> formatClockTime(ridingEtaSec + pausedSec)
-                        }
-
-                    FieldState(
-                        primary = displayValue,
-                        label = kind.label,
-                        color = FieldColor.Default,
-                        iconRes = kind.iconRes,
-                    )
-                }
-        }
-
-        fun previewStates(kind: ETAKind, format: TimeFormat): List<FieldState> {
-            val durations = listOf(1665L, 5025L, 37425L)
-            return durations.map { sec ->
-                val displayValue =
-                    when (kind) {
-                        ETAKind.REMAINING_RIDE_TIME -> formatTime(sec, format)
-                        ETAKind.TIME_TO_DESTINATION -> formatTime(sec, format)
-                        ETAKind.TIME_OF_ARRIVAL -> formatTimeOfDay(PreviewRide.clockS + sec)
-                    }
-                FieldState(
-                    primary = displayValue,
-                    label = kind.label,
-                    color = FieldColor.Default,
-                    iconRes = kind.iconRes,
-                )
-            }
-        }
-
         private fun extractRawDouble(state: StreamState, fieldKey: String): Double =
             (state as? StreamState.Streaming)?.dataPoint?.values?.get(fieldKey) ?: 0.0
 

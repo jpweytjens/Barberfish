@@ -2,26 +2,24 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.cyclePreview
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.TimeFormat
 import com.jpweytjens.barberfish.extension.lapNumberFrom
 import com.jpweytjens.barberfish.extension.streamDataFlow
 import com.jpweytjens.barberfish.extension.streamRideState
-import com.jpweytjens.barberfish.extension.streamTimeConfig
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import java.util.Locale
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
@@ -61,9 +59,29 @@ enum class TimeKind(
     LAST_LAP("time-last-lap", "LL\nTime", R.drawable.ic_last_lap, R.drawable.ic_time_to_dest),
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class TimeField(private val karooSystem: KarooSystemService, private val kind: TimeKind) :
-    BarberfishDataType("barberfish", kind.typeId) {
+/** One of the clocks and countdowns of [TimeKind]. */
+data class TimeField(private val kind: TimeKind) : Field<TimeConfig> {
+    override val typeId = kind.typeId
+
+    override fun live(
+        context: Context,
+        karooSystem: KarooSystemService,
+        config: TimeConfig,
+        profile: UserProfile,
+    ): Flow<FieldState> {
+        val states =
+            combine(secondsFlow(karooSystem, kind), liveIconFlow(karooSystem, kind)) { seconds, live
+                ->
+                toFieldState(seconds, kind, config.format, live)
+            }
+        if (kind != TimeKind.LAST_LAP) return states
+        return combine(states, karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER)) { state, lap ->
+            if (lapNumberFrom(lap) <= 1) FieldState.noLapsYet(kind.label, kind.iconRes) else state
+        }
+    }
+
+    override fun samples(config: TimeConfig, profile: UserProfile): List<FieldState> =
+        previewDurationSeconds(kind).map { seconds -> toFieldState(seconds, kind, config.format) }
 
     companion object {
         // Per-kind durations from the shared preview ride so the family stays
@@ -82,9 +100,9 @@ class TimeField(private val karooSystem: KarooSystemService, private val kind: T
                 TimeKind.TIME_TO_CIVIL_DUSK -> PreviewRide.toCivilDuskS
             }
 
-        fun extractSeconds(state: StreamState, fieldKey: String): Long =
+        private fun extractSeconds(state: StreamState, fieldKey: String): Long =
             (state as? StreamState.Streaming)?.dataPoint?.values?.get(fieldKey)?.let {
-                ConvertType.TIME.apply(it).toLong()
+                UnitConversion.TIME.apply(it).toLong()
             } ?: 0L
 
         fun toFieldState(
@@ -105,15 +123,15 @@ class TimeField(private val karooSystem: KarooSystemService, private val kind: T
         // Ride-clock kinds: native only tints their icon green once the ride has started
         // (verified on-device: plain pre-ride, green while recording and paused). The
         // daylight kinds stream regardless of ride state and keep the live tint.
-        internal val RIDE_CLOCK_KINDS =
+        private val RIDE_CLOCK_KINDS =
             setOf(TimeKind.TOTAL, TimeKind.RIDING, TimeKind.PAUSED, TimeKind.LAP, TimeKind.LAST_LAP)
 
-        fun liveIconFlow(karooSystem: KarooSystemService, kind: TimeKind): Flow<Boolean> =
+        private fun liveIconFlow(karooSystem: KarooSystemService, kind: TimeKind): Flow<Boolean> =
             if (kind in RIDE_CLOCK_KINDS)
                 karooSystem.streamRideState().map { it !is RideState.Idle }
             else flowOf(true)
 
-        fun secondsFlow(karooSystem: KarooSystemService, kind: TimeKind): Flow<Long> =
+        private fun secondsFlow(karooSystem: KarooSystemService, kind: TimeKind): Flow<Long> =
             when (kind) {
                 TimeKind.TOTAL ->
                     karooSystem.streamDataFlow(DataType.Type.RIDE_TIME).map {
@@ -152,34 +170,5 @@ class TimeField(private val karooSystem: KarooSystemService, private val kind: T
                         extractSeconds(it, DataType.Field.ELAPSED_TIME)
                     }
             }
-
-        fun previewStates(cfg: TimeConfig, kind: TimeKind): List<FieldState> =
-            previewDurationSeconds(kind).map { seconds -> toFieldState(seconds, kind, cfg.format) }
     }
-
-    override fun liveFlow(context: Context): Flow<FieldState> {
-        val secondsFlow = secondsFlow(karooSystem, kind)
-        val liveIconFlow = liveIconFlow(karooSystem, kind)
-        if (kind == TimeKind.LAST_LAP) {
-            val lapNumberFlow =
-                karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER).map { lapNumberFrom(it) }
-            return combine(secondsFlow, lapNumberFlow, context.streamTimeConfig(), liveIconFlow) {
-                seconds,
-                lapNumber,
-                cfg,
-                liveIcon ->
-                if (lapNumber <= 1) FieldState.noLapsYet(kind.label, kind.iconRes)
-                else toFieldState(seconds, kind, cfg.format, liveIcon)
-            }
-        }
-        return combine(secondsFlow, context.streamTimeConfig(), liveIconFlow) {
-            seconds,
-            cfg,
-            liveIcon ->
-            toFieldState(seconds, kind, cfg.format, liveIcon)
-        }
-    }
-
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        context.streamTimeConfig().flatMapLatest { cfg -> cyclePreview(previewStates(cfg, kind)) }
 }

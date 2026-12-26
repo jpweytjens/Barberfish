@@ -4,7 +4,7 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
 import android.util.Log
-import com.jpweytjens.barberfish.datatype.shared.isNightMode
+import com.jpweytjens.barberfish.color.isNightMode
 import com.jpweytjens.barberfish.extension.streamActiveRideProfile
 import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamUserProfile

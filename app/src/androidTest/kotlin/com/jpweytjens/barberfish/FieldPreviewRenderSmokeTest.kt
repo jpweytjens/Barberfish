@@ -3,13 +3,13 @@ package com.jpweytjens.barberfish
 import android.graphics.Bitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.barberfishFieldRemoteViews
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
-import com.jpweytjens.barberfish.datatype.shared.ZonePalette
-import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
-import com.jpweytjens.barberfish.extension.ZoneColorMode
+import com.jpweytjens.barberfish.extension.ZoneConfig
+import com.jpweytjens.barberfish.screens.remoteViewsToBitmap
 import io.hammerhead.karooext.models.ViewConfig
 import java.io.File
 import org.junit.Test
@@ -31,14 +31,13 @@ class FieldPreviewRenderSmokeTest {
         val baseContext = instrumentation.targetContext
         val widthPx = 240
         val heightPx = 160
-        val sizeConfig = ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
+        val sizing = CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
 
         val powerZone5 =
             FieldState(
                 primary = "213",
                 label = "3s Power",
-                color =
-                    FieldColor.Zone(zone = 5, total = 7, palette = ZonePalette.KAROO, isHr = false),
+                color = FieldColor.Zone(zone = 5, total = 7, isHr = false),
                 iconRes = R.drawable.ic_col_power,
             )
         val cases =
@@ -60,9 +59,10 @@ class FieldPreviewRenderSmokeTest {
                         field = powerZone5,
                         alignment = ViewConfig.Alignment.RIGHT,
                         colorMode = colorMode,
-                        sizeConfig = sizeConfig,
+                        sizing = sizing,
                         preview = true,
                         opaque = false,
+                        palettes = ZoneConfig(),
                         context = context,
                     )
                 bitmap = remoteViewsToBitmap(rv, widthPx, heightPx, context)

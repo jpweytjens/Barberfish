@@ -1,9 +1,9 @@
 package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.RouteFixtures.point
-import com.jpweytjens.barberfish.datatype.shared.EdgeOccurrence
-import com.jpweytjens.barberfish.datatype.shared.Traversal
-import com.jpweytjens.barberfish.datatype.shared.matchRepeatedEdges
+import com.jpweytjens.barberfish.map.EdgeOccurrence
+import com.jpweytjens.barberfish.map.Traversal
+import com.jpweytjens.barberfish.map.matchRepeatedEdges
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

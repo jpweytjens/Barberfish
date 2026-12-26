@@ -1,11 +1,10 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.GradeField
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.GradeReading
+import com.jpweytjens.barberfish.datatype.GradeReading
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
-import com.jpweytjens.barberfish.extension.GradePalette
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,10 +18,9 @@ import org.junit.Test
 class GradeFieldStateTest {
 
     private val cfg = GradeFieldConfig(ZoneColorMode.TEXT)
-    private val palette = GradePalette.KAROO
 
     private fun state(reading: GradeReading, c: GradeFieldConfig = cfg) =
-        GradeField.toGradeFieldState(reading, c, palette)
+        GradeField.toGradeFieldState(reading, c)
 
     @Test
     fun unavailable_showsSearching() {

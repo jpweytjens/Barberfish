@@ -2,25 +2,27 @@ package com.jpweytjens.barberfish
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.datatype.BarberfishDataType
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.TimeKind
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.FieldStateKind
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SlotState
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
 import com.jpweytjens.barberfish.datatype.shared.kind
 import com.jpweytjens.barberfish.datatype.typeId
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.barberfishDataTypes
+import com.jpweytjens.barberfish.extension.streamSpeedFieldConfig
 import com.jpweytjens.barberfish.karoo.FIELD_CONFIG
 import com.jpweytjens.barberfish.karoo.TALL_FIELD_CONFIG
 import com.jpweytjens.barberfish.log.LogComponent
+import com.jpweytjens.barberfish.log.ViewLog
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import io.hammerhead.karooext.KarooSystemService
 import org.junit.After
@@ -79,10 +81,10 @@ class FieldStateKindTest {
 
     @Test
     fun a_field_logs_each_change_of_kind_and_never_its_value() {
-        val field = SpeedField(karooSystem)
+        val field = BarberfishDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() }
         val log = ViewLog(field.typeId)
         for (state in listOf(value("12.3"), value("12.4"), FieldState.searching(), value("12.5"))) {
-            field.renderState(state, DataFieldDesignConfig(), FIELD_CONFIG, app, log)
+            field.renderState(state, FieldStyle(), FIELD_CONFIG, app, log)
         }
         assertEquals(
             listOf("VALUE", "SEARCHING", "VALUE").map {
@@ -106,11 +108,11 @@ class FieldStateKindTest {
                 profile = FakeKarooSystem.metricProfile(),
             )
         val log = ViewLog(hud.typeId)
-        hud.renderState(state(value("2")), DataFieldDesignConfig(), TALL_FIELD_CONFIG, app, log)
+        hud.renderState(state(value("2")), FieldStyle(), TALL_FIELD_CONFIG, app, log)
         captured.lines.clear()
         hud.renderState(
             state(FieldState.searching()),
-            DataFieldDesignConfig(),
+            FieldStyle(),
             TALL_FIELD_CONFIG,
             app,
             log,
@@ -133,7 +135,7 @@ class FieldStateKindTest {
         val log = ViewLog(hud.typeId)
         hud.renderState(
             state(HUDSlotField.Power),
-            DataFieldDesignConfig(),
+            FieldStyle(),
             TALL_FIELD_CONFIG,
             app,
             log,
@@ -146,7 +148,7 @@ class FieldStateKindTest {
         // A profile switch: slot 2 now shows heart rate, still a value.
         hud.renderState(
             state(HUDSlotField.HR),
-            DataFieldDesignConfig(),
+            FieldStyle(),
             TALL_FIELD_CONFIG,
             app,
             log,

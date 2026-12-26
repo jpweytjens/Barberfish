@@ -1,18 +1,18 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.EdgeStop
-import com.jpweytjens.barberfish.datatype.shared.FlatGrey
-import com.jpweytjens.barberfish.datatype.shared.GRADE_AXIS_MAX
-import com.jpweytjens.barberfish.datatype.shared.GRADE_AXIS_MIN
-import com.jpweytjens.barberfish.datatype.shared.GRADE_EDGE_OFF
-import com.jpweytjens.barberfish.datatype.shared.climbEdgeStops
-import com.jpweytjens.barberfish.datatype.shared.descentEdgeStops
-import com.jpweytjens.barberfish.datatype.shared.gradeBands
-import com.jpweytjens.barberfish.datatype.shared.mapNeutral
-import com.jpweytjens.barberfish.datatype.shared.nearestEdgeStop
-import com.jpweytjens.barberfish.datatype.shared.reachableClimbStops
-import com.jpweytjens.barberfish.datatype.shared.reachableDescentStops
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.color.EdgeStop
+import com.jpweytjens.barberfish.color.FlatGrey
+import com.jpweytjens.barberfish.color.GRADE_AXIS_MAX
+import com.jpweytjens.barberfish.color.GRADE_AXIS_MIN
+import com.jpweytjens.barberfish.color.GRADE_EDGE_OFF
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.climbEdgeStops
+import com.jpweytjens.barberfish.color.descentEdgeStops
+import com.jpweytjens.barberfish.color.gradeBands
+import com.jpweytjens.barberfish.color.mapNeutral
+import com.jpweytjens.barberfish.color.nearestEdgeStop
+import com.jpweytjens.barberfish.color.reachableClimbStops
+import com.jpweytjens.barberfish.color.reachableDescentStops
 import com.jpweytjens.barberfish.screens.axisFraction
 import com.jpweytjens.barberfish.screens.barRuns
 import com.jpweytjens.barberfish.screens.gradeCells
@@ -25,8 +25,8 @@ import org.junit.Test
 
 class GradeCellGeometryTest {
 
-    private val barberfish = gradeBands(GradePalette.BARBERFISH, readable = false)
-    private val karoo = gradeBands(GradePalette.KAROO, readable = false)
+    private val barberfish = gradeBands(GradePalette.BARBERFISH, forText = false)
+    private val karoo = gradeBands(GradePalette.KAROO, forText = false)
 
     @Test
     fun barberfish_cells_tile_the_whole_axis() {
@@ -101,7 +101,7 @@ class GradeCellGeometryTest {
 
     @Test
     fun bar_runs_merge_the_filtered_middle_into_one_neutral_run() {
-        val flat = mapNeutral(GradePalette.BARBERFISH, readable = false)
+        val flat = mapNeutral(GradePalette.BARBERFISH, forText = false)
         val runs =
             barRuns(GradePalette.BARBERFISH, climbEdge = 14.0, descentEdge = -6.0, neutral = flat)
         // navy, blue, one merged neutral run (-6..14), red, purple

@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.WindArrowGeometry
-import com.jpweytjens.barberfish.datatype.shared.windArrowBoxPx
-import com.jpweytjens.barberfish.datatype.shared.windArrowTopPx
+import com.jpweytjens.barberfish.wind.WindArrowGeometry
+import com.jpweytjens.barberfish.wind.windArrowBoxPx
+import com.jpweytjens.barberfish.wind.windArrowTopPx
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

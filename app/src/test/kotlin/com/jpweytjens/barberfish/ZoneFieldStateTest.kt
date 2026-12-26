@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.HRZoneField
-import com.jpweytjens.barberfish.datatype.PowerZoneField
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.extension.ZoneColorMode
-import com.jpweytjens.barberfish.extension.ZoneConfig
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
+import com.jpweytjens.barberfish.datatype.hrZoneField
+import com.jpweytjens.barberfish.datatype.powerZoneField
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.DataType
@@ -50,21 +50,17 @@ class ZoneFieldStateTest {
         )
 
     private fun hrState(zone: Double, profile: UserProfile) =
-        HRZoneField.toFieldState(
+        hrZoneField.fieldState(
             hrZone(zone),
+            ZoneNumberConfig(ZoneColorMode.TEXT, ZoneDisplayMode.INTEGER),
             profile,
-            ZoneConfig(),
-            ZoneColorMode.TEXT,
-            ZoneDisplayMode.INTEGER,
         )
 
     private fun powerState(zone: Double, profile: UserProfile) =
-        PowerZoneField.toFieldState(
+        powerZoneField.fieldState(
             powerZone(zone),
+            ZoneNumberConfig(ZoneColorMode.TEXT, ZoneDisplayMode.INTEGER),
             profile,
-            ZoneConfig(),
-            ZoneColorMode.TEXT,
-            ZoneDisplayMode.INTEGER,
         )
 
     @Test

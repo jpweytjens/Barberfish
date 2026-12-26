@@ -1,14 +1,14 @@
 package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
-import com.jpweytjens.barberfish.datatype.shared.FlatGrey
-import com.jpweytjens.barberfish.datatype.shared.gradeBandColor
-import com.jpweytjens.barberfish.datatype.shared.gradeBandStops
-import com.jpweytjens.barberfish.datatype.shared.gradeBands
-import com.jpweytjens.barberfish.datatype.shared.gradeColor
-import com.jpweytjens.barberfish.datatype.shared.mapNeutral
-import com.jpweytjens.barberfish.datatype.shared.zeroStraddlingBand
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.color.FlatGrey
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.gradeBandColor
+import com.jpweytjens.barberfish.color.gradeBandStops
+import com.jpweytjens.barberfish.color.gradeBands
+import com.jpweytjens.barberfish.color.gradeColor
+import com.jpweytjens.barberfish.color.mapNeutral
+import com.jpweytjens.barberfish.color.zeroStraddlingBand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -22,7 +22,7 @@ class GradeBandsTest {
 
     @Test
     fun karoo_bands_are_ordered_low_to_high_with_open_ends() {
-        val bands = gradeBands(GradePalette.KAROO, readable = false)
+        val bands = gradeBands(GradePalette.KAROO, forText = false)
         assertNull("lowest band has an open low end", bands.first().lo)
         assertNull("highest band has an open high end", bands.last().hi)
         val los = bands.drop(1).map { it.lo }
@@ -32,32 +32,32 @@ class GradeBandsTest {
     // The Karoo puts its lighter green at the bottom: mint below 2 per cent, green from 2.
     @Test
     fun karoo_starts_with_mint_then_green() {
-        val bands = gradeBands(GradePalette.KAROO, readable = false)
+        val bands = gradeBands(GradePalette.KAROO, forText = false)
         assertEquals(listOf(Color(0xFF60EEB2), Color(0xFF00B988)), bands.take(2).map { it.color })
     }
 
     @Test
     fun bands_tile_the_axis_without_gaps() {
         GradePalette.entries.forEach { palette ->
-            val bands = gradeBands(palette, readable = false)
+            val bands = gradeBands(palette, forText = false)
             bands.zipWithNext().forEach { (a, b) ->
                 assertEquals("$palette: band edges must meet", a.hi, b.lo)
             }
         }
     }
 
-    // Only the colours differ between the readable variants. A threshold that drifted in one of
+    // Only the colours differ between the text variants. A threshold that drifted in one of
     // them would move a band for the fields while leaving the selectors' stops where they are:
-    // gradeBandStops reads the base tables, gradeBandColor and gradeColor the readable ones.
+    // gradeBandStops reads the base tables, gradeBandColor and gradeColor the text ones.
     @Test
-    fun every_readable_variant_keeps_the_base_thresholds() {
+    fun every_text_variant_keeps_the_base_thresholds() {
         GradePalette.entries.forEach { palette ->
-            val base = gradeBands(palette, readable = false, isNightMode = false)
-            listOf(false to true, true to false, true to true).forEach { (readable, night) ->
+            val base = gradeBands(palette, forText = false, isNightMode = false)
+            listOf(false to true, true to false, true to true).forEach { (forText, night) ->
                 assertEquals(
-                    "$palette readable=$readable night=$night",
+                    "$palette forText=$forText night=$night",
                     base.map { it.lo to it.hi },
-                    gradeBands(palette, readable, night).map { it.lo to it.hi },
+                    gradeBands(palette, forText, night).map { it.lo to it.hi },
                 )
             }
         }
@@ -69,18 +69,18 @@ class GradeBandsTest {
         oneSided.forEach { palette ->
             assertNotNull(
                 "$palette should color a flat/climbing grade",
-                gradeColor(0.0, palette, readable = false),
+                gradeColor(0.0, palette, forText = false),
             )
             assertNull(
                 "$palette must not color a descent",
-                gradeColor(-0.1, palette, readable = false),
+                gradeColor(-0.1, palette, forText = false),
             )
         }
     }
 
     @Test
     fun gradeColor_still_colors_descents_on_turbo() {
-        assertNotNull(gradeColor(-50.0, GradePalette.TURBO, readable = false))
+        assertNotNull(gradeColor(-50.0, GradePalette.TURBO, forText = false))
     }
 
     @Test
@@ -92,7 +92,7 @@ class GradeBandsTest {
                 climbEdge = 8.0,
                 descentEdge = null,
                 neutral = NEUTRAL,
-                readable = false,
+                forText = false,
             )
         assertEquals(NEUTRAL, c)
     }
@@ -106,7 +106,7 @@ class GradeBandsTest {
                 climbEdge = 8.0,
                 descentEdge = null,
                 neutral = NEUTRAL,
-                readable = false,
+                forText = false,
             )
         assertEquals(Color(0xFFFB8C65), c)
     }
@@ -123,7 +123,7 @@ class GradeBandsTest {
                 climbEdge = 8.0,
                 descentEdge = null,
                 neutral = NEUTRAL,
-                readable = false,
+                forText = false,
             )
         assertEquals(Color(0xFFFB8C65), c)
     }
@@ -137,7 +137,7 @@ class GradeBandsTest {
                 climbEdge = null,
                 descentEdge = -6.0,
                 neutral = NEUTRAL,
-                readable = false,
+                forText = false,
             )
         assertEquals(Color(0xFF3298C4), c)
     }
@@ -151,7 +151,7 @@ class GradeBandsTest {
                 climbEdge = null,
                 descentEdge = null,
                 neutral = NEUTRAL,
-                readable = false,
+                forText = false,
             )
         assertEquals(NEUTRAL, c)
     }
@@ -171,10 +171,10 @@ class GradeBandsTest {
                     climbEdge = 2.0,
                     descentEdge = -3.0,
                     neutral = NEUTRAL,
-                    readable = false,
+                    forText = false,
                 )
             assertEquals("$palette must not colour a descent", NEUTRAL, c)
-            assertNull("$palette gradeColor agrees", gradeColor(-5.0, palette, readable = false))
+            assertNull("$palette gradeColor agrees", gradeColor(-5.0, palette, forText = false))
         }
     }
 
@@ -189,7 +189,7 @@ class GradeBandsTest {
                     climbEdge = 2.0,
                     descentEdge = -3.0,
                     neutral = NEUTRAL,
-                    readable = false,
+                    forText = false,
                 )
             assertNotEquals("$palette must colour a deep descent", NEUTRAL, c)
         }
@@ -197,7 +197,7 @@ class GradeBandsTest {
 
     @Test
     fun barberfish_has_a_neutral_flat_band_and_three_descent_bands() {
-        val bands = gradeBands(GradePalette.BARBERFISH, readable = false)
+        val bands = gradeBands(GradePalette.BARBERFISH, forText = false)
         assertEquals(10, bands.size)
         val flat = bands.single { it.lo == -2.0 }
         assertEquals(2.0, flat.hi)
@@ -220,14 +220,14 @@ class GradeBandsTest {
                 climbEdge = 0.0,
                 descentEdge = 0.0,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(Color(0xFF5CC066), c)
     }
 
     @Test
     fun an_exact_zero_grade_takes_the_flattest_band_on_a_zero_opening_palette() {
-        val flattest = gradeBands(GradePalette.KAROO, readable = false).first().color
+        val flattest = gradeBands(GradePalette.KAROO, forText = false).first().color
         val c =
             gradeBandColor(
                 grade = 0.0,
@@ -235,7 +235,7 @@ class GradeBandsTest {
                 climbEdge = 0.0,
                 descentEdge = null,
                 neutral = NEUTRAL,
-                readable = false,
+                forText = false,
             )
         assertEquals(flattest, c)
     }
@@ -250,7 +250,7 @@ class GradeBandsTest {
                 climbEdge = 2.0,
                 descentEdge = 0.0,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(Color(0xFF5CC066), c)
     }
@@ -264,14 +264,14 @@ class GradeBandsTest {
         zeroStraddling.forEach { palette ->
             assertEquals(
                 "$palette",
-                gradeBands(palette, readable = false).single { it.lo == -2.0 }.color,
-                mapNeutral(palette, readable = false),
+                gradeBands(palette, forText = false).single { it.lo == -2.0 }.color,
+                mapNeutral(palette, forText = false),
             )
         }
         GradePalette.entries
             .filter { it !in zeroStraddling }
             .forEach { palette ->
-                assertEquals("$palette", FlatGrey, mapNeutral(palette, readable = false))
+                assertEquals("$palette", FlatGrey, mapNeutral(palette, forText = false))
             }
     }
 
@@ -285,28 +285,28 @@ class GradeBandsTest {
                 climbEdge = 2.0,
                 descentEdge = -2.0,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(sentinel, c)
     }
 
     @Test
     fun edge_zero_is_fully_on() {
-        val bands = gradeBands(GradePalette.TURBO, readable = false)
+        val bands = gradeBands(GradePalette.TURBO, forText = false)
         val lime = bands.first { it.lo == 0.0 }.color
         val mint = bands.first { it.hi == 0.0 }.color
         assertEquals(
             lime,
-            gradeBandColor(1.5, GradePalette.TURBO, 0.0, null, NEUTRAL, readable = false),
+            gradeBandColor(1.5, GradePalette.TURBO, 0.0, null, NEUTRAL, forText = false),
         )
         assertEquals(
             mint,
-            gradeBandColor(-1.5, GradePalette.TURBO, null, 0.0, NEUTRAL, readable = false),
+            gradeBandColor(-1.5, GradePalette.TURBO, null, 0.0, NEUTRAL, forText = false),
         )
         // Exactly 0.0 belongs to the fully-on side's containing band.
         assertEquals(
             lime,
-            gradeBandColor(0.0, GradePalette.TURBO, 0.0, null, NEUTRAL, readable = false),
+            gradeBandColor(0.0, GradePalette.TURBO, 0.0, null, NEUTRAL, forText = false),
         )
     }
 
@@ -316,18 +316,18 @@ class GradeBandsTest {
     @Test
     fun the_zero_straddling_band_is_the_flat_band_and_absent_elsewhere() {
         zeroStraddling.forEach { palette ->
-            val flat = zeroStraddlingBand(palette, readable = false)
+            val flat = zeroStraddlingBand(palette, forText = false)
             assertEquals("$palette", -2.0, flat?.lo)
             assertEquals("$palette", 2.0, flat?.hi)
         }
         assertEquals(
             Color(0xFF5CC066),
-            zeroStraddlingBand(GradePalette.BARBERFISH, readable = false)?.color,
+            zeroStraddlingBand(GradePalette.BARBERFISH, forText = false)?.color,
         )
         GradePalette.entries
             .filter { it !in zeroStraddling }
             .forEach { palette ->
-                assertNull("$palette", zeroStraddlingBand(palette, readable = false))
+                assertNull("$palette", zeroStraddlingBand(palette, forText = false))
             }
     }
 
@@ -346,7 +346,7 @@ class GradeBandsTest {
                     climbEdge = -2.0,
                     descentEdge = null,
                     neutral = sentinel,
-                    readable = false,
+                    forText = false,
                 )
             assertEquals("grade $grade", Color(0xFF5CC066), c)
         }
@@ -363,7 +363,7 @@ class GradeBandsTest {
                     climbEdge = null,
                     descentEdge = 2.0,
                     neutral = sentinel,
-                    readable = false,
+                    forText = false,
                 )
             assertEquals("grade $grade", Color(0xFF5CC066), c)
         }
@@ -375,7 +375,7 @@ class GradeBandsTest {
                 climbEdge = null,
                 descentEdge = 2.0,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(sentinel, above)
     }
@@ -391,7 +391,7 @@ class GradeBandsTest {
                 climbEdge = -2.0,
                 descentEdge = -6.0,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(sentinel, gap)
         val steep =
@@ -401,7 +401,7 @@ class GradeBandsTest {
                 climbEdge = -2.0,
                 descentEdge = -6.0,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(Color(0xFF1A74B3), steep)
     }
@@ -420,7 +420,7 @@ class GradeBandsTest {
                         climbEdge = climb,
                         descentEdge = descent,
                         neutral = sentinel,
-                        readable = false,
+                        forText = false,
                     )
                 assertNotEquals("meet $climb/$descent grade $grade", sentinel, c)
             }
@@ -438,7 +438,7 @@ class GradeBandsTest {
                 climbEdge = Double.MAX_VALUE,
                 descentEdge = -Double.MAX_VALUE,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(sentinel, c)
     }
@@ -459,7 +459,7 @@ class GradeBandsTest {
                     climbEdge = null,
                     descentEdge = 2.0,
                     neutral = sentinel,
-                    readable = false,
+                    forText = false,
                 )
             assertEquals("grade $grade", sentinel, c)
         }
@@ -471,7 +471,7 @@ class GradeBandsTest {
                 climbEdge = -2.0,
                 descentEdge = null,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertEquals(sentinel, negative)
         val positive =
@@ -481,7 +481,7 @@ class GradeBandsTest {
                 climbEdge = -2.0,
                 descentEdge = null,
                 neutral = sentinel,
-                readable = false,
+                forText = false,
             )
         assertNotEquals(sentinel, positive)
     }

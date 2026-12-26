@@ -11,7 +11,7 @@ matching the existing sparkline fixtures, in metres relative to the crop start.
 Usage:
     python scripts/gpx_to_climb_fixture.py scripts/fixtures/fixture.gpx \
         --range-km 167.5 169.25 --square \
-        > app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ClimbPreviewFixture.kt
+        > app/src/main/kotlin/com/jpweytjens/barberfish/map/ClimbPreviewFixture.kt
 """
 
 import argparse
@@ -130,7 +130,7 @@ def main():
     )
     ap.add_argument(
         "--package",
-        default="com.jpweytjens.barberfish.datatype.shared",
+        default="com.jpweytjens.barberfish.map",
         help="package of the emitted Kotlin file",
     )
     ap.add_argument(

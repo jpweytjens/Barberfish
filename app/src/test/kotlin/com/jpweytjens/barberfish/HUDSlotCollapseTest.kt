@@ -1,15 +1,15 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SlotState
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
-import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toHUDSlotSizing
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.LabelSize
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import org.junit.Assert.assertEquals
@@ -101,32 +101,30 @@ class HUDSlotCollapseTest {
     @Test
     fun `4 and 3 visible columns use the HUD presets`() {
         val design = DataFieldDesignConfig(showIcons = false)
-        val four = hudViewConfig().toHudSlotSizeConfig(4, design)
-        assertEquals(ViewSizeConfig.HUD_FOUR.valueFontSizeBase, four.valueFontSizeBase)
-        assertEquals(ViewSizeConfig.HUD_FOUR.headerFontSize, four.headerFontSize)
+        val four = hudViewConfig().toHUDSlotSizing(4, design)
+        assertEquals(CellSizing.HUD_FOUR.valueFontSizeBase, four.valueFontSizeBase)
+        assertEquals(CellSizing.HUD_FOUR.headerFontSize, four.headerFontSize)
         assertFalse(four.showIcons)
-        val three = hudViewConfig().toHudSlotSizeConfig(3, design)
-        assertEquals(ViewSizeConfig.HUD_THREE.valueFontSizeBase, three.valueFontSizeBase)
-        assertEquals(ViewSizeConfig.HUD_THREE.headerFontSize, three.headerFontSize)
+        val three = hudViewConfig().toHUDSlotSizing(3, design)
+        assertEquals(CellSizing.HUD_THREE.valueFontSizeBase, three.valueFontSizeBase)
+        assertEquals(CellSizing.HUD_THREE.headerFontSize, three.headerFontSize)
     }
 
     @Test
     fun `2 visible columns size like a native 2-col 5-row field`() {
         val small =
-            hudViewConfig()
-                .toHudSlotSizeConfig(2, DataFieldDesignConfig(labelSize = LabelSize.SMALL))
+            hudViewConfig().toHUDSlotSizing(2, DataFieldDesignConfig(labelSize = LabelSize.SMALL))
         assertEquals(15.5f, small.headerFontSize.value, 0.001f)
         assertEquals(47, small.valueFontSizeBase)
         val large =
-            hudViewConfig()
-                .toHudSlotSizeConfig(2, DataFieldDesignConfig(labelSize = LabelSize.LARGE))
+            hudViewConfig().toHUDSlotSizing(2, DataFieldDesignConfig(labelSize = LabelSize.LARGE))
         assertEquals(17.6f, large.headerFontSize.value, 0.001f)
         assertEquals(41, large.valueFontSizeBase)
     }
 
     @Test
     fun `1 visible column takes the SDK size for the whole strip`() {
-        val one = hudViewConfig(textSize = 55).toHudSlotSizeConfig(1, DataFieldDesignConfig())
+        val one = hudViewConfig(textSize = 55).toHUDSlotSizing(1, DataFieldDesignConfig())
         assertEquals(55, one.valueFontSizeBase)
         assertEquals(17.6f, one.headerFontSize.value, 0.001f)
         assertEquals(-3, one.valueTranslationDp)

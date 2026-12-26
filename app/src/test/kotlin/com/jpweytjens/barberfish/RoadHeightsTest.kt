@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.KAROO_HEIGHT_STEP_M
-import com.jpweytjens.barberfish.datatype.shared.ROAD_HEIGHT_FLOOR_M
-import com.jpweytjens.barberfish.datatype.shared.STOCK_HEIGHT_STEP_M
-import com.jpweytjens.barberfish.datatype.shared.karooHeightM
-import com.jpweytjens.barberfish.datatype.shared.roadHeights
+import com.jpweytjens.barberfish.road.KAROO_HEIGHT_STEP_M
+import com.jpweytjens.barberfish.road.ROAD_HEIGHT_FLOOR_M
+import com.jpweytjens.barberfish.road.STOCK_HEIGHT_STEP_M
+import com.jpweytjens.barberfish.road.karooHeightM
+import com.jpweytjens.barberfish.road.roadHeights
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

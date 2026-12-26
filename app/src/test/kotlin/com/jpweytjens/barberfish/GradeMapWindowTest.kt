@@ -2,11 +2,11 @@ package com.jpweytjens.barberfish
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.datatype.shared.GRADE_BASELINE_M
-import com.jpweytjens.barberfish.datatype.shared.elevationAtM
-import com.jpweytjens.barberfish.datatype.shared.minRunLengthM
-import com.jpweytjens.barberfish.datatype.shared.resampleRunsToCells
-import com.jpweytjens.barberfish.extension.GradePalette
+import com.jpweytjens.barberfish.map.minRunLengthM
+import com.jpweytjens.barberfish.map.resampleRunsToCells
+import com.jpweytjens.barberfish.route.elevationAtM
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -62,7 +62,7 @@ class GradeMapWindowTest {
             climbEdge = 2.0,
             descentEdge = -2.0,
             neutral = neutral,
-            readable = false,
+            forText = false,
         )
 
     @Test

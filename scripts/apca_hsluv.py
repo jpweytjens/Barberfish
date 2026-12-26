@@ -2,24 +2,22 @@
 APCA contrast correction in HSLuv space — emit Kotlin blocks for both
 night-mode (#000000) and day-mode (#FFFFFF) backgrounds.
 
-For every base palette in ``ZoneColoring.kt`` and every literal-hex grade
-band in ``FieldColors.kt``, HSLuv lightness is moved (hue and saturation
+For every base palette in ``ZoneColors.kt`` and every literal-hex grade
+band in ``GradeBands.kt``, HSLuv lightness is moved (hue and saturation
 kept fixed) via binary search until ``|Lc| >= 45`` against the target
 background. The result is printed as ready-to-paste Kotlin:
 
-    internal val karooPowerColorsReadableDark = listOf(...)
-    internal val karooPowerColorsReadableLight = listOf(...)
+    internal val karooZoneColorsTextOnDark = listOf(...)
+    internal val karooZoneColorsTextOnLight = listOf(...)
     ...
-    private val WAHOO_GRADE_BANDS_READABLE_DARK = listOf(...)
-    private val WAHOO_GRADE_BANDS_READABLE_LIGHT = listOf(...)
+    private val WAHOO_GRADE_BANDS_TEXT_ON_DARK = listOf(...)
+    private val WAHOO_GRADE_BANDS_TEXT_ON_LIGHT = listOf(...)
 
 Skipped:
 
 - HSLuv palettes (already perceptually designed; one variant fits both modes).
-- HR palettes (derived from power palettes in Kotlin via ``.take(N)`` /
-  ``listOf(...).map { it }``).
 - KAROO grade bands (reference ``karooPowerColors*[i]`` — updates flow
-  through from the power palette).
+  through from the zone palette).
 
 Usage
 -----
@@ -45,12 +43,12 @@ _GRADE_SKIP = {"KAROO", "HSLUV"}
 
 
 def _emit_palette(name: str, colors: list[str], bg: str, suffix: str) -> None:
-    """Print a corrected Kotlin power-palette block.
+    """Print a corrected Kotlin zone-palette block.
 
     Parameters
     ----------
     name : str
-        Source Kotlin variable name (e.g. ``karooPowerColors``).
+        Source Kotlin variable name (e.g. ``karooZoneColors``).
     colors : list[str]
         Source colors as ``#RRGGBB``.
     bg : str
@@ -58,7 +56,7 @@ def _emit_palette(name: str, colors: list[str], bg: str, suffix: str) -> None:
     suffix : str
         Trailing word for the output name (``"Dark"`` or ``"Light"``).
     """
-    out_name = name.replace("Colors", f"ColorsReadable{suffix}")
+    out_name = name.replace("Colors", f"ColorsTextOn{suffix}")
     print(f"internal val {out_name} = listOf(")
     for original in colors:
         corrected = adjust_for_readability(original, bg, MIN_LC)
@@ -87,7 +85,7 @@ def _emit_grade_bands(
     suffix : str
         Trailing word for the output name (``"DARK"`` or ``"LIGHT"``).
     """
-    out_name = f"{name}_READABLE_{suffix}"
+    out_name = f"{name}_TEXT_ON_{suffix}"
     print(f"private val {out_name} = listOf(")
     for threshold, original in entries:
         corrected = adjust_for_readability(original, bg, MIN_LC)
@@ -101,19 +99,19 @@ def _emit_grade_bands(
 
 
 def main() -> None:
-    """Emit Kotlin blocks for night- and day-mode readable palette variants."""
-    power_names = base_palette_names("Power")
+    """Emit Kotlin blocks for night- and day-mode palette variants for text."""
+    zone_names = base_palette_names()
     grade_names = [
         n for n in grade_band_names() if not any(s in n for s in _GRADE_SKIP)
     ]
 
     for label, bg, suffix in [
-        ("Night-mode readable palettes (target bg #000000)", DATAFIELD_BG_DARK, "Dark"),
-        ("Day-mode readable palettes (target bg #FFFFFF)", DATAFIELD_BG_LIGHT, "Light"),
+        ("Night-mode palettes for text (target bg #000000)", DATAFIELD_BG_DARK, "Dark"),
+        ("Day-mode palettes for text (target bg #FFFFFF)", DATAFIELD_BG_LIGHT, "Light"),
     ]:
         print(f"// {label}")
         print()
-        for name in power_names:
+        for name in zone_names:
             _emit_palette(name, PALETTES_BY_KOTLIN_NAME[name], bg, suffix)
         for name in grade_names:
             _emit_grade_bands(

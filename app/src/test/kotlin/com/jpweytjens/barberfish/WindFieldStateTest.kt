@@ -1,13 +1,13 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.WindField
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.Wind
-import com.jpweytjens.barberfish.datatype.shared.isForecastStale
 import com.jpweytjens.barberfish.extension.RiderFix
 import com.jpweytjens.barberfish.extension.WindFieldConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.wind.Wind
+import com.jpweytjens.barberfish.wind.isForecastStale
 import de.timklge.headwind.client.HeadwindForecastPoint
 import de.timklge.headwind.client.HeadwindSnapshot
 import de.timklge.headwind.client.WeatherData
@@ -122,7 +122,7 @@ class WindFieldStateTest {
 
     @Test
     fun preview_cycles_through_the_spectrum() {
-        val states = WindField.previewStates(cfg)
+        val states = WindField.samples(cfg, metric)
         assertTrue(states.size >= 4)
         assertTrue(states.any { it.windArrowDeg == null })
         assertTrue(states.any { it.windArrowDeg == 180f })

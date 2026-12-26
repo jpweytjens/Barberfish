@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.renderInputs
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

@@ -1,13 +1,13 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.hudRenderInputs
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
 import com.jpweytjens.barberfish.datatype.shared.SlotState
-import com.jpweytjens.barberfish.datatype.shared.SparklineFrame
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
+import com.jpweytjens.barberfish.profile.SparklineFrame
 import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -60,7 +60,7 @@ class HudRenderInputsTest {
             hudRenderInputs(
                     fourPerSecond { 25 + it },
                     flowOf(SparklineFrame.OFF),
-                    flowOf(DataFieldDesignConfig()),
+                    flowOf(FieldStyle()),
                     flowOf(null),
                 ) {
                     false
@@ -76,7 +76,7 @@ class HudRenderInputsTest {
             hudRenderInputs(
                     fourPerSecond { 25 },
                     flowOf(SparklineFrame.OFF),
-                    flowOf(DataFieldDesignConfig()),
+                    flowOf(FieldStyle()),
                     flowOf(null),
                 ) {
                     false
@@ -99,7 +99,7 @@ class HudRenderInputsTest {
             hudRenderInputs(
                     fourPerSecond { 25 },
                     flowOf(SparklineFrame.OFF),
-                    flowOf(DataFieldDesignConfig()),
+                    flowOf(FieldStyle()),
                     taps,
                 ) {
                     false
@@ -124,7 +124,7 @@ class HudRenderInputsTest {
             hudRenderInputs(
                     states,
                     flowOf(SparklineFrame.OFF),
-                    flowOf(DataFieldDesignConfig()),
+                    flowOf(FieldStyle()),
                     flowOf(null),
                 ) {
                     night

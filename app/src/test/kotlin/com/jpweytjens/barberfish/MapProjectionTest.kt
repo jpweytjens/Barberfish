@@ -1,8 +1,8 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.LatLngBounds
-import com.jpweytjens.barberfish.datatype.shared.mercatorBoundsAspect
-import com.jpweytjens.barberfish.datatype.shared.projectToUnit
+import com.jpweytjens.barberfish.map.LatLngBounds
+import com.jpweytjens.barberfish.map.mercatorBoundsAspect
+import com.jpweytjens.barberfish.map.projectToUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

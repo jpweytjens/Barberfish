@@ -2,9 +2,9 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.hudSlotWidthPx
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
-import com.jpweytjens.barberfish.datatype.shared.toViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import com.jpweytjens.barberfish.datatype.shared.valuePaint
 import com.jpweytjens.barberfish.datatype.shared.withDesign
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
@@ -34,16 +34,16 @@ class ValueFitTest {
 
     // The value width of a cell, as BarberfishView takes it: a field's share of the screen, or a
     // HUD slot, less the horizontal padding on both sides.
-    private fun fieldWidthPx(config: ViewSizeConfig) =
-        SCREEN_WIDTH_PX * config.colSpan / 60f - 2 * (config.paddingH.value * DENSITY).toInt()
+    private fun fieldWidthPx(sizing: CellSizing) =
+        SCREEN_WIDTH_PX * sizing.colSpan / 60f - 2 * (sizing.paddingH.value * DENSITY).toInt()
 
-    private fun slotWidthPx(config: ViewSizeConfig, slots: Int) =
+    private fun slotWidthPx(sizing: CellSizing, slots: Int) =
         hudSlotWidthPx(SCREEN_WIDTH_PX, slots, DENSITY) -
-            2 * (config.paddingH.value * DENSITY).toInt()
+            2 * (sizing.paddingH.value * DENSITY).toInt()
 
-    private val cells: List<Pair<ViewSizeConfig, Float>> = run {
-        val oneColumn = FIELD_CONFIG.toViewSizeConfig()
-        val twoColumns = ViewSizeConfig.STANDARD
+    private val cells: List<Pair<CellSizing, Float>> = run {
+        val oneColumn = FIELD_CONFIG.toCellSizing()
+        val twoColumns = CellSizing.STANDARD
         listOf(
             oneColumn to fieldWidthPx(oneColumn),
             twoColumns to fieldWidthPx(twoColumns),
@@ -51,8 +51,8 @@ class ValueFitTest {
                 fieldWidthPx(twoColumns),
             twoColumns.withDesign(DataFieldDesignConfig(labelSize = LabelSize.LARGE)) to
                 fieldWidthPx(twoColumns),
-            ViewSizeConfig.HUD_THREE to slotWidthPx(ViewSizeConfig.HUD_THREE, 3),
-            ViewSizeConfig.HUD_FOUR to slotWidthPx(ViewSizeConfig.HUD_FOUR, 4),
+            CellSizing.HUD_THREE to slotWidthPx(CellSizing.HUD_THREE, 3),
+            CellSizing.HUD_FOUR to slotWidthPx(CellSizing.HUD_FOUR, 4),
         )
     }
 
@@ -64,7 +64,7 @@ class ValueFitTest {
 
     @Test
     fun the_paint_measures_glyph_widths() {
-        val paint = valuePaint(ViewSizeConfig.STANDARD.valueFontSizeBase * DENSITY)
+        val paint = valuePaint(CellSizing.STANDARD.valueFontSizeBase * DENSITY)
         val one = paint.measureText("1")
         assertTrue("'1' is ${one}px", one > 1f)
         assertTrue(paint.measureText("1234") > 3 * one)

@@ -1,7 +1,7 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.ClimbCacheHolder
-import com.jpweytjens.barberfish.datatype.shared.updateClimbCache
+import com.jpweytjens.barberfish.profile.ClimbCacheHolder
+import com.jpweytjens.barberfish.profile.updateClimbCache
 import io.hammerhead.karooext.models.OnNavigationState.NavigationState.Climb
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

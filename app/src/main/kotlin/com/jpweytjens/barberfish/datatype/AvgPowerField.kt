@@ -1,95 +1,19 @@
 package com.jpweytjens.barberfish.datatype
 
-import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.powerZone
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldColor
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldLiveFlow
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldPreviewFlow
-import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
-import com.jpweytjens.barberfish.extension.ZoneConfig
-import com.jpweytjens.barberfish.extension.streamAvgPowerFieldConfig
-import com.jpweytjens.barberfish.extension.streamUserProfile
-import com.jpweytjens.barberfish.extension.streamZoneConfig
-import com.jpweytjens.barberfish.extension.toErrorFieldState
-import io.hammerhead.karooext.KarooSystemService
+import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
-import io.hammerhead.karooext.models.StreamState
-import io.hammerhead.karooext.models.UserProfile
-import kotlinx.coroutines.flow.Flow
 
-class AvgPowerField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", TYPE_ID) {
-
-    override fun liveFlow(context: Context): Flow<FieldState> =
-        zoneFieldLiveFlow(
-            configFlow = context.streamAvgPowerFieldConfig(),
-            profile = karooSystem.streamUserProfile(),
-            zones = context.streamZoneConfig(),
-            sdkType = DataType.Type.AVERAGE_POWER,
-            karooSystem = karooSystem,
-        ) { state, profile, zones, cfg ->
-            toFieldState(state, profile, zones, cfg.colorMode)
-        }
-
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        zoneFieldPreviewFlow(
-            configFlow = context.streamAvgPowerFieldConfig(),
-            profile = karooSystem.streamUserProfile(),
-            zones = context.streamZoneConfig(),
-            toPreviews = ::previewStates,
-        )
-
-    companion object {
-        const val TYPE_ID = "avg-power"
-
-        fun toFieldState(
-            state: StreamState,
-            profile: UserProfile,
-            zones: ZoneConfig,
-            colorMode: ZoneColorMode,
-        ): FieldState {
-            state
-                .toErrorFieldState(
-                    "Avg Power",
-                    R.drawable.ic_avg_power,
-                    FieldState.noSensor("Avg Power", R.drawable.ic_avg_power),
-                )
-                ?.let {
-                    return it
-                }
-            val raw =
-                (state as StreamState.Streaming).dataPoint.values[DataType.Field.AVERAGE_POWER]
-                    ?: return FieldState.notAvailable("Avg Power", R.drawable.ic_avg_power)
-            val zone = powerZone(raw, profile.powerZones)
-            val color = zoneFieldColor(zone, colorMode, profile, zones, isHr = false)
-            return FieldState(
-                raw.toInt().toString(),
-                label = "Avg Power",
-                color = color,
-                iconRes = R.drawable.ic_avg_power,
-                colorMode = colorMode,
-            )
-        }
-
-        fun previewStates(
-            cfg: AvgPowerFieldConfig,
-            profile: UserProfile,
-            zones: ZoneConfig,
-        ): List<FieldState> =
-            PreviewRide.avgPowerW.map { watts ->
-                val zone = powerZone(watts.toDouble(), profile.powerZones)
-                val color = zoneFieldColor(zone, cfg.colorMode, profile, zones, isHr = false)
-                FieldState(
-                    watts.toString(),
-                    label = "Avg Power",
-                    color = color,
-                    iconRes = R.drawable.ic_avg_power,
-                    colorMode = cfg.colorMode,
-                )
-            }
-    }
-}
+/** The average power of the ride. */
+val avgPowerField =
+    Field(
+        typeId = "avg-power",
+        label = "Avg Power",
+        icon = R.drawable.ic_avg_power,
+        stream = DataType.Type.AVERAGE_POWER,
+        value = DataType.Field.AVERAGE_POWER,
+        zones = ZoneType.POWER,
+        samples = PreviewRide.avgPowerW,
+    )

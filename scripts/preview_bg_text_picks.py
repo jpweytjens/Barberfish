@@ -5,7 +5,7 @@ Outputs three SVGs to ``scripts/output/`` so you can eyeball them side by side:
 
 1. ``bg_text_picks.svg``
    BACKGROUND color mode with the runtime picker (``bestTextOnBackground`` in
-   ``app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ZoneColoring.kt``).
+   ``app/src/main/kotlin/com/jpweytjens/barberfish/color/ZoneColors.kt``).
    Each fill gets whichever of white/black has the higher APCA |Lc|.
 
 2. ``bg_text_default.svg``
@@ -14,7 +14,7 @@ Outputs three SVGs to ``scripts/output/`` so you can eyeball them side by side:
 
 3. ``text_mode_palettes.svg``
    TEXT color mode — palette color used as text on the actual datafield bg
-   (``#000000``). Shows where the readable variants still pay off.
+   (``#000000``). Shows where the text variants still pay off.
 
 Not a code generator. Not a README asset. Open the SVGs in a browser.
 
@@ -45,20 +45,18 @@ from palettes import (
 )
 
 # ---------------------------------------------------------------------------
-# Grade palette display labels — derived from thresholds in FieldColors.kt
+# Grade palette display labels — derived from thresholds in FieldColor.kt
 # ---------------------------------------------------------------------------
 
 
 def _grade_display_name(kotlin_name: str) -> str:
-    """``KAROO_GRADE_BANDS`` -> ``"Karoo"``; ``..._READABLE_DARK`` -> ``"Karoo (readable dark)"``."""
+    """``KAROO_GRADE_BANDS`` -> ``"Karoo"``; ``..._TEXT_ON_DARK`` -> ``"Karoo (text on dark)"``."""
     suffix = ""
     base = kotlin_name.replace("_GRADE_BANDS", "")
-    if base.endswith("_READABLE_DARK"):
-        base, suffix = base[: -len("_READABLE_DARK")], " (readable dark)"
-    elif base.endswith("_READABLE_LIGHT"):
-        base, suffix = base[: -len("_READABLE_LIGHT")], " (readable light)"
-    elif base.endswith("_READABLE"):
-        base, suffix = base[: -len("_READABLE")], " (readable)"
+    if base.endswith("_TEXT_ON_DARK"):
+        base, suffix = base[: -len("_TEXT_ON_DARK")], " (text on dark)"
+    elif base.endswith("_TEXT_ON_LIGHT"):
+        base, suffix = base[: -len("_TEXT_ON_LIGHT")], " (text on light)"
     return base.capitalize() + suffix
 
 
@@ -100,21 +98,21 @@ def _lerp_hex(a_hex: str, b_hex: str, t: float) -> str:
 
 
 def _threshold_bg(factor: float, is_night: bool) -> str:
-    """Mirrors ``thresholdBackgroundColor`` in FieldColors.kt."""
+    """Mirrors ``thresholdBackgroundColor`` in FieldColor.kt."""
     neutral = BLACK if is_night else WHITE
     end = _RDYLGN_GREEN if factor >= 0 else _RDYLGN_RED
     return _lerp_hex(neutral, end, math.sqrt(abs(factor)))
 
 
 def _threshold_text(factor: float, is_night: bool) -> str:
-    """Mirrors ``thresholdTextColor`` in FieldColors.kt — neutral is swapped."""
+    """Mirrors ``thresholdTextColor`` in FieldColor.kt — neutral is swapped."""
     neutral = WHITE if is_night else BLACK
     end = _RDYLGN_GREEN if factor >= 0 else _RDYLGN_RED
     return _lerp_hex(neutral, end, math.sqrt(abs(factor)))
 
 
 def _danger_color(outside: float, border: float, has_safe: bool) -> str:
-    """Mirrors ``dangerZoneColor`` in FieldColors.kt."""
+    """Mirrors ``dangerZoneColor`` in FieldColor.kt."""
     if outside > 0:
         return _lerp_hex(_DANGER_ORANGE, _RDYLGN_RED, math.sqrt(outside))
     base = _RDYLGN_GREEN if has_safe else WHITE
@@ -355,8 +353,8 @@ def main() -> None:
         (
             "text_mode_palettes.svg",
             "TEXT mode — palette color drawn as text on the datafield bg (#000000)",
-            "This is where the readable palette variants still pay off: text color IS the palette color, "
-            "and the bg is fixed. Compare each palette's regular vs readable row.",
+            "This is where the text palette variants still pay off: text color IS the palette color, "
+            "and the bg is fixed. Compare each palette's designed vs text row.",
             text_view_sections(),
             text_on_datafield,
         ),

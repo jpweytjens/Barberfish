@@ -5,7 +5,7 @@ The Wahoo (legacy) power zones drawn as text on each Karoo theme, as designed
 and as Text mode tunes them for that background: four strips, laid out in the
 page's table like the data field screenshots. On the dark theme the navy Z2
 is lifted, on the light theme the yellow Z5 darkened. Colors come from the
-same ``*ColorsReadable*`` lists the palette previews use. The labels are
+same ``*ColorsTextOn*`` lists the palette previews use. The labels are
 outlines, like the text in the docs figures, so no browser picks their font.
 
 Outputs land in ``docs/palettes/text-tuning-wahoo-legacy-{dark,light}-{designed,tuned}.svg``.
@@ -57,12 +57,12 @@ def main() -> None:
         "dark-designed": (DATAFIELD_BG_DARK, designed),
         "dark-tuned": (
             DATAFIELD_BG_DARK,
-            PALETTES_BY_KOTLIN_NAME[f"{PALETTE}ReadableDark"],
+            PALETTES_BY_KOTLIN_NAME[f"{PALETTE}TextOnDark"],
         ),
         "light-designed": (DATAFIELD_BG_LIGHT, designed),
         "light-tuned": (
             DATAFIELD_BG_LIGHT,
-            PALETTES_BY_KOTLIN_NAME[f"{PALETTE}ReadableLight"],
+            PALETTES_BY_KOTLIN_NAME[f"{PALETTE}TextOnLight"],
         ),
     }
     out = Path(__file__).resolve().parent.parent / "docs" / "palettes"

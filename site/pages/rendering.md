@@ -13,7 +13,7 @@ alignment, the color mode and a set of sizes, and returns the `RemoteViews` that
 It reads no streams and no settings.
 
 The settings screens call the same function and turn the result into an image with
-[`remoteViewsToBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/RemoteViewsBitmap.kt), so previews and
+[`remoteViewsToBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/screens/FieldPreviewBitmap.kt), so previews and
 fields share one drawing path. The elevation fields draw their own image and share only the header.
 
 ```
@@ -32,7 +32,7 @@ There is one layout for each alignment, because the alignment cannot be set from
 ## Keeping the value in place
 
 The value is an image, not text. A `TextView` changes height with its font, so a longer number in a
-smaller font would move up or down. [`renderValueBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/BitmapValue.kt) draws every
+smaller font would move up or down. [`renderValueBitmap`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ValueBitmap.kt) draws every
 value in a cell into an image of the same height, with the digits standing on the bottom edge.
 The font can shrink and the digits stay on the same line.
 
@@ -47,18 +47,18 @@ up with the native fields, which makes it shorter than some headers. Changing it
 ## Choosing a font size
 
 The Karoo suggests a value size for each cell, and that is the largest size Barberfish uses.
-[`fontSizeForCell`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/DynamicFontSp.kt) measures the text at that size and shrinks it until
+[`fontSizeForCell`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FontSizeForCell.kt) measures the text at that size and shrinks it until
 it fits the width. So `239` is drawn at full size, and `1:23:45` may be smaller in the same cell.
 
 The other sizes, such as the header, the icons and the padding, depend on how many columns and rows
-the page has. They are all in [`ViewSizeConfig`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ViewSizeConfig.kt).
+the page has. They are all in [`CellSizing`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/CellSizing.kt).
 
 Decimals always use a dot, as in the native fields, whatever the language of the Karoo.
 
 ## Colors
 
 A `FieldState` says what kind of color a value has, and
-[`FieldColors.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/FieldColors.kt) turns that into actual colors when the field is drawn.
+[`FieldColor.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/color/FieldColor.kt) turns that into actual colors when the field is drawn.
 Three things decide the result: the rider's palette, the color mode, and day or night mode.
 
 | Color mode | Value | Background |
@@ -67,7 +67,7 @@ Three things decide the result: the rider's palette, the color mode, and day or 
 | `BACKGROUND` | Black or white, whichever reads better on the color | The color |
 | `NONE` | Black by day, white at night | The page |
 
-[`bestTextOnBackground`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/ZoneColoring.kt) makes the choice between black and white. The
+[`bestTextOnBackground`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/color/Contrast.kt) makes the choice between black and white. The
 [color tuning](color-tuning.md) page explains how contrast is measured.
 
 ## Sending updates

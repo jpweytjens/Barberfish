@@ -26,21 +26,22 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ChevronPlacement
-import com.jpweytjens.barberfish.datatype.shared.ClimbPreviewFixture
-import com.jpweytjens.barberfish.datatype.shared.LatLng
-import com.jpweytjens.barberfish.datatype.shared.buildGradeMapSpecs
-import com.jpweytjens.barberfish.datatype.shared.cumulativeDistancesM
-import com.jpweytjens.barberfish.datatype.shared.decodeGpsPolyline
-import com.jpweytjens.barberfish.datatype.shared.gradeChevronDrawable
-import com.jpweytjens.barberfish.datatype.shared.mercatorBoundsAspect
-import com.jpweytjens.barberfish.datatype.shared.placeChevronsByCadence
-import com.jpweytjens.barberfish.datatype.shared.projectToUnit
-import com.jpweytjens.barberfish.datatype.shared.resolveGradeMapTuning
+import com.jpweytjens.barberfish.color.GradePalette
+import com.jpweytjens.barberfish.color.KAROO_ROUTE_YELLOW
 import com.jpweytjens.barberfish.extension.GradeMapConfig
 import com.jpweytjens.barberfish.extension.GradeMapWidth
-import com.jpweytjens.barberfish.extension.GradePalette
 import com.jpweytjens.barberfish.extension.SparklineConfig
+import com.jpweytjens.barberfish.map.ChevronPlacement
+import com.jpweytjens.barberfish.map.ClimbPreviewFixture
+import com.jpweytjens.barberfish.map.buildGradeMapSpecs
+import com.jpweytjens.barberfish.map.gradeChevronDrawable
+import com.jpweytjens.barberfish.map.mercatorBoundsAspect
+import com.jpweytjens.barberfish.map.placeChevronsByCadence
+import com.jpweytjens.barberfish.map.projectToUnit
+import com.jpweytjens.barberfish.map.resolveGradeMapTuning
+import com.jpweytjens.barberfish.route.LatLng
+import com.jpweytjens.barberfish.route.cumulativeDistancesM
+import com.jpweytjens.barberfish.route.decodeGpsPolyline
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -68,7 +69,6 @@ private const val CHEVRON_HEIGHT_RATIO = 17f / 25f
 // The Karoo route as drawn when the grade map is off: a yellow line in a black casing, the width
 // the narrow band is tuned to, with yellow black-outlined chevrons wider than the
 // line at a fixed cadence. Shown so the toggle compares the two looks in place.
-private val NATIVE_ROUTE_COLOR = Color(0xFFF0D800)
 private val NATIVE_LINE_WIDTH = (GradeMapWidth.NARROW.fillDp * PREVIEW_WIDTH_SCALE).dp
 private val NATIVE_LINE_CASING_WIDTH = ((GradeMapWidth.NARROW.fillDp + 3) * PREVIEW_WIDTH_SCALE).dp
 private val NATIVE_CHEVRON_WIDTH = 9.dp
@@ -102,7 +102,7 @@ private fun GradeBandPreview(
                 routePolyline = ClimbPreviewFixture.routePolyline,
                 routeElevationPolyline = ClimbPreviewFixture.elevationPolyline,
                 palette = gradePalette,
-                readable = false,
+                forText = false,
                 tuning = eff,
                 includeChevrons = config.width.drawsChevrons,
                 chevronBlend = config.chevronBlend,
@@ -122,7 +122,7 @@ private fun GradeBandPreview(
         if (config.width.drawsChevrons) emptyList() else rememberNativeChevrons(routePoints)
     val nativeChevronBmp =
         if (config.width.drawsChevrons) null
-        else rememberChevronBitmap(R.drawable.ic_climber_chevron_f0d800, NATIVE_CHEVRON_WIDTH)
+        else rememberChevronBitmap(R.drawable.ic_climber_chevron_ffe900, NATIVE_CHEVRON_WIDTH)
 
     Canvas(modifier.fillMaxWidth().aspectRatio(aspect)) {
         drawSyntheticMap()
@@ -216,7 +216,7 @@ private fun NativeRoutePreview(modifier: Modifier) {
     val bounds = ClimbPreviewFixture.bounds
     val aspect = remember { mercatorBoundsAspect(bounds).toFloat() }
     val chevronBmp =
-        rememberChevronBitmap(R.drawable.ic_climber_chevron_f0d800, NATIVE_CHEVRON_WIDTH)
+        rememberChevronBitmap(R.drawable.ic_climber_chevron_ffe900, NATIVE_CHEVRON_WIDTH)
 
     Canvas(modifier.fillMaxWidth().aspectRatio(aspect)) {
         drawSyntheticMap()
@@ -230,7 +230,7 @@ private fun NativeRoutePreview(modifier: Modifier) {
         // would read as a second, wider outline around it.
         val routePx = routePoints.map { project(it.lat, it.lng) }
         drawConnected(routePx, Color.Black, NATIVE_LINE_CASING_WIDTH.toPx())
-        drawConnected(routePx, NATIVE_ROUTE_COLOR, NATIVE_LINE_WIDTH.toPx())
+        drawConnected(routePx, KAROO_ROUTE_YELLOW, NATIVE_LINE_WIDTH.toPx())
 
         if (chevronBmp != null) {
             chevrons.forEach { ch ->

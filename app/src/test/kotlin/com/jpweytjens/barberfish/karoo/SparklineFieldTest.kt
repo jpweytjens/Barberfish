@@ -9,15 +9,15 @@ import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
-import com.jpweytjens.barberfish.datatype.shared.LookaheadPillSpec
-import com.jpweytjens.barberfish.datatype.shared.lookaheadPillBitmap
+import com.jpweytjens.barberfish.color.BarberfishYellow
 import com.jpweytjens.barberfish.extension.BarberfishExtension
+import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.RouteRemainingConfig
 import com.jpweytjens.barberfish.extension.SparklineConfig
-import com.jpweytjens.barberfish.extension.SparklineTapReceiver
 import com.jpweytjens.barberfish.extension.saveFieldSparklineConfig
 import com.jpweytjens.barberfish.extension.saveRouteRemainingConfig
+import com.jpweytjens.barberfish.profile.LookaheadPillSpec
+import com.jpweytjens.barberfish.profile.lookaheadPillBitmap
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
 import fi.nikosavola.karooext.testing.inflate
@@ -62,8 +62,8 @@ class SparklineFieldTest {
 
     @After
     fun forgetTaps() {
-        SparklineTapReceiver.hudTapSignal.value = 0L to 10
-        SparklineTapReceiver.fieldTapSignal.value = 0L to 10
+        LookaheadTapReceiver.hudTapSignal.value = 0L to 10
+        LookaheadTapReceiver.fieldTapSignal.value = 0L to 10
     }
 
     private fun View.pill(): Bitmap? =
@@ -151,8 +151,8 @@ class SparklineFieldTest {
 
         // A HUD tap to 20 km, then a field tap to 5 km: the field shows the 5 km pill, so it
         // listened to its own tap and not the HUD's.
-        SparklineTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
-        SparklineTapReceiver.fieldTapSignal.value = System.currentTimeMillis() to 5
+        LookaheadTapReceiver.hudTapSignal.value = System.currentTimeMillis() to 20
+        LookaheadTapReceiver.fieldTapSignal.value = System.currentTimeMillis() to 5
         RobolectricPump.advanceBy(1.seconds)
         val density = karoo.app.resources.displayMetrics.density
         val expected =
@@ -176,7 +176,7 @@ class SparklineFieldTest {
         view.awaitFrame(20_000)
 
         // 5 is 5 mi, not 5 km converted and rounded down to 3 mi.
-        SparklineTapReceiver.fieldTapSignal.value = System.currentTimeMillis() to 5
+        LookaheadTapReceiver.fieldTapSignal.value = System.currentTimeMillis() to 5
         RobolectricPump.advanceBy(1.seconds)
         val density = karoo.app.resources.displayMetrics.density
         val expected =

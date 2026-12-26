@@ -5,16 +5,19 @@ import android.graphics.Bitmap
 import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.HUDConfig
+import com.jpweytjens.barberfish.extension.HUDFieldConfigs
 import com.jpweytjens.barberfish.extension.HUDScope
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
+import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.SpeedThresholdSource
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.updateHUDConfig
 import fi.nikosavola.karooext.testing.FakeKarooHost
 import fi.nikosavola.karooext.testing.FakeKarooSystem
@@ -87,7 +90,10 @@ class HudSlotColourTest {
         val slot =
             HUDSlotConfig(
                 field = HUDSlotField.AvgSpeed(includePaused = false),
-                avgSpeedThreshold = AvgSpeedThresholdConfig(thresholdKph = 25.0),
+                configs =
+                    HUDFieldConfigs(
+                        avgSpeed = AvgSpeedFieldConfig(AvgSpeedThresholdConfig(thresholdKph = 25.0))
+                    ),
             )
         val coloured = leftValue(slot.copy(colorMode = ZoneColorMode.TEXT))
         val plain = leftValue(slot.copy(colorMode = ZoneColorMode.NONE))
@@ -96,14 +102,18 @@ class HudSlotColourTest {
         assertTrue("the same slot must draw the same value", coloured.sameAs(colouredAgain))
     }
 
+    private fun speedSlot(threshold: SpeedThresholdConfig) =
+        HUDSlotConfig(
+            field = HUDSlotField.Speed,
+            configs = HUDFieldConfigs(speed = SpeedFieldConfig(threshold = threshold)),
+        )
+
     @Test
     fun a_speed_slot_colours_against_its_threshold() {
         // 36 km/h, well above a 30 km/h target.
         point(DataType.Type.SPEED, DataType.Field.SPEED, 10.0)
-        val slot = HUDSlotConfig(field = HUDSlotField.Speed)
-        val coloured =
-            leftValue(slot.copy(speedThreshold = SpeedThresholdConfig(thresholdKph = 30.0)))
-        val plain = leftValue(slot.copy(speedThreshold = SpeedThresholdConfig(thresholdKph = 0.0)))
+        val coloured = leftValue(speedSlot(SpeedThresholdConfig(thresholdKph = 30.0)))
+        val plain = leftValue(speedSlot(SpeedThresholdConfig(thresholdKph = 0.0)))
         assertFalse("a threshold should colour the speed", coloured.sameAs(plain))
     }
 
@@ -111,14 +121,9 @@ class HudSlotColourTest {
     fun a_speed_slot_colours_against_the_running_average() {
         // 18 km/h, well below the 30 km/h average, six minutes into the ride.
         point(DataType.Type.SPEED, DataType.Field.SPEED, 5.0)
-        val slot = HUDSlotConfig(field = HUDSlotField.Speed)
         val coloured =
-            leftValue(
-                slot.copy(
-                    speedThreshold = SpeedThresholdConfig(source = SpeedThresholdSource.AVG_MOVING)
-                )
-            )
-        val plain = leftValue(slot)
+            leftValue(speedSlot(SpeedThresholdConfig(source = SpeedThresholdSource.AVG_MOVING)))
+        val plain = leftValue(speedSlot(SpeedThresholdConfig()))
         assertFalse("the average should colour the speed", coloured.sameAs(plain))
     }
 }

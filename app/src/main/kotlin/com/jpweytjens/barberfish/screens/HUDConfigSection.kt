@@ -54,31 +54,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.BarberfishYellow
+import com.jpweytjens.barberfish.color.Grey100
+import com.jpweytjens.barberfish.color.Grey200
+import com.jpweytjens.barberfish.color.Grey500
+import com.jpweytjens.barberfish.color.TextDark
+import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.hudSlotWidthPx
-import com.jpweytjens.barberfish.datatype.shared.BarberfishYellow
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.Grey100
-import com.jpweytjens.barberfish.datatype.shared.Grey200
-import com.jpweytjens.barberfish.datatype.shared.Grey500
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
-import com.jpweytjens.barberfish.datatype.shared.TextDark
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
-import com.jpweytjens.barberfish.datatype.shared.colDeRatesClimbsFixture
-import com.jpweytjens.barberfish.datatype.shared.colDeRatesElevationFixture
-import com.jpweytjens.barberfish.datatype.shared.colDeRatesPoisFixture
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.distanceUnitM
-import com.jpweytjens.barberfish.datatype.shared.previewElevationFixture
-import com.jpweytjens.barberfish.datatype.shared.remoteViewsToBitmap
-import com.jpweytjens.barberfish.datatype.shared.renderElevationSparkline
-import com.jpweytjens.barberfish.datatype.shared.resolveClimbReveal
-import com.jpweytjens.barberfish.datatype.shared.rvvClimbsFixture
-import com.jpweytjens.barberfish.datatype.shared.rvvPoisFixture
-import com.jpweytjens.barberfish.datatype.shared.visvalingamWhyatt
 import com.jpweytjens.barberfish.datatype.sparklineHeaderPx
 import com.jpweytjens.barberfish.extension.CadenceSmoothingStream
 import com.jpweytjens.barberfish.extension.ElevationSimplification
@@ -94,11 +85,19 @@ import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.SparklineWarp
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.TimeConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
 import com.jpweytjens.barberfish.extension.profileMenuIds
 import com.jpweytjens.barberfish.extension.sharedProfileCount
+import com.jpweytjens.barberfish.profile.colDeRatesClimbsFixture
+import com.jpweytjens.barberfish.profile.colDeRatesElevationFixture
+import com.jpweytjens.barberfish.profile.colDeRatesPoisFixture
+import com.jpweytjens.barberfish.profile.previewElevationFixture
+import com.jpweytjens.barberfish.profile.renderElevationSparkline
+import com.jpweytjens.barberfish.profile.resolveClimbReveal
+import com.jpweytjens.barberfish.profile.rvvClimbsFixture
+import com.jpweytjens.barberfish.profile.rvvPoisFixture
+import com.jpweytjens.barberfish.route.visvalingamWhyatt
 import io.hammerhead.karooext.models.UserProfile
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.delay
@@ -502,7 +501,7 @@ internal fun SparklinePreview(
                         density = density,
                         palette = zoneConfig.gradePalette,
                         // Sparkline always renders as a fill; use brand colors.
-                        readable = false,
+                        forText = false,
                         lookaheadM = (sparklineConfig.lookahead * distanceUnitM(profile)).toFloat(),
                         climbEdge = climbEdge,
                         descentEdge = descentEdge,
@@ -564,8 +563,8 @@ private fun HUDPreview(
     previewSweepSeconds: Int = 10,
 ) {
     val states =
-        remember(slots, zoneConfig, timeCfg, profile) {
-            HUDField.previewStates(slots, timeCfg, profile, zoneConfig)
+        remember(slots, timeCfg, profile) {
+            HUDField.previewStates(slots, timeCfg, profile)
         }
     val screenshotMode = LocalScreenshotMode.current
     var index by remember { mutableIntStateOf(0) }
@@ -656,7 +655,7 @@ private fun HUDPreviewCell(
     columns: Int = 3,
     reserveSparklineSpace: Boolean = true,
 ) {
-    val baseConfig = if (columns == 4) ViewSizeConfig.HUD_FOUR else ViewSizeConfig.HUD_THREE
+    val baseConfig = if (columns == 4) CellSizing.HUD_FOUR else CellSizing.HUD_THREE
     BoxWithConstraints(
         modifier =
             modifier
@@ -682,7 +681,7 @@ private fun HUDPreviewCell(
             LocalResources.current.getDimensionPixelSize(R.dimen.hud_sparkline_height)
         val sparklineMarginPx = if (reserveSparklineSpace) sparklineReservationPx.toFloat() else 0f
         val slotHeightPx = heightPx - sparklineMarginPx.toInt()
-        val design = LocalDataFieldDesign.current
+        val design = LocalFieldStyle.current.design
         // Render at the live HUD's slot width (the strip spans the screen) and let FillWidth
         // scale it into this cell, so every size and shrink decision matches the device.
         val liveWidthPx =
@@ -695,7 +694,7 @@ private fun HUDPreviewCell(
                 .coerceAtLeast(1)
         val renderHeightPx =
             (slotHeightPx.toLong() * liveWidthPx / widthPx.coerceAtLeast(1)).toInt()
-        val sizeConfig =
+        val sizing =
             remember(baseConfig, liveWidthPx, renderHeightPx, sparklineMarginPx, design) {
                 baseConfig.copy(
                     cellWidthPxOverride = liveWidthPx.toFloat(),
@@ -703,7 +702,7 @@ private fun HUDPreviewCell(
                 )
             }
         val bitmap =
-            rememberFieldPreviewBitmap(field, colorMode, sizeConfig, liveWidthPx, renderHeightPx)
+            rememberFieldPreviewBitmap(field, colorMode, sizing, liveWidthPx, renderHeightPx)
         Image(
             bitmap = bitmap.asImageBitmap(),
             contentDescription = null,
@@ -815,9 +814,13 @@ private fun HUDSlotFieldCard(
                 HUDSlotField.Speed -> HUDSpeedCard(slot, profile, onUpdate)
                 is HUDSlotField.AvgSpeed ->
                     AvgSpeedThresholdControls(
-                        config = slot.avgSpeedThreshold,
+                        config = slot.configs.avgSpeed.threshold,
                         profile = profile,
-                        onConfigChange = { onUpdate(slot.copy(avgSpeedThreshold = it)) },
+                        onConfigChange = {
+                            onUpdate(
+                                slot.withConfigs { copy(avgSpeed = avgSpeed.copy(threshold = it)) }
+                            )
+                        },
                     )
                 HUDSlotField.Cadence -> HUDCadenceCard(slot, onUpdate)
                 HUDSlotField.Grade -> HUDGradeCard(slot, onUpdate)
@@ -835,10 +838,26 @@ private fun HUDSlotFieldCard(
                     onSelected = { onUpdate(slot.copy(colorMode = it)) },
                 )
             }
-            if (slot.field == HUDSlotField.HRZone || slot.field == HUDSlotField.PowerZone) {
+            if (slot.field == HUDSlotField.PowerZone) {
                 ZoneDisplaySlider(
-                    selected = slot.zoneDisplayMode,
-                    onSelected = { onUpdate(slot.copy(zoneDisplayMode = it)) },
+                    selected = slot.configs.powerZone.zoneDisplayMode,
+                    onSelected = {
+                        onUpdate(
+                            slot.withConfigs {
+                                copy(powerZone = powerZone.copy(zoneDisplayMode = it))
+                            }
+                        )
+                    },
+                )
+            }
+            if (slot.field == HUDSlotField.HRZone) {
+                ZoneDisplaySlider(
+                    selected = slot.configs.hrZone.zoneDisplayMode,
+                    onSelected = {
+                        onUpdate(
+                            slot.withConfigs { copy(hrZone = hrZone.copy(zoneDisplayMode = it)) }
+                        )
+                    },
                 )
             }
         }
@@ -980,15 +999,17 @@ private fun HUDSpeedCard(
     ControlLabel("SMOOTHING")
     SmoothingSlider(
         options = SpeedSmoothingStream.entries,
-        selected = slot.speedSmoothing,
+        selected = slot.configs.speed.smoothing,
         label = { it.label },
-        onSelected = { onUpdate(slot.copy(speedSmoothing = it)) },
+        onSelected = { onUpdate(slot.withConfigs { copy(speed = speed.copy(smoothing = it)) }) },
         thumbIcon = R.drawable.ic_col_speed,
     )
     SpeedThresholdControls(
-        config = slot.speedThreshold,
+        config = slot.configs.speed.threshold,
         profile = profile,
-        onConfigChange = { onUpdate(slot.copy(speedThreshold = it)) },
+        onConfigChange = {
+            onUpdate(slot.withConfigs { copy(speed = speed.copy(threshold = it)) })
+        },
     )
 }
 
@@ -997,9 +1018,9 @@ private fun HUDPowerCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Unit)
     ControlLabel("SMOOTHING")
     SmoothingSlider(
         options = PowerSmoothingStream.entries,
-        selected = slot.powerSmoothing,
+        selected = slot.configs.power.smoothing,
         label = { it.label },
-        onSelected = { onUpdate(slot.copy(powerSmoothing = it)) },
+        onSelected = { onUpdate(slot.withConfigs { copy(power = power.copy(smoothing = it)) }) },
         thumbIcon = R.drawable.ic_col_power,
     )
 }
@@ -1009,14 +1030,18 @@ private fun HUDCadenceCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Uni
     ControlLabel("SMOOTHING")
     SmoothingSlider(
         options = CadenceSmoothingStream.entries,
-        selected = slot.cadenceSmoothing,
+        selected = slot.configs.cadence.smoothing,
         label = { it.label },
-        onSelected = { onUpdate(slot.copy(cadenceSmoothing = it)) },
+        onSelected = {
+            onUpdate(slot.withConfigs { copy(cadence = cadence.copy(smoothing = it)) })
+        },
         thumbIcon = R.drawable.ic_cadence,
     )
     CadenceThresholdControls(
-        config = slot.cadenceThreshold,
-        onConfigChange = { onUpdate(slot.copy(cadenceThreshold = it)) },
+        config = slot.configs.cadence.threshold,
+        onConfigChange = {
+            onUpdate(slot.withConfigs { copy(cadence = cadence.copy(threshold = it)) })
+        },
     )
 }
 
@@ -1029,13 +1054,15 @@ private fun HUDGradeCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Unit)
                 ZoneDisplayMode.INTEGER to "Integer",
                 ZoneDisplayMode.FLOAT to "Decimal",
             ),
-        selected = slot.gradePrecision,
-        onSelect = { onUpdate(slot.copy(gradePrecision = it)) },
+        selected = slot.configs.grade.precision,
+        onSelect = { onUpdate(slot.withConfigs { copy(grade = grade.copy(precision = it)) }) },
     )
     BoolToggleRow(
         label = "PERCENT SIGN",
-        value = slot.gradeShowPercentSign,
-        onChange = { onUpdate(slot.copy(gradeShowPercentSign = it)) },
+        value = slot.configs.grade.showPercentSign,
+        onChange = {
+            onUpdate(slot.withConfigs { copy(grade = grade.copy(showPercentSign = it)) })
+        },
     )
 }
 
@@ -1050,7 +1077,8 @@ internal fun SparklineOptionsControls(
     if (config.hudMode != SparklineMode.CLIMBS) {
         ChoiceRow(
             label = "LOOKAHEAD",
-            options = LOOKAHEAD_OPTIONS.map { it to "$it ${ConvertType.DISTANCE.unit(profile)}" },
+            options =
+                LOOKAHEAD_OPTIONS.map { it to "$it ${UnitConversion.DISTANCE.unit(profile)}" },
             selected = config.lookahead,
             onSelect = { onUpdate(config.copy(lookahead = it)) },
             help = "Distance shown ahead of your position.",
@@ -1140,9 +1168,8 @@ internal fun SparklineCard(
                             .background(if (isNight) Color.Black else Color.White)
                 ) {
                     val widthPx = (maxWidth.value * density).toInt().coerceAtLeast(1)
-                    val sizeConfig =
-                        ViewSizeConfig.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
-                    val headerPx = sparklineHeaderPx(sizeConfig, density)
+                    val sizing = CellSizing.STANDARD.copy(cellWidthPxOverride = widthPx.toFloat())
+                    val headerPx = sparklineHeaderPx(sizing, density)
                     // Header drawn by the same chrome the live cell uses, so the preview's icon
                     // and label match the data field exactly; the body below stays the animated
                     // Compose sparkline.
@@ -1153,7 +1180,7 @@ internal fun SparklineCard(
                                 rv,
                                 context.getString(R.string.elevation_sparkline_name),
                                 R.drawable.ic_grade,
-                                sizeConfig,
+                                sizing,
                                 ViewConfig.Alignment.RIGHT,
                                 context,
                             )

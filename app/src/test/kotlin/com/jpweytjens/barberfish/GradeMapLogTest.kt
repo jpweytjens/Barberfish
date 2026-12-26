@@ -1,6 +1,6 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.GradeMapLog
+import com.jpweytjens.barberfish.log.GradeMapLog
 import com.jpweytjens.barberfish.log.LogComponent
 import org.junit.After
 import org.junit.Assert.assertEquals

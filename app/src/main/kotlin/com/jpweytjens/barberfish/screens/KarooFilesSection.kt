@@ -13,13 +13,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.jpweytjens.barberfish.datatype.shared.Grey100
+import com.jpweytjens.barberfish.color.Grey100
 import com.jpweytjens.barberfish.extension.KarooFilesConfig
-import com.jpweytjens.barberfish.extension.ROAD_DATA_PERMISSIONS
-import com.jpweytjens.barberfish.extension.RoadFollowStatus
-import com.jpweytjens.barberfish.extension.hasRoadDataAccess
-import com.jpweytjens.barberfish.extension.roadFollowStatus
-import com.jpweytjens.barberfish.extension.roadMatchingSupported
+import com.jpweytjens.barberfish.extension.STORAGE_PERMISSIONS
+import com.jpweytjens.barberfish.extension.hasStorageAccess
+import com.jpweytjens.barberfish.road.RouteMatchStatus
+import com.jpweytjens.barberfish.road.roadMatchingSupported
+import com.jpweytjens.barberfish.road.routeMatchStatus
 import java.io.IOException
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -38,13 +38,13 @@ internal fun karooFilesHelp(
     on: Boolean,
     supported: Boolean,
     storageGranted: Boolean,
-    status: RoadFollowStatus,
+    status: RouteMatchStatus,
 ): String =
     when {
         !supported -> "Not available on this Karoo."
         on && !storageGranted ->
             "Storage access is off: allow it for Barberfish in the Karoo's app settings."
-        on && status == RoadFollowStatus.NO_MAP ->
+        on && status == RouteMatchStatus.NO_MAP ->
             "No offline map for this route, so the grade map keeps to the route line."
         !storageGranted ->
             "$KAROO_FILES_EXPLANATION\nAndroid will ask for access to photos and media, " +
@@ -81,24 +81,24 @@ internal fun KarooFilesSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val supported = remember { roadMatchingSupported() }
-    val status by roadFollowStatus.collectAsState()
+    val status by routeMatchStatus.collectAsState()
     val latest by rememberUpdatedState(config)
-    var storageGranted by remember { mutableStateOf(context.hasRoadDataAccess()) }
+    var storageGranted by remember { mutableStateOf(context.hasStorageAccess()) }
     var turningOn by remember { mutableStateOf(false) }
     // The rider can change the permission in the Karoo's settings and come back.
     LifecycleResumeEffect(Unit) {
-        storageGranted = context.hasRoadDataAccess()
+        storageGranted = context.hasStorageAccess()
         onPauseOrDispose {}
     }
     val storageDialog =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            storageGranted = context.hasRoadDataAccess()
+            storageGranted = context.hasStorageAccess()
             // Refused while Android would still ask again: back to off, so the next tap asks
             // again. Refused for good: the switch stays on, and the help line says where to
             // allow it.
             val canAskAgain =
                 (context as? Activity)?.let { activity ->
-                    ROAD_DATA_PERMISSIONS.any { activity.shouldShowRequestPermissionRationale(it) }
+                    STORAGE_PERMISSIONS.any { activity.shouldShowRequestPermissionRationale(it) }
                 } ?: false
             if (!storageGranted && canAskAgain) onUpdate(latest.copy(enabled = false))
         }
@@ -114,7 +114,7 @@ internal fun KarooFilesSection(
                         turningOn = true
                         try {
                             turnKarooFilesOn(storageGranted, save) {
-                                storageDialog.launch(ROAD_DATA_PERMISSIONS)
+                                storageDialog.launch(STORAGE_PERMISSIONS)
                             }
                         } catch (e: IOException) {
                             // Not stored, so not turned on: no dialog, the toggle stays off.

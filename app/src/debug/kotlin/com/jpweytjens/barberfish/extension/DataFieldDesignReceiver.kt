@@ -17,7 +17,7 @@ import kotlinx.coroutines.withTimeout
 //
 // Each extra is optional; an absent axis keeps its current value. Because every field combines
 // its state with streamDataFieldDesignConfig(), the DataStore edit re-renders live fields with
-// no ride restart (same mechanism as SparklineTapReceiver). Never ships in release: this class
+// no ride restart (same mechanism as LookaheadTapReceiver). Never ships in release: this class
 // and its manifest entry live in src/debug only.
 class DataFieldDesignReceiver : BroadcastReceiver() {
     companion object {

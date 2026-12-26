@@ -2,7 +2,7 @@ package com.jpweytjens.barberfish
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.jpweytjens.barberfish.datatype.shared.ViewSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.fontSizeForCell
 import com.jpweytjens.barberfish.datatype.shared.headerPaint
 import org.junit.Assert.assertTrue
@@ -29,7 +29,7 @@ class HeaderLabelFitTest {
                 .displayMetrics
                 .density
         // Every base size a HUD preset could be tuned to, not only today's, across slot widths.
-        for (preset in listOf(ViewSizeConfig.HUD_THREE, ViewSizeConfig.HUD_FOUR)) {
+        for (preset in listOf(CellSizing.HUD_THREE, CellSizing.HUD_FOUR)) {
             for ((baseSp, widthDp) in
                 (10..16).flatMap { sp -> (40..100 step 5).map { sp to it } }) {
                 val widthPx = widthDp * density

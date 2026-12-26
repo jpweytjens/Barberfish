@@ -6,15 +6,14 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
+import com.jpweytjens.barberfish.color.fieldFillArgb
+import com.jpweytjens.barberfish.color.isNightMode
+import com.jpweytjens.barberfish.datatype.shared.FieldStyle
 import com.jpweytjens.barberfish.datatype.shared.HUDState
-import com.jpweytjens.barberfish.datatype.shared.ViewLog
-import com.jpweytjens.barberfish.datatype.shared.fieldFillArgb
-import com.jpweytjens.barberfish.datatype.shared.isNightMode
 import com.jpweytjens.barberfish.datatype.shared.slots
-import com.jpweytjens.barberfish.datatype.shared.toHudSlotSizeConfig
+import com.jpweytjens.barberfish.datatype.shared.toHUDSlotSizing
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
-import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.HUDSlotField
+import com.jpweytjens.barberfish.log.ViewLog
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.flow.Flow
 
@@ -37,16 +36,16 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
 
     override fun renderState(
         state: HUDState,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         config: ViewConfig,
         context: Context,
         log: ViewLog,
-    ): RemoteViews = buildHudRemoteViews(state, design, config, context, log)
+    ): RemoteViews = buildHudRemoteViews(state, style, config, context, log)
 
     @Suppress("LongParameterList")
     internal fun buildHudRemoteViews(
         state: HUDState,
-        design: DataFieldDesignConfig,
+        style: FieldStyle,
         config: ViewConfig,
         context: Context,
         log: ViewLog,
@@ -67,10 +66,8 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
         // than the screen, so the colSpan-based fallback width overshoots and the label
         // bitmap gets cropped (scaleType=center). Pass the real slot width instead.
         val slotWidthPx = hudSlotWidthPx(config.viewSize.first, visible.size, density)
-        val sizeConfig =
-            config
-                .toHudSlotSizeConfig(visible.size, design)
-                .copy(cellWidthPxOverride = slotWidthPx.takeIf { it > 0f })
+        val slotSizing = config.toHUDSlotSizing(visible.size, style.design)
+        val sizing = slotSizing.copy(cellWidthPxOverride = slotWidthPx.takeIf { it > 0f })
         val layoutRes =
             if (state.columns == 4) R.layout.barberfish_hud_four else R.layout.barberfish_hud
         val rv = RemoteViews(context.packageName, layoutRes)
@@ -114,9 +111,10 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
                     field = slot.field,
                     alignment = config.alignment,
                     colorMode = slot.colorMode,
-                    sizeConfig = sizeConfig,
+                    sizing = sizing,
                     preview = false,
                     opaque = false,
+                    palettes = style.palettes,
                     context = context,
                     onValueSize =
                         if (config.preview) null
@@ -131,40 +129,6 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
 /** Fills the HUD's root with the page colour, which hides the Karoo's own text beneath it. */
 private fun RemoteViews.fillHudRoot(isNightMode: Boolean) =
     setInt(R.id.hud_root, "setBackgroundColor", fieldFillArgb(null, isNightMode, true))
-
-/**
- * The type id of the data field of its own that shows what this slot field shows, so a HUD slot's
- * log lines name the field the way a field's own lines do.
- */
-internal val HUDSlotField.typeId: String
-    get() =
-        when (this) {
-            HUDSlotField.Speed -> SpeedField.TYPE_ID
-            HUDSlotField.HR -> HRField.TYPE_ID
-            HUDSlotField.Power -> PowerField.TYPE_ID
-            HUDSlotField.Cadence -> CadenceField.TYPE_ID
-            HUDSlotField.AvgPower -> AvgPowerField.TYPE_ID
-            HUDSlotField.NP -> NPField.TYPE_ID
-            HUDSlotField.LapPower -> LapPowerField.typeId(isLastLap = false)
-            HUDSlotField.LastLapPower -> LapPowerField.typeId(isLastLap = true)
-            HUDSlotField.PowerZone -> PowerZoneField.TYPE_ID
-            HUDSlotField.MaxPower -> MaxPowerField.TYPE_ID
-            HUDSlotField.AvgHR -> AvgHRField.TYPE_ID
-            HUDSlotField.LapAvgHR -> LapAvgHRField.TYPE_ID
-            HUDSlotField.LastLapAvgHR -> LastLapAvgHRField.TYPE_ID
-            HUDSlotField.HRMaxPercent -> HRMaxPercentField.TYPE_ID
-            HUDSlotField.MaxHR -> MaxHRField.TYPE_ID
-            HUDSlotField.HRZone -> HRZoneField.TYPE_ID
-            HUDSlotField.Grade -> GradeField.TYPE_ID
-            HUDSlotField.Wind -> WindField.TYPE_ID
-            HUDSlotField.Distance -> ValueKind.DISTANCE.typeId
-            HUDSlotField.DistanceRemaining -> ValueKind.DISTANCE_REMAINING.typeId
-            HUDSlotField.ElevationRemaining -> ValueKind.ELEVATION_REMAINING.typeId
-            HUDSlotField.DescentRemaining -> ValueKind.DESCENT_REMAINING.typeId
-            is HUDSlotField.AvgSpeed -> AvgSpeedField.typeId(includePaused)
-            is HUDSlotField.Time -> kind.typeId
-            is HUDSlotField.ETA -> kind.typeId
-        }
 
 /**
  * The HUD strip's horizontal inset on each side of the slot row. It equals the slot presets'

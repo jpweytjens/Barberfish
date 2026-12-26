@@ -1,15 +1,15 @@
 package com.jpweytjens.barberfish
 
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.color.ZoneColorMode
+import com.jpweytjens.barberfish.color.targetThresholdColor
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.averageThreshold
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
-import com.jpweytjens.barberfish.datatype.shared.targetThresholdColor
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.SpeedSmoothingStream
 import com.jpweytjens.barberfish.extension.SpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.SpeedThresholdSource
-import com.jpweytjens.barberfish.extension.ZoneColorMode
 import io.hammerhead.karooext.models.DataPoint
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
@@ -93,7 +93,7 @@ class SpeedThresholdTest {
         assertEquals(-0.5f, color.factor, 0.001f)
     }
 
-    // --- previewStates: configured coloring is reflected in preview frames ---
+    // --- samples: configured coloring is reflected in preview frames ---
 
     @Test
     fun preview_fixed_disabled_shows_default() {
@@ -102,7 +102,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(thresholdKph = 0.0),
             )
-        val states = SpeedField.previewStates(cfg, metricProfile)
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.isNotEmpty())
         assertTrue(states.all { it.color is FieldColor.Default })
     }
@@ -114,7 +114,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(thresholdKph = 30.0),
             )
-        val states = SpeedField.previewStates(cfg, metricProfile)
+        val states = SpeedField.samples(cfg, metricProfile)
         val thresholds = states.mapNotNull { it.color as? FieldColor.Threshold }
         assertEquals(states.size, thresholds.size)
         // The synthetic offset set [-0.15..0.15] straddles the threshold, so the preview
@@ -132,7 +132,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(source = SpeedThresholdSource.AVG_TOTAL),
             )
-        val states = SpeedField.previewStates(cfg, metricProfile)
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.all { it.color is FieldColor.Threshold })
     }
 
@@ -143,7 +143,7 @@ class SpeedThresholdTest {
                 smoothing = SpeedSmoothingStream.S3,
                 threshold = SpeedThresholdConfig(source = SpeedThresholdSource.AVG_MOVING),
             )
-        val states = SpeedField.previewStates(cfg, metricProfile)
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.all { it.color is FieldColor.Threshold })
     }
 
@@ -155,7 +155,7 @@ class SpeedThresholdTest {
                 threshold = SpeedThresholdConfig(thresholdKph = 30.0),
                 colorMode = ZoneColorMode.BACKGROUND,
             )
-        val states = SpeedField.previewStates(cfg, metricProfile)
+        val states = SpeedField.samples(cfg, metricProfile)
         assertTrue(states.isNotEmpty())
         assertTrue(states.all { it.colorMode == ZoneColorMode.BACKGROUND })
     }
@@ -186,9 +186,9 @@ class SpeedThresholdTest {
         val smoothing = SpeedSmoothingStream.S0
         // A threshold is its one-decimal display value: 30 km/h is 18.6 mph, and the rider is on
         // target at 18.6 mph, a little under 30 km/h.
-        val threshDisplay = ConvertType.SPEED.toDisplay(30.0, imperial)
+        val threshDisplay = UnitConversion.SPEED.toDisplay(30.0, imperial)
         assertEquals(18.6, threshDisplay, 0.0)
-        val mphPerMs = ConvertType.SPEED.apply(1.0, imperial)
+        val mphPerMs = UnitConversion.SPEED.apply(1.0, imperial)
         val state =
             StreamState.Streaming(
                 DataPoint(smoothing.typeId, mapOf(smoothing.fieldId to threshDisplay / mphPerMs))

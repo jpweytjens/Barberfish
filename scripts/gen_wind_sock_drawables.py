@@ -6,7 +6,7 @@ band length 9, five bands at most, orange first. The taper runs mouth to tip ove
 length, so every sock is a complete sock; only the length and the band count change.
 
 Each band count also gets a muted sock for a stale forecast, grey where the live one is
-orange: the grey a stale Wind field is drawn in (MutedTextGrey in FieldColors.kt).
+orange: the grey a stale Wind field is drawn in (MutedTextGrey in NamedColors.kt).
 """
 
 from pathlib import Path

@@ -18,9 +18,11 @@ internal fun HUDWindCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Unit)
         ControlLabel("SMOOTHING")
         SmoothingSlider(
             options = SpeedSmoothingStream.entries,
-            selected = slot.speedSmoothing,
+            selected = slot.configs.speed.smoothing,
             label = { it.label },
-            onSelected = { onUpdate(slot.copy(speedSmoothing = it)) },
+            onSelected = {
+                onUpdate(slot.withConfigs { copy(speed = speed.copy(smoothing = it)) })
+            },
             thumbIcon = R.drawable.ic_col_speed,
         )
     }

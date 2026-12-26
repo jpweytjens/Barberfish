@@ -1,93 +1,20 @@
 package com.jpweytjens.barberfish.datatype
 
-import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.powerZone
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldColor
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldLiveFlow
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldPreviewFlow
-import com.jpweytjens.barberfish.extension.MaxPowerFieldConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
-import com.jpweytjens.barberfish.extension.ZoneConfig
-import com.jpweytjens.barberfish.extension.streamMaxPowerFieldConfig
-import com.jpweytjens.barberfish.extension.streamUserProfile
-import com.jpweytjens.barberfish.extension.streamZoneConfig
-import com.jpweytjens.barberfish.extension.toErrorFieldState
-import io.hammerhead.karooext.KarooSystemService
+import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
-import io.hammerhead.karooext.models.StreamState
-import io.hammerhead.karooext.models.UserProfile
-import kotlinx.coroutines.flow.Flow
 
-class MaxPowerField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", TYPE_ID) {
-
-    companion object {
-        const val TYPE_ID = "max-power"
-
-        private const val LABEL = "Max Power"
-
-        fun toFieldState(
-            state: StreamState,
-            profile: UserProfile,
-            zones: ZoneConfig,
-            colorMode: ZoneColorMode,
-        ): FieldState {
-            val iconRes = R.drawable.ic_col_power
-            state.toErrorFieldState(LABEL, iconRes, FieldState.noSensor(LABEL, iconRes))?.let {
-                return it
-            }
-            val raw =
-                (state as StreamState.Streaming).dataPoint.values[DataType.Field.MAX_POWER]
-                    ?: return FieldState.notAvailable(LABEL, iconRes)
-            if (raw <= 0.0) return FieldState.notAvailable(LABEL, iconRes)
-            val zone = powerZone(raw, profile.powerZones)
-            val color = zoneFieldColor(zone, colorMode, profile, zones, isHr = false)
-            return FieldState(
-                raw.toInt().toString(),
-                label = LABEL,
-                color = color,
-                iconRes = iconRes,
-                colorMode = colorMode,
-            )
-        }
-
-        fun previewStates(
-            cfg: MaxPowerFieldConfig,
-            profile: UserProfile,
-            zones: ZoneConfig,
-        ): List<FieldState> =
-            PreviewRide.maxPowerW.map { watts ->
-                val zone = powerZone(watts.toDouble(), profile.powerZones)
-                val color = zoneFieldColor(zone, cfg.colorMode, profile, zones, isHr = false)
-                FieldState(
-                    watts.toString(),
-                    label = LABEL,
-                    color = color,
-                    iconRes = R.drawable.ic_col_power,
-                    colorMode = cfg.colorMode,
-                )
-            }
-    }
-
-    override fun liveFlow(context: Context): Flow<FieldState> =
-        zoneFieldLiveFlow(
-            configFlow = context.streamMaxPowerFieldConfig(),
-            profile = karooSystem.streamUserProfile(),
-            zones = context.streamZoneConfig(),
-            sdkType = DataType.Type.MAX_POWER,
-            karooSystem = karooSystem,
-        ) { state, profile, zones, cfg ->
-            toFieldState(state, profile, zones, cfg.colorMode)
-        }
-
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        zoneFieldPreviewFlow(
-            configFlow = context.streamMaxPowerFieldConfig(),
-            profile = karooSystem.streamUserProfile(),
-            zones = context.streamZoneConfig(),
-            toPreviews = ::previewStates,
-        )
-}
+/** The highest power of the ride. */
+val maxPowerField =
+    Field(
+        typeId = "max-power",
+        label = "Max Power",
+        icon = R.drawable.ic_col_power,
+        stream = DataType.Type.MAX_POWER,
+        value = DataType.Field.MAX_POWER,
+        zones = ZoneType.POWER,
+        samples = PreviewRide.maxPowerW,
+        zeroIsNoValue = true,
+    )

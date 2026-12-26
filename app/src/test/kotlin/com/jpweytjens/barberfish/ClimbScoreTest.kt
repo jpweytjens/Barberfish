@@ -1,10 +1,10 @@
 package com.jpweytjens.barberfish
 
-import com.jpweytjens.barberfish.datatype.shared.APPROACH_LARGE_M
-import com.jpweytjens.barberfish.datatype.shared.APPROACH_MEDIUM_M
-import com.jpweytjens.barberfish.datatype.shared.APPROACH_SMALL_M
-import com.jpweytjens.barberfish.datatype.shared.climbApproachM
-import com.jpweytjens.barberfish.datatype.shared.pcsClimbScore
+import com.jpweytjens.barberfish.profile.APPROACH_LARGE_M
+import com.jpweytjens.barberfish.profile.APPROACH_MEDIUM_M
+import com.jpweytjens.barberfish.profile.APPROACH_SMALL_M
+import com.jpweytjens.barberfish.profile.climbApproachM
+import com.jpweytjens.barberfish.profile.pcsClimbScore
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -2,21 +2,18 @@ package com.jpweytjens.barberfish.datatype
 
 import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.ConvertType
-import com.jpweytjens.barberfish.datatype.shared.FieldColor
+import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
-import com.jpweytjens.barberfish.datatype.shared.cyclePreview
+import com.jpweytjens.barberfish.datatype.shared.UnitConversion
 import com.jpweytjens.barberfish.datatype.shared.formatFixed
 import com.jpweytjens.barberfish.extension.streamDataFlow
-import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.toErrorFieldState
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 /**
@@ -27,7 +24,7 @@ enum class ValueKind(
     val typeId: String,
     val sourceType: String, // DataType.Type.*
     val fieldId: String, // DataType.Field.*
-    val convert: ConvertType,
+    val convert: UnitConversion,
     val decimals: Int,
     val label: String,
     val iconRes: Int,
@@ -38,7 +35,7 @@ enum class ValueKind(
         "distance",
         DataType.Type.DISTANCE,
         DataType.Field.DISTANCE,
-        ConvertType.DISTANCE,
+        UnitConversion.DISTANCE,
         1,
         "Distance",
         R.drawable.ic_route,
@@ -49,7 +46,7 @@ enum class ValueKind(
         "distance-remaining",
         DataType.Type.DISTANCE_TO_DESTINATION,
         DataType.Field.DISTANCE_TO_DESTINATION,
-        ConvertType.DISTANCE,
+        UnitConversion.DISTANCE,
         1,
         "Dist\nRemaining",
         R.drawable.ic_finish_flag,
@@ -60,7 +57,7 @@ enum class ValueKind(
         "elevation-remaining",
         DataType.Type.ELEVATION_REMAINING,
         DataType.Field.ASCENT_REMAINING,
-        ConvertType.ELEVATION,
+        UnitConversion.ELEVATION,
         0,
         "Ascent\nRemaining",
         R.drawable.ic_arrow_outward,
@@ -71,7 +68,7 @@ enum class ValueKind(
         "descent-remaining",
         DataType.Type.DESCENT_REMAINING,
         DataType.Field.DESCENT_REMAINING,
-        ConvertType.ELEVATION,
+        UnitConversion.ELEVATION,
         0,
         "Descent\nRemaining",
         R.drawable.ic_arrow_outward_down,
@@ -80,22 +77,26 @@ enum class ValueKind(
     ),
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class ValueField(
-    private val karooSystem: KarooSystemService,
-    private val kind: ValueKind,
-) : BarberfishDataType("barberfish", kind.typeId) {
+/** One of the plain numbers of [ValueKind]. It has no settings. */
+data class ValueField(private val kind: ValueKind) : Field<Unit> {
+    override val typeId = kind.typeId
 
-    override fun liveFlow(context: Context): Flow<FieldState> =
-        karooSystem.streamUserProfile().flatMapLatest { profile ->
-            karooSystem.streamDataFlow(kind.sourceType).map { state ->
-                toFieldState(state, kind, profile)
-            }
-        }
+    override fun live(
+        context: Context,
+        karooSystem: KarooSystemService,
+        config: Unit,
+        profile: UserProfile,
+    ): Flow<FieldState> =
+        karooSystem.streamDataFlow(kind.sourceType).map { toFieldState(it, kind, profile) }
 
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        karooSystem.streamUserProfile().flatMapLatest { profile ->
-            cyclePreview(previewStates(kind, profile))
+    override fun samples(config: Unit, profile: UserProfile): List<FieldState> =
+        kind.previewRaw.map { raw ->
+            FieldState(
+                primary = formatFixed(kind.convert.apply(raw, profile), kind.decimals),
+                label = kind.label,
+                color = FieldColor.Default,
+                iconRes = kind.iconRes,
+            )
         }
 
     companion object {
@@ -122,15 +123,5 @@ class ValueField(
                 iconRes = kind.iconRes,
             )
         }
-
-        fun previewStates(kind: ValueKind, profile: UserProfile): List<FieldState> =
-            kind.previewRaw.map { raw ->
-                FieldState(
-                    primary = formatFixed(kind.convert.apply(raw, profile), kind.decimals),
-                    label = kind.label,
-                    color = FieldColor.Default,
-                    iconRes = kind.iconRes,
-                )
-            }
     }
 }

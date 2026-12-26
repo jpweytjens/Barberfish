@@ -1,95 +1,19 @@
 package com.jpweytjens.barberfish.datatype
 
-import android.content.Context
 import com.jpweytjens.barberfish.R
-import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
-import com.jpweytjens.barberfish.datatype.shared.hrZone
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldColor
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldLiveFlow
-import com.jpweytjens.barberfish.datatype.shared.zoneFieldPreviewFlow
-import com.jpweytjens.barberfish.extension.HRFieldConfig
-import com.jpweytjens.barberfish.extension.ZoneColorMode
-import com.jpweytjens.barberfish.extension.ZoneConfig
-import com.jpweytjens.barberfish.extension.streamHRFieldConfig
-import com.jpweytjens.barberfish.extension.streamUserProfile
-import com.jpweytjens.barberfish.extension.streamZoneConfig
-import com.jpweytjens.barberfish.extension.toErrorFieldState
-import io.hammerhead.karooext.KarooSystemService
+import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
-import io.hammerhead.karooext.models.StreamState
-import io.hammerhead.karooext.models.UserProfile
-import kotlinx.coroutines.flow.Flow
 
-class HRField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("barberfish", TYPE_ID) {
-
-    companion object {
-        const val TYPE_ID = "hr"
-
-        fun toFieldState(
-            state: StreamState,
-            profile: UserProfile,
-            zones: ZoneConfig,
-            colorMode: ZoneColorMode,
-        ): FieldState {
-            state
-                .toErrorFieldState(
-                    "HR",
-                    R.drawable.ic_col_hr,
-                    FieldState.noSensor("HR", R.drawable.ic_col_hr),
-                )
-                ?.let {
-                    return it
-                }
-            val raw =
-                (state as StreamState.Streaming).dataPoint.values[DataType.Field.HEART_RATE]
-                    ?: return FieldState.notAvailable("HR", R.drawable.ic_col_hr)
-            val zone = hrZone(raw, profile.heartRateZones)
-            val color = zoneFieldColor(zone, colorMode, profile, zones, isHr = true)
-            return FieldState(
-                raw.toInt().toString(),
-                label = "HR",
-                color = color,
-                iconRes = R.drawable.ic_col_hr,
-                colorMode = colorMode,
-            )
-        }
-
-        fun previewStates(
-            cfg: HRFieldConfig,
-            profile: UserProfile,
-            zones: ZoneConfig,
-        ): List<FieldState> =
-            PreviewRide.hrBpm.map { bpm ->
-                val zone = hrZone(bpm.toDouble(), profile.heartRateZones)
-                val color = zoneFieldColor(zone, cfg.colorMode, profile, zones, isHr = true)
-                FieldState(
-                    bpm.toString(),
-                    label = "HR",
-                    color = color,
-                    iconRes = R.drawable.ic_col_hr,
-                    colorMode = cfg.colorMode,
-                )
-            }
-    }
-
-    override fun liveFlow(context: Context): Flow<FieldState> =
-        zoneFieldLiveFlow(
-            configFlow = context.streamHRFieldConfig(),
-            profile = karooSystem.streamUserProfile(),
-            zones = context.streamZoneConfig(),
-            sdkType = DataType.Type.HEART_RATE,
-            karooSystem = karooSystem,
-        ) { state, profile, zones, cfg ->
-            toFieldState(state, profile, zones, cfg.colorMode)
-        }
-
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        zoneFieldPreviewFlow(
-            configFlow = context.streamHRFieldConfig(),
-            profile = karooSystem.streamUserProfile(),
-            zones = context.streamZoneConfig(),
-            toPreviews = ::previewStates,
-        )
-}
+/** The live heart rate. */
+val hrField =
+    Field(
+        typeId = "hr",
+        label = "HR",
+        icon = R.drawable.ic_col_hr,
+        stream = DataType.Type.HEART_RATE,
+        value = DataType.Field.HEART_RATE,
+        zones = ZoneType.HR,
+        samples = PreviewRide.hrBpm,
+    )
