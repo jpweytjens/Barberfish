@@ -10,6 +10,7 @@ import com.jpweytjens.barberfish.color.GradePalette
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.color.ZonePalette
 import com.jpweytjens.barberfish.datatype.BarberfishBase
+import com.jpweytjens.barberfish.datatype.BarberfishDataType
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.GradeReading
 import com.jpweytjens.barberfish.datatype.HUDDataType
@@ -169,7 +170,8 @@ class AllFieldPreviewsRenderTest {
         // site/pages/algorithms.md, written to a subdir so the contact-sheet grid
         // skips them. Fill mode matches the captions there. "Searching…" is
         // not part of the preview cycle, so build the states directly.
-        val grade = types.filterIsInstance<GradeField>().single()
+        val grade =
+            types.filterIsInstance<BarberfishDataType>().single { it.typeId == GradeField.typeId }
         val gradeCfg = runBlocking {
             context.streamGradeFieldConfig().first()
         }

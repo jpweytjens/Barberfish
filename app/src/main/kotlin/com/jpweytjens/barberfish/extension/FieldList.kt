@@ -110,7 +110,7 @@ private fun otherFields(karooSystem: KarooSystemService): List<BarberfishBase<*>
     listOf(
         FieldDataType(karooSystem, CadenceField) { it.streamCadenceFieldConfig() },
         FieldDataType(karooSystem, WindField) { it.streamWindFieldConfig() },
-        GradeField(karooSystem),
+        FieldDataType(karooSystem, GradeField) { it.streamGradeFieldConfig() },
         ProfileField(karooSystem),
     )
 

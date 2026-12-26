@@ -248,17 +248,16 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     rider,
                 )
             HUDSlotField.Grade ->
-                GradeField.gradeFlow(context, karooSystem).map {
-                    GradeField.toGradeFieldState(
-                        it,
-                        GradeFieldConfig(
-                            slot.colorMode,
-                            slot.gradePrecision,
-                            slot.gradeShowPercentSign,
-                        ),
-                        rider.palettes.gradePalette,
-                    )
-                }
+                GradeField.live(
+                    context,
+                    karooSystem,
+                    GradeFieldConfig(
+                        slot.colorMode,
+                        slot.gradePrecision,
+                        slot.gradeShowPercentSign,
+                    ),
+                    rider,
+                )
             HUDSlotField.Wind ->
                 WindField.live(
                         context,
@@ -398,13 +397,13 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             rider,
                         )
                     HUDSlotField.Grade ->
-                        GradeField.previewStates(
+                        GradeField.samples(
                             GradeFieldConfig(
                                 slotCfg.colorMode,
                                 slotCfg.gradePrecision,
                                 slotCfg.gradeShowPercentSign,
                             ),
-                            zones,
+                            rider,
                         )
                     HUDSlotField.Wind ->
                         WindField.samples(

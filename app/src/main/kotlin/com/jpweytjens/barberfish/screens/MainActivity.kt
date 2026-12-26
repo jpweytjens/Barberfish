@@ -597,7 +597,7 @@ class MainActivity : ComponentActivity() {
                             }
                         val gradePreviewStates =
                             remember(gradeFieldConfig, zoneConfig) {
-                                GradeField.previewStates(gradeFieldConfig, zoneConfig)
+                                GradeField.samples(gradeFieldConfig, Rider(userProfile, zoneConfig))
                             }
                         val effortPreviewStates =
                             remember(effortFieldConfig, userProfile) {
@@ -1196,7 +1196,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CLIMBING", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "GRADE",
-                            typeId = GradeField.TYPE_ID,
+                            typeId = GradeField.typeId,
                             description = "Road gradient with color coding.",
                             previewFields = gradePreviewStates,
                             colorMode = gradeFieldConfig.colorMode,

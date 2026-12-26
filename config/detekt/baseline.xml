@@ -107,7 +107,6 @@
     <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Threshold : FieldColor</ID>
     <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$Zone : FieldColor</ID>
     <ID>UndocumentedPublicClass:FieldState.kt:FieldState</ID>
-    <ID>UndocumentedPublicClass:GradeField.kt:GradeField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:HUDDataType.kt:HUDDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:HUDField.kt:HUDField : HUDDataType</ID>
     <ID>UndocumentedPublicClass:HUDState.kt:HUDState</ID>
@@ -152,9 +151,7 @@
     <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun searching</ID>
     <ID>UndocumentedPublicFunction:FieldStateLog.kt:FieldStateLog$@Synchronized fun record</ID>
     <ID>UndocumentedPublicFunction:FileTree.kt:FileTree$fun clear</ID>
-    <ID>UndocumentedPublicFunction:GradeField.kt:GradeField.Companion$fun gradeOlsFlow: Flow&lt;GradeReading&gt;</ID>
-    <ID>UndocumentedPublicFunction:GradeField.kt:GradeField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:GradeField.kt:GradeField.Companion$fun toGradeFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:GradeField.kt:GradeField$fun toGradeFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:GradeSmoother.kt:GradeSmoother$fun update: Float?</ID>
     <ID>UndocumentedPublicFunction:HUDDataType.kt:HUDDataType$abstract fun liveFlow: Flow&lt;HUDState&gt;</ID>
     <ID>UndocumentedPublicFunction:HUDDataType.kt:HUDDataType$abstract fun previewFlow: Flow&lt;HUDState&gt;</ID>

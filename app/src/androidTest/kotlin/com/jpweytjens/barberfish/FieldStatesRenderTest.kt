@@ -70,7 +70,7 @@ class FieldStatesRenderTest {
         val speed = types.getValue(SpeedField.typeId)
         val avgMoving = types.getValue(AvgSpeedField.typeId(includePaused = false))
         val powerZone = types.getValue(powerZoneField.typeId)
-        val grade = types.getValue(GradeField.TYPE_ID)
+        val grade = types.getValue(GradeField.typeId)
         val effort = types.getValue(EffortField.TYPE_ID)
 
         // Speed against a fixed 30 km/h target with the default ±10 % band: under, slightly under,
