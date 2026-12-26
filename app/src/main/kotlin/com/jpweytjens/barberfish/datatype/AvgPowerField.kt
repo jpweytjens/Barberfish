@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.datatype
 
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.Field
+import com.jpweytjens.barberfish.datatype.shared.Hold
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
@@ -16,4 +17,5 @@ val avgPowerField =
         value = DataType.Field.AVERAGE_POWER,
         zones = ZoneType.POWER,
         samples = PreviewRide.avgPowerW,
+        hold = Hold.RIDE,
     )

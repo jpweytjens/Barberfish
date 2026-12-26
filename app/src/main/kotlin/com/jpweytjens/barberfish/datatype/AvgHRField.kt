@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.datatype
 
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.Field
+import com.jpweytjens.barberfish.datatype.shared.Hold
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
@@ -16,4 +17,5 @@ val avgHRField =
         value = DataType.Field.AVG_HR,
         zones = ZoneType.HR,
         samples = PreviewRide.avgHrBpm,
+        hold = Hold.RIDE,
     )

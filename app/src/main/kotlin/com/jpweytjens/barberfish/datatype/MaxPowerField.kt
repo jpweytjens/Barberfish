@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.datatype
 
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.Field
+import com.jpweytjens.barberfish.datatype.shared.Hold
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
@@ -17,4 +18,5 @@ val maxPowerField =
         zones = ZoneType.POWER,
         samples = PreviewRide.maxPowerW,
         zeroIsNoValue = true,
+        hold = Hold.RIDE,
     )

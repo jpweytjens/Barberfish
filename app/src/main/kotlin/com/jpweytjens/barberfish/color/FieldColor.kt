@@ -35,7 +35,7 @@ sealed interface FieldColor {
 
     data object Error : FieldColor // null value in a live stream — #FF5252 red in field_value
 
-    data object Muted : FieldColor // reserved — #7D7D7D grey
+    data object Muted : FieldColor // last known value, or old data — #7D7D7D grey
 
     data object StreamState :
         FieldColor // SDK non-Streaming state — white ibm-plex-sans-condensed in stream_state_tv

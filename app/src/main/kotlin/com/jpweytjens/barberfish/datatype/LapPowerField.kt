@@ -2,6 +2,7 @@ package com.jpweytjens.barberfish.datatype
 
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.datatype.shared.Field
+import com.jpweytjens.barberfish.datatype.shared.Hold
 import com.jpweytjens.barberfish.datatype.shared.PreviewRide
 import com.jpweytjens.barberfish.datatype.shared.ZoneType
 import io.hammerhead.karooext.models.DataType
@@ -17,6 +18,7 @@ val lapPowerField =
         zones = ZoneType.POWER,
         samples = PreviewRide.lapPowerW,
         secondaryIcon = R.drawable.ic_avg_power,
+        hold = Hold.LAP,
     )
 
 /** The average power of the last finished lap. */

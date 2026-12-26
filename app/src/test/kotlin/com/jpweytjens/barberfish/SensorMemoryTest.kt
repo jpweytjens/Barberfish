@@ -3,12 +3,14 @@ package com.jpweytjens.barberfish
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.datatype.keepMissingDropped
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.LastTotal
 import com.jpweytjens.barberfish.datatype.shared.SensorMemory
 import com.jpweytjens.barberfish.datatype.slotState
 import com.jpweytjens.barberfish.datatype.typeId
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import io.hammerhead.karooext.models.RideState
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -100,5 +102,31 @@ class SensorMemoryTest {
             )
         memory.followRides(rideStates)
         assertTrue(memory.slotState(HUDSlotField.HR.typeId, searching).noSensor)
+    }
+
+    @Test
+    fun aRideThatStartsClearsTheTotalsAndKeepsTheMissing() = runTest {
+        val memory = SensorMemory()
+        memory.followRides(
+            flow {
+                emit(RideState.Idle)
+                memory.remember("max-hr", LastTotal(172.0, lap = null))
+                memory.setMissing("hr", true)
+                emit(RideState.Recording)
+            }
+        )
+        assertEquals(emptyMap<String, LastTotal>(), memory.totals.value)
+        assertTrue(memory.isMissing("hr"))
+    }
+
+    @Test
+    fun aRideThatGoesOnKeepsTheTotals() = runTest {
+        val memory = SensorMemory()
+        val total = LastTotal(172.0, lap = null)
+        memory.remember("max-hr", total)
+        memory.followRides(
+            flowOf(RideState.Recording, RideState.Paused(auto = false), RideState.Recording)
+        )
+        assertEquals(mapOf("max-hr" to total), memory.totals.value)
     }
 }

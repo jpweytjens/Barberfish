@@ -1,6 +1,7 @@
 package com.jpweytjens.barberfish.datatype.shared
 
 import android.content.Context
+import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
 import com.jpweytjens.barberfish.extension.lapNumberFrom
 import com.jpweytjens.barberfish.extension.streamDataFlow
@@ -11,6 +12,10 @@ import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /**
@@ -54,12 +59,22 @@ enum class ZoneType {
     POWER,
 }
 
+/** How long a total stays true once its sensor is out of reach. */
+enum class Hold {
+    /** Until the ride ends. */
+    RIDE,
+
+    /** Until the lap ends. */
+    LAP,
+}
+
 /**
  * A field that shows one number of one Karoo stream as a whole number, in the color of its zone.
  * [value] names the number within [stream]. With [zeroIsNoValue] a zero reads as no value.
  * [secondaryIcon] is drawn beside [icon]. With [lastLap] it shows that there are no laps yet until
- * a lap is finished. [noValue] is the state shown while the stream runs without a value. Its only
- * setting is the color mode.
+ * a lap is finished. With [hold] the last number stays, in grey, while its sensor is out of reach:
+ * for a total, never for a live value. [noValue] is the state shown while the stream runs without a
+ * value. Its only setting is the color mode.
  */
 @Suppress("LongParameterList") // One argument per line of the definition.
 fun Field(
@@ -73,6 +88,7 @@ fun Field(
     zeroIsNoValue: Boolean = false,
     secondaryIcon: Int? = null,
     lastLap: Boolean = false,
+    hold: Hold? = null,
     noValue: (String, Int) -> FieldState = FieldState::notAvailable,
 ): Field<ZoneColorMode> =
     StreamField(
@@ -86,8 +102,12 @@ fun Field(
         zeroIsNoValue,
         secondaryIcon,
         lastLap,
+        hold,
         noValue,
     )
+
+/** What [lapNumberFrom] gives while the lap is not known. No total is kept for it. */
+private const val UNKNOWN_LAP = 0
 
 @Suppress("LongParameterList")
 private class StreamField(
@@ -101,6 +121,7 @@ private class StreamField(
     private val zeroIsNoValue: Boolean,
     private val secondaryIcon: Int?,
     private val lastLap: Boolean,
+    private val hold: Hold?,
     private val noValue: (String, Int) -> FieldState,
 ) : Field<ZoneColorMode> {
     override fun live(
@@ -109,16 +130,63 @@ private class StreamField(
         config: ZoneColorMode,
         profile: UserProfile,
     ): Flow<FieldState> {
-        val states = karooSystem.streamDataFlow(stream).map { fieldState(it, config, profile) }
-        if (!lastLap) return states
-        return combine(states, karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER)) { state, lap ->
-            if (lapNumberFrom(lap) <= 1) FieldState.noLapsYet(label, icon) else state
+        val states = karooSystem.streamDataFlow(stream)
+        return when {
+            hold != null -> held(hold, states, karooSystem, config, profile)
+            lastLap ->
+                combine(states, karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER)) { state, lap
+                    ->
+                    if (lapNumberFrom(lap) <= 1) FieldState.noLapsYet(label, icon)
+                    else fieldState(state, config, profile)
+                }
+            else -> states.map { fieldState(it, config, profile) }
         }
+    }
+
+    /** The states of a total: its last number in grey while its sensor is out of reach. */
+    private fun held(
+        hold: Hold,
+        states: Flow<StreamState>,
+        karooSystem: KarooSystemService,
+        colorMode: ZoneColorMode,
+        profile: UserProfile,
+    ): Flow<FieldState> = flow {
+        val memory = SensorMemory.live
+        val laps =
+            when (hold) {
+                Hold.RIDE -> flowOf(null)
+                Hold.LAP ->
+                    karooSystem.streamDataFlow(DataType.Type.LAP_NUMBER).map { lapNumberFrom(it) }
+            }
+        var newest: StreamState? = null
+        // The totals only say when to look again. They are read from the memory itself, which
+        // already holds what was remembered a line above.
+        val shown =
+            combine(states, laps, memory.totals) { state, lap, _ ->
+                // Only a new sample is remembered: a new lap or a cleared memory brings the old
+                // sample here again, and it belongs to neither.
+                if (state !== newest && lap != UNKNOWN_LAP) {
+                    newest = state
+                    number(state)?.let { memory.remember(typeId, LastTotal(it, lap)) }
+                }
+                memory.totals.value[typeId]
+                    ?.takeIf { state !is StreamState.Streaming && it.lap == lap }
+                    ?.let {
+                        valueState(it.value, colorMode, profile).copy(color = FieldColor.Muted)
+                    } ?: fieldState(state, colorMode, profile)
+            }
+        emitAll(shown.distinctUntilChanged())
     }
 
     override fun samples(config: ZoneColorMode, profile: UserProfile): List<FieldState> =
         samples.map {
             valueState(it.toDouble(), config, profile)
+        }
+
+    /** The number in [state], or null while there is none. */
+    private fun number(state: StreamState): Double? =
+        (state as? StreamState.Streaming)?.dataPoint?.values?.get(value)?.takeUnless {
+            zeroIsNoValue && it <= 0.0
         }
 
     private fun fieldState(
@@ -129,9 +197,7 @@ private class StreamField(
         state.toErrorFieldState(label, icon, FieldState.noSensor(label, icon))?.let {
             return it
         }
-        val raw = (state as StreamState.Streaming).dataPoint.values[value]
-        return if (raw == null || (zeroIsNoValue && raw <= 0.0)) noValue(label, icon)
-        else valueState(raw, colorMode, profile)
+        return number(state)?.let { valueState(it, colorMode, profile) } ?: noValue(label, icon)
     }
 
     private fun valueState(
