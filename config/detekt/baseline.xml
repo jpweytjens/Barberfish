@@ -25,7 +25,6 @@
     <ID>LargeClass:GradeMapPolylinesTest.kt:GradeMapPolylinesTest</ID>
     <ID>LargeClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
     <ID>LongMethod:BarberfishView.kt:internal fun applyHeaderChrome: Int</ID>
-    <ID>LongMethod:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
     <ID>LongMethod:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>LongMethod:GradeBandSelector.kt:@Composable internal fun GradeBandSlider</ID>
     <ID>LongMethod:GradeMap.kt:GradeMap$fun start</ID>
@@ -92,7 +91,6 @@
     <ID>UndocumentedPublicClass:ETA.kt:AvgSpeedPrior</ID>
     <ID>UndocumentedPublicClass:ETA.kt:ETAInput</ID>
     <ID>UndocumentedPublicClass:ETA.kt:ETAState</ID>
-    <ID>UndocumentedPublicClass:ETAField.kt:ETAField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:ETAField.kt:ETAKind</ID>
     <ID>UndocumentedPublicClass:FieldColor.kt:ColorConfig</ID>
     <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor</ID>
@@ -129,8 +127,6 @@
     <ID>UndocumentedPublicFunction:ETA.kt:fun computeRidingETA: Long</ID>
     <ID>UndocumentedPublicFunction:ETA.kt:fun initETAState: ETAState</ID>
     <ID>UndocumentedPublicFunction:ETA.kt:fun updateETAState: ETAState</ID>
-    <ID>UndocumentedPublicFunction:ETAField.kt:ETAField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:EffortField.kt:EffortField$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:FieldList.kt:fun barberfishDataTypes: List&lt;BarberfishBase&lt;*&gt;&gt;</ID>
     <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun idle</ID>

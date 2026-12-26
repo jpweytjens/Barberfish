@@ -21,6 +21,7 @@ import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.ETAConfig
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
@@ -284,16 +285,11 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     TimeField(slot.field.kind).live(context, karooSystem, it, rider)
                 }
             is HUDSlotField.ETA ->
-                combine(context.streamETAConfig(), context.streamTimeConfig()) { etaCfg, timeCfg ->
-                        etaCfg to timeCfg
+                combine(context.streamETAConfig(), context.streamTimeConfig()) { eta, time ->
+                        ETAFieldConfig(eta, time.format)
                     }
-                    .flatMapLatest { (etaCfg, timeCfg) ->
-                        ETAField.streamFlow(
-                            karooSystem,
-                            slot.field.kind,
-                            etaCfg,
-                            timeCfg.format,
-                        )
+                    .flatMapLatest {
+                        ETAField(slot.field.kind).live(context, karooSystem, it, rider)
                     }
         }.catch { e ->
             // Isolate a slot failure: degrade it to Not available rather than let the
@@ -390,7 +386,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.DescentRemaining ->
                         ValueField(ValueKind.DESCENT_REMAINING).samples(Unit, rider)
                     is HUDSlotField.Time -> TimeField(field.kind).samples(timeCfg, rider)
-                    is HUDSlotField.ETA -> ETAField.previewStates(field.kind, timeCfg.format)
+                    is HUDSlotField.ETA ->
+                        ETAField(field.kind)
+                            .samples(ETAFieldConfig(ETAConfig(), timeCfg.format), rider)
                 }
             val l = slot(slots.leftSlot)
             val m = slot(slots.middleSlot)

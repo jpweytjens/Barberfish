@@ -1,9 +1,11 @@
 package com.jpweytjens.barberfish.extension
 
+import android.content.Context
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.BarberfishBase
 import com.jpweytjens.barberfish.datatype.CadenceField
 import com.jpweytjens.barberfish.datatype.ETAField
+import com.jpweytjens.barberfish.datatype.ETAFieldConfig
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.FieldDataType
@@ -33,6 +35,8 @@ import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.npField
 import com.jpweytjens.barberfish.datatype.powerZoneField
 import io.hammerhead.karooext.KarooSystemService
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
@@ -136,9 +140,13 @@ private fun timeFields(karooSystem: KarooSystemService): List<BarberfishBase<*>>
         FieldDataType(karooSystem, TimeField(TimeKind.PAUSED)) { it.streamTimeConfig() },
         FieldDataType(karooSystem, TimeField(TimeKind.LAP)) { it.streamTimeConfig() },
         FieldDataType(karooSystem, TimeField(TimeKind.LAST_LAP)) { it.streamTimeConfig() },
-        ETAField(karooSystem, ETAKind.REMAINING_RIDE_TIME),
-        ETAField(karooSystem, ETAKind.TIME_TO_DESTINATION),
-        ETAField(karooSystem, ETAKind.TIME_OF_ARRIVAL),
+        FieldDataType(karooSystem, ETAField(ETAKind.REMAINING_RIDE_TIME)) {
+            it.streamETAFieldConfig()
+        },
+        FieldDataType(karooSystem, ETAField(ETAKind.TIME_TO_DESTINATION)) {
+            it.streamETAFieldConfig()
+        },
+        FieldDataType(karooSystem, ETAField(ETAKind.TIME_OF_ARRIVAL)) { it.streamETAFieldConfig() },
         FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNRISE)) { it.streamTimeConfig() },
         FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNSET)) { it.streamTimeConfig() },
         FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_CIVIL_DAWN)) {
@@ -148,3 +156,6 @@ private fun timeFields(karooSystem: KarooSystemService): List<BarberfishBase<*>>
             it.streamTimeConfig()
         },
     )
+
+private fun Context.streamETAFieldConfig(): Flow<ETAFieldConfig> =
+    combine(streamETAConfig(), streamTimeConfig()) { eta, time -> ETAFieldConfig(eta, time.format) }
