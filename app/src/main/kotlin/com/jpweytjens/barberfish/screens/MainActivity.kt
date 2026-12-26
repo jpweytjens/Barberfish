@@ -77,7 +77,6 @@ import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.PowerField
-import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
@@ -94,6 +93,7 @@ import com.jpweytjens.barberfish.datatype.lastLapPowerField
 import com.jpweytjens.barberfish.datatype.maxHRField
 import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.npField
+import com.jpweytjens.barberfish.datatype.powerZoneField
 import com.jpweytjens.barberfish.datatype.shared.CellSizing
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.PREVIEW_DELAY_MS
@@ -578,10 +578,12 @@ class MainActivity : ComponentActivity() {
                             }
                         val powerZonePreviewStates =
                             remember(powerZoneFieldConfig, userProfile, zoneConfig) {
-                                PowerZoneField.previewStates(
-                                    powerZoneFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
+                                powerZoneField.samples(
+                                    ZoneNumberConfig(
+                                        powerZoneFieldConfig.colorMode,
+                                        powerZoneFieldConfig.zoneDisplayMode,
+                                    ),
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val maxPowerPreviewStates =
@@ -733,7 +735,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "POWER ZONE",
-                            typeId = PowerZoneField.TYPE_ID,
+                            typeId = powerZoneField.typeId,
                             description = "Current power zone, with zone coloring.",
                             previewFields = powerZonePreviewStates,
                             colorMode = powerZoneFieldConfig.colorMode,

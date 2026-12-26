@@ -12,10 +12,12 @@ import com.jpweytjens.barberfish.datatype.BarberfishDataType
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.GradeReading
-import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
+import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
 import com.jpweytjens.barberfish.datatype.avgSpeedFieldState
+import com.jpweytjens.barberfish.datatype.powerZoneField
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedThresholdConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
@@ -61,16 +63,15 @@ class FieldStatesRenderTest {
     @Test
     fun rendersFieldStatePngs() {
         val baseContext = InstrumentationRegistry.getInstrumentation().targetContext
-        val types = barberfishDataTypes(KarooSystemService(baseContext))
-        val speed =
-            types.filterIsInstance<BarberfishDataType>().single { it.typeId == SpeedField.typeId }
-        val avgMoving =
-            types.filterIsInstance<AvgSpeedField>().single {
-                it.typeId == AvgSpeedField.typeId(includePaused = false)
-            }
-        val powerZone = types.filterIsInstance<PowerZoneField>().single()
-        val grade = types.filterIsInstance<GradeField>().single()
-        val effort = types.filterIsInstance<EffortField>().single()
+        val types =
+            barberfishDataTypes(KarooSystemService(baseContext))
+                .filterIsInstance<BarberfishDataType>()
+                .associateBy { it.typeId }
+        val speed = types.getValue(SpeedField.typeId)
+        val avgMoving = types.getValue(AvgSpeedField.typeId(includePaused = false))
+        val powerZone = types.getValue(powerZoneField.typeId)
+        val grade = types.getValue(GradeField.TYPE_ID)
+        val effort = types.getValue(EffortField.TYPE_ID)
 
         // Speed against a fixed 30 km/h target with the default ±10 % band: under, slightly under,
         // at,
@@ -126,12 +127,10 @@ class FieldStatesRenderTest {
                 )
                 .map { (name, display) ->
                     name to
-                        PowerZoneField.toFieldState(
+                        powerZoneField.fieldState(
                             zone,
-                            metricRider,
-                            houseZones,
-                            ZoneColorMode.TEXT,
-                            display,
+                            ZoneNumberConfig(ZoneColorMode.TEXT, display),
+                            Rider(metricRider, houseZones),
                         )
                 }
 

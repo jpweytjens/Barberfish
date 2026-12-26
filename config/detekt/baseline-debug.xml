@@ -92,7 +92,6 @@
     <ID>ReturnCount:GradeMapProgress.kt:GradeMapProgress$fun advance: Boolean</ID>
     <ID>ReturnCount:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>
     <ID>ReturnCount:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
-    <ID>ReturnCount:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
     <ID>ReturnCount:SpeedField.kt:SpeedField$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
@@ -136,7 +135,6 @@
     <ID>UndocumentedPublicClass:LookaheadTapReceiver.kt:LookaheadTapReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:MainActivity.kt:MainActivity : ComponentActivity</ID>
     <ID>UndocumentedPublicClass:OverviewField.kt:OverviewField : BarberfishBase</ID>
-    <ID>UndocumentedPublicClass:PowerZoneField.kt:PowerZoneField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:ProfileField.kt:ProfileField : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:TimeField.kt:TimeField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:TimeField.kt:TimeKind</ID>
@@ -198,8 +196,6 @@
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun delete</ID>
     <ID>UndocumentedPublicFunction:LogFile.kt:LogFile$fun size: Long</ID>
     <ID>UndocumentedPublicFunction:OverviewSparkline.kt:@OptIn(FlowPreview::class) fun overviewBitmapFlow: Flow&lt;Bitmap?&gt;</ID>
-    <ID>UndocumentedPublicFunction:PowerZoneField.kt:PowerZoneField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:FieldPreviewBitmap.kt:fun remoteViewsToBitmap: Bitmap</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun apply: FieldState</ID>
     <ID>UndocumentedPublicFunction:SensorRatchet.kt:SensorRatchet$fun reset</ID>

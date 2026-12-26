@@ -28,7 +28,6 @@ import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
 import com.jpweytjens.barberfish.extension.PowerFieldConfig
-import com.jpweytjens.barberfish.extension.PowerZoneFieldConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.TimeConfig
@@ -219,15 +218,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             HUDSlotField.LastLapPower ->
                 lastLapPowerField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.PowerZone ->
-                karooSystem.streamDataFlow(DataType.Type.POWER_ZONE).map {
-                    PowerZoneField.toFieldState(
-                        it,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                        slot.zoneDisplayMode,
-                    )
-                }
+                powerZoneField.live(
+                    context,
+                    karooSystem,
+                    ZoneNumberConfig(slot.colorMode, slot.zoneDisplayMode),
+                    rider,
+                )
             HUDSlotField.MaxPower -> maxPowerField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.AvgHR -> avgHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.LapAvgHR -> lapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
@@ -387,10 +383,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.LapPower -> lapPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.LastLapPower -> lastLapPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.PowerZone ->
-                        PowerZoneField.previewStates(
-                            PowerZoneFieldConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),
-                            profile,
-                            zones,
+                        powerZoneField.samples(
+                            ZoneNumberConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),
+                            rider,
                         )
                     HUDSlotField.MaxPower -> maxPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.AvgHR -> avgHRField.samples(slotCfg.colorMode, rider)

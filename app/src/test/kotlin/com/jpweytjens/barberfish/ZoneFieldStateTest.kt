@@ -2,9 +2,9 @@ package com.jpweytjens.barberfish
 
 import com.jpweytjens.barberfish.color.FieldColor
 import com.jpweytjens.barberfish.color.ZoneColorMode
-import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
 import com.jpweytjens.barberfish.datatype.hrZoneField
+import com.jpweytjens.barberfish.datatype.powerZoneField
 import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.ZoneDisplayMode
@@ -59,12 +59,10 @@ class ZoneFieldStateTest {
         )
 
     private fun powerState(zone: Double, profile: UserProfile) =
-        PowerZoneField.toFieldState(
+        powerZoneField.fieldState(
             powerZone(zone),
-            profile,
-            ZoneConfig(),
-            ZoneColorMode.TEXT,
-            ZoneDisplayMode.INTEGER,
+            ZoneNumberConfig(ZoneColorMode.TEXT, ZoneDisplayMode.INTEGER),
+            Rider(profile, ZoneConfig()),
         )
 
     @Test
