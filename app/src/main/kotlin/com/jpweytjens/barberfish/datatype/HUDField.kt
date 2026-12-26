@@ -16,7 +16,6 @@ import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.kind
 import com.jpweytjens.barberfish.datatype.shared.onRenderTick
-import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
 import com.jpweytjens.barberfish.datatype.shared.streamFieldStyle
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
@@ -29,7 +28,6 @@ import com.jpweytjens.barberfish.extension.SparklineMode
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.streamActiveHUDConfig
 import com.jpweytjens.barberfish.extension.streamETAConfig
-import com.jpweytjens.barberfish.extension.streamRideState
 import com.jpweytjens.barberfish.extension.streamTimeConfig
 import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.log.LogComponent
@@ -156,7 +154,6 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         .keepMissingDropped(slot.field.typeId, SensorMemory.live)
                 }
             }
-            .resetOnRideEnd(karooSystem.streamRideState(), SensorMemory.live)
 
     override fun previewFlow(context: Context): Flow<HUDState> =
         combine(

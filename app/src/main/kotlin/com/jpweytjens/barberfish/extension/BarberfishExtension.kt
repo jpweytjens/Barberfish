@@ -3,6 +3,7 @@ package com.jpweytjens.barberfish.extension
 import android.content.Context
 import com.jpweytjens.barberfish.BarberfishApplication
 import com.jpweytjens.barberfish.BuildConfig
+import com.jpweytjens.barberfish.datatype.shared.SensorMemory
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.karooModel
 import com.jpweytjens.barberfish.log.logKarooContext
@@ -47,6 +48,10 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
     private var discoveryJob: Job? = null
     private var karooContextJob: Job? = null
 
+    // The one reset of the sensor memory. A ride can end with no field on screen, so it lives as
+    // long as the service.
+    private var sensorMemoryJob: Job? = null
+
     override fun onCreate() {
         super.onCreate()
         karooSystem = KarooSystemService(applicationContext)
@@ -72,6 +77,11 @@ class BarberfishExtension : KarooExtension("barberfish", BuildConfig.VERSION_NAM
                         karooSystem,
                         (application as BarberfishApplication).debugLog,
                     )
+                }
+            }
+            if (sensorMemoryJob?.isActive != true) {
+                sensorMemoryJob = discoveryScope.launch {
+                    SensorMemory.live.followRides(karooSystem.streamRideState())
                 }
             }
             if (rejoinJob?.isActive != true) {

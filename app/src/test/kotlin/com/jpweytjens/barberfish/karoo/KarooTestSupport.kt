@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.datastore.preferences.core.edit
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.RouteFixtures
+import com.jpweytjens.barberfish.datatype.shared.SensorMemory
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
 import com.jpweytjens.barberfish.extension.BarberfishExtension
 import com.jpweytjens.barberfish.extension.GradeMapConfig
@@ -150,16 +151,16 @@ internal fun ViewRecorder.awaitRendered(
 
 /**
  * Starts the extension and waits for the consumers it holds for its whole life: one ride profile
- * consumer for profile discovery, and one of each for the debug log's Karoo context. Both register
- * after connecting, in either order, so a consumer count taken before all four land would never
- * come back down.
+ * consumer for profile discovery, one ride state consumer for the sensor memory, and one of each
+ * for the debug log's Karoo context. They register after connecting, in any order, so a consumer
+ * count taken before all five land would never come back down.
  */
 internal fun FakeKarooRule.startBarberfish(): FakeKarooHost {
     val host = host<BarberfishExtension>()
     awaitValue {
         val params = system.consumerParams
         true.takeIf {
-            params.count { it is RideState.Params } == 1 &&
+            params.count { it is RideState.Params } == 2 &&
                 params.count { it is ActiveRideProfile.Params } == 2 &&
                 params.count { it is UserProfile.Params } == 1
         }
@@ -179,9 +180,13 @@ internal fun FakeKarooRule.awaitTrue(condition: () -> Boolean) = awaitValue {
     true.takeIf { condition() }
 }
 
-/** The extension keeps one process-wide DataStore, which Robolectric reuses across tests. */
+/**
+ * The extension keeps one process-wide DataStore and one sensor memory, which Robolectric reuses
+ * across tests.
+ */
 internal fun clearBarberfishSettings(context: Context) {
     runBlocking { context.dataStore.edit { it.clear() } }
+    SensorMemory.live.clear()
 }
 
 /** Routes run east along the equator, so longitude maps straight to metres from the start. */
