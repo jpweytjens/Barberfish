@@ -38,6 +38,16 @@ interface Field<C> {
     fun samples(config: C, rider: Rider): List<FieldState>
 }
 
+/** A [Field] together with the settings [config] it is shown with. */
+data class ConfiguredField<C>(val field: Field<C>, val config: C) {
+    /** The field's states during a ride, with these settings. */
+    fun live(context: Context, karooSystem: KarooSystemService, rider: Rider): Flow<FieldState> =
+        field.live(context, karooSystem, config, rider)
+
+    /** The states a preview cycles through, with these settings. */
+    fun samples(rider: Rider): List<FieldState> = field.samples(config, rider)
+}
+
 /** Which of the rider's zones a value falls in. */
 enum class ZoneType {
     HR,

@@ -79,7 +79,7 @@ enum class ValueKind(
 }
 
 /** One of the plain numbers of [ValueKind]. It has no settings. */
-class ValueField(private val kind: ValueKind) : Field<Unit> {
+data class ValueField(private val kind: ValueKind) : Field<Unit> {
     override val typeId = kind.typeId
 
     override fun live(

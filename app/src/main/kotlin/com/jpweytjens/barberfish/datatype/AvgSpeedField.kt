@@ -56,7 +56,7 @@ internal fun avgSpeedFieldState(
 }
 
 /** The average speed of the ride, over all of its time or only the time in motion. */
-class AvgSpeedField(private val includePaused: Boolean) : Field<AvgSpeedFieldConfig> {
+data class AvgSpeedField(private val includePaused: Boolean) : Field<AvgSpeedFieldConfig> {
     override val typeId = typeId(includePaused)
 
     override fun live(

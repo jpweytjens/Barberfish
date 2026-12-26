@@ -13,7 +13,6 @@ import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.datatype.shared.toHUDSlotSizing
 import com.jpweytjens.barberfish.datatype.shared.visibleColumns
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
-import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.log.ViewLog
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.flow.Flow
@@ -131,40 +130,6 @@ abstract class HUDDataType(extensionId: String, typeId: String) :
 /** Fills the HUD's root with the page colour, which hides the Karoo's own text beneath it. */
 private fun RemoteViews.fillHudRoot(isNightMode: Boolean) =
     setInt(R.id.hud_root, "setBackgroundColor", fieldFillArgb(null, isNightMode, true))
-
-/**
- * The type id of the data field of its own that shows what this slot field shows, so a HUD slot's
- * log lines name the field the way a field's own lines do.
- */
-internal val HUDSlotField.typeId: String
-    get() =
-        when (this) {
-            HUDSlotField.Speed -> SpeedField.typeId
-            HUDSlotField.HR -> hrField.typeId
-            HUDSlotField.Power -> PowerField.typeId
-            HUDSlotField.Cadence -> CadenceField.typeId
-            HUDSlotField.AvgPower -> avgPowerField.typeId
-            HUDSlotField.NP -> npField.typeId
-            HUDSlotField.LapPower -> lapPowerField.typeId
-            HUDSlotField.LastLapPower -> lastLapPowerField.typeId
-            HUDSlotField.PowerZone -> powerZoneField.typeId
-            HUDSlotField.MaxPower -> maxPowerField.typeId
-            HUDSlotField.AvgHR -> avgHRField.typeId
-            HUDSlotField.LapAvgHR -> lapAvgHRField.typeId
-            HUDSlotField.LastLapAvgHR -> lastLapAvgHRField.typeId
-            HUDSlotField.HRMaxPercent -> HRMaxPercentField.typeId
-            HUDSlotField.MaxHR -> maxHRField.typeId
-            HUDSlotField.HRZone -> hrZoneField.typeId
-            HUDSlotField.Grade -> GradeField.typeId
-            HUDSlotField.Wind -> WindField.typeId
-            HUDSlotField.Distance -> ValueKind.DISTANCE.typeId
-            HUDSlotField.DistanceRemaining -> ValueKind.DISTANCE_REMAINING.typeId
-            HUDSlotField.ElevationRemaining -> ValueKind.ELEVATION_REMAINING.typeId
-            HUDSlotField.DescentRemaining -> ValueKind.DESCENT_REMAINING.typeId
-            is HUDSlotField.AvgSpeed -> AvgSpeedField.typeId(includePaused)
-            is HUDSlotField.Time -> kind.typeId
-            is HUDSlotField.ETA -> kind.typeId
-        }
 
 /**
  * The HUD strip's horizontal inset on each side of the slot row. It equals the slot presets'

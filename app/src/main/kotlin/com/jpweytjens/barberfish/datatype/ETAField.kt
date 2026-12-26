@@ -42,7 +42,7 @@ private data class RawETA(
 data class ETAFieldConfig(val eta: ETAConfig, val format: TimeFormat)
 
 /** The riding time left, the time to the destination, or the time of arrival. */
-class ETAField(private val kind: ETAKind) : Field<ETAFieldConfig> {
+data class ETAField(private val kind: ETAKind) : Field<ETAFieldConfig> {
     override val typeId = kind.typeId
 
     override fun live(

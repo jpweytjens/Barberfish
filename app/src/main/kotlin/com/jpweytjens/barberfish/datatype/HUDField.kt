@@ -18,21 +18,14 @@ import com.jpweytjens.barberfish.datatype.shared.ratchet
 import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
-import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
-import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
-import com.jpweytjens.barberfish.extension.GradeFieldConfig
-import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
 import com.jpweytjens.barberfish.extension.LookaheadTapReceiver
-import com.jpweytjens.barberfish.extension.PowerFieldConfig
 import com.jpweytjens.barberfish.extension.SparklineMode
-import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.TimeConfig
-import com.jpweytjens.barberfish.extension.WindFieldConfig
 import com.jpweytjens.barberfish.extension.ZoneConfig
 import com.jpweytjens.barberfish.extension.streamActiveHUDConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
@@ -190,113 +183,20 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
         rider: Rider,
         context: Context,
     ): Flow<FieldState> =
-        when (slot.field) {
-            HUDSlotField.Speed ->
-                SpeedField.live(
-                    context,
-                    karooSystem,
-                    SpeedFieldConfig(slot.speedSmoothing, slot.speedThreshold, slot.colorMode),
-                    rider,
-                )
-            HUDSlotField.HR -> hrField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.Power ->
-                PowerField.live(
-                    context,
-                    karooSystem,
-                    PowerFieldConfig(slot.powerSmoothing, slot.colorMode),
-                    rider,
-                )
-            HUDSlotField.Cadence ->
-                CadenceField.live(
-                    context,
-                    karooSystem,
-                    CadenceFieldConfig(slot.cadenceSmoothing, slot.cadenceThreshold),
-                    rider,
-                )
-            HUDSlotField.AvgPower -> avgPowerField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.NP -> npField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.LapPower -> lapPowerField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.LastLapPower ->
-                lastLapPowerField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.PowerZone ->
-                powerZoneField.live(
-                    context,
-                    karooSystem,
-                    ZoneNumberConfig(slot.colorMode, slot.zoneDisplayMode),
-                    rider,
-                )
-            HUDSlotField.MaxPower -> maxPowerField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.AvgHR -> avgHRField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.LapAvgHR -> lapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.LastLapAvgHR ->
-                lastLapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.HRMaxPercent ->
-                HRMaxPercentField.live(
-                    context,
-                    karooSystem,
-                    HRMaxPercentFieldConfig(slot.colorMode),
-                    rider,
-                )
-            HUDSlotField.MaxHR -> maxHRField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.HRZone ->
-                hrZoneField.live(
-                    context,
-                    karooSystem,
-                    ZoneNumberConfig(slot.colorMode, slot.zoneDisplayMode),
-                    rider,
-                )
-            HUDSlotField.Grade ->
-                GradeField.live(
-                    context,
-                    karooSystem,
-                    GradeFieldConfig(
-                        slot.colorMode,
-                        slot.gradePrecision,
-                        slot.gradeShowPercentSign,
-                    ),
-                    rider,
-                )
-            HUDSlotField.Wind ->
-                WindField.live(
-                        context,
-                        karooSystem,
-                        WindFieldConfig(slot.colorMode),
-                        rider,
-                    )
-                    .withSpeed(slot, karooSystem, rider.profile)
-            HUDSlotField.Distance ->
-                ValueField(ValueKind.DISTANCE).live(context, karooSystem, Unit, rider)
-            HUDSlotField.DistanceRemaining ->
-                ValueField(ValueKind.DISTANCE_REMAINING).live(context, karooSystem, Unit, rider)
-            HUDSlotField.ElevationRemaining ->
-                ValueField(ValueKind.ELEVATION_REMAINING).live(context, karooSystem, Unit, rider)
-            HUDSlotField.DescentRemaining ->
-                ValueField(ValueKind.DESCENT_REMAINING).live(context, karooSystem, Unit, rider)
-            is HUDSlotField.AvgSpeed ->
-                AvgSpeedField(slot.field.includePaused)
-                    .live(
-                        context,
-                        karooSystem,
-                        AvgSpeedFieldConfig(slot.avgSpeedThreshold, slot.colorMode),
-                        rider,
-                    )
-            is HUDSlotField.Time ->
-                context.streamTimeConfig().flatMapLatest {
-                    TimeField(slot.field.kind).live(context, karooSystem, it, rider)
-                }
-            is HUDSlotField.ETA ->
-                combine(context.streamETAConfig(), context.streamTimeConfig()) { eta, time ->
-                        ETAFieldConfig(eta, time.format)
-                    }
-                    .flatMapLatest {
-                        ETAField(slot.field.kind).live(context, karooSystem, it, rider)
-                    }
-        }.catch { e ->
-            // Isolate a slot failure: degrade it to Not available rather than let the
-            // exception cancel the whole HUD combine and freeze every slot for the ride.
-            Timber.e(e, "HUD slot ${slot.field} threw; showing Not available")
-            emit(FieldState.notAvailable())
-        }
+        combine(context.streamTimeConfig(), context.streamETAConfig(), slot::toField)
+            .distinctUntilChanged()
+            .flatMapLatest { it.live(context, karooSystem, rider) }
+            .let { states ->
+                if (slot.field == HUDSlotField.Wind)
+                    states.withSpeed(slot, karooSystem, rider.profile)
+                else states
+            }
+            .catch { e ->
+                // Isolate a slot failure: degrade it to Not available rather than let the
+                // exception cancel the whole HUD combine and freeze every slot for the ride.
+                Timber.e(e, "HUD slot ${slot.field} threw; showing Not available")
+                emit(FieldState.notAvailable())
+            }
 
     companion object {
         /** The HUD, graphical: its row is taller than a native one. */
@@ -314,82 +214,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             zones: ZoneConfig,
         ): List<HUDState> {
             val rider = Rider(profile, zones)
-            fun slot(slotCfg: HUDSlotConfig): List<FieldState> =
-                when (val field = slotCfg.field) {
-                    HUDSlotField.Power ->
-                        PowerField.samples(
-                            PowerFieldConfig(slotCfg.powerSmoothing, slotCfg.colorMode),
-                            rider,
-                        )
-                    HUDSlotField.HR -> hrField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.Speed ->
-                        SpeedField.samples(
-                            SpeedFieldConfig(
-                                slotCfg.speedSmoothing,
-                                slotCfg.speedThreshold,
-                                slotCfg.colorMode,
-                            ),
-                            rider,
-                        )
-                    HUDSlotField.Cadence ->
-                        CadenceField.samples(
-                            CadenceFieldConfig(slotCfg.cadenceSmoothing, slotCfg.cadenceThreshold),
-                            rider,
-                        )
-                    is HUDSlotField.AvgSpeed ->
-                        AvgSpeedField(field.includePaused)
-                            .samples(
-                                AvgSpeedFieldConfig(slotCfg.avgSpeedThreshold, slotCfg.colorMode),
-                                rider,
-                            )
-                    HUDSlotField.AvgPower -> avgPowerField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.NP -> npField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.LapPower -> lapPowerField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.LastLapPower -> lastLapPowerField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.PowerZone ->
-                        powerZoneField.samples(
-                            ZoneNumberConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),
-                            rider,
-                        )
-                    HUDSlotField.MaxPower -> maxPowerField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.AvgHR -> avgHRField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.LapAvgHR -> lapAvgHRField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.LastLapAvgHR -> lastLapAvgHRField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.HRMaxPercent ->
-                        HRMaxPercentField.samples(HRMaxPercentFieldConfig(slotCfg.colorMode), rider)
-                    HUDSlotField.MaxHR -> maxHRField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.HRZone ->
-                        hrZoneField.samples(
-                            ZoneNumberConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),
-                            rider,
-                        )
-                    HUDSlotField.Grade ->
-                        GradeField.samples(
-                            GradeFieldConfig(
-                                slotCfg.colorMode,
-                                slotCfg.gradePrecision,
-                                slotCfg.gradeShowPercentSign,
-                            ),
-                            rider,
-                        )
-                    HUDSlotField.Wind ->
-                        WindField.samples(
-                                WindFieldConfig(slotCfg.colorMode),
-                                rider,
-                            )
-                            .withSpeedPreview(slotCfg, rider)
-                    HUDSlotField.Distance -> ValueField(ValueKind.DISTANCE).samples(Unit, rider)
-                    HUDSlotField.DistanceRemaining ->
-                        ValueField(ValueKind.DISTANCE_REMAINING).samples(Unit, rider)
-                    HUDSlotField.ElevationRemaining ->
-                        ValueField(ValueKind.ELEVATION_REMAINING).samples(Unit, rider)
-                    HUDSlotField.DescentRemaining ->
-                        ValueField(ValueKind.DESCENT_REMAINING).samples(Unit, rider)
-                    is HUDSlotField.Time -> TimeField(field.kind).samples(timeCfg, rider)
-                    is HUDSlotField.ETA ->
-                        ETAField(field.kind)
-                            .samples(ETAFieldConfig(ETAConfig(), timeCfg.format), rider)
-                }
+            fun slot(slotCfg: HUDSlotConfig): List<FieldState> {
+                val samples = slotCfg.toField(timeCfg, ETAConfig()).samples(rider)
+                return if (slotCfg.field == HUDSlotField.Wind)
+                    samples.withSpeedPreview(slotCfg, rider)
+                else samples
+            }
             val l = slot(slots.leftSlot)
             val m = slot(slots.middleSlot)
             val r = slot(slots.rightSlot)

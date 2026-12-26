@@ -60,7 +60,7 @@ enum class TimeKind(
 }
 
 /** One of the clocks and countdowns of [TimeKind]. */
-class TimeField(private val kind: TimeKind) : Field<TimeConfig> {
+data class TimeField(private val kind: TimeKind) : Field<TimeConfig> {
     override val typeId = kind.typeId
 
     override fun live(
