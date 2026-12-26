@@ -541,7 +541,10 @@ class MainActivity : ComponentActivity() {
                             }
                         val cadencePreviewStates =
                             remember(cadenceFieldConfig) {
-                                CadenceField.previewStates(cadenceFieldConfig)
+                                CadenceField.samples(
+                                    cadenceFieldConfig,
+                                    Rider(userProfile, zoneConfig),
+                                )
                             }
                         val windPreviewStates =
                             remember(windFieldConfig, userProfile, zoneConfig) {
@@ -1098,7 +1101,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("CADENCE", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "CADENCE",
-                            typeId = CadenceField.TYPE_ID,
+                            typeId = CadenceField.typeId,
                             description = "Current cadence with threshold coloring.",
                             previewFields = cadencePreviewStates,
                             colorMode = cadenceFieldConfig.colorMode,

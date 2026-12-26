@@ -142,7 +142,7 @@ internal val HUDSlotField.typeId: String
             HUDSlotField.Speed -> SpeedField.typeId
             HUDSlotField.HR -> hrField.typeId
             HUDSlotField.Power -> PowerField.typeId
-            HUDSlotField.Cadence -> CadenceField.TYPE_ID
+            HUDSlotField.Cadence -> CadenceField.typeId
             HUDSlotField.AvgPower -> avgPowerField.typeId
             HUDSlotField.NP -> npField.typeId
             HUDSlotField.LapPower -> lapPowerField.typeId

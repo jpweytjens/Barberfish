@@ -108,7 +108,7 @@ private fun speedFields(karooSystem: KarooSystemService): List<BarberfishBase<*>
 
 private fun otherFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        CadenceField(karooSystem),
+        FieldDataType(karooSystem, CadenceField) { it.streamCadenceFieldConfig() },
         FieldDataType(karooSystem, WindField) { it.streamWindFieldConfig() },
         GradeField(karooSystem),
         ProfileField(karooSystem),

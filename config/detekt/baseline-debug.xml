@@ -75,7 +75,7 @@
     <ID>MaxLineLength:GradeMap.kt:GradeMap$"grademap: direction name=${route.name} reversed=${route.reversed} gpsFirst=${gpsPts.firstOrNull()} gpsLast=${gpsPts.lastOrNull()} segStart=$segStart elevFirst=${elev.firstOrNull()?.second} elevLast=${elev.lastOrNull()?.second}"</ID>
     <ID>MaxLineLength:MainActivity.kt:MainActivity$"Initial average speed (${UnitConversion.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. "</ID>
     <ID>NestedBlockDepth:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
-    <ID>ReturnCount:CadenceField.kt:CadenceField.Companion$fun toFieldState: FieldState</ID>
+    <ID>ReturnCount:CadenceField.kt:CadenceField$private fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ChevronPlacement.kt:internal fun placeChevronsByCadence: List&lt;ChevronPlacement&gt;</ID>
     <ID>ReturnCount:FontSizeForCell.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
     <ID>ReturnCount:ETA.kt:fun computeRidingETA: Long</ID>
@@ -105,7 +105,6 @@
     <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishBase&lt;T&gt; : DataTypeImpl</ID>
     <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:BarberfishExtension.kt:BarberfishExtension : KarooExtension</ID>
-    <ID>UndocumentedPublicClass:CadenceField.kt:CadenceField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:ConfigReceiver.kt:ConfigReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:UnitConversion.kt:UnitConversion</ID>
     <ID>UndocumentedPublicClass:DataFieldDesignReceiver.kt:DataFieldDesignReceiver : BroadcastReceiver</ID>
@@ -148,9 +147,6 @@
     <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishBase$abstract fun previewFlow: Flow&lt;T&gt;</ID>
     <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun liveFlow: Flow&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun previewFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun cadenceLabel</ID>
-    <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:CadenceField.kt:CadenceField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun apply: Double</ID>
     <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun unit: String</ID>
     <ID>UndocumentedPublicFunction:Delay.kt:fun &lt;T&gt; cyclePreview: Flow&lt;T&gt;</ID>
