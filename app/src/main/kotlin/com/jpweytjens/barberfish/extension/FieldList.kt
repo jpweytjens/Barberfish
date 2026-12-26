@@ -50,7 +50,7 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
 
 private fun powerFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        PowerField(karooSystem),
+        FieldDataType(karooSystem, PowerField) { it.streamPowerFieldConfig() },
         FieldDataType(karooSystem, avgPowerField) { context ->
             context.streamAvgPowerFieldConfig().map { it.colorMode }
         },

@@ -204,15 +204,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 )
             HUDSlotField.HR -> hrField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.Power ->
-                karooSystem.streamDataFlow(slot.powerSmoothing.typeId).map {
-                    PowerField.toFieldState(
-                        it,
-                        slot.powerSmoothing,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                    )
-                }
+                PowerField.live(
+                    context,
+                    karooSystem,
+                    PowerFieldConfig(slot.powerSmoothing, slot.colorMode),
+                    rider,
+                )
             HUDSlotField.Cadence ->
                 karooSystem.streamDataFlow(slot.cadenceSmoothing.typeId).map {
                     CadenceField.toFieldState(it, slot.cadenceSmoothing, slot.cadenceThreshold)
@@ -365,10 +362,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             fun slot(slotCfg: HUDSlotConfig): List<FieldState> =
                 when (val field = slotCfg.field) {
                     HUDSlotField.Power ->
-                        PowerField.previewStates(
+                        PowerField.samples(
                             PowerFieldConfig(slotCfg.powerSmoothing, slotCfg.colorMode),
-                            profile,
-                            zones,
+                            rider,
                         )
                     HUDSlotField.HR -> hrField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.Speed ->

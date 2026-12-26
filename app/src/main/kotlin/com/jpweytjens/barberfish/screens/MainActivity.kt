@@ -480,7 +480,7 @@ class MainActivity : ComponentActivity() {
 
                         val powerPreviewStates =
                             remember(powerFieldConfig, userProfile, zoneConfig) {
-                                PowerField.previewStates(powerFieldConfig, userProfile, zoneConfig)
+                                PowerField.samples(powerFieldConfig, Rider(userProfile, zoneConfig))
                             }
                         val hrPreviewStates =
                             remember(hrFieldConfig, userProfile, zoneConfig) {
@@ -600,7 +600,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("POWER")
                         FieldCard(
                             title = "POWER",
-                            typeId = PowerField.TYPE_ID,
+                            typeId = PowerField.typeId,
                             description = "Current power output",
                             previewFields = powerPreviewStates,
                             colorMode = powerFieldConfig.colorMode,

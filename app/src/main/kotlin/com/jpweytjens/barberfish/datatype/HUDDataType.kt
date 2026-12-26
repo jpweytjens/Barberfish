@@ -141,7 +141,7 @@ internal val HUDSlotField.typeId: String
         when (this) {
             HUDSlotField.Speed -> SpeedField.typeId
             HUDSlotField.HR -> hrField.typeId
-            HUDSlotField.Power -> PowerField.TYPE_ID
+            HUDSlotField.Power -> PowerField.typeId
             HUDSlotField.Cadence -> CadenceField.TYPE_ID
             HUDSlotField.AvgPower -> avgPowerField.typeId
             HUDSlotField.NP -> npField.typeId
