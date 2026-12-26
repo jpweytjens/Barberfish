@@ -81,7 +81,6 @@
     <ID>TooManyFunctions:Settings.kt:com.jpweytjens.barberfish.extension.Settings.kt</ID>
     <ID>UndocumentedPublicClass:BarberfishApplication.kt:BarberfishApplication : Application</ID>
     <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishBase&lt;T&gt; : DataTypeImpl</ID>
-    <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:BarberfishExtension.kt:BarberfishExtension : KarooExtension</ID>
     <ID>UndocumentedPublicClass:UnitConversion.kt:UnitConversion</ID>
     <ID>UndocumentedPublicClass:ETA.kt:AvgSpeedPrior</ID>
@@ -113,8 +112,6 @@
     <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun typeId: String</ID>
     <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishBase$abstract fun liveFlow: Flow&lt;T&gt;</ID>
     <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishBase$abstract fun previewFlow: Flow&lt;T&gt;</ID>
-    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun liveFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun previewFlow: Flow&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun apply: Double</ID>
     <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun unit: String</ID>
     <ID>UndocumentedPublicFunction:Delay.kt:fun &lt;T&gt; cyclePreview: Flow&lt;T&gt;</ID>

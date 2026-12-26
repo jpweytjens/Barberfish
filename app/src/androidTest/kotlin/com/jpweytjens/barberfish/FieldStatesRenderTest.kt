@@ -65,7 +65,7 @@ class FieldStatesRenderTest {
         val baseContext = InstrumentationRegistry.getInstrumentation().targetContext
         val types =
             barberfishDataTypes(KarooSystemService(baseContext))
-                .filterIsInstance<BarberfishDataType>()
+                .filterIsInstance<BarberfishDataType<*>>()
                 .associateBy { it.typeId }
         val speed = types.getValue(SpeedField.typeId)
         val avgMoving = types.getValue(AvgSpeedField.typeId(includePaused = false))

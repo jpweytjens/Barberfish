@@ -12,16 +12,21 @@ the rider is fresh and red when there is little left:
 ```kotlin
 private const val FULL_KJ = 20.0
 
-class WBalanceField(private val karooSystem: KarooSystemService) :
-    BarberfishDataType("my-extension", "w-balance") {
+object WBalanceField : Field<Unit> {
+    override val typeId = "w-balance"
 
-    override fun liveFlow(context: Context): Flow<FieldState> =
+    override fun live(
+        context: Context,
+        karooSystem: KarooSystemService,
+        config: Unit,
+        rider: Rider,
+    ): Flow<FieldState> =
         karooSystem
             .streamDataFlow(DataType.dataTypeId("my-extension", "wbal-kj"))
             .map(::toFieldState)
 
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        cyclePreview(listOf(18.0, 11.0, 4.0).map(::wBalance))
+    override fun samples(config: Unit, rider: Rider): List<FieldState> =
+        listOf(18.0, 11.0, 4.0).map(::wBalance)
 
     private fun toFieldState(state: StreamState): FieldState {
         state.toErrorFieldState(LABEL)?.let { return it }
@@ -36,9 +41,7 @@ class WBalanceField(private val karooSystem: KarooSystemService) :
             color = FieldColor.Threshold((2 * kj / FULL_KJ - 1).toFloat()),
         )
 
-    private companion object {
-        const val LABEL = "W'bal"
-    }
+    private const val LABEL = "W'bal"
 }
 ```
 
@@ -57,15 +60,25 @@ These are the three preview values, as the Karoo shows them:
   </tr>
 </table>
 
-[`BarberfishDataType`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/BarberfishDataType.kt) needs two flows. `liveFlow` runs during
-a ride, and `previewFlow` supplies the sample values the rider sees while editing a page. Both use
-`wBalance` here, so a value looks the same in the preview as on the road.
+A [`Field`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/Field.kt) needs two functions. `live` runs during a ride, and
+`samples` supplies the values the rider sees while editing a page. Both use `wBalance` here, so a
+value looks the same in the preview as on the road.
+
+A field with settings names their type in place of `Unit` and gets the current ones as `config`.
+`rider` holds the Karoo profile, with the rider's units and zones.
 
 The Karoo sends meters, meters per second and milliseconds, whatever units the rider has chosen.
 For a speed, a distance or a time, convert the value before you format it;
 [`UnitConversion`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/shared/UnitConversion.kt) has the conversions.
 
-Register the field in your own extension as you would any other.
+[`BarberfishDataType`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/BarberfishDataType.kt) turns the field into a data type for the
+Karoo. List it in your own extension as you would any other, with a flow of its settings:
+
+```kotlin
+override val types by lazy {
+    listOf(BarberfishDataType(karooSystem, WBalanceField) { flowOf(Unit) })
+}
+```
 
 ## FieldState
 
@@ -111,7 +124,7 @@ release, where they are known to work together.
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
 | `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradePalette`, `ZonePalette`, `ZoneColorMode`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
-| `datatype/shared/` | `FieldState`, `FieldStateKind`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
+| `datatype/shared/` | `Field`, `FieldState`, `FieldStateKind`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
 | `route/` | `GpsPolyline`, `ElevationPolyline` |
 | `wind/` | `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
@@ -120,12 +133,14 @@ release, where they are known to work together.
 | `res/drawable/` | `ic_arrow_outward`, `ic_route` |
 | `res/values/strings.xml` | `header_probe` |
 
-Three things to change after copying:
+Four things to change after copying:
 
 - Update the package names and the `R` imports to your own.
-- `BarberfishDataType` reads the label size and icon settings from Barberfish's storage. Replace
-  `streamDataFieldDesignConfig()` with your own settings, or with `flowOf(DataFieldDesignConfig())`
-  for the defaults.
+- `BarberfishDataType` registers a field under the extension `barberfish`. Put the ID of your own
+  extension there.
+- It also reads the label size, the icon setting and the palettes from Barberfish's storage. Replace
+  `streamDataFieldDesignConfig()` and `streamZoneConfig()` with your own settings, or with
+  `flowOf(DataFieldDesignConfig())` and `flowOf(ZoneConfig())` for the defaults.
 - `KarooStreams` reads the wind from the Headwind extension. Add its client library,
   `de.timklge.headwind:client`, or delete `streamHeadwindSnapshots()` if you don't need the wind.
 
@@ -138,7 +153,9 @@ with the code, and note which files you changed.
 ## Contributing to Barberfish
 
 Fixes and new fields are welcome. Each field has its own file in `datatype/`, and
-[`CadenceField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt) is a good one to start from. Code shared between
+[`MaxHRField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/MaxHRField.kt) shows how little a plain number
+needs. For a field that works out its own value, start from
+[`CadenceField`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/datatype/CadenceField.kt). Code shared between
 fields goes in `datatype/shared/`, and everything that reads or saves settings goes in
 `Settings.kt`. Colors and palettes are in `color/`, the map drawing in `map/`, and the elevation
 profile in `profile/`. The route the rider follows is in `route/`, matching it to the road in `road/`,

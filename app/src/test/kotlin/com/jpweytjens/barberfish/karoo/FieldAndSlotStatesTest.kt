@@ -93,7 +93,7 @@ class FieldAndSlotStatesTest {
             }
         }
         val types = barberfishDataTypes(karooSystem)
-        val field = types.filterIsInstance<BarberfishDataType>().single { it.typeId == typeId }
+        val field = types.filterIsInstance<BarberfishDataType<*>>().single { it.typeId == typeId }
         val hud = types.filterIsInstance<HUDField>().first()
         return mapOf(
             "field" to field.liveFlow(app).latest(),
@@ -265,7 +265,7 @@ class FieldAndSlotStatesTest {
             )
         for ((typeId, slotField) in slots) {
             val field =
-                barberfishDataTypes(karooSystem).filterIsInstance<BarberfishDataType>().single {
+                barberfishDataTypes(karooSystem).filterIsInstance<BarberfishDataType<*>>().single {
                     it.typeId == typeId
                 }
             mapOf(typeId to field.previewFlow(app).latest())

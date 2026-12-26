@@ -171,7 +171,9 @@ class AllFieldPreviewsRenderTest {
         // skips them. Fill mode matches the captions there. "Searching…" is
         // not part of the preview cycle, so build the states directly.
         val grade =
-            types.filterIsInstance<BarberfishDataType>().single { it.typeId == GradeField.typeId }
+            types.filterIsInstance<BarberfishDataType<*>>().single {
+                it.typeId == GradeField.typeId
+            }
         val gradeCfg = runBlocking {
             context.streamGradeFieldConfig().first()
         }
@@ -391,7 +393,7 @@ class AllFieldPreviewsRenderTest {
         // Duration formats for site/pages/data-fields.md: Elapsed Time under and over an
         // hour, in each format.
         val elapsed =
-            types.filterIsInstance<BarberfishDataType>().single {
+            types.filterIsInstance<BarberfishDataType<*>>().single {
                 it.typeId == TimeKind.TOTAL.typeId
             }
         for (format in TimeFormat.entries) {

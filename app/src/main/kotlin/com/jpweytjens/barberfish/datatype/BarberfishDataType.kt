@@ -5,26 +5,34 @@ import android.widget.RemoteViews
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.fieldFillArgb
 import com.jpweytjens.barberfish.color.isNightMode
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.VIEW_UPDATE_INTERVAL_MS
+import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.throttleLatest
 import com.jpweytjens.barberfish.datatype.shared.toCellSizing
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.streamDataFieldDesignConfig
+import com.jpweytjens.barberfish.extension.streamUserProfile
+import com.jpweytjens.barberfish.extension.streamZoneConfig
 import com.jpweytjens.barberfish.log.LogComponent
 import com.jpweytjens.barberfish.log.ViewLog
+import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.DataTypeImpl
 import io.hammerhead.karooext.internal.ViewEmitter
 import io.hammerhead.karooext.models.UpdateGraphicConfig
 import io.hammerhead.karooext.models.ViewConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
@@ -114,19 +122,43 @@ internal fun <T, D> renderInputs(
         .distinctUntilChanged()
         .map { (state, d, _) -> state to d }
 
-abstract class BarberfishDataType(extensionId: String, typeId: String) :
-    BarberfishBase<FieldState>(extensionId, typeId) {
+/**
+ * Shows a [Field] on a ride page, with its saved [settings]. A change of the settings, the profile
+ * or the palettes restarts the field.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class BarberfishDataType<C>(
+    private val karooSystem: KarooSystemService,
+    private val field: Field<C>,
+    private val settings: (Context) -> Flow<C>,
+) : BarberfishBase<FieldState>("barberfish", field.typeId) {
 
-    // Numeric fields don't need the cell size in their flow; they implement the context-only
-    // forms and the base's config-carrying forms delegate here.
-    abstract fun liveFlow(context: Context): Flow<FieldState>
+    /** The field's states during a ride. A number does not depend on the size of its cell. */
+    fun liveFlow(context: Context): Flow<FieldState> =
+        withSettings(context) { config, rider -> field.live(context, karooSystem, config, rider) }
 
-    abstract fun previewFlow(context: Context): Flow<FieldState>
+    /** The states a preview cycles through. */
+    fun previewFlow(context: Context): Flow<FieldState> =
+        withSettings(context) { config, rider -> cyclePreview(field.samples(config, rider)) }
 
-    final override fun liveFlow(context: Context, config: ViewConfig): Flow<FieldState> =
+    private fun withSettings(
+        context: Context,
+        states: (C, Rider) -> Flow<FieldState>,
+    ): Flow<FieldState> =
+        combine(
+                settings(context),
+                karooSystem.streamUserProfile(),
+                context.streamZoneConfig(),
+            ) { config, profile, palettes ->
+                config to Rider(profile, palettes)
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { (config, rider) -> states(config, rider) }
+
+    override fun liveFlow(context: Context, config: ViewConfig): Flow<FieldState> =
         liveFlow(context)
 
-    final override fun previewFlow(context: Context, config: ViewConfig): Flow<FieldState> =
+    override fun previewFlow(context: Context, config: ViewConfig): Flow<FieldState> =
         previewFlow(context)
 
     override fun placeholder(context: Context, isNightMode: Boolean): RemoteViews =

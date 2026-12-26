@@ -3,12 +3,12 @@ package com.jpweytjens.barberfish.extension
 import android.content.Context
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.BarberfishBase
+import com.jpweytjens.barberfish.datatype.BarberfishDataType
 import com.jpweytjens.barberfish.datatype.CadenceField
 import com.jpweytjens.barberfish.datatype.ETAField
 import com.jpweytjens.barberfish.datatype.ETAFieldConfig
 import com.jpweytjens.barberfish.datatype.ETAKind
 import com.jpweytjens.barberfish.datatype.EffortField
-import com.jpweytjens.barberfish.datatype.FieldDataType
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
 import com.jpweytjens.barberfish.datatype.HUDField
@@ -56,48 +56,48 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
 
 private fun powerFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        FieldDataType(karooSystem, PowerField) { it.streamPowerFieldConfig() },
-        FieldDataType(karooSystem, avgPowerField) { context ->
+        BarberfishDataType(karooSystem, PowerField) { it.streamPowerFieldConfig() },
+        BarberfishDataType(karooSystem, avgPowerField) { context ->
             context.streamAvgPowerFieldConfig().map { it.colorMode }
         },
-        FieldDataType(karooSystem, npField) { context ->
+        BarberfishDataType(karooSystem, npField) { context ->
             context.streamNPFieldConfig().map { it.colorMode }
         },
-        FieldDataType(karooSystem, lapPowerField) { context ->
+        BarberfishDataType(karooSystem, lapPowerField) { context ->
             context.streamLapPowerFieldConfig(isLastLap = false).map { it.colorMode }
         },
-        FieldDataType(karooSystem, lastLapPowerField) { context ->
+        BarberfishDataType(karooSystem, lastLapPowerField) { context ->
             context.streamLapPowerFieldConfig(isLastLap = true).map { it.colorMode }
         },
-        FieldDataType(karooSystem, powerZoneField) { context ->
+        BarberfishDataType(karooSystem, powerZoneField) { context ->
             context.streamPowerZoneFieldConfig().map {
                 ZoneNumberConfig(it.colorMode, it.zoneDisplayMode)
             }
         },
-        FieldDataType(karooSystem, maxPowerField) { context ->
+        BarberfishDataType(karooSystem, maxPowerField) { context ->
             context.streamMaxPowerFieldConfig().map { it.colorMode }
         },
     )
 
 private fun heartRateFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        FieldDataType(karooSystem, hrField) { context ->
+        BarberfishDataType(karooSystem, hrField) { context ->
             context.streamHRFieldConfig().map { it.colorMode }
         },
-        FieldDataType(karooSystem, avgHRField) { context ->
+        BarberfishDataType(karooSystem, avgHRField) { context ->
             context.streamHRFieldConfig(HRFieldKind.AVG).map { it.colorMode }
         },
-        FieldDataType(karooSystem, lapAvgHRField) { context ->
+        BarberfishDataType(karooSystem, lapAvgHRField) { context ->
             context.streamHRFieldConfig(HRFieldKind.LAP_AVG).map { it.colorMode }
         },
-        FieldDataType(karooSystem, lastLapAvgHRField) { context ->
+        BarberfishDataType(karooSystem, lastLapAvgHRField) { context ->
             context.streamHRFieldConfig(HRFieldKind.LAST_LAP_AVG).map { it.colorMode }
         },
-        FieldDataType(karooSystem, HRMaxPercentField) { it.streamHRMaxPercentFieldConfig() },
-        FieldDataType(karooSystem, maxHRField) { context ->
+        BarberfishDataType(karooSystem, HRMaxPercentField) { it.streamHRMaxPercentFieldConfig() },
+        BarberfishDataType(karooSystem, maxHRField) { context ->
             context.streamMaxHRFieldConfig().map { it.colorMode }
         },
-        FieldDataType(karooSystem, hrZoneField) { context ->
+        BarberfishDataType(karooSystem, hrZoneField) { context ->
             context.streamHRZoneFieldConfig().map {
                 ZoneNumberConfig(it.colorMode, it.zoneDisplayMode)
             }
@@ -106,53 +106,59 @@ private fun heartRateFields(karooSystem: KarooSystemService): List<BarberfishBas
 
 private fun speedFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        FieldDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() },
-        FieldDataType(karooSystem, AvgSpeedField(includePaused = true)) {
+        BarberfishDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() },
+        BarberfishDataType(karooSystem, AvgSpeedField(includePaused = true)) {
             it.streamAvgSpeedConfig(includePaused = true)
         },
-        FieldDataType(karooSystem, AvgSpeedField(includePaused = false)) {
+        BarberfishDataType(karooSystem, AvgSpeedField(includePaused = false)) {
             it.streamAvgSpeedConfig(includePaused = false)
         },
     )
 
 private fun otherFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        FieldDataType(karooSystem, CadenceField) { it.streamCadenceFieldConfig() },
-        FieldDataType(karooSystem, WindField) { it.streamWindFieldConfig() },
-        FieldDataType(karooSystem, GradeField) { it.streamGradeFieldConfig() },
+        BarberfishDataType(karooSystem, CadenceField) { it.streamCadenceFieldConfig() },
+        BarberfishDataType(karooSystem, WindField) { it.streamWindFieldConfig() },
+        BarberfishDataType(karooSystem, GradeField) { it.streamGradeFieldConfig() },
         ProfileField(karooSystem),
     )
 
 private fun distanceFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        FieldDataType(karooSystem, ValueField(ValueKind.DISTANCE)) { flowOf(Unit) },
-        FieldDataType(karooSystem, ValueField(ValueKind.DISTANCE_REMAINING)) { flowOf(Unit) },
-        FieldDataType(karooSystem, ValueField(ValueKind.ELEVATION_REMAINING)) { flowOf(Unit) },
-        FieldDataType(karooSystem, ValueField(ValueKind.DESCENT_REMAINING)) { flowOf(Unit) },
-        FieldDataType(karooSystem, EffortField) { it.streamEffortFieldConfig() },
+        BarberfishDataType(karooSystem, ValueField(ValueKind.DISTANCE)) { flowOf(Unit) },
+        BarberfishDataType(karooSystem, ValueField(ValueKind.DISTANCE_REMAINING)) { flowOf(Unit) },
+        BarberfishDataType(karooSystem, ValueField(ValueKind.ELEVATION_REMAINING)) { flowOf(Unit) },
+        BarberfishDataType(karooSystem, ValueField(ValueKind.DESCENT_REMAINING)) { flowOf(Unit) },
+        BarberfishDataType(karooSystem, EffortField) { it.streamEffortFieldConfig() },
         OverviewField(karooSystem),
     )
 
 private fun timeFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        FieldDataType(karooSystem, TimeField(TimeKind.TOTAL)) { it.streamTimeConfig() },
-        FieldDataType(karooSystem, TimeField(TimeKind.RIDING)) { it.streamTimeConfig() },
-        FieldDataType(karooSystem, TimeField(TimeKind.PAUSED)) { it.streamTimeConfig() },
-        FieldDataType(karooSystem, TimeField(TimeKind.LAP)) { it.streamTimeConfig() },
-        FieldDataType(karooSystem, TimeField(TimeKind.LAST_LAP)) { it.streamTimeConfig() },
-        FieldDataType(karooSystem, ETAField(ETAKind.REMAINING_RIDE_TIME)) {
+        BarberfishDataType(karooSystem, TimeField(TimeKind.TOTAL)) { it.streamTimeConfig() },
+        BarberfishDataType(karooSystem, TimeField(TimeKind.RIDING)) { it.streamTimeConfig() },
+        BarberfishDataType(karooSystem, TimeField(TimeKind.PAUSED)) { it.streamTimeConfig() },
+        BarberfishDataType(karooSystem, TimeField(TimeKind.LAP)) { it.streamTimeConfig() },
+        BarberfishDataType(karooSystem, TimeField(TimeKind.LAST_LAP)) { it.streamTimeConfig() },
+        BarberfishDataType(karooSystem, ETAField(ETAKind.REMAINING_RIDE_TIME)) {
             it.streamETAFieldConfig()
         },
-        FieldDataType(karooSystem, ETAField(ETAKind.TIME_TO_DESTINATION)) {
+        BarberfishDataType(karooSystem, ETAField(ETAKind.TIME_TO_DESTINATION)) {
             it.streamETAFieldConfig()
         },
-        FieldDataType(karooSystem, ETAField(ETAKind.TIME_OF_ARRIVAL)) { it.streamETAFieldConfig() },
-        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNRISE)) { it.streamTimeConfig() },
-        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNSET)) { it.streamTimeConfig() },
-        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_CIVIL_DAWN)) {
+        BarberfishDataType(karooSystem, ETAField(ETAKind.TIME_OF_ARRIVAL)) {
+            it.streamETAFieldConfig()
+        },
+        BarberfishDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNRISE)) {
             it.streamTimeConfig()
         },
-        FieldDataType(karooSystem, TimeField(TimeKind.TIME_TO_CIVIL_DUSK)) {
+        BarberfishDataType(karooSystem, TimeField(TimeKind.TIME_TO_SUNSET)) {
+            it.streamTimeConfig()
+        },
+        BarberfishDataType(karooSystem, TimeField(TimeKind.TIME_TO_CIVIL_DAWN)) {
+            it.streamTimeConfig()
+        },
+        BarberfishDataType(karooSystem, TimeField(TimeKind.TIME_TO_CIVIL_DUSK)) {
             it.streamTimeConfig()
         },
     )

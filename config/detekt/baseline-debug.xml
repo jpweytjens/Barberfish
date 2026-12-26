@@ -59,7 +59,6 @@
     <ID>LongParameterList:SparklineDataFlow.kt:internal fun sparklineBitmapFlow: Flow&lt;SparklineFrame&gt;</ID>
     <ID>LongParameterList:SpeedField.kt:SpeedField$fun toFieldState: FieldState</ID>
     <ID>LongParameterList:ValueField.kt:ValueKind</ID>
-    <ID>LongParameterList:ZoneFieldFlow.kt:@OptIn(ExperimentalCoroutinesApi::class) internal fun &lt;Cfg&gt; zoneFieldLiveFlow: Flow&lt;FieldState&gt;</ID>
     <ID>LoopWithTooManyJumpStatements:ElevationPolyline.kt:while</ID>
     <ID>LoopWithTooManyJumpStatements:ElevationSparkline.kt:for</ID>
     <ID>LoopWithTooManyJumpStatements:LineSimplification.kt:while</ID>
@@ -97,7 +96,6 @@
     <ID>TooManyFunctions:Settings.kt:com.jpweytjens.barberfish.extension.Settings.kt</ID>
     <ID>UndocumentedPublicClass:BarberfishApplication.kt:BarberfishApplication : Application</ID>
     <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishBase&lt;T&gt; : DataTypeImpl</ID>
-    <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:BarberfishExtension.kt:BarberfishExtension : KarooExtension</ID>
     <ID>UndocumentedPublicClass:ConfigReceiver.kt:ConfigReceiver : BroadcastReceiver</ID>
     <ID>UndocumentedPublicClass:UnitConversion.kt:UnitConversion</ID>
@@ -132,8 +130,6 @@
     <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun typeId: String</ID>
     <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishBase$abstract fun liveFlow: Flow&lt;T&gt;</ID>
     <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishBase$abstract fun previewFlow: Flow&lt;T&gt;</ID>
-    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun liveFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:BarberfishDataType.kt:BarberfishDataType$abstract fun previewFlow: Flow&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun apply: Double</ID>
     <ID>UndocumentedPublicFunction:UnitConversion.kt:UnitConversion$fun unit: String</ID>
     <ID>UndocumentedPublicFunction:Delay.kt:fun &lt;T&gt; cyclePreview: Flow&lt;T&gt;</ID>
