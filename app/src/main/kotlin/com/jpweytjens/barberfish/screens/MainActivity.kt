@@ -1017,11 +1017,8 @@ class MainActivity : ComponentActivity() {
 
                         val avgTotalPreviewStates =
                             remember(avgTotalConfig, userProfile) {
-                                AvgSpeedField.previewStates(
-                                    avgTotalConfig,
-                                    userProfile,
-                                    includePaused = true,
-                                )
+                                AvgSpeedField(includePaused = true)
+                                    .samples(avgTotalConfig, Rider(userProfile, zoneConfig))
                             }
 
                         FieldCard(
@@ -1060,11 +1057,8 @@ class MainActivity : ComponentActivity() {
 
                         val avgMovingPreviewStates =
                             remember(avgMovingConfig, userProfile) {
-                                AvgSpeedField.previewStates(
-                                    avgMovingConfig,
-                                    userProfile,
-                                    includePaused = false,
-                                )
+                                AvgSpeedField(includePaused = false)
+                                    .samples(avgMovingConfig, Rider(userProfile, zoneConfig))
                             }
 
                         FieldCard(

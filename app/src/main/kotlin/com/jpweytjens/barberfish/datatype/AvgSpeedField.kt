@@ -4,23 +4,20 @@ import android.content.Context
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.minMaxThresholdColor
 import com.jpweytjens.barberfish.color.targetThresholdColor
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
-import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.ThresholdMode
-import com.jpweytjens.barberfish.extension.streamAvgSpeedConfig
 import com.jpweytjens.barberfish.extension.streamDataFlow
-import com.jpweytjens.barberfish.extension.streamUserProfile
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
 import java.util.Locale
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 internal fun avgSpeedFieldState(
@@ -58,31 +55,47 @@ internal fun avgSpeedFieldState(
     )
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class AvgSpeedField(
-    private val karooSystem: KarooSystemService,
-    private val includePaused: Boolean,
-) : BarberfishDataType("barberfish", typeId(includePaused)) {
+/** The average speed of the ride, over all of its time or only the time in motion. */
+class AvgSpeedField(private val includePaused: Boolean) : Field<AvgSpeedFieldConfig> {
+    override val typeId = typeId(includePaused)
 
-    override fun liveFlow(context: Context): Flow<FieldState> =
-        combine(context.streamAvgSpeedConfig(includePaused), karooSystem.streamUserProfile()) {
-                cfg,
-                profile ->
-                cfg to profile
-            }
-            .flatMapLatest { (cfg, profile) ->
-                streamFlow(karooSystem, cfg, profile, includePaused)
-            }
+    override fun live(
+        context: Context,
+        karooSystem: KarooSystemService,
+        config: AvgSpeedFieldConfig,
+        rider: Rider,
+    ): Flow<FieldState> =
+        avgSpeedRawMsFlow(karooSystem, includePaused).map { rawMs ->
+            avgSpeedFieldState(rawMs, config, rider.profile, includePaused)
+        }
 
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        combine(context.streamAvgSpeedConfig(includePaused), karooSystem.streamUserProfile()) {
-                cfg,
-                profile ->
-                cfg to profile
+    override fun samples(config: AvgSpeedFieldConfig, rider: Rider): List<FieldState> {
+        // Generate values around the configured threshold so color transitions are visible.
+        // Offsets are percentages of the threshold; the range params are typically 10%.
+        val centerKph =
+            when (config.threshold.mode) {
+                ThresholdMode.TARGET ->
+                    if (config.threshold.thresholdKph > 0.0) config.threshold.thresholdKph else 25.0
+                ThresholdMode.MIN_MAX -> {
+                    val min = config.threshold.minKph
+                    val max = config.threshold.maxKph
+                    when {
+                        min != null && max != null -> (min + max) / 2.0
+                        min != null -> min
+                        max != null -> max
+                        else -> 25.0
+                    }
+                }
             }
-            .flatMapLatest { (cfg, profile) ->
-                cyclePreview(previewStates(cfg, profile, includePaused))
-            }
+        val offsets = listOf(-0.15, -0.08, -0.03, 0.03, 0.08, 0.15)
+        // Total includes paused time, so for the same ride it always reads lower
+        // than Moving. Bake that into the pair so side-by-side previews stay truthful.
+        val pauseFactor = if (includePaused) 0.92 else 1.0
+        val rawValues = offsets.map { pct -> centerKph * (1.0 + pct) * pauseFactor / 3.6 }
+        return rawValues.map { rawMs ->
+            avgSpeedFieldState(rawMs, config, rider.profile, includePaused)
+        }
+    }
 
     companion object {
         fun typeId(includePaused: Boolean): String =
@@ -115,46 +128,6 @@ class AvgSpeedField(
                 val seconds = UnitConversion.TIME.apply(timeMs)
                 if (seconds > 0) distanceM / seconds else 0.0
             }
-        }
-
-        fun streamFlow(
-            karooSystem: KarooSystemService,
-            cfg: AvgSpeedFieldConfig,
-            profile: UserProfile,
-            includePaused: Boolean,
-        ): Flow<FieldState> =
-            avgSpeedRawMsFlow(karooSystem, includePaused).map { rawMs ->
-                avgSpeedFieldState(rawMs, cfg, profile, includePaused)
-            }
-
-        fun previewStates(
-            cfg: AvgSpeedFieldConfig,
-            profile: UserProfile,
-            includePaused: Boolean,
-        ): List<FieldState> {
-            // Generate values around the configured threshold so color transitions are visible.
-            // Offsets are percentages of the threshold; the range params are typically 10%.
-            val centerKph =
-                when (cfg.threshold.mode) {
-                    ThresholdMode.TARGET ->
-                        if (cfg.threshold.thresholdKph > 0.0) cfg.threshold.thresholdKph else 25.0
-                    ThresholdMode.MIN_MAX -> {
-                        val min = cfg.threshold.minKph
-                        val max = cfg.threshold.maxKph
-                        when {
-                            min != null && max != null -> (min + max) / 2.0
-                            min != null -> min
-                            max != null -> max
-                            else -> 25.0
-                        }
-                    }
-                }
-            val offsets = listOf(-0.15, -0.08, -0.03, 0.03, 0.08, 0.15)
-            // Total includes paused time, so for the same ride it always reads lower
-            // than Moving. Bake that into the pair so side-by-side previews stay truthful.
-            val pauseFactor = if (includePaused) 0.92 else 1.0
-            val rawValues = offsets.map { pct -> centerKph * (1.0 + pct) * pauseFactor / 3.6 }
-            return rawValues.map { rawMs -> avgSpeedFieldState(rawMs, cfg, profile, includePaused) }
         }
     }
 }

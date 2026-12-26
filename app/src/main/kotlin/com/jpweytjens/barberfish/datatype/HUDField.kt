@@ -275,12 +275,13 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             HUDSlotField.DescentRemaining ->
                 ValueField(ValueKind.DESCENT_REMAINING).live(context, karooSystem, Unit, rider)
             is HUDSlotField.AvgSpeed ->
-                AvgSpeedField.streamFlow(
-                    karooSystem,
-                    AvgSpeedFieldConfig(slot.avgSpeedThreshold, slot.colorMode),
-                    rider.profile,
-                    slot.field.includePaused,
-                )
+                AvgSpeedField(slot.field.includePaused)
+                    .live(
+                        context,
+                        karooSystem,
+                        AvgSpeedFieldConfig(slot.avgSpeedThreshold, slot.colorMode),
+                        rider,
+                    )
             is HUDSlotField.Time ->
                 if (slot.field.kind == TimeKind.LAST_LAP) {
                     combine(
@@ -362,11 +363,11 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             rider,
                         )
                     is HUDSlotField.AvgSpeed ->
-                        AvgSpeedField.previewStates(
-                            AvgSpeedFieldConfig(slotCfg.avgSpeedThreshold, slotCfg.colorMode),
-                            profile,
-                            field.includePaused,
-                        )
+                        AvgSpeedField(field.includePaused)
+                            .samples(
+                                AvgSpeedFieldConfig(slotCfg.avgSpeedThreshold, slotCfg.colorMode),
+                                rider,
+                            )
                     HUDSlotField.AvgPower -> avgPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.NP -> npField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.LapPower -> lapPowerField.samples(slotCfg.colorMode, rider)

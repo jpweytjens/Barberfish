@@ -103,8 +103,12 @@ private fun heartRateFields(karooSystem: KarooSystemService): List<BarberfishBas
 private fun speedFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
         FieldDataType(karooSystem, SpeedField) { it.streamSpeedFieldConfig() },
-        AvgSpeedField(karooSystem, includePaused = true),
-        AvgSpeedField(karooSystem, includePaused = false),
+        FieldDataType(karooSystem, AvgSpeedField(includePaused = true)) {
+            it.streamAvgSpeedConfig(includePaused = true)
+        },
+        FieldDataType(karooSystem, AvgSpeedField(includePaused = false)) {
+            it.streamAvgSpeedConfig(includePaused = false)
+        },
     )
 
 private fun otherFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
