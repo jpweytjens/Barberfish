@@ -11,6 +11,7 @@ import io.hammerhead.karooext.KarooSystemService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 
 /**
@@ -42,5 +43,6 @@ class FieldDataType<C>(
             ) { config, profile, palettes ->
                 config to Rider(profile, palettes)
             }
+            .distinctUntilChanged()
             .flatMapLatest { (config, rider) -> states(config, rider) }
 }
