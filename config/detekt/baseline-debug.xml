@@ -92,7 +92,6 @@
     <ID>ReturnCount:GradeMapProgress.kt:GradeMapProgress$fun advance: Boolean</ID>
     <ID>ReturnCount:GradeSmoother.kt:GradeSmoother$private fun estimate: Float?</ID>
     <ID>ReturnCount:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
-    <ID>ReturnCount:HRZoneField.kt:HRZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:PowerZoneField.kt:PowerZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:RejoinBand.kt:internal fun buildRejoinSpecs: RejoinSpecs</ID>
     <ID>ReturnCount:SpeedField.kt:SpeedField$fun toFieldState: FieldState</ID>
@@ -130,7 +129,6 @@
     <ID>UndocumentedPublicClass:FieldState.kt:FieldState</ID>
     <ID>UndocumentedPublicClass:GradeField.kt:GradeField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:HRMaxPercentField.kt:HRMaxPercentField : BarberfishDataType</ID>
-    <ID>UndocumentedPublicClass:HRZoneField.kt:HRZoneField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:HUDDataType.kt:HUDDataType : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:HUDField.kt:HUDField : HUDDataType</ID>
     <ID>UndocumentedPublicClass:HardwareActionReceiver.kt:HardwareActionReceiver : BroadcastReceiver</ID>
@@ -186,8 +184,6 @@
     <ID>UndocumentedPublicFunction:GradeSmoother.kt:GradeSmoother$fun update: Float?</ID>
     <ID>UndocumentedPublicFunction:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:HRMaxPercentField.kt:HRMaxPercentField.Companion$fun toFieldState: FieldState</ID>
-    <ID>UndocumentedPublicFunction:HRZoneField.kt:HRZoneField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:HRZoneField.kt:HRZoneField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:HUDDataType.kt:HUDDataType$abstract fun liveFlow: Flow&lt;HUDState&gt;</ID>
     <ID>UndocumentedPublicFunction:HUDDataType.kt:HUDDataType$abstract fun previewFlow: Flow&lt;HUDState&gt;</ID>
     <ID>UndocumentedPublicFunction:HUDField.kt:HUDField.Companion$fun previewStates: List&lt;HUDState&gt;</ID>

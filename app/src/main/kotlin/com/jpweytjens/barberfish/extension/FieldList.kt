@@ -9,7 +9,6 @@ import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.FieldDataType
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
-import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.HUDField
 import com.jpweytjens.barberfish.datatype.OverviewField
 import com.jpweytjens.barberfish.datatype.PowerField
@@ -21,9 +20,11 @@ import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.ValueField
 import com.jpweytjens.barberfish.datatype.ValueKind
 import com.jpweytjens.barberfish.datatype.WindField
+import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
 import com.jpweytjens.barberfish.datatype.avgHRField
 import com.jpweytjens.barberfish.datatype.avgPowerField
 import com.jpweytjens.barberfish.datatype.hrField
+import com.jpweytjens.barberfish.datatype.hrZoneField
 import com.jpweytjens.barberfish.datatype.lapAvgHRField
 import com.jpweytjens.barberfish.datatype.lapPowerField
 import com.jpweytjens.barberfish.datatype.lastLapAvgHRField
@@ -87,7 +88,11 @@ private fun heartRateFields(karooSystem: KarooSystemService): List<BarberfishBas
         FieldDataType(karooSystem, maxHRField) { context ->
             context.streamMaxHRFieldConfig().map { it.colorMode }
         },
-        HRZoneField(karooSystem),
+        FieldDataType(karooSystem, hrZoneField) { context ->
+            context.streamHRZoneFieldConfig().map {
+                ZoneNumberConfig(it.colorMode, it.zoneDisplayMode)
+            }
+        },
     )
 
 private fun speedFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =

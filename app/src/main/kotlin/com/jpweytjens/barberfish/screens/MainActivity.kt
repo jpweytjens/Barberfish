@@ -76,16 +76,17 @@ import com.jpweytjens.barberfish.datatype.CadenceField
 import com.jpweytjens.barberfish.datatype.EffortField
 import com.jpweytjens.barberfish.datatype.GradeField
 import com.jpweytjens.barberfish.datatype.HRMaxPercentField
-import com.jpweytjens.barberfish.datatype.HRZoneField
 import com.jpweytjens.barberfish.datatype.PowerField
 import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
+import com.jpweytjens.barberfish.datatype.ZoneNumberConfig
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
 import com.jpweytjens.barberfish.datatype.avgHRField
 import com.jpweytjens.barberfish.datatype.avgPowerField
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.hrField
+import com.jpweytjens.barberfish.datatype.hrZoneField
 import com.jpweytjens.barberfish.datatype.lapAvgHRField
 import com.jpweytjens.barberfish.datatype.lapPowerField
 import com.jpweytjens.barberfish.datatype.lastLapAvgHRField
@@ -527,10 +528,12 @@ class MainActivity : ComponentActivity() {
                             }
                         val hrZonePreviewStates =
                             remember(hrZoneFieldConfig, userProfile, zoneConfig) {
-                                HRZoneField.previewStates(
-                                    hrZoneFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
+                                hrZoneField.samples(
+                                    ZoneNumberConfig(
+                                        hrZoneFieldConfig.colorMode,
+                                        hrZoneFieldConfig.zoneDisplayMode,
+                                    ),
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val speedPreviewStates =
@@ -933,7 +936,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "HR ZONE",
-                            typeId = HRZoneField.TYPE_ID,
+                            typeId = hrZoneField.typeId,
                             description = "Current heart rate zone, with zone coloring.",
                             previewFields = hrZonePreviewStates,
                             colorMode = hrZoneFieldConfig.colorMode,

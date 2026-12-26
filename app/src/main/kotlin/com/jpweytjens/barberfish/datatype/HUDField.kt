@@ -23,7 +23,6 @@ import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
-import com.jpweytjens.barberfish.extension.HRZoneFieldConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
 import com.jpweytjens.barberfish.extension.HUDSlots
@@ -249,15 +248,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 }
             HUDSlotField.MaxHR -> maxHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.HRZone ->
-                karooSystem.streamDataFlow(DataType.Type.HR_ZONE).map {
-                    HRZoneField.toFieldState(
-                        it,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                        slot.zoneDisplayMode,
-                    )
-                }
+                hrZoneField.live(
+                    context,
+                    karooSystem,
+                    ZoneNumberConfig(slot.colorMode, slot.zoneDisplayMode),
+                    rider,
+                )
             HUDSlotField.Grade ->
                 GradeField.gradeFlow(context, karooSystem).map {
                     GradeField.toGradeFieldState(
@@ -408,10 +404,9 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                         )
                     HUDSlotField.MaxHR -> maxHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.HRZone ->
-                        HRZoneField.previewStates(
-                            HRZoneFieldConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),
-                            profile,
-                            zones,
+                        hrZoneField.samples(
+                            ZoneNumberConfig(slotCfg.colorMode, slotCfg.zoneDisplayMode),
+                            rider,
                         )
                     HUDSlotField.Grade ->
                         GradeField.previewStates(
