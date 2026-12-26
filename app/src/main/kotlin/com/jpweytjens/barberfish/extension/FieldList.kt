@@ -120,7 +120,7 @@ private fun distanceFields(karooSystem: KarooSystemService): List<BarberfishBase
         ValueField(karooSystem, ValueKind.DISTANCE_REMAINING),
         ValueField(karooSystem, ValueKind.ELEVATION_REMAINING),
         ValueField(karooSystem, ValueKind.DESCENT_REMAINING),
-        EffortField(karooSystem),
+        FieldDataType(karooSystem, EffortField) { it.streamEffortFieldConfig() },
         OverviewField(karooSystem),
     )
 

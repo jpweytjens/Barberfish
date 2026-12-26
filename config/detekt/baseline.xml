@@ -64,7 +64,7 @@
     <ID>ReturnCount:FontSizeForCell.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
     <ID>ReturnCount:ETA.kt:fun computeRidingETA: Long</ID>
     <ID>ReturnCount:ETAField.kt:ETAField.Companion$private fun extractDistToDest: Double?</ID>
-    <ID>ReturnCount:EffortField.kt:EffortField.Companion$private fun onRouteValue: Double?</ID>
+    <ID>ReturnCount:EffortField.kt:EffortField$private fun onRouteValue: Double?</ID>
     <ID>ReturnCount:ElevationPolyline.kt:internal fun elevationAt: Float?</ID>
     <ID>ReturnCount:ElevationPolyline.kt:internal fun elevationAtM: Double</ID>
     <ID>ReturnCount:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
@@ -95,7 +95,6 @@
     <ID>UndocumentedPublicClass:ETA.kt:ETAState</ID>
     <ID>UndocumentedPublicClass:ETAField.kt:ETAField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:ETAField.kt:ETAKind</ID>
-    <ID>UndocumentedPublicClass:EffortField.kt:EffortField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:FieldColor.kt:ColorConfig</ID>
     <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor</ID>
     <ID>UndocumentedPublicClass:FieldColor.kt:FieldColor$DangerZone : FieldColor</ID>
@@ -137,8 +136,7 @@
     <ID>UndocumentedPublicFunction:ETA.kt:fun updateETAState: ETAState</ID>
     <ID>UndocumentedPublicFunction:ETAField.kt:ETAField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:ETAField.kt:ETAField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:EffortField.kt:EffortField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:EffortField.kt:EffortField.Companion$fun toFieldState: FieldState</ID>
+    <ID>UndocumentedPublicFunction:EffortField.kt:EffortField$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:FieldList.kt:fun barberfishDataTypes: List&lt;BarberfishBase&lt;*&gt;&gt;</ID>
     <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun idle</ID>
     <ID>UndocumentedPublicFunction:FieldState.kt:FieldState.Companion$fun needs30sPower</ID>

@@ -601,7 +601,10 @@ class MainActivity : ComponentActivity() {
                             }
                         val effortPreviewStates =
                             remember(effortFieldConfig, userProfile) {
-                                EffortField.previewStates(userProfile, effortFieldConfig.climbFirst)
+                                EffortField.samples(
+                                    effortFieldConfig,
+                                    Rider(userProfile, zoneConfig),
+                                )
                             }
 
                         ControlLabel("POWER")
@@ -1253,7 +1256,7 @@ class MainActivity : ComponentActivity() {
                         ControlLabel("NAVIGATION", modifier = Modifier.padding(top = 8.dp))
                         FieldCard(
                             title = "RIDE REMAINING",
-                            typeId = EffortField.TYPE_ID,
+                            typeId = EffortField.typeId,
                             description = "Distance and ascent remaining, stacked.",
                             previewFields = effortPreviewStates,
                             colorMode = ZoneColorMode.NONE,
