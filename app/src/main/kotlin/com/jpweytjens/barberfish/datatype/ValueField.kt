@@ -3,20 +3,18 @@ package com.jpweytjens.barberfish.datatype
 import android.content.Context
 import com.jpweytjens.barberfish.R
 import com.jpweytjens.barberfish.color.FieldColor
+import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
+import com.jpweytjens.barberfish.datatype.shared.Rider
 import com.jpweytjens.barberfish.datatype.shared.UnitConversion
-import com.jpweytjens.barberfish.datatype.shared.cyclePreview
 import com.jpweytjens.barberfish.datatype.shared.formatFixed
 import com.jpweytjens.barberfish.extension.streamDataFlow
-import com.jpweytjens.barberfish.extension.streamUserProfile
 import com.jpweytjens.barberfish.extension.toErrorFieldState
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.StreamState
 import io.hammerhead.karooext.models.UserProfile
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 /**
@@ -80,22 +78,26 @@ enum class ValueKind(
     ),
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class ValueField(
-    private val karooSystem: KarooSystemService,
-    private val kind: ValueKind,
-) : BarberfishDataType("barberfish", kind.typeId) {
+/** One of the plain numbers of [ValueKind]. It has no settings. */
+class ValueField(private val kind: ValueKind) : Field<Unit> {
+    override val typeId = kind.typeId
 
-    override fun liveFlow(context: Context): Flow<FieldState> =
-        karooSystem.streamUserProfile().flatMapLatest { profile ->
-            karooSystem.streamDataFlow(kind.sourceType).map { state ->
-                toFieldState(state, kind, profile)
-            }
-        }
+    override fun live(
+        context: Context,
+        karooSystem: KarooSystemService,
+        config: Unit,
+        rider: Rider,
+    ): Flow<FieldState> =
+        karooSystem.streamDataFlow(kind.sourceType).map { toFieldState(it, kind, rider.profile) }
 
-    override fun previewFlow(context: Context): Flow<FieldState> =
-        karooSystem.streamUserProfile().flatMapLatest { profile ->
-            cyclePreview(previewStates(kind, profile))
+    override fun samples(config: Unit, rider: Rider): List<FieldState> =
+        kind.previewRaw.map { raw ->
+            FieldState(
+                primary = formatFixed(kind.convert.apply(raw, rider.profile), kind.decimals),
+                label = kind.label,
+                color = FieldColor.Default,
+                iconRes = kind.iconRes,
+            )
         }
 
     companion object {
@@ -122,15 +124,5 @@ class ValueField(
                 iconRes = kind.iconRes,
             )
         }
-
-        fun previewStates(kind: ValueKind, profile: UserProfile): List<FieldState> =
-            kind.previewRaw.map { raw ->
-                FieldState(
-                    primary = formatFixed(kind.convert.apply(raw, profile), kind.decimals),
-                    label = kind.label,
-                    color = FieldColor.Default,
-                    iconRes = kind.iconRes,
-                )
-            }
     }
 }

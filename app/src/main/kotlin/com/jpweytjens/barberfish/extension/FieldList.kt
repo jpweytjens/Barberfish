@@ -33,6 +33,7 @@ import com.jpweytjens.barberfish.datatype.maxPowerField
 import com.jpweytjens.barberfish.datatype.npField
 import com.jpweytjens.barberfish.datatype.powerZoneField
 import io.hammerhead.karooext.KarooSystemService
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 // Order matches extension_info.xml — keep in sync when adding fields.
@@ -116,10 +117,10 @@ private fun otherFields(karooSystem: KarooSystemService): List<BarberfishBase<*>
 
 private fun distanceFields(karooSystem: KarooSystemService): List<BarberfishBase<*>> =
     listOf(
-        ValueField(karooSystem, ValueKind.DISTANCE),
-        ValueField(karooSystem, ValueKind.DISTANCE_REMAINING),
-        ValueField(karooSystem, ValueKind.ELEVATION_REMAINING),
-        ValueField(karooSystem, ValueKind.DESCENT_REMAINING),
+        FieldDataType(karooSystem, ValueField(ValueKind.DISTANCE)) { flowOf(Unit) },
+        FieldDataType(karooSystem, ValueField(ValueKind.DISTANCE_REMAINING)) { flowOf(Unit) },
+        FieldDataType(karooSystem, ValueField(ValueKind.ELEVATION_REMAINING)) { flowOf(Unit) },
+        FieldDataType(karooSystem, ValueField(ValueKind.DESCENT_REMAINING)) { flowOf(Unit) },
         FieldDataType(karooSystem, EffortField) { it.streamEffortFieldConfig() },
         OverviewField(karooSystem),
     )

@@ -267,21 +267,13 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     )
                     .withSpeed(slot, karooSystem, rider.profile)
             HUDSlotField.Distance ->
-                karooSystem.streamDataFlow(ValueKind.DISTANCE.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DISTANCE, rider.profile)
-                }
+                ValueField(ValueKind.DISTANCE).live(context, karooSystem, Unit, rider)
             HUDSlotField.DistanceRemaining ->
-                karooSystem.streamDataFlow(ValueKind.DISTANCE_REMAINING.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DISTANCE_REMAINING, rider.profile)
-                }
+                ValueField(ValueKind.DISTANCE_REMAINING).live(context, karooSystem, Unit, rider)
             HUDSlotField.ElevationRemaining ->
-                karooSystem.streamDataFlow(ValueKind.ELEVATION_REMAINING.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.ELEVATION_REMAINING, rider.profile)
-                }
+                ValueField(ValueKind.ELEVATION_REMAINING).live(context, karooSystem, Unit, rider)
             HUDSlotField.DescentRemaining ->
-                karooSystem.streamDataFlow(ValueKind.DESCENT_REMAINING.sourceType).map {
-                    ValueField.toFieldState(it, ValueKind.DESCENT_REMAINING, rider.profile)
-                }
+                ValueField(ValueKind.DESCENT_REMAINING).live(context, karooSystem, Unit, rider)
             is HUDSlotField.AvgSpeed ->
                 AvgSpeedField.streamFlow(
                     karooSystem,
@@ -411,13 +403,13 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                                 rider,
                             )
                             .withSpeedPreview(slotCfg, rider)
-                    HUDSlotField.Distance -> ValueField.previewStates(ValueKind.DISTANCE, profile)
+                    HUDSlotField.Distance -> ValueField(ValueKind.DISTANCE).samples(Unit, rider)
                     HUDSlotField.DistanceRemaining ->
-                        ValueField.previewStates(ValueKind.DISTANCE_REMAINING, profile)
+                        ValueField(ValueKind.DISTANCE_REMAINING).samples(Unit, rider)
                     HUDSlotField.ElevationRemaining ->
-                        ValueField.previewStates(ValueKind.ELEVATION_REMAINING, profile)
+                        ValueField(ValueKind.ELEVATION_REMAINING).samples(Unit, rider)
                     HUDSlotField.DescentRemaining ->
-                        ValueField.previewStates(ValueKind.DESCENT_REMAINING, profile)
+                        ValueField(ValueKind.DESCENT_REMAINING).samples(Unit, rider)
                     is HUDSlotField.Time -> TimeField.previewStates(timeCfg, field.kind)
                     is HUDSlotField.ETA -> ETAField.previewStates(field.kind, timeCfg.format)
                 }

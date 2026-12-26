@@ -115,7 +115,6 @@
     <ID>UndocumentedPublicClass:ProfileField.kt:ProfileField : BarberfishBase</ID>
     <ID>UndocumentedPublicClass:TimeField.kt:TimeField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:TimeField.kt:TimeKind</ID>
-    <ID>UndocumentedPublicClass:ValueField.kt:ValueField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:CellSizing.kt:CellSizing</ID>
     <ID>UndocumentedPublicClass:ZonePalette.kt:ZonePalette</ID>
     <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun avgSpeedRawMsFlow: Flow&lt;Double&gt;</ID>
@@ -175,7 +174,6 @@
     <ID>UndocumentedPublicFunction:TimeField.kt:TimeField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:TimeField.kt:fun formatTime: String</ID>
     <ID>UndocumentedPublicFunction:UpdateNotice.kt:suspend fun Context.checkForUpdate</ID>
-    <ID>UndocumentedPublicFunction:ValueField.kt:ValueField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:ValueField.kt:ValueField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:ValueSizeLog.kt:ValueSizeLog$@Synchronized fun record</ID>
     <ID>UndocumentedPublicFunction:ValueSizeLog.kt:ValueSizeLog$fun record</ID>
