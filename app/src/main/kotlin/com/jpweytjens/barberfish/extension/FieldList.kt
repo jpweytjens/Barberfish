@@ -88,7 +88,7 @@ private fun heartRateFields(karooSystem: KarooSystemService): List<BarberfishBas
         FieldDataType(karooSystem, lastLapAvgHRField) { context ->
             context.streamHRFieldConfig(HRFieldKind.LAST_LAP_AVG).map { it.colorMode }
         },
-        HRMaxPercentField(karooSystem),
+        FieldDataType(karooSystem, HRMaxPercentField) { it.streamHRMaxPercentFieldConfig() },
         FieldDataType(karooSystem, maxHRField) { context ->
             context.streamMaxHRFieldConfig().map { it.colorMode }
         },

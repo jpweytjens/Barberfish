@@ -513,10 +513,9 @@ class MainActivity : ComponentActivity() {
                             }
                         val hrMaxPercentPreviewStates =
                             remember(hrMaxPercentFieldConfig, userProfile, zoneConfig) {
-                                HRMaxPercentField.previewStates(
+                                HRMaxPercentField.samples(
                                     hrMaxPercentFieldConfig,
-                                    userProfile,
-                                    zoneConfig,
+                                    Rider(userProfile, zoneConfig),
                                 )
                             }
                         val maxHrPreviewStates =
@@ -891,7 +890,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "%MAX HR",
-                            typeId = HRMaxPercentField.TYPE_ID,
+                            typeId = HRMaxPercentField.typeId,
                             description =
                                 "Current heart rate as a percentage of max HR, with zone coloring.",
                             previewFields = hrMaxPercentPreviewStates,

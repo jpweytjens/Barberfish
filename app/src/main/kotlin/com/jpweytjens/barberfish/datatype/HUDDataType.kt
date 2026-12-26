@@ -152,7 +152,7 @@ internal val HUDSlotField.typeId: String
             HUDSlotField.AvgHR -> avgHRField.typeId
             HUDSlotField.LapAvgHR -> lapAvgHRField.typeId
             HUDSlotField.LastLapAvgHR -> lastLapAvgHRField.typeId
-            HUDSlotField.HRMaxPercent -> HRMaxPercentField.TYPE_ID
+            HUDSlotField.HRMaxPercent -> HRMaxPercentField.typeId
             HUDSlotField.MaxHR -> maxHRField.typeId
             HUDSlotField.HRZone -> hrZoneField.typeId
             HUDSlotField.Grade -> GradeField.TYPE_ID

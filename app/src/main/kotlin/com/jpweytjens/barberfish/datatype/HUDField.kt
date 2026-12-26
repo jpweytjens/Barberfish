@@ -230,18 +230,12 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             HUDSlotField.LastLapAvgHR ->
                 lastLapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.HRMaxPercent ->
-                combine(
-                    karooSystem.streamDataFlow(DataType.Type.PERCENT_MAX_HR),
-                    karooSystem.streamDataFlow(DataType.Type.HEART_RATE),
-                ) { percentState, hrState ->
-                    HRMaxPercentField.toFieldState(
-                        percentState,
-                        hrState,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                    )
-                }
+                HRMaxPercentField.live(
+                    context,
+                    karooSystem,
+                    HRMaxPercentFieldConfig(slot.colorMode),
+                    rider,
+                )
             HUDSlotField.MaxHR -> maxHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.HRZone ->
                 hrZoneField.live(
@@ -392,11 +386,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     HUDSlotField.LapAvgHR -> lapAvgHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.LastLapAvgHR -> lastLapAvgHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.HRMaxPercent ->
-                        HRMaxPercentField.previewStates(
-                            HRMaxPercentFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                        )
+                        HRMaxPercentField.samples(HRMaxPercentFieldConfig(slotCfg.colorMode), rider)
                     HUDSlotField.MaxHR -> maxHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.HRZone ->
                         hrZoneField.samples(
