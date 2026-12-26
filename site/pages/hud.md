@@ -33,6 +33,8 @@ Barberfish learns your profiles as the Karoo selects them, so a fresh install li
 
 A slot whose sensor goes missing, a heart rate strap left at home or a power meter with a flat battery, keeps its column while the Karoo searches for it. Once the Karoo gives up, after about a minute, the column drops and the others widen to fill the cell, their values drawn larger. The Karoo looks for the sensor again from time to time, after a stop for instance, and the column returns while it searches. If every slot is missing its sensor, all of them stay, so the HUD never goes empty.
 
+A total such as Max HR or Avg Power keeps its column, with its [last value in grey](data-fields.md#grey-values).
+
 <table>
   <tr>
     <td align="center">The Karoo searching for the heart rate strap</td>

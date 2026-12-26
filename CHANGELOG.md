@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+Sensor dropouts:
+- Max, average and lap heart rate and power, and NP, keep their last value in grey when the sensor is out of reach, on their own and in the HUD. Taking the Karoo to lunch used to turn Avg Power into "Searching…".
+
 Wind (needs the Headwind extension):
 - A Wind field and HUD slot: the headwind or tailwind speed, colored by the threshold scale, with an arrow showing where the wind blows relative to you
 - A windsock on the map ahead of your position, longer with more wind, switched on in the Wind card

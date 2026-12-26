@@ -104,6 +104,7 @@ Karoo is in day or night mode.
 | `DangerZone` | A value that should stay above a minimum, below a maximum, or between the two |
 | `Zone` | A heart rate or power zone |
 | `Grade` | The gradient of the road |
+| `Muted` | The last known value, or one based on old data, in grey |
 
 [`ThresholdColoring.kt`](https://github.com/jpweytjens/barberfish/blob/master/app/src/main/kotlin/com/jpweytjens/barberfish/color/ThresholdColoring.kt) has functions that work out
 `Threshold` and `DangerZone` from a value and its limits.
@@ -124,7 +125,7 @@ release, where they are known to work together.
 | --- | --- |
 | `datatype/` | `BarberfishDataType`, `BarberfishView` |
 | `color/` | `FieldColor`, `NamedColors`, `GradeBands`, `GradePalette`, `ZonePalette`, `ZoneColorMode`, `ZoneColors`, `Contrast`, `ThresholdColoring`, `NightMode` |
-| `datatype/shared/` | `Field`, `FieldState`, `FieldStateKind`, `FieldStyle`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
+| `datatype/shared/` | `Field`, `FieldState`, `FieldStateKind`, `FieldStyle`, `SensorMemory`, `Zones`, `CellSizing`, `FontSizeForCell`, `ValueBitmap`, `HeaderBitmap`, `UnitConversion`, `Delay` |
 | `route/` | `GpsPolyline`, `ElevationPolyline` |
 | `wind/` | `WindArrowBitmap`, `WindArrowGeometry`, `SpeedWindBitmap` |
 | `extension/` | `KarooStreams`, and from `Settings` only `ZoneConfig`, `LabelSize` and `DataFieldDesignConfig` |
@@ -133,7 +134,7 @@ release, where they are known to work together.
 | `res/drawable/` | `ic_arrow_outward`, `ic_route` |
 | `res/values/strings.xml` | `header_probe` |
 
-Four things to change after copying:
+Five things to change after copying:
 
 - Update the package names and the `R` imports to your own.
 - `BarberfishDataType` registers a field under the extension `barberfish`. Put the ID of your own
@@ -141,6 +142,9 @@ Four things to change after copying:
 - `streamFieldStyle()` in `FieldStyle` reads the label size, the icon setting and the palettes from
   Barberfish's storage. Build a `FieldStyle` from your own settings there, or return
   `flowOf(FieldStyle())` for the defaults.
+- `SensorMemory` keeps the last value of a field with `hold`. Collect
+  `SensorMemory.live.followRides(karooSystem.streamRideState())` for as long as your extension runs,
+  or one ride's values show up in the next.
 - `KarooStreams` reads the wind from the Headwind extension. Add its client library,
   `de.timklge.headwind:client`, or delete `streamHeadwindSnapshots()` if you don't need the wind.
 

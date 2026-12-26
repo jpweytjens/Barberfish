@@ -72,6 +72,19 @@ Speed, average speed, and cadence can color against a threshold. Speed compares 
   </tr>
 </table>
 
+## Grey values
+
+A grey value is the last known one, or one based on old data. The field goes back to its own color as soon as it has a current value.
+
+| Field | Grey while |
+| --- | --- |
+| Max HR, Avg HR, Max Power, Avg Power, NP | The sensor is out of reach. The value stays until the ride ends |
+| Lap Avg HR, Lap Avg Power | The sensor is out of reach. The value stays until the lap ends |
+| Grade | You stand still, or the slope [cannot be estimated reliably](algorithms.md#grade) |
+| Wind | The forecast is more than two hours old |
+
+Take the Karoo to lunch and leave the bike outside, and Avg Power and NP still show the morning's numbers. Live values, such as HR and Power themselves, are never kept: without the sensor they say "Searching…" or "No sensor". So does a total that Barberfish has not shown yet this ride, or since the Karoo restarted.
+
 ## Duration formats
 
 Duration fields (time, ETA, daylight) use one of three formats, all unambiguous at any length:
