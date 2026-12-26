@@ -52,8 +52,8 @@ internal fun Flow<FieldState>.withSpeed(
     if (!slot.windShowSpeed) this
     else
         withSpeedStates(
-            karooSystem.streamDataFlow(slot.speedSmoothing.typeId).map {
-                SpeedField.toFieldState(it, profile, slot.speedSmoothing)
+            karooSystem.streamDataFlow(slot.configs.speed.smoothing.typeId).map {
+                SpeedField.toFieldState(it, profile, slot.configs.speed.smoothing)
             }
         )
 
@@ -68,5 +68,5 @@ internal fun List<FieldState>.withSpeedPreview(
 ): List<FieldState> =
     if (!slot.windShowSpeed) this
     else
-        SpeedField.samples(SpeedFieldConfig(slot.speedSmoothing), profile)
+        SpeedField.samples(SpeedFieldConfig(slot.configs.speed.smoothing), profile)
             .zip(this, ::speedWindState)

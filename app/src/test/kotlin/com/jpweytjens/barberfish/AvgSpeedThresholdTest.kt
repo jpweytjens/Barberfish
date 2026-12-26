@@ -77,7 +77,7 @@ class AvgSpeedThresholdTest {
             """{"field":{"type":"com.jpweytjens.barberfish.extension.HUDSlotField.AvgSpeed","includePaused":true},"avgSpeedConfig":{"mode":"MIN_MAX","minKph":20.0},"colorMode":"BACKGROUND"}"""
         val decoded = lenientJson.decodeFromString<HUDSlotConfig>(old)
         assertEquals(HUDSlotField.AvgSpeed(includePaused = true), decoded.field)
-        assertEquals(AvgSpeedThresholdConfig(), decoded.avgSpeedThreshold)
+        assertEquals(AvgSpeedThresholdConfig(), decoded.configs.avgSpeed.threshold)
         assertEquals(ZoneColorMode.BACKGROUND, decoded.colorMode)
     }
 }

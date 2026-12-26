@@ -1,15 +1,10 @@
 package com.jpweytjens.barberfish.datatype
 
 import com.jpweytjens.barberfish.datatype.shared.ConfiguredField
-import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
-import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.ETAConfig
-import com.jpweytjens.barberfish.extension.GradeFieldConfig
 import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
-import com.jpweytjens.barberfish.extension.PowerFieldConfig
-import com.jpweytjens.barberfish.extension.SpeedFieldConfig
 import com.jpweytjens.barberfish.extension.TimeConfig
 import com.jpweytjens.barberfish.extension.WindFieldConfig
 
@@ -20,20 +15,20 @@ import com.jpweytjens.barberfish.extension.WindFieldConfig
 @Suppress("CyclomaticComplexMethod") // One line per field a slot can show.
 internal fun HUDSlotConfig.toField(time: TimeConfig, eta: ETAConfig): ConfiguredField<*> =
     when (field) {
-        HUDSlotField.Speed ->
-            ConfiguredField(SpeedField, SpeedFieldConfig(speedSmoothing, speedThreshold, colorMode))
+        HUDSlotField.Speed -> ConfiguredField(SpeedField, configs.speed.copy(colorMode = colorMode))
         HUDSlotField.HR -> ConfiguredField(hrField, colorMode)
-        HUDSlotField.Power ->
-            ConfiguredField(PowerField, PowerFieldConfig(powerSmoothing, colorMode))
+        HUDSlotField.Power -> ConfiguredField(PowerField, configs.power.copy(colorMode = colorMode))
         // The slot draws with its own color mode, so the state keeps the default one.
-        HUDSlotField.Cadence ->
-            ConfiguredField(CadenceField, CadenceFieldConfig(cadenceSmoothing, cadenceThreshold))
+        HUDSlotField.Cadence -> ConfiguredField(CadenceField, configs.cadence)
         HUDSlotField.AvgPower -> ConfiguredField(avgPowerField, colorMode)
         HUDSlotField.NP -> ConfiguredField(npField, colorMode)
         HUDSlotField.LapPower -> ConfiguredField(lapPowerField, colorMode)
         HUDSlotField.LastLapPower -> ConfiguredField(lastLapPowerField, colorMode)
         HUDSlotField.PowerZone ->
-            ConfiguredField(powerZoneField, ZoneNumberConfig(colorMode, zoneDisplayMode))
+            ConfiguredField(
+                powerZoneField,
+                ZoneNumberConfig(colorMode, configs.powerZone.zoneDisplayMode),
+            )
         HUDSlotField.MaxPower -> ConfiguredField(maxPowerField, colorMode)
         HUDSlotField.AvgHR -> ConfiguredField(avgHRField, colorMode)
         HUDSlotField.LapAvgHR -> ConfiguredField(lapAvgHRField, colorMode)
@@ -42,11 +37,14 @@ internal fun HUDSlotConfig.toField(time: TimeConfig, eta: ETAConfig): Configured
             ConfiguredField(HRMaxPercentField, HRMaxPercentFieldConfig(colorMode))
         HUDSlotField.MaxHR -> ConfiguredField(maxHRField, colorMode)
         HUDSlotField.HRZone ->
-            ConfiguredField(hrZoneField, ZoneNumberConfig(colorMode, zoneDisplayMode))
+            ConfiguredField(
+                hrZoneField,
+                ZoneNumberConfig(colorMode, configs.hrZone.zoneDisplayMode),
+            )
         HUDSlotField.Grade ->
             ConfiguredField(
                 GradeField,
-                GradeFieldConfig(colorMode, gradePrecision, gradeShowPercentSign),
+                configs.grade.copy(colorMode = colorMode),
             )
         HUDSlotField.Wind -> ConfiguredField(WindField, WindFieldConfig(colorMode))
         HUDSlotField.Distance -> ConfiguredField(ValueField(ValueKind.DISTANCE), Unit)
@@ -59,7 +57,7 @@ internal fun HUDSlotConfig.toField(time: TimeConfig, eta: ETAConfig): Configured
         is HUDSlotField.AvgSpeed ->
             ConfiguredField(
                 AvgSpeedField(field.includePaused),
-                AvgSpeedFieldConfig(avgSpeedThreshold, colorMode),
+                configs.avgSpeed.copy(colorMode = colorMode),
             )
         is HUDSlotField.Time -> ConfiguredField(TimeField(field.kind), time)
         is HUDSlotField.ETA ->

@@ -124,23 +124,6 @@ sealed interface HUDSlotField {
 }
 
 @Serializable
-data class HUDSlotConfig(
-    val field: HUDSlotField = HUDSlotField.Power,
-    val powerSmoothing: PowerSmoothingStream = PowerSmoothingStream.S3,
-    val speedSmoothing: SpeedSmoothingStream = SpeedSmoothingStream.S0,
-    val speedThreshold: SpeedThresholdConfig = SpeedThresholdConfig(),
-    val cadenceSmoothing: CadenceSmoothingStream = CadenceSmoothingStream.S0,
-    val avgSpeedThreshold: AvgSpeedThresholdConfig = AvgSpeedThresholdConfig(),
-    val cadenceThreshold: CadenceThresholdConfig = CadenceThresholdConfig(),
-    val colorMode: ZoneColorMode = ZoneColorMode.TEXT,
-    val zoneDisplayMode: ZoneDisplayMode = ZoneDisplayMode.FLOAT,
-    val gradePrecision: ZoneDisplayMode = ZoneDisplayMode.FLOAT,
-    val gradeShowPercentSign: Boolean = true,
-    // Wind slot only: ride speed stacked above the wind.
-    val windShowSpeed: Boolean = false,
-)
-
-@Serializable
 enum class ElevationSimplification(val label: String, val minAreaM2: Float) {
     NONE("Off", 0f),
     MILD("Mild", 25f), // just above the 21 m² rainbow-noise floor

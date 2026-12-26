@@ -21,6 +21,7 @@ import com.jpweytjens.barberfish.datatype.shared.Field
 import com.jpweytjens.barberfish.datatype.shared.FieldState
 import com.jpweytjens.barberfish.datatype.shared.slots
 import com.jpweytjens.barberfish.extension.HUDConfig
+import com.jpweytjens.barberfish.extension.HUDFieldConfigs
 import com.jpweytjens.barberfish.extension.HUDScope
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
 import com.jpweytjens.barberfish.extension.HUDSlotField
@@ -291,8 +292,7 @@ class FieldAndSlotStatesTest {
                 "speed",
                 HUDSlotConfig(
                     HUDSlotField.Speed,
-                    speedSmoothing = smoothing,
-                    speedThreshold = threshold,
+                    configs = HUDFieldConfigs(speed = SpeedFieldConfig(smoothing, threshold)),
                 ),
             )
             // 36 km/h is past the range above a 30 km/h target.

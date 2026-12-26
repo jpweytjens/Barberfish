@@ -814,9 +814,13 @@ private fun HUDSlotFieldCard(
                 HUDSlotField.Speed -> HUDSpeedCard(slot, profile, onUpdate)
                 is HUDSlotField.AvgSpeed ->
                     AvgSpeedThresholdControls(
-                        config = slot.avgSpeedThreshold,
+                        config = slot.configs.avgSpeed.threshold,
                         profile = profile,
-                        onConfigChange = { onUpdate(slot.copy(avgSpeedThreshold = it)) },
+                        onConfigChange = {
+                            onUpdate(
+                                slot.withConfigs { copy(avgSpeed = avgSpeed.copy(threshold = it)) }
+                            )
+                        },
                     )
                 HUDSlotField.Cadence -> HUDCadenceCard(slot, onUpdate)
                 HUDSlotField.Grade -> HUDGradeCard(slot, onUpdate)
@@ -834,10 +838,26 @@ private fun HUDSlotFieldCard(
                     onSelected = { onUpdate(slot.copy(colorMode = it)) },
                 )
             }
-            if (slot.field == HUDSlotField.HRZone || slot.field == HUDSlotField.PowerZone) {
+            if (slot.field == HUDSlotField.PowerZone) {
                 ZoneDisplaySlider(
-                    selected = slot.zoneDisplayMode,
-                    onSelected = { onUpdate(slot.copy(zoneDisplayMode = it)) },
+                    selected = slot.configs.powerZone.zoneDisplayMode,
+                    onSelected = {
+                        onUpdate(
+                            slot.withConfigs {
+                                copy(powerZone = powerZone.copy(zoneDisplayMode = it))
+                            }
+                        )
+                    },
+                )
+            }
+            if (slot.field == HUDSlotField.HRZone) {
+                ZoneDisplaySlider(
+                    selected = slot.configs.hrZone.zoneDisplayMode,
+                    onSelected = {
+                        onUpdate(
+                            slot.withConfigs { copy(hrZone = hrZone.copy(zoneDisplayMode = it)) }
+                        )
+                    },
                 )
             }
         }
@@ -979,15 +999,17 @@ private fun HUDSpeedCard(
     ControlLabel("SMOOTHING")
     SmoothingSlider(
         options = SpeedSmoothingStream.entries,
-        selected = slot.speedSmoothing,
+        selected = slot.configs.speed.smoothing,
         label = { it.label },
-        onSelected = { onUpdate(slot.copy(speedSmoothing = it)) },
+        onSelected = { onUpdate(slot.withConfigs { copy(speed = speed.copy(smoothing = it)) }) },
         thumbIcon = R.drawable.ic_col_speed,
     )
     SpeedThresholdControls(
-        config = slot.speedThreshold,
+        config = slot.configs.speed.threshold,
         profile = profile,
-        onConfigChange = { onUpdate(slot.copy(speedThreshold = it)) },
+        onConfigChange = {
+            onUpdate(slot.withConfigs { copy(speed = speed.copy(threshold = it)) })
+        },
     )
 }
 
@@ -996,9 +1018,9 @@ private fun HUDPowerCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Unit)
     ControlLabel("SMOOTHING")
     SmoothingSlider(
         options = PowerSmoothingStream.entries,
-        selected = slot.powerSmoothing,
+        selected = slot.configs.power.smoothing,
         label = { it.label },
-        onSelected = { onUpdate(slot.copy(powerSmoothing = it)) },
+        onSelected = { onUpdate(slot.withConfigs { copy(power = power.copy(smoothing = it)) }) },
         thumbIcon = R.drawable.ic_col_power,
     )
 }
@@ -1008,14 +1030,18 @@ private fun HUDCadenceCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Uni
     ControlLabel("SMOOTHING")
     SmoothingSlider(
         options = CadenceSmoothingStream.entries,
-        selected = slot.cadenceSmoothing,
+        selected = slot.configs.cadence.smoothing,
         label = { it.label },
-        onSelected = { onUpdate(slot.copy(cadenceSmoothing = it)) },
+        onSelected = {
+            onUpdate(slot.withConfigs { copy(cadence = cadence.copy(smoothing = it)) })
+        },
         thumbIcon = R.drawable.ic_cadence,
     )
     CadenceThresholdControls(
-        config = slot.cadenceThreshold,
-        onConfigChange = { onUpdate(slot.copy(cadenceThreshold = it)) },
+        config = slot.configs.cadence.threshold,
+        onConfigChange = {
+            onUpdate(slot.withConfigs { copy(cadence = cadence.copy(threshold = it)) })
+        },
     )
 }
 
@@ -1028,13 +1054,15 @@ private fun HUDGradeCard(slot: HUDSlotConfig, onUpdate: (HUDSlotConfig) -> Unit)
                 ZoneDisplayMode.INTEGER to "Integer",
                 ZoneDisplayMode.FLOAT to "Decimal",
             ),
-        selected = slot.gradePrecision,
-        onSelect = { onUpdate(slot.copy(gradePrecision = it)) },
+        selected = slot.configs.grade.precision,
+        onSelect = { onUpdate(slot.withConfigs { copy(grade = grade.copy(precision = it)) }) },
     )
     BoolToggleRow(
         label = "PERCENT SIGN",
-        value = slot.gradeShowPercentSign,
-        onChange = { onUpdate(slot.copy(gradeShowPercentSign = it)) },
+        value = slot.configs.grade.showPercentSign,
+        onChange = {
+            onUpdate(slot.withConfigs { copy(grade = grade.copy(showPercentSign = it)) })
+        },
     )
 }
 
