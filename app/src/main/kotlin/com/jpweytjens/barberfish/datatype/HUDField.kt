@@ -23,7 +23,6 @@ import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
 import com.jpweytjens.barberfish.extension.GradeFieldConfig
-import com.jpweytjens.barberfish.extension.HRFieldConfig
 import com.jpweytjens.barberfish.extension.HRMaxPercentFieldConfig
 import com.jpweytjens.barberfish.extension.HRZoneFieldConfig
 import com.jpweytjens.barberfish.extension.HUDSlotConfig
@@ -264,17 +263,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                     )
                 }
             HUDSlotField.MaxPower -> maxPowerField.live(context, karooSystem, slot.colorMode, rider)
-            HUDSlotField.AvgHR ->
-                karooSystem.streamDataFlow(DataType.Type.AVERAGE_HR).map {
-                    AvgHRField.toFieldState(
-                        it,
-                        rider.profile,
-                        rider.palettes,
-                        slot.colorMode,
-                        "Avg HR",
-                        R.drawable.ic_avg_hr,
-                    )
-                }
+            HUDSlotField.AvgHR -> avgHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.LapAvgHR -> lapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.LastLapAvgHR ->
                 lastLapAvgHRField.live(context, karooSystem, slot.colorMode, rider)
@@ -460,8 +449,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             zones,
                         )
                     HUDSlotField.MaxPower -> maxPowerField.samples(slotCfg.colorMode, rider)
-                    HUDSlotField.AvgHR ->
-                        AvgHRField.previewStates(HRFieldConfig(slotCfg.colorMode), profile, zones)
+                    HUDSlotField.AvgHR -> avgHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.LapAvgHR -> lapAvgHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.LastLapAvgHR -> lastLapAvgHRField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.HRMaxPercent ->

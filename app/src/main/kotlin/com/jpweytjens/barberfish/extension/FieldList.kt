@@ -1,6 +1,5 @@
 package com.jpweytjens.barberfish.extension
 
-import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.BarberfishBase
@@ -25,6 +24,7 @@ import com.jpweytjens.barberfish.datatype.TimeKind
 import com.jpweytjens.barberfish.datatype.ValueField
 import com.jpweytjens.barberfish.datatype.ValueKind
 import com.jpweytjens.barberfish.datatype.WindField
+import com.jpweytjens.barberfish.datatype.avgHRField
 import com.jpweytjens.barberfish.datatype.hrField
 import com.jpweytjens.barberfish.datatype.lapAvgHRField
 import com.jpweytjens.barberfish.datatype.lastLapAvgHRField
@@ -53,7 +53,9 @@ fun barberfishDataTypes(karooSystem: KarooSystemService): List<BarberfishBase<*>
         FieldDataType(karooSystem, hrField) { context ->
             context.streamHRFieldConfig().map { it.colorMode }
         },
-        AvgHRField(karooSystem),
+        FieldDataType(karooSystem, avgHRField) { context ->
+            context.streamHRFieldConfig(HRFieldKind.AVG).map { it.colorMode }
+        },
         FieldDataType(karooSystem, lapAvgHRField) { context ->
             context.streamHRFieldConfig(HRFieldKind.LAP_AVG).map { it.colorMode }
         },

@@ -71,7 +71,6 @@ import com.jpweytjens.barberfish.color.Grey100
 import com.jpweytjens.barberfish.color.Grey200
 import com.jpweytjens.barberfish.color.OceanBlue
 import com.jpweytjens.barberfish.color.ZoneColorMode
-import com.jpweytjens.barberfish.datatype.AvgHRField
 import com.jpweytjens.barberfish.datatype.AvgPowerField
 import com.jpweytjens.barberfish.datatype.AvgSpeedField
 import com.jpweytjens.barberfish.datatype.CadenceField
@@ -86,6 +85,7 @@ import com.jpweytjens.barberfish.datatype.PowerZoneField
 import com.jpweytjens.barberfish.datatype.SpeedField
 import com.jpweytjens.barberfish.datatype.WindField
 import com.jpweytjens.barberfish.datatype.applySparklineHeaderChrome
+import com.jpweytjens.barberfish.datatype.avgHRField
 import com.jpweytjens.barberfish.datatype.formatTime
 import com.jpweytjens.barberfish.datatype.hrField
 import com.jpweytjens.barberfish.datatype.lapAvgHRField
@@ -490,7 +490,10 @@ class MainActivity : ComponentActivity() {
                             }
                         val avgHrPreviewStates =
                             remember(avgHrFieldConfig, userProfile, zoneConfig) {
-                                AvgHRField.previewStates(avgHrFieldConfig, userProfile, zoneConfig)
+                                avgHRField.samples(
+                                    avgHrFieldConfig.colorMode,
+                                    Rider(userProfile, zoneConfig),
+                                )
                             }
                         val lapAvgHrPreviewStates =
                             remember(lapAvgHrFieldConfig, userProfile, zoneConfig) {
@@ -809,7 +812,7 @@ class MainActivity : ComponentActivity() {
 
                         FieldCard(
                             title = "AVG HR",
-                            typeId = AvgHRField.TYPE_ID,
+                            typeId = avgHRField.typeId,
                             description = "Average heart rate with zone coloring.",
                             previewFields = avgHrPreviewStates,
                             colorMode = avgHrFieldConfig.colorMode,
