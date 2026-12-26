@@ -197,6 +197,10 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
 
         val TYPE_IDS = setOf(TYPE_ID, COMPACT_TYPE_ID)
 
+        /**
+         * The states the HUD's preview cycles through: as many as the shown slot with the most
+         * samples has, while a slot with fewer repeats its own.
+         */
         fun previewStates(
             slots: HUDSlots,
             timeCfg: TimeConfig,
@@ -212,22 +216,25 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
             val m = slot(slots.middleSlot)
             val r = slot(slots.rightSlot)
             val f = slot(slots.fourthSlot)
-            val n =
-                if (slots.columns == 4) minOf(l.size, m.size, r.size, f.size)
-                else minOf(l.size, m.size, r.size)
-            return (0 until n).map { i ->
+            val shown = if (slots.columns == 4) listOf(l, m, r, f) else listOf(l, m, r)
+            return List(shown.maxOf { it.size }) { i ->
                 HUDState(
                     columns = slots.columns,
-                    left = SlotState(l[i], slots.leftSlot.colorMode, slots.leftSlot.field),
-                    middle = SlotState(m[i], slots.middleSlot.colorMode, slots.middleSlot.field),
-                    right = SlotState(r[i], slots.rightSlot.colorMode, slots.rightSlot.field),
-                    fourth = SlotState(f[i], slots.fourthSlot.colorMode, slots.fourthSlot.field),
+                    left = SlotState(l.cycled(i), slots.leftSlot.colorMode, slots.leftSlot.field),
+                    middle =
+                        SlotState(m.cycled(i), slots.middleSlot.colorMode, slots.middleSlot.field),
+                    right =
+                        SlotState(r.cycled(i), slots.rightSlot.colorMode, slots.rightSlot.field),
+                    fourth =
+                        SlotState(f.cycled(i), slots.fourthSlot.colorMode, slots.fourthSlot.field),
                     profile = profile,
                 )
             }
         }
     }
 }
+
+private fun List<FieldState>.cycled(index: Int): FieldState = this[index % size]
 
 /**
  * The live HUD's states for [cfg], with each slot's states from [slotFlow]. Only the slots the HUD

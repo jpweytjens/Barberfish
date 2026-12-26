@@ -351,6 +351,21 @@ class FieldAndSlotStatesTest {
     }
 
     @Test
+    fun a_slot_with_few_samples_repeats_them_beside_a_longer_one() {
+        val time = HUDSlotConfig(HUDSlotField.Time())
+        val hr = HUDSlotConfig(HUDSlotField.HR)
+        val states =
+            HUDField.previewStates(
+                HUDSlots(3, time, hr, hr, hr),
+                TimeConfig(),
+                FakeKarooSystem.metricProfile(),
+            )
+        assertEquals(samples(hr), states.map { it.middle.field })
+        val times = samples(time)
+        assertEquals(List(states.size) { times[it % times.size] }, states.map { it.left.field })
+    }
+
+    @Test
     fun max_hr_samples_are_the_preview_rides() {
         val expected =
             listOf(152 to 4, 155 to 4, 161 to 4, 170 to 4, 182 to 5, 191 to 5, 191 to 5).map {
