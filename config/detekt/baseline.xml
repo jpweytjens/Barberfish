@@ -59,7 +59,6 @@
     <ID>MaxLineLength:MainActivity.kt:MainActivity$"Initial average speed (${UnitConversion.SPEED.unit(userProfile)}) used for ETA until enough ride data is collected. "</ID>
     <ID>NestedBlockDepth:ElevationSparkline.kt:internal fun renderElevationSparkline: ElevationSparklineResult</ID>
     <ID>NestedBlockDepth:GradeThresholdTest.kt:GradeThresholdTest$@Test fun every_offered_count_names_the_grade_the_renderer_paints_from</ID>
-    <ID>ReturnCount:AvgPowerField.kt:AvgPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:CadenceField.kt:CadenceField.Companion$fun toFieldState: FieldState</ID>
     <ID>ReturnCount:ChevronPlacement.kt:internal fun placeChevronsByCadence: List&lt;ChevronPlacement&gt;</ID>
     <ID>ReturnCount:FontSizeForCell.kt:fun fontSizeForCell: Pair&lt;Int, Int&gt;</ID>
@@ -90,7 +89,6 @@
     <ID>TooManyFunctions:KarooStreams.kt:com.jpweytjens.barberfish.extension.KarooStreams.kt</ID>
     <ID>TooManyFunctions:MainActivity.kt:com.jpweytjens.barberfish.screens.MainActivity.kt</ID>
     <ID>TooManyFunctions:Settings.kt:com.jpweytjens.barberfish.extension.Settings.kt</ID>
-    <ID>UndocumentedPublicClass:AvgPowerField.kt:AvgPowerField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:AvgSpeedField.kt:AvgSpeedField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:BarberfishApplication.kt:BarberfishApplication : Application</ID>
     <ID>UndocumentedPublicClass:BarberfishDataType.kt:BarberfishBase&lt;T&gt; : DataTypeImpl</ID>
@@ -134,8 +132,6 @@
     <ID>UndocumentedPublicClass:ValueField.kt:ValueField : BarberfishDataType</ID>
     <ID>UndocumentedPublicClass:CellSizing.kt:CellSizing</ID>
     <ID>UndocumentedPublicClass:ZonePalette.kt:ZonePalette</ID>
-    <ID>UndocumentedPublicFunction:AvgPowerField.kt:AvgPowerField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
-    <ID>UndocumentedPublicFunction:AvgPowerField.kt:AvgPowerField.Companion$fun toFieldState: FieldState</ID>
     <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun avgSpeedRawMsFlow: Flow&lt;Double&gt;</ID>
     <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun previewStates: List&lt;FieldState&gt;</ID>
     <ID>UndocumentedPublicFunction:AvgSpeedField.kt:AvgSpeedField.Companion$fun streamFlow: Flow&lt;FieldState&gt;</ID>

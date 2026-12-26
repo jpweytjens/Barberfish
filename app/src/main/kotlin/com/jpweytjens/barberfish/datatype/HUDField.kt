@@ -18,7 +18,6 @@ import com.jpweytjens.barberfish.datatype.shared.ratchet
 import com.jpweytjens.barberfish.datatype.shared.resetOnRideEnd
 import com.jpweytjens.barberfish.datatype.shared.whileOn
 import com.jpweytjens.barberfish.datatype.shared.withPlaceholder
-import com.jpweytjens.barberfish.extension.AvgPowerFieldConfig
 import com.jpweytjens.barberfish.extension.AvgSpeedFieldConfig
 import com.jpweytjens.barberfish.extension.CadenceFieldConfig
 import com.jpweytjens.barberfish.extension.DataFieldDesignConfig
@@ -220,10 +219,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                 karooSystem.streamDataFlow(slot.cadenceSmoothing.typeId).map {
                     CadenceField.toFieldState(it, slot.cadenceSmoothing, slot.cadenceThreshold)
                 }
-            HUDSlotField.AvgPower ->
-                karooSystem.streamDataFlow(DataType.Type.AVERAGE_POWER).map {
-                    AvgPowerField.toFieldState(it, rider.profile, rider.palettes, slot.colorMode)
-                }
+            HUDSlotField.AvgPower -> avgPowerField.live(context, karooSystem, slot.colorMode, rider)
             HUDSlotField.NP ->
                 karooSystem.streamDataFlow(DataType.Type.NORMALIZED_POWER).map {
                     NPField.toFieldState(it, rider.profile, rider.palettes, slot.colorMode)
@@ -420,12 +416,7 @@ class HUDField(private val karooSystem: KarooSystemService, typeId: String) :
                             profile,
                             field.includePaused,
                         )
-                    HUDSlotField.AvgPower ->
-                        AvgPowerField.previewStates(
-                            AvgPowerFieldConfig(slotCfg.colorMode),
-                            profile,
-                            zones,
-                        )
+                    HUDSlotField.AvgPower -> avgPowerField.samples(slotCfg.colorMode, rider)
                     HUDSlotField.NP ->
                         NPField.previewStates(NPFieldConfig(slotCfg.colorMode), profile, zones)
                     HUDSlotField.LapPower ->
